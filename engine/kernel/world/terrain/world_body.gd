@@ -97,6 +97,8 @@ var _step_t: int = 0
 var _step_wish: Vector3 = Vector3.ZERO
 var step_risers := false              # lane K (M5): step up risers (walker_riser.gd); set by world_space.gd for the visitor
 const Riser = preload("res://kernel/world/terrain/walker_riser.gd")
+var fits_grid := false                # lane F1: 2-high doors, 1-block hops (walker_grid.gd); world_space.gd sets it for the visitor
+const Grid = preload("res://kernel/world/terrain/walker_grid.gd")
 
 
 ## Starts the body at rest, standing (after a teleport: `put`, entering, leaving).
@@ -384,9 +386,17 @@ func drive(from: Vector3, wish: Vector3, jump: bool, slide: bool, brake: bool = 
 				vel.x = ah.x
 				vel.z = ah.z
 			var falling := vel.y <= 0.0
+			var hv0 := Vector3(vel.x, 0.0, vel.z)
 			var m: Dictionary = _slide_move(pos, vel * dt)
 			pos = m["pos"]
 			hit = bool(m["hit"])
+			var g: Dictionary = Grid.hop(self, pos, hv0, wish) if fits_grid and hit and not m.land else {}
+			if not g.is_empty():
+				pos = g.pos                              # lane F1: onto one block (walker_grid.gd)
+				vel = hv0
+				m.land = true
+				m.n = Vector3.UP
+				hit = false
 			if not m.land and vel.y <= 0.0:
 				var pd2: Dictionary = _probe_down(pos, 0.06)
 				if pd2.hit and not _walkable(pd2.n):
@@ -524,26 +534,13 @@ func _ground_move(from: Vector3, delta: Vector3) -> Dictionary:
 		up = sp._res.get_travel()
 		up.x = 0.0
 		up.z = 0.0
-	pos += up
-	for it: int in 3:
-		if rest_m.length() < 0.0005:
-			break
-		# Sweep with 1 mm of clearance here. With the 3 cm ground-probe margin,
-		# recovery can shift the sweep so far back that a short push misses the wall.
-		if sp._test(Transform3D(Basis(), pos), rest_m, 0.001):
-			hit = true
-			sp.last_hit = {"tag": sp._tags.get(sp._res.get_collider_rid(0), "?"), "at": sp._res.get_collision_point(0), "n": sp._res.get_collision_normal(0), "from": pos}
-			var travel: Vector3 = sp._res.get_travel()
-			travel.y = 0.0
-			pos += travel
-			var rem: Vector3 = sp._res.get_remainder()
-			var nrm: Vector3 = sp._res.get_collision_normal(0)
-			nrm.y = 0.0
-			rest_m = rem - nrm.normalized() * rem.dot(nrm.normalized()) if nrm.length() > 0.001 else Vector3.ZERO
-			rest_m.y = 0.0
-		else:
-			pos += rest_m
-			rest_m = Vector3.ZERO
+	var sw: Dictionary = Grid.sweep(sp, pos + up, rest_m)
+	if fits_grid and sw.hit and up.y > Grid.LOW_LIFTS[-1]:
+		var low: Dictionary = Grid.under_lintel(self, from, rest_m, up, sw)    # lane F1: a 2-high door's lintel
+		sw = low.sweep
+		up = low.up
+	pos = sw.pos
+	hit = sw.hit
 	var pd: Dictionary = _probe_down(pos, up.y + SNAP_DOWN)
 	var edge: RID = sp._res.get_collider_rid(0) if step_risers and bool(pd["hit"]) else RID()   # lane K: what the foot met
 	if not bool(pd["hit"]):

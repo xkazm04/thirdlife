@@ -29,6 +29,7 @@ var _cap: CapsuleShape3D = null
 var _cyl: Dictionary = {}             # radius key -> CylinderShape3D (shared by every trunk of that size)
 var _spheres: Dictionary = {}
 var step_risers := true              # lane K (M5): the visitor steps up risers (walker_riser.gd); packs never use this file
+var fits_grid := true                # lane F1: the body fits the grid (walker_grid.gd): visitor only
 const Riser: GDScript = preload("res://kernel/world/terrain/walker_riser.gd")
 var _mover: Mover = null         # walker-feel: the body with weight (world_body.gd), made on the first drive()
 const Mover: GDScript = preload("res://kernel/world/terrain/world_body.gd")
@@ -467,6 +468,7 @@ func ensure_mover() -> Mover:
 		_mover.grips.bars = true
 		_mover.grips.soft_swing = true               # round 4: the soft end of a hard swing (visitor only)
 		_mover.step_risers = step_risers             # lane K (M5): risers stepped up (visitor only)
+		_mover.fits_grid = fits_grid                 # lane F1: 2-high doors, 1-block hops (walker_grid.gd; visitor only)
 	return _mover
 
 

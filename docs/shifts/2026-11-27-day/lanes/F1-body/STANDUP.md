@@ -1,0 +1,1 @@
+14:38 | state: working | did: brief read; door cause proved (lift 0.55 before the sweep: head at 2.35 meets a 2.0 lintel); low-lift sweep + air hop in walker_grid.gd (visitor only); probe: doors 24/24 through, walking hop window 0.05..1.60 m -> 0.05..2.15 m, 2-block wall 0 climbs | next: selftest blocks 795-796, window before/after, gates | gates: -
