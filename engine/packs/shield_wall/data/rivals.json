@@ -1,0 +1,779 @@
+{
+  "_about": "Shield wall (lane G-shield, 29 Nov) on the duel's rivals.json. tiers: the duel's (react, defend, read, return, pace) plus gank: the share of a raider's lock checks (every tuning.lock.raider_every frames) that join his partner on a crew man who shows him his back. levels: the two raiders and their tier per level (ENTER after a won match goes up one). crew.mate: your mate's fighter and mind (the duel's Duelist mind in your colours) at crew.mate_tier. drill_rivals: the rival a drill's `rung` names (the duel's contact bots fight one against one). rivals: the duel's three archetypes; the Duelist carries a shield here. The rest of the duel's text: DUEL-PLAYBOOK 6.6 (tiers) and 6.7 (rivals). A rival is an archetype defined by its defence (Absolver): the Wall absorbs, the Duelist parries, the Dancer avoids. tier: react (frames from a visible animation start to the rival's answer), defend (share of the player's attacks it answers), read (share of string enders swapped for the counter to the player's commonest answer), return (frames the rival stands open after every string), pace (frames it waits between strings, drawn in this range: later rungs add density, not randomness). strings: steps of m (light heavy charged bash roll dodge taunt tell), optional delay (frames held before the press: the same every time), feint (heavy cancelled at that windup frame into the next step), dash (extra metres of lunge), frames (a tell's length). weight: how often it is picked. moves: this rival's changes to data/moves.json. rhythm: breathe then push (brain.gd _rhythm): push frames of strings at push_pace x the tier's pace and return, then breathe frames back metres further off behind the guard (guard false: circling, with a feint step in of step_frames after step_every frames without an action; never a held guard or a roll, which would feed the player's bash and roll punish), opened by a taunt when taunt; breath_counters false: in his breath he only weathers it (no counter, no punish: the Wall), true: his ripostes and punishes stay (the Duelist, the Dancer); the breath x phase2_k in phase 2. she: cue and card lines read she / her for this rival (show.gd say). tiers.<tier>.breathe_k: the share of the rival's breath he takes at this tier (round 13: the champion rests 0.4 as long, so a sharp hand cannot farm his breath).",
+  "tiers": {
+    "rung1": {
+      "react": 30,
+      "defend": 0.3,
+      "read": 0.1,
+      "return": 36,
+      "pace": [
+        24,
+        50
+      ],
+      "gank": 0
+    },
+    "rung2": {
+      "react": 22,
+      "defend": 0.45,
+      "read": 0.3,
+      "return": 28,
+      "pace": [
+        16,
+        44
+      ],
+      "gank": 0.25
+    },
+    "rung3": {
+      "react": 18,
+      "defend": 0.6,
+      "read": 0.5,
+      "return": 22,
+      "pace": [
+        8,
+        30
+      ],
+      "gank": 0.5
+    },
+    "champion": {
+      "react": 15,
+      "defend": 0.7,
+      "read": 0.65,
+      "return": 18,
+      "pace": [
+        4,
+        20
+      ],
+      "breathe_k": 0.4,
+      "gank": 0.7
+    },
+    "mate": {
+      "react": 22,
+      "defend": 0.45,
+      "read": 0.3,
+      "return": 28,
+      "pace": [
+        16,
+        44
+      ],
+      "gank": 0
+    }
+  },
+  "rivals": {
+    "wall": {
+      "name": "THE WALL",
+      "line": "Shield brute. Bash his guard; punish his heavy when you block it.",
+      "tier": "rung1",
+      "hp": 110,
+      "poise": 20,
+      "walk": 2,
+      "scale": 1.12,
+      "block_stamina_k": 0.7,
+      "colors": {
+        "top": "steel_dark",
+        "trim": "steel_light",
+        "legs": "stone_dark",
+        "boots": "boots"
+      },
+      "arms": [
+        "mace",
+        "shield",
+        "helm",
+        "pauldrons"
+      ],
+      "guard_up": 0.3,
+      "space": 2.35,
+      "parry_seen": 4,
+      "defence": {
+        "block": 0.85,
+        "parry": 0.05,
+        "dodge": 0,
+        "roll": 0,
+        "interrupt": 0.1
+      },
+      "guard_counter": "light",
+      "taunt_after_blocks": 2,
+      "moves": {
+        "light": {
+          "windup": 34,
+          "anim": [
+            [
+              0,
+              1
+            ],
+            [
+              3,
+              1.5
+            ],
+            [
+              30,
+              4
+            ],
+            [
+              40,
+              5
+            ],
+            [
+              43,
+              6
+            ],
+            [
+              45,
+              7
+            ],
+            [
+              58,
+              16
+            ]
+          ]
+        },
+        "heavy": {
+          "windup": 54,
+          "anim": [
+            [
+              0,
+              0
+            ],
+            [
+              3,
+              0.5
+            ],
+            [
+              44,
+              10
+            ],
+            [
+              46,
+              10.5
+            ],
+            [
+              50,
+              11
+            ],
+            [
+              55,
+              12
+            ],
+            [
+              60,
+              13
+            ],
+            [
+              63,
+              14.4
+            ],
+            [
+              87,
+              30
+            ]
+          ]
+        }
+      },
+      "strings": [
+        {
+          "id": "jab",
+          "weight": 3,
+          "steps": [
+            {
+              "m": "light"
+            }
+          ]
+        },
+        {
+          "id": "jab_jab",
+          "weight": 2,
+          "steps": [
+            {
+              "m": "light"
+            },
+            {
+              "m": "light"
+            }
+          ]
+        },
+        {
+          "id": "crush",
+          "weight": 2,
+          "steps": [
+            {
+              "m": "heavy"
+            }
+          ]
+        },
+        {
+          "id": "shield",
+          "weight": 2,
+          "steps": [
+            {
+              "m": "bash"
+            },
+            {
+              "m": "light"
+            }
+          ]
+        },
+        {
+          "id": "jab_crush",
+          "weight": 1,
+          "steps": [
+            {
+              "m": "light"
+            },
+            {
+              "m": "heavy"
+            }
+          ]
+        }
+      ],
+      "phase2": {
+        "below": 0.5,
+        "cue": "Phase 2: three heavies in a row, and the second comes LATE. Block, wait, block.",
+        "strings": [
+          {
+            "id": "quake",
+            "weight": 3,
+            "steps": [
+              {
+                "m": "heavy"
+              },
+              {
+                "m": "heavy",
+                "delay": 18
+              },
+              {
+                "m": "heavy"
+              }
+            ]
+          }
+        ]
+      },
+      "rhythm": {
+        "push": 300,
+        "breathe": 230,
+        "back": 1.2,
+        "guard": true,
+        "taunt": true,
+        "push_pace": 0.45,
+        "phase2_k": 0.5,
+        "breath_counters": false,
+        "step_every": 70,
+        "step_frames": 18
+      }
+    },
+    "duelist": {
+      "name": "THE DUELIST",
+      "line": "Parry master. He reads the third hit: feint, delay, bash. Hit him when he taps his blade.",
+      "tier": "rung2",
+      "hp": 100,
+      "poise": 10,
+      "walk": 2.6,
+      "scale": 1,
+      "block_stamina_k": 1,
+      "colors": {
+        "top": "car_red",
+        "trim": "yellow",
+        "legs": "black",
+        "boots": "boots"
+      },
+      "arms": [
+        "rapier",
+        "shield",
+        "hat",
+        "cape"
+      ],
+      "guard_up": 0.45,
+      "space": 2.45,
+      "parry_seen": 2,
+      "parry_window": [
+        2,
+        15
+      ],
+      "parry_third": true,
+      "defence": {
+        "block": 0.45,
+        "parry": 0.45,
+        "dodge": 0.05,
+        "roll": 0,
+        "interrupt": 0.05
+      },
+      "riposte": "heavy",
+      "punish_whiffs": true,
+      "moves": {
+        "heavy": {
+          "windup": 42,
+          "anim": [
+            [
+              0,
+              0
+            ],
+            [
+              3,
+              0.5
+            ],
+            [
+              32,
+              10
+            ],
+            [
+              34,
+              10.5
+            ],
+            [
+              38,
+              11
+            ],
+            [
+              43,
+              12
+            ],
+            [
+              48,
+              13
+            ],
+            [
+              51,
+              14.4
+            ],
+            [
+              75,
+              30
+            ]
+          ]
+        }
+      },
+      "strings": [
+        {
+          "id": "triple",
+          "weight": 3,
+          "steps": [
+            {
+              "m": "light"
+            },
+            {
+              "m": "light"
+            },
+            {
+              "m": "light"
+            }
+          ]
+        },
+        {
+          "id": "pair",
+          "weight": 2,
+          "steps": [
+            {
+              "m": "light"
+            },
+            {
+              "m": "light"
+            }
+          ]
+        },
+        {
+          "id": "thrust",
+          "weight": 2,
+          "steps": [
+            {
+              "m": "heavy"
+            }
+          ]
+        },
+        {
+          "id": "feint_bash",
+          "weight": 2,
+          "steps": [
+            {
+              "m": "heavy",
+              "feint": 14
+            },
+            {
+              "m": "bash"
+            },
+            {
+              "m": "light"
+            }
+          ]
+        },
+        {
+          "id": "poke",
+          "weight": 2,
+          "steps": [
+            {
+              "m": "light",
+              "dash": 0.6
+            }
+          ]
+        },
+        {
+          "id": "riposte",
+          "weight": 2,
+          "steps": [
+            {
+              "m": "tell",
+              "frames": 48
+            },
+            {
+              "m": "light"
+            },
+            {
+              "m": "light"
+            },
+            {
+              "m": "heavy"
+            }
+          ]
+        }
+      ],
+      "rhythm": {
+        "push": 260,
+        "breathe": 220,
+        "back": 1,
+        "guard": false,
+        "taunt": false,
+        "push_pace": 0.5,
+        "phase2_k": 0.6,
+        "breath_counters": true,
+        "step_every": 70,
+        "step_frames": 18
+      }
+    },
+    "dancer": {
+      "name": "THE DANCER",
+      "line": "Dual blades, never still. Any heavy staggers her; punish the end of her roll.",
+      "tier": "rung3",
+      "hp": 85,
+      "poise": 8,
+      "walk": 3,
+      "scale": 0.94,
+      "block_stamina_k": 1.2,
+      "colors": {
+        "top": "neon_violet",
+        "trim": "white",
+        "legs": "pants",
+        "boots": "boots"
+      },
+      "arms": [
+        "blade",
+        "blade_l",
+        "hood"
+      ],
+      "guard_up": 0,
+      "space": 2.6,
+      "parry_seen": 99,
+      "flee_stamina": 40,
+      "defence": {
+        "block": 0.25,
+        "parry": 0,
+        "dodge": 0.35,
+        "roll": 0.4,
+        "interrupt": 0
+      },
+      "roll_through_heavy": true,
+      "taunt_after": "flurry",
+      "punish_whiffs": true,
+      "roll": {
+        "frames": 30,
+        "iframes": [
+          3,
+          18
+        ],
+        "travel_f": 22,
+        "anim": [
+          [
+            0,
+            0
+          ],
+          [
+            3,
+            1
+          ],
+          [
+            6,
+            2
+          ],
+          [
+            9,
+            3
+          ],
+          [
+            12,
+            4
+          ],
+          [
+            15,
+            5
+          ],
+          [
+            25,
+            22
+          ],
+          [
+            30,
+            24
+          ]
+        ]
+      },
+      "dodge_stamina": 8,
+      "moves": {
+        "light": {
+          "chain_max": 4,
+          "damage": 11,
+          "chain_damage": 9
+        }
+      },
+      "strings": [
+        {
+          "id": "dash",
+          "weight": 3,
+          "steps": [
+            {
+              "m": "light",
+              "dash": 1.6
+            }
+          ]
+        },
+        {
+          "id": "flurry",
+          "weight": 2,
+          "steps": [
+            {
+              "m": "light"
+            },
+            {
+              "m": "light"
+            },
+            {
+              "m": "light"
+            },
+            {
+              "m": "light"
+            }
+          ]
+        },
+        {
+          "id": "roll_cut",
+          "weight": 2,
+          "steps": [
+            {
+              "m": "roll"
+            },
+            {
+              "m": "light",
+              "dash": 0.8
+            }
+          ]
+        },
+        {
+          "id": "spin",
+          "weight": 2,
+          "steps": [
+            {
+              "m": "heavy",
+              "delay": 0,
+              "hold": 30
+            }
+          ]
+        },
+        {
+          "id": "pair",
+          "weight": 1,
+          "steps": [
+            {
+              "m": "light"
+            },
+            {
+              "m": "light"
+            }
+          ]
+        }
+      ],
+      "rhythm": {
+        "push": 220,
+        "breathe": 220,
+        "back": 1.6,
+        "guard": false,
+        "taunt": true,
+        "push_pace": 0.85,
+        "phase2_k": 0.6,
+        "breath_counters": true,
+        "step_every": 70,
+        "step_frames": 18
+      },
+      "she": true
+    }
+  },
+  "levels": [
+    {
+      "name": "THE WALL AND THE DUELIST",
+      "raiders": [
+        "wall",
+        "duelist"
+      ],
+      "tier": "rung1"
+    },
+    {
+      "name": "THE WALL AND THE DUELIST, AWAKE",
+      "raiders": [
+        "wall",
+        "duelist"
+      ],
+      "tier": "rung2"
+    },
+    {
+      "name": "THE DUELIST AND THE DANCER",
+      "raiders": [
+        "duelist",
+        "dancer"
+      ],
+      "tier": "rung3"
+    },
+    {
+      "name": "THE CHAMPIONS",
+      "raiders": [
+        "wall",
+        "dancer"
+      ],
+      "tier": "champion"
+    }
+  ],
+  "drill_rivals": [
+    "wall",
+    "duelist",
+    "dancer"
+  ],
+  "crew": {
+    "mate_tier": "mate",
+    "mate": {
+      "name": "BJORN",
+      "line": "Your mate (green). He takes the raider you are not facing.",
+      "tier": "mate",
+      "hp": 100,
+      "poise": 10,
+      "walk": 2.6,
+      "scale": 1,
+      "block_stamina_k": 1,
+      "colors": {
+        "top": "pine",
+        "trim": "car_blue",
+        "legs": "pants",
+        "boots": "boots"
+      },
+      "arms": [
+        "sword",
+        "shield"
+      ],
+      "guard_up": 0.45,
+      "space": 2.45,
+      "parry_seen": 2,
+      "parry_window": [
+        2,
+        15
+      ],
+      "parry_third": true,
+      "defence": {
+        "block": 0.45,
+        "parry": 0.45,
+        "dodge": 0.05,
+        "roll": 0,
+        "interrupt": 0.05
+      },
+      "riposte": "heavy",
+      "punish_whiffs": true,
+      "moves": {},
+      "strings": [
+        {
+          "id": "triple",
+          "weight": 3,
+          "steps": [
+            {
+              "m": "light"
+            },
+            {
+              "m": "light"
+            },
+            {
+              "m": "light"
+            }
+          ]
+        },
+        {
+          "id": "pair",
+          "weight": 2,
+          "steps": [
+            {
+              "m": "light"
+            },
+            {
+              "m": "light"
+            }
+          ]
+        },
+        {
+          "id": "thrust",
+          "weight": 2,
+          "steps": [
+            {
+              "m": "heavy"
+            }
+          ]
+        },
+        {
+          "id": "feint_bash",
+          "weight": 2,
+          "steps": [
+            {
+              "m": "heavy",
+              "feint": 14
+            },
+            {
+              "m": "bash"
+            },
+            {
+              "m": "light"
+            }
+          ]
+        },
+        {
+          "id": "poke",
+          "weight": 2,
+          "steps": [
+            {
+              "m": "light",
+              "dash": 0.6
+            }
+          ]
+        },
+        {
+          "id": "riposte",
+          "weight": 2,
+          "steps": [
+            {
+              "m": "tell",
+              "frames": 48
+            },
+            {
+              "m": "light"
+            },
+            {
+              "m": "light"
+            },
+            {
+              "m": "heavy"
+            }
+          ]
+        }
+      ],
+      "rhythm": {
+        "push": 260,
+        "breathe": 220,
+        "back": 1,
+        "guard": false,
+        "taunt": false,
+        "push_pace": 0.5,
+        "phase2_k": 0.6,
+        "breath_counters": true,
+        "step_every": 70,
+        "step_frames": 18
+      }
+    }
+  }
+}

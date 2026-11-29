@@ -1,0 +1,106 @@
+{
+  "id": "game.shield_wall",
+  "version": "0.1.0",
+  "kernelApi": "1.15",
+  "title": "Shield wall: two against two",
+  "capabilities": [
+    "physics",
+    "input",
+    "ui",
+    "camera",
+    "rules",
+    "kit",
+    "style",
+    "biped",
+    "ai",
+    "audio",
+    "vfx"
+  ],
+  "entry": "scripts/main.gd",
+  "assets": [
+    "gen/arms.gd"
+  ],
+  "tests": [
+    "tests/bot_gym.gd",
+    "tests/bot_scan_clips.gd",
+    "tests/bot_shield_back.gd",
+    "tests/bot_shield_bash_guard.gd",
+    "tests/bot_shield_flank.gd",
+    "tests/bot_shield_front.gd",
+    "tests/bot_shield_parry.gd",
+    "tests/bot_shield_turn.gd",
+    "tests/bot_contact_bash.gd",
+    "tests/bot_contact_bash_wall.gd",
+    "tests/bot_contact_charged.gd",
+    "tests/bot_contact_clash.gd",
+    "tests/bot_contact_counter_bash.gd",
+    "tests/bot_contact_counter_hit.gd",
+    "tests/bot_contact_dancer_roll_cut.gd",
+    "tests/bot_contact_evade.gd",
+    "tests/bot_contact_exhausted_block.gd",
+    "tests/bot_contact_finisher.gd",
+    "tests/bot_contact_heavy_beats_light.gd",
+    "tests/bot_contact_heavy_block.gd",
+    "tests/bot_contact_heavy_hit.gd",
+    "tests/bot_contact_heavy_parried.gd",
+    "tests/bot_contact_ko.gd",
+    "tests/bot_contact_light_block.gd",
+    "tests/bot_contact_light_hit.gd",
+    "tests/bot_contact_light_parried.gd",
+    "tests/bot_contact_parry_riposte.gd",
+    "tests/bot_contact_punish_heavy.gd",
+    "tests/bot_contact_splat.gd",
+    "tests/bot_contact_taunt_star.gd",
+    "tests/bot_contact_tell_puzzle.gd",
+    "tests/bot_contact_wall_knock.gd",
+    "tests/bot_contact_wall_quake.gd",
+    "tests/bot_timeline_bash.gd",
+    "tests/bot_timeline_bash_wall.gd",
+    "tests/bot_timeline_charged.gd",
+    "tests/bot_timeline_counter_hit.gd",
+    "tests/bot_timeline_heavy_block.gd",
+    "tests/bot_timeline_heavy_hit.gd",
+    "tests/bot_timeline_heavy_parried.gd",
+    "tests/bot_timeline_light_block.gd",
+    "tests/bot_timeline_light_hit.gd",
+    "tests/bot_timeline_light_parried.gd",
+    "tests/bot_timeline_shield_front.gd",
+    "tests/bot_timeline_shield_parry.gd",
+    "tests/bot_first30.gd"
+  ],
+  "cameras": [
+    "duel",
+    "side",
+    "arena",
+    "ko"
+  ],
+  "on_leave": "pause",
+  "subject": "Fighter_you",
+  "footprint": {
+    "size_m": [
+      36,
+      36
+    ],
+    "height_m": 16
+  },
+  "params": [
+    {
+      "name": "level",
+      "file": "data/tuning.json",
+      "path": "level",
+      "min": 0,
+      "max": 3,
+      "step": 1,
+      "label": "Level 0-3"
+    },
+    {
+      "name": "round_seconds",
+      "file": "data/tuning.json",
+      "path": "rounds.seconds",
+      "min": 30,
+      "max": 120,
+      "step": 5,
+      "label": "Round length (s)"
+    }
+  ]
+}

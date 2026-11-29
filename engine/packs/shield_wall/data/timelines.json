@@ -1,0 +1,113 @@
+{
+ "_about": "Stair step 3: each contact's frame timeline as written (tests/bot_timeline_<drill>.gd, tests/support/timeline_bot.gd). windup: frames from the attacker's first WINDUP frame to the contact; hitstop: frames both stand frozen; reaction: the defender's state after the hit-stop; defender_free / attacker_free: frames after the hit-stop until each can act (IDLE, BLOCK, or the last 4 frames of a recovery); advantage: defender_free - attacker_free (minus: the attacker acts first).",
+ "drills": {
+  "light_hit": {
+   "attacker": "you",
+   "advantage": 2,
+   "attacker_free": 20,
+   "defender_free": 22,
+   "hitstop": 4,
+   "reaction": "HITSTUN",
+   "windup": 30
+  },
+  "heavy_hit": {
+   "attacker": "you",
+   "advantage": 11,
+   "attacker_free": 29,
+   "defender_free": 40,
+   "hitstop": 8,
+   "reaction": "STAGGER",
+   "windup": 46
+  },
+  "light_block": {
+   "attacker": "you",
+   "advantage": -2,
+   "attacker_free": 16,
+   "defender_free": 14,
+   "hitstop": 2,
+   "reaction": "BLOCKSTUN",
+   "windup": 30
+  },
+  "heavy_block": {
+   "attacker": "you",
+   "advantage": -36,
+   "attacker_free": 52,
+   "defender_free": 16,
+   "hitstop": 5,
+   "reaction": "BLOCKSTUN",
+   "windup": 46
+  },
+  "light_parried": {
+   "attacker": "you",
+   "advantage": -52,
+   "attacker_free": 60,
+   "defender_free": 8,
+   "hitstop": 9,
+   "reaction": "PARRY_OK",
+   "windup": 30
+  },
+  "heavy_parried": {
+   "attacker": "you",
+   "advantage": -36,
+   "attacker_free": 44,
+   "defender_free": 8,
+   "hitstop": 9,
+   "reaction": "PARRY_OK",
+   "windup": 46
+  },
+  "bash": {
+   "attacker": "you",
+   "advantage": 40,
+   "attacker_free": 6,
+   "defender_free": 46,
+   "hitstop": 5,
+   "reaction": "GUARDBROKEN",
+   "windup": 14
+  },
+  "bash_wall": {
+   "attacker": "you",
+   "advantage": 54,
+   "attacker_free": 6,
+   "defender_free": 60,
+   "hitstop": 5,
+   "reaction": "WALLSPLAT",
+   "windup": 14
+  },
+  "charged": {
+   "attacker": "you",
+   "advantage": 37,
+   "attacker_free": 38,
+   "defender_free": 75,
+   "hitstop": 10,
+   "reaction": "KNOCKDOWN",
+   "windup": 72
+  },
+  "counter_hit": {
+   "attacker": "you",
+   "advantage": 12,
+   "attacker_free": 20,
+   "defender_free": 32,
+   "hitstop": 6,
+   "reaction": "HITSTUN",
+   "windup": 30
+  },
+  "shield_front": {
+   "attacker": "rival",
+   "advantage": -2,
+   "attacker_free": 16,
+   "defender_free": 14,
+   "hitstop": 2,
+   "reaction": "BLOCKSTUN",
+   "windup": 33
+  },
+  "shield_parry": {
+   "attacker": "rival",
+   "advantage": -52,
+   "attacker_free": 60,
+   "defender_free": 8,
+   "hitstop": 9,
+   "reaction": "PARRY_OK",
+   "windup": 33
+  }
+ }
+}

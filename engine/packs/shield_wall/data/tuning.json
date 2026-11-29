@@ -1,0 +1,144 @@
+{
+ "_about": "Shield wall (lane G-shield): the duel's tuning with teams. level: the level to start on (rivals.json levels). rules: crew against raiders, first to 3 rounds (For Honor's Brawl). spots: [x, z, facing] at a round's start (r1 faces you, r2 your mate). lock: the soft lock (main.gd _lock_all): soft false = only TAB moves your lock (and a fall); threat_m: a foe that starts a blow at you within this range takes your lock when yours is not swinging; far_m / nearer_m: a foe this much nearer takes it when yours is farther than far_m; tab_hold: frames a TAB pick holds; raider_every: frames between a raider's lock checks. rounds.ko_lie: frames a fallen fighter lies, renewed while the round runs (main.gd), so he rises during the round's end (TLHit.clear does not end a lie). Resources (DUEL-PLAYBOOK 6.1), the player, the ring, the rounds, the camera. rival: the ladder rung to start on (0 Wall, 1 Duelist, 2 Dancer, 3 the champion remix); hand_hint keeps the key card on screen for that many frames of the first round. probe.pop_m: a socket that jumps more than this in the body's own frame between two frames is a pose that pops (scripts/probe.gd). rig.params: the rig's opt-in params (engine/rigs/RIGS.md \"Fight feel opt-ins\", lane G-shield): upper_blend (frames the legs take to hand over between a fight clip and the walk), fight_blend_cap (seconds a fight clip may blend in, above its own 0.034), plant_soles (the fight clips stand on the floor), react_blend (seconds the kernel's reaction clips blend in, after the hit-stop), pose_rate (degrees a bone may turn in a tick) and hips_rate (metres the hips may move in a tick); enter_blend: the blend this pack asks for a block raise, roll_blend for a roll and a dodge, attack_blend for a wind-up.",
+ "rules": {
+  "sides": [
+   "crew",
+   "raiders"
+  ],
+  "score_to_win": 3
+ },
+ "rounds": {
+  "seconds": 90,
+  "intro_frames": 90,
+  "end_frames": 150,
+  "max_rounds": 5,
+  "start_gap": 5,
+  "ko_lie": 100
+ },
+ "player": {
+  "name": "YOU",
+  "hp": 100,
+  "poise": 10,
+  "walk": 2.6,
+  "scale": 1,
+  "block_stamina_k": 1,
+  "colors": {
+   "top": "car_blue",
+   "trim": "white",
+   "legs": "pants",
+   "boots": "boots"
+  },
+  "arms": [
+   "sword",
+   "shield"
+  ]
+ },
+ "stamina": {
+  "max": 100,
+  "regen": 0.6,
+  "wait_attack": 20,
+  "wait_dodge": 24,
+  "wait_blocked": 30,
+  "exhausted_until": 40,
+  "windup_k": 1.25
+ },
+ "posture": {
+  "max": 100,
+  "regen": 0.25,
+  "wait": 45,
+  "low_hp_k": 0.5
+ },
+ "rally": {
+  "below": 0.35,
+  "stamina_k": 1.5
+ },
+ "move": {
+  "accel": 40,
+  "turn": 14,
+  "turn_recovery": 3,
+  "turn_active": 1.5,
+  "windup_walk_k": 0.3,
+  "recovery_walk_k": 0.35,
+  "walk_accel": 30
+ },
+ "ring": {
+  "inner": 8.35,
+  "centre_gap": 0.06
+ },
+ "buffer": 8,
+ "camera": {
+  "angle": 50,
+  "dist": 5.2,
+  "dist_k": 0.7,
+  "up": 3.2,
+  "look_up": 1,
+  "look_at": 0.55,
+  "fov": 50,
+  "follow": 0.2,
+  "max_r": 9.2,
+  "rise_k": 0.35
+ },
+ "ko": {
+  "stop": 20,
+  "frames": 130,
+  "dist": 5,
+  "up": 1.7,
+  "look_up": 1
+ },
+ "crowd": {
+  "parry": 2,
+  "splat": 3,
+  "star": 2,
+  "clash": 1,
+  "finisher": 3,
+  "taunt_hit": 2
+ },
+ "level": 0,
+ "spots": {
+  "you": [
+   -1.4,
+   2.6,
+   0
+  ],
+  "mate": [
+   1.4,
+   2.6,
+   0
+  ],
+  "r1": [
+   -1.4,
+   -2.6,
+   3.14159
+  ],
+  "r2": [
+   1.4,
+   -2.6,
+   3.14159
+  ]
+ },
+ "lock": {
+  "soft": true,
+  "threat_m": 3.2,
+  "far_m": 3.5,
+  "nearer_m": 1.5,
+  "tab_hold": 120,
+  "raider_every": 60
+ },
+ "probe": {
+  "pop_m": 0.3
+ },
+ "rig": {
+  "params": {
+   "upper_blend": 8,
+   "fight_blend_cap": 0.2,
+   "plant_soles": true,
+   "react_blend": 0.083,
+   "pose_rate": 10,
+   "hips_rate": 0.04
+  },
+  "enter_blend": 0.067,
+  "roll_blend": 0.12,
+  "attack_blend": 0.067
+ },
+ "hand_hint": 2400
+}

@@ -10,7 +10,12 @@ static func _bottom(xf: Transform3D, center: Vector3, half_box: Vector3, radius:
 
 
 static func support(rig: TLRigBiped) -> void:
-	if not rig.clip.begins_with("fall_") and not rig.clip.begins_with("get_up_"):
+	# G-shield: the rig param plant_soles (opt-in, absent = false) lifts the fight and reaction clips onto the floor too
+	var fight: bool = false
+	if bool(rig.params.get("plant_soles", false)):
+		var c: String = String(rig.clip)
+		fight = TLRigBipedFight.TIMING.has(c) or c.begins_with("hit_") or preload("res://rigs/biped/reaction_poses.gd").FRAMES.has(c)
+	if not rig.clip.begins_with("fall_") and not rig.clip.begins_with("get_up_") and not fight:
 		return
 	var sk := rig._sk
 	var floor_y := -rig._model.position.y / float(rig.params["scale"])

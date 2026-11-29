@@ -12,3 +12,5 @@ since 16 Nov: possession and passing, hits, modes as data in `data/modes/` chose
 How to play it, what it is and how it is tested: `hockey/README.md`.
 
 [Timber Run](parkour/README.md) (`game.parkour`): a timed scaffold course with two running jumps, a low slide gate and a steep chute. Play with `tl play parkour`.
+
+[Shield wall](shield_wall/README.md) (`game.shield_wall`): two against two with shields in a walled ring (For Honor's Brawl), on the house duel's melee core; hand-built on the night of 29-30 Nov (lane G-shield). Play with `tl play shield_wall`.
