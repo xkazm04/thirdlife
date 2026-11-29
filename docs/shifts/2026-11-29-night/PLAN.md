@@ -68,3 +68,15 @@ like hokej. The Director adds its menu row (names only, the old Create rows beco
 | G-shield | d29-shield | aa66fb5eb0d7e05de |
 | G-plane (queued) | d29-plane | - |
 - Timers: standups cron 9fda9b41 (hourly at :23); verdict cron e9eaf192 (30 Nov 06:13).
+
+## Restart (23:20): the owner's CPU rule
+The owner killed every Godot at about 23:10 (about 20 ran at once, the PC froze) and asked to keep CPU under 70 %. The five agents
+were relaunched fresh from their trees' files, with a shared governor: `tools/slot.sh <k> <lane> -- <cmd>` (8 Godot slots
+across all lanes, k <= 3 a command, waits while CPU >= 60 %). The Director's watchdog logs to `.tl/slots-watch.log`.
+| Lane | Agent (23:20) |
+|---|---|
+| G-robot | ab2bbcbd027078781 |
+| G-arsenal | afc8c31caee6357db |
+| G-kart | a704b5b72c7be499e |
+| G-court | a756e70e9f03220a2 |
+| G-shield | a9fdd8f8d3a1a5335 |
