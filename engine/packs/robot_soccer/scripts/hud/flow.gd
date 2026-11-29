@@ -238,7 +238,7 @@ func _count_stats(snap: Dictionary, end: bool) -> void:
 func stats_rows() -> Array:                                          # EndStatsRows (HUDOneLook.cpp:123-133)
 	var sec: int = int(st["carry"]) / 60
 	return [["SHOTS", str(st["shots"])], ["GOALS", str(st["goals"])], ["PASSES THAT ARRIVED", "%d OF %d" % [st["arrived"], st["passes"]]],
-		["HITS LANDED", str(st["hits"])], ["WITH THE PUCK", "%d:%02d" % [sec / 60, sec % 60]]]
+		["HITS LANDED", str(st["hits"])], ["WITH THE BALL", "%d:%02d" % [sec / 60, sec % 60]]]
 
 
 func _end_card(phase: String, home: int, away: int, my_team: int, vw: float, vh: float) -> void:

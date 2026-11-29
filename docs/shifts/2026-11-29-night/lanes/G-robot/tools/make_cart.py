@@ -1,7 +1,7 @@
 # G-robot: the robot soccer cartridge, made from hockey.regular by named changes (each with its reason in TEMPO.md).
 import json, sys
 W = "C:/Users/kazda/kiro/third-life/.claude/worktrees/d29-robot"
-d = json.load(open(W + "/engine/packs/robot_soccer/data/hockey.regular.cartridge.json"))
+d = json.load(open(W + "/engine/templates/rink_game/data/hockey.regular.cartridge.json"))
 d["id"] = "robot-soccer"
 d["title"] = "Robot Soccer"
 d["theme"] = d.get("theme", {})
@@ -18,3 +18,13 @@ for k, v in over.items():
         node[path[-1]] = v
 json.dump(d, open(sys.argv[2], "w"), indent=1)
 print("wrote", sys.argv[2], len(json.dumps(d)), "bytes")
+# the gym's cut: the same game, the human spawned at (-26, -15) clear of the ball on the centre spot (tests/bot_gym.gd)
+if len(sys.argv) > 3:
+    d["id"] = "robot-soccer-gym"
+    d["title"] = "Robot Soccer gym"
+    for t in d["game"]["teams"]:
+        for s in t["skaters"]:
+            if s["role"] == "player":
+                s["spawn"] = [-26, -15]
+    json.dump(d, open(sys.argv[3], "w"), indent=1)
+    print("wrote", sys.argv[3])

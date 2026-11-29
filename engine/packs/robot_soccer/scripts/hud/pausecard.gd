@@ -81,7 +81,7 @@ func paint(lay, vw: float, vh: float, period: int, level: String) -> String:
 	lay.text(Vector2(x, y), title, 40, R.ML_TEXT, {"face": "black", "tracking": 120})
 	y += t_sz.y
 	if screen_ == "pause":
-		lay.text(Vector2(x, y), "PERIOD %d   -   %s (YOUR LEVEL)" % [period, level], 14, R.ML_TEXT_DIM, {"face": "bold_condensed", "tracking": R.TRACK_LABEL})
+		lay.text(Vector2(x, y), "ROUND %d   -   %s (YOUR LEVEL)" % [period, level], 14, R.ML_TEXT_DIM, {"face": "bold_condensed", "tracking": R.TRACK_LABEL})
 		y += line_h + 16.0
 	else:
 		y += 12.0
@@ -96,9 +96,9 @@ func paint(lay, vw: float, vh: float, period: int, level: String) -> String:
 	if screen_ == "pause":
 		# PauseStickText (DirectorsCallWidget.cpp:153-156): the two mouse buttons by possession, from the bindings
 		y += 12.0
-		lay.text(Vector2(x, y), "WITH THE PUCK      LMB  SHOOT     RMB  PASS", R.LINE_PT, R.ML_TEXT, {"face": "bold_condensed", "tracking": R.TRACK_LABEL})
+		lay.text(Vector2(x, y), "WITH THE BALL      LMB  KICK     RMB  PASS", R.LINE_PT, R.ML_TEXT, {"face": "bold_condensed", "tracking": R.TRACK_LABEL})
 		y += stick_h
-		lay.text(Vector2(x, y), "WITHOUT IT      LMB  CROSS-CHECK     RMB  CHECK", R.LINE_PT, R.ML_TEXT, {"face": "bold_condensed", "tracking": R.TRACK_LABEL})
+		lay.text(Vector2(x, y), "WITHOUT IT      LMB  SHOVE     RMB  BUMP", R.LINE_PT, R.ML_TEXT, {"face": "bold_condensed", "tracking": R.TRACK_LABEL})
 		y += stick_h + 4.0
 		lay.text(Vector2(x, y), "EVERY KEY, AND TO REBIND IT: CONTROLS", 14, R.ML_TEXT_DIM, {"face": "bold_condensed", "tracking": R.TRACK_LABEL})
 		y += line_h

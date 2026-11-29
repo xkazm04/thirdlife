@@ -171,4 +171,4 @@ static func _apron(mk: TLMesh, L: float, W: float) -> void:
 	var hx: float = L * 0.5 + 8.0
 	var hz: float = W * 0.5 + 8.0
 	mk.boxm(Vector3(-hx, -0.25, -hz), Vector3(hx, -0.03, hz), "concrete")
-	mk.boxm(Vector3(-hx - 120.0, -0.4, -hz - 120.0), Vector3(hx + 120.0, -0.26, hz + 120.0), "grass_dry")
+	mk.boxm(Vector3(-hx - 120.0, -0.4, -hz - 120.0), Vector3(hx + 120.0, -0.26, hz + 120.0), "grass_dark")

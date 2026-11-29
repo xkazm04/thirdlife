@@ -93,3 +93,56 @@ before it promises the game.
   2525 frames, end card held), bot_skin PASS, bot_toys PASS, invariants PASS. `tl check --tier fast`: arch, assets, cards,
   devx.test 230/230, foreman.typecheck all PASS.
 - Not yet measured against the tempo map: that is step 1 (the gym).
+
+## Step 1: the gym (exit met 21:00)
+
+`tests/bot_gym.gd`: one robot (the other five parked and hidden, the base's gym mode) on the gym's own cut
+`data/robot.gym.cartridge.json` (the same game, the human spawned at (-26, -15) clear of the ball on the centre spot: the
+core cannot move the ball, and the first gym run drove over it, carried it and scored), the game's camera, the keys
+alone (a perfect hand: each press on the frame it is decided). Bands: `data/gym_rows.json`.
+
+**Every key answers within 3 frames** (frames from the bot's press to the first drawn frame that moved: root, body
+pitch / roll / tip or the foot; one frame of input read included): W 1, S 1, A 1, D 1, Space (tackle: the foot jabs) 1,
+LMB (shove: rock back, lunge) 1, RMB (bump: lunge) 1, E (spin) 1, Shift (boost: speed and lean) 1, Ctrl (brake) 2.
+RMB did not answer at first (a bump pressed at nobody showed nothing): the robot now lunges on the human's press.
+
+**The tempo rows against Rocket League (scaled to this 64 m pitch by the field's length; the robot's numbers are the
+gym's, a perfect hand)**:
+
+| Row | Rocket League | Robot soccer (gym) | band |
+|---|---|---|---|
+| T1 drive top speed | 14.1 m/s on 102.4 m = 8.81 m/s on 64 m | **8.79 m/s** | 7.49..10.13 |
+| T2 10 % of the field from rest | 1.38 s = 83 frames | **85 frames** | 70..96 |
+| T1 40 % of the field from rest | 3.57 s = 214 frames | **217 frames** | 182..246 |
+| T1 the whole length from rest | 7.9 s | 7.98 s (217 frames to 25.6 m, then 38.4 m at 8.79 m/s) | |
+| 95 % of top from rest | about 115 frames (the throttle curve) | 92 frames | |
+| T3 boost top / drive top | 1.63 (14.37 m/s scaled) | **14.34 m/s = 1.63** | 12.2..16.5 m/s |
+| T4 boost tank | 3.0 s | 180 frames (skater.sprint.drain_frames 180) | |
+| T5 the hard stop from top | 0.40 s = 24 frames, 1.78 m scaled | **21 frames, 1.40 m** (S, the reverse brake) | 20..28 frames |
+| T11 turn | 5.5 rad/s | **5.5 rad/s** | 4.68..6.33 |
+| coasting (no keys) | 5.25 m/s2 = 3.3 m/s2 scaled | 1.33 m/s2: **NOT MET**, the core's glide_drag is at most 1 | |
+
+Hokej for feel: the same core law (accel ramp, reverse brake, the lean of the body read from the sim each frame).
+Speed in the body's own length: 8.79 m/s / 0.8 m = 11 robot lengths a second (RL: 14.1 / 1.18 = 12 car lengths).
+
+**Visual checks, every drawn frame** (`tests/bot_gym.gd`, and `tests/bot_match_visual.gd` on a whole match of six robots):
+no wheel, chassis corner or head under the grass; the leg's two bones 0.62 m each, held to 2 mm; no pitch, roll or tip
+over 0.21 rad in a frame; the foot never over 0.6 m a frame; no two standing robots drawn under 0.7 m apart; the ball
+never under the grass; the camera never inside the human's robot. Gym: 0 defects in 1861 frames, camera clearance at
+least 2.10 m. Match (rookie, scripted hand, 4701 frames x 6 robots, 2 knockdowns drawn): 0 defects, camera clearance at
+least 1.59 m.
+Defects found and fixed on the way: a roll about the wrong wheel put one wheel 13.5 cm under the grass in every hard
+stop; the knock fell 0.34 rad in its first frame (now smoothstep over 11 frames); a hit-stop held the hit pair's poses
+and they jumped when it ended (robots are never held now; the camera still holds).
+
+**The camera in the robot (the step-0 still)**: the chase camera is higher and further (height 4.6 m, distance 7 m,
+5 m when the walls take its arm; it was hokej's 3.5 / 6 / 3); the check above holds it in every frame of the gym and of a match.
+**Robot words**: the HUD's verbs are KICK, PASS, FEINT, SPIN, SHOVE, BUMP, TACKLE, DRIVE, BOOST, BRAKE; "WITH THE BALL";
+ROUND and KICKOFF for PERIOD and FACEOFF; the 1755 lines the commentator and the robots can say are read through the
+skin's `words` (puck -> ball, ice -> grass, skate -> drive, stick -> foot, boards -> walls, check -> bump ...):
+`tests/bot_words.gd` finds no hockey word left. Stills: `stills/step1_gym_strip.jpg`, `stills/step1_match_camera_words.jpg`.
+
+Gates: packs-step verbs for robot_soccer 10/10 PASS (lint, smoke, bot_gym, bot_match_visual, bot_match_hand,
+bot_first_match, bot_skin, bot_toys, bot_words, invariants); `tl check --tier fast` 5/5 PASS.
+Known: the gym shows the match's kickoff card frozen (the base draws the HUD only in match mode; the gym is a test mode a
+person never meets).

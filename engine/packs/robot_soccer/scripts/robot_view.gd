@@ -10,14 +10,14 @@ extends RefCounted
 ##   BladePos: the kicking foot (two fixed bones, solved each frame); ChargeFrames draws the foot back and up (the wind-up),
 ##     bShotThisFrame / bPassThisFrame swing it through the ball (8 frames).
 ##   CheckWindupLeft: the body rocks back; bCheckThisFrame: it lunges forward (the hit's beat).
-##   KnockFrames / KnockDir: the robot tips over its base edge toward KnockDir in 8 frames, lies, and rights itself over
+##   KnockFrames / KnockDir: the robot tips over its base edge toward KnockDir in 11 frames, lies, and rights itself over
 ##     the last 30 frames; StumbleFrames: it wobbles. bSprinting: its back pack glows (the boost) and it leans in.
 
 var Build                   # gen/robot_build.gd (the constructor's second argument: ctx.load_script, packs never preload '..')
 const DT: float = 1.0 / 60.0
 const LEAN_MAX: float = 0.2
 const LEAN_STEP: float = 0.035      # rad a frame at most: the eye reads a pop above about 0.05
-const FALL_FRAMES: float = 8.0
+const FALL_FRAMES: float = 11.0       # the fall: 1.45 rad in 11 frames, at most 0.2 rad a frame
 const RISE_FRAMES: float = 30.0
 const TIP_DOWN: float = 1.45        # rad: lying on its side
 const PIVOT_M: float = 0.44         # the base's edge it tips over (outside every body part but the leg)
@@ -71,10 +71,9 @@ func draw(snap: Dictionary) -> bool:
 	var frame: int = int(snap["Frame"])
 	show.step_sim(snap, [])
 	var held: bool = show.presentation_held(frame)
-	var pick: Array = [int(show.last_pick.get("Victim", -1)), int(show.last_pick.get("Checker", -1))]
 	for i: int in sk.size():
-		if shown[i] and not (held and pick.has(i)):
-			pose(i, sk[i], snap)
+		if shown[i]:
+			pose(i, sk[i], snap)                  # the robots are never held: a held pair would jump when the hold ends
 	show.after_pawns(snap, [])
 	var d: Dictionary = show.render(snap, [], 1.0)
 	_place_ball(snap, d["puck"])
@@ -113,6 +112,7 @@ func pose(i: int, s: Dictionary, snap: Dictionary) -> void:
 	root.rotation = Vector3(0.0, -yaw - deg_to_rad(float(s.get("SpinVisualYawDeg", 0.0))), 0.0)   # the spin move turns the body
 	if teleport:
 		root.reset_physics_interpolation()
+	q["cut"] = teleport
 	var vel: Vector2 = s["Vel"]
 	var acc: Vector2 = (vel - (q["vel"] as Vector2)) / DT
 	q["vel"] = vel
@@ -126,8 +126,8 @@ func pose(i: int, s: Dictionary, snap: Dictionary) -> void:
 	var lunge: float = 0.0
 	if int(s.get("CheckWindupLeft", 0)) > 0:
 		lunge = -0.12
-	if bool(s.get("bCheckThisFrame", false)) or bool(s.get("bLiftThisFrame", false)):
-		q["lunge"] = 10.0
+	if bool(s.get("bCheckThisFrame", false)) or bool(s.get("bLiftThisFrame", false)) or (bool(s.get("bHuman", false)) and bool(_human_input.get("bCheck", false))):
+		q["lunge"] = 10.0                                         # the human's check press shows on its frame, landed or not
 	if int(s.get("LiftWindupLeft", 0)) > 0 or bool(s.get("bCrossBraced", false)):
 		lunge = -0.08
 	if float(q["lunge"]) > 0.0:
@@ -150,9 +150,9 @@ func pose(i: int, s: Dictionary, snap: Dictionary) -> void:
 			q["knock_dir"] = kd if kd.length() > 0.1 else -fwd
 		q["knock_age"] = int(q["knock_age"]) + 1
 		var age: float = float(q["knock_age"])
-		var tip: float = TIP_DOWN * ease(minf(1.0, age / FALL_FRAMES), 0.5)
+		var tip: float = TIP_DOWN * smoothstep(0.0, 1.0, minf(1.0, age / FALL_FRAMES))
 		if float(kf) < RISE_FRAMES:
-			tip = minf(tip, TIP_DOWN * ease(float(kf) / RISE_FRAMES, 2.0))
+			tip = minf(tip, TIP_DOWN * smoothstep(0.0, 1.0, float(kf) / RISE_FRAMES))
 		q["tip"] = tip
 	else:
 		q["tip"] = _step_to(float(q["tip"]), 0.0, LEAN_STEP * 2.0)
@@ -163,11 +163,17 @@ func pose(i: int, s: Dictionary, snap: Dictionary) -> void:
 	var body: Node3D = p["body"]
 	var dl: Vector3 = _local(q["knock_dir"], yaw)
 	var piv: Vector3 = dl * PIVOT_M if float(q["tip"]) > 0.0 else Vector3.ZERO
-	var b := Basis(Vector3(0, 0, 1), float(q["pitch"])) * Basis(Vector3(1, 0, 0), float(q["roll"]))
+	# the lean: the pitch turns the body about its axle (both wheels stay on the grass), the roll about the outer wheel's
+	# contact (the inner wheel lifts); the knock tips the whole robot over its base's edge toward KnockDir
+	var axle := Vector3(0.0, Build.WHEEL_R, 0.0)
+	var foot_c := Vector3(0.0, 0.0, Build.WHEEL_Z * signf(float(q["roll"])))   # a positive roll (about +x) lowers the +z side: that wheel stays down
+	var lean: Transform3D = Transform3D(Basis.IDENTITY, axle) * Transform3D(Basis(Vector3(0, 0, 1), float(q["pitch"])), Vector3.ZERO) * Transform3D(Basis.IDENTITY, -axle)
+	lean = Transform3D(Basis.IDENTITY, foot_c) * Transform3D(Basis(Vector3(1, 0, 0), float(q["roll"])), Vector3.ZERO) * Transform3D(Basis.IDENTITY, -foot_c) * lean
+	var knock := Transform3D.IDENTITY
 	if float(q["tip"]) > 0.0 and dl.length() > 0.1:
-		b = Basis(Vector3.UP.cross(dl).normalized(), float(q["tip"])) * b
-	tilt.transform = Transform3D(b, piv)
-	body.position = -piv
+		knock = Transform3D(Basis.IDENTITY, piv) * Transform3D(Basis(Vector3.UP.cross(dl).normalized(), float(q["tip"])), Vector3.ZERO) * Transform3D(Basis.IDENTITY, -piv)
+	tilt.transform = knock * lean
+	body.position = Vector3.ZERO
 	_leg(i, s, snap, fwd)
 
 
@@ -203,7 +209,7 @@ func _leg(i: int, s: Dictionary, snap: Dictionary, fwd: Vector2) -> void:
 	if float(q["tip"]) > 0.05:
 		t = Build.HIP + Vector3(0.35, -0.2, 0.05)                  # folded while down
 	# the foot never jumps more than 0.4 m a frame (a kick's swing is 0.07 m a frame)
-	if bool(q["foot_set"]):
+	if bool(q["foot_set"]) and not bool(q.get("cut", false)):
 		var prev: Vector3 = q["foot"]
 		var dlt: Vector3 = t - prev
 		if dlt.length() > 0.4:
@@ -273,7 +279,8 @@ func probe(i: int) -> Dictionary:
 	var lows: Array = []
 	for w: String in ["wheel_l", "wheel_r"]:
 		var wn: Node3D = p[w]
-		lows.append((wn.global_transform * Vector3(0, -Build.WHEEL_R, 0)).y)
+		var ax: Vector3 = wn.global_transform.basis.z.normalized()      # the axle: the disc's lowest point is r * sqrt(1 - axle.y^2) below its centre
+		lows.append(wn.global_transform.origin.y - Build.WHEEL_R * sqrt(maxf(0.0, 1.0 - ax.y * ax.y)))
 	for c: Vector3 in [Vector3(0.3, 0.23, 0.28), Vector3(0.3, 0.23, -0.28), Vector3(-0.3, 0.23, 0.28), Vector3(-0.3, 0.23, -0.28), Vector3(0, Build.HEAD_TOP, 0)]:
 		lows.append((body.global_transform * c).y)
 	var thigh: Node3D = p["thigh"]
