@@ -209,7 +209,8 @@ func _leg(i: int, s: Dictionary, snap: Dictionary, fwd: Vector2) -> void:
 		lift += 0.22 * k01
 		q["kick"] = int(q["kick"]) - 1
 	var world := Vector3(target2.x, lift, target2.y)
-	var inv: Transform3D = body.global_transform.affine_inverse()
+	var bx: Transform3D = body.global_transform
+	var inv: Transform3D = bx.affine_inverse()
 	var t: Vector3 = inv * world
 	if float(q["tip"]) > 0.05:
 		t = Build.HIP + Vector3(0.35, -0.2, 0.05)                  # folded while down
@@ -219,13 +220,16 @@ func _leg(i: int, s: Dictionary, snap: Dictionary, fwd: Vector2) -> void:
 		var dlt: Vector3 = t - prev
 		if dlt.length() > 0.3:
 			t = prev + dlt.normalized() * 0.3
+	var fw: Vector3 = bx * solve_leg(p, t)
+	if fw.y < 0.06:                                           # never through the grass: lift the target by what is missing
+		t = inv * (bx * t + Vector3(0.0, 0.06 - fw.y, 0.0))
+		solve_leg(p, t)
 	q["foot"] = t
 	q["foot_set"] = true
-	solve_leg(p, t)
 
 
 ## Two-bone solve in the body's frame: thigh from the hip, the knee bent up and out, the shin to the foot. Bone lengths fixed.
-func solve_leg(p: Dictionary, target: Vector3) -> void:
+func solve_leg(p: Dictionary, target: Vector3) -> Vector3:
 	var hip: Vector3 = Build.HIP
 	var l1: float = Build.THIGH
 	var l2: float = Build.SHIN
@@ -243,6 +247,7 @@ func solve_leg(p: Dictionary, target: Vector3) -> void:
 	var shin_dir: Vector3 = (foot - knee).normalized()
 	(p["thigh"] as Node3D).transform = Transform3D(_basis_y(thigh_dir), hip)
 	(p["shin"] as Node3D).transform = Transform3D(_basis_y(shin_dir), knee)
+	return foot                                                 # the foot in the body's frame
 
 
 static func _basis_y(y: Vector3) -> Basis:

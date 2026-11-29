@@ -94,6 +94,7 @@ func _pack_setup(c) -> void:
 	Human.declare(ctx.input)
 	ctx.input.declare_aim(&"aim", 0.0, 200.0)      # the cursor on the ice z = 0 (CursorAimRink, HokejGameMode.cpp:741-754)
 	ctx.input.declare(&"gym", [])                  # proof only, no key
+	ctx.input.declare(&"contact", [])              # proof only, no key (robot soccer's contact gym)
 	ctx.input.declare(&"replay", [])               # proof only, no key
 	cam = Cam.new(Cam.settings(g["camera"]))
 	_camera_step()                                 # PossessHuman -> PushPresentation: the camera's first frame (cpp:1003-1009)
@@ -160,7 +161,7 @@ func _pack_tick(frame: int) -> void:
 		cam = Cam.new(cam.C)                       # thirdjam's first logged frame starts its filter
 		replay_base = (snap["Skaters"][0] as Dictionary).duplicate()
 		view.show_only(0)
-	elif frame == 0 and inp.pressed(&"gym"):
+	elif frame == 0 and (inp.pressed(&"gym") or inp.pressed(&"contact")):
 		# the gym (the control rules' tests): the same core, the other nine parked (RinkCore.set_bot_mode, ... [base README: scripts/main.gd §6]
 		mode = "gym"
 		if gym.has("cartridge"):                    # robot soccer: the gym's own cut (the same game, the human spawned clear of the ball at the centre spot)
@@ -178,7 +179,10 @@ func _pack_tick(frame: int) -> void:
 		snap = rink.snapshot()
 		cam = Cam.new(cam.C)
 		_camera_step()
-		view.show_only(int(snap["HumanIndex"]))
+		if inp.pressed(&"contact") and view.has_method(&"draw_ball"):
+			mode = "contact"                       # robot soccer's contact gym (tests/bot_contact.gd): the parked robots drawn too
+		else:
+			view.show_only(int(snap["HumanIndex"]))
 	if mode == "replay":
 		_replay_tick()
 		return
@@ -254,8 +258,12 @@ func _draw_figures() -> bool:
 		_probe()
 		return held
 	var me: int = int(snap["HumanIndex"])
-	view.draw_skater(me, snap["Skaters"][me], int(snap["Frame"]))
-	if view.has_method(&"draw_ball") and mode == "gym":
+	if mode == "contact":
+		for i: int in (snap["Skaters"] as Array).size():
+			view.draw_skater(i, snap["Skaters"][i], int(snap["Frame"]))
+	else:
+		view.draw_skater(me, snap["Skaters"][me], int(snap["Frame"]))
+	if view.has_method(&"draw_ball") and (mode == "gym" or mode == "contact"):
 		view.draw_ball(snap)                       # robot soccer: the gym keeps the ball (stair step 2's scenes)
 	_probe()
 	return false
@@ -263,12 +271,24 @@ func _draw_figures() -> bool:
 
 ## Robot soccer: the visual checks' points of every robot and the ball, each drawn frame (tests read the meta; not hashed).
 func _probe() -> void:
-	if not view.has_method(&"probe"):
-		return
+	if not view.has_method(&"probe") or not ctx.root.has_meta(&"robot_probe_on"):
+		return                                     # only a test that asks for them pays for them (the frame budget)
 	var pr_all: Array = []
+	var sk: Array = snap.get("Skaters", [])
 	for i: int in view.bodies.size():
-		pr_all.append(view.probe(i))
+		var pr: Dictionary = view.probe(i)
+		if i < sk.size():                          # the sim's contact read-outs, for the contact timelines (tests/bot_contact.gd)
+			var k: Dictionary = sk[i]
+			pr["sim"] = {"team": int(k["Team"]), "pos": k["Pos"], "vel": k["Vel"], "knock": int(k.get("KnockFrames", 0)), "stumble": int(k.get("StumbleFrames", 0)),
+				"cw": int(k.get("CheckWindupLeft", 0)), "lw": int(k.get("LiftWindupLeft", 0)), "check": bool(k.get("bCheckThisFrame", false)),
+				"lift": bool(k.get("bLiftThisFrame", false)), "poke": bool(k.get("bPokeThisFrame", false)), "poke_res": int(k.get("PokeResult", 0)),
+				"has": bool(k.get("bHasPuck", false)), "sprint": bool(k.get("bSprinting", false))}
+		pr_all.append(pr)
 	ctx.root.set_meta(&"robot_probe", pr_all)
+	var evs: Array = []
+	for ev: Dictionary in snap.get("Events", []):
+		evs.append([String(ev["Name"]), int(ev.get("Who", -1)), String(ev.get("Kind", "")), float(ev.get("Strength", 0.0))])
+	ctx.root.set_meta(&"robot_events", evs)
 	ctx.root.set_meta(&"robot_ball", view.puck.position)
 
 
@@ -286,7 +306,7 @@ func _present() -> void:
 	var eye := Vector3(cp.x, float(pose["height"]), cp.y)
 	var fwd := Vector3(cos(pr) * cos(yr), sin(pr), cos(pr) * sin(yr))   # FRotator(pitch, yaw, 0)'s forward, z up -> y up
 	ctx.cameras.add_view(&"follow", eye, eye + fwd, float(cam.C["FovDeg"]))
-	if view.has_method(&"probe"):
+	if view.has_method(&"probe") and ctx.root.has_meta(&"robot_probe_on"):
 		ctx.root.set_meta(&"robot_cam", eye)       # robot soccer: where the camera stands (the visual checks; not hashed)
 	if mode == "match":
 		# the YOU chevron and tag on the figure's head socket (HumanHeadWorld, HUDWidget.cpp:1089-1121): the full point to K5's HUD

@@ -12,14 +12,26 @@ var cam_min: float = 1e9
 var ball_r: float = 0.3
 var knocks_seen: int = 0
 var carry_seen: int = 0
+var goal_line: float = 28.0
+var tackles: int = 0
+var tackles_clean: int = 0
+var tackles_missed: int = 0
+var tackles_won: int = 0
+var last_res: int = 0
+var clean_at: int = -1
+var goal_half: float = 4.5
 var carry_hidden: int = 0
 const BODY_BOXES: Array = [AABB(Vector3(-0.42, 0.0, -0.4), Vector3(0.84, 0.46, 0.8)), AABB(Vector3(-0.33, 0.45, -0.25), Vector3(0.42, 0.36, 0.5))]   # gen/robot_build.gd's body and head
 
 
 func _bot_setup(c) -> void:
 	super._bot_setup(c)
+	ctx.root.set_meta(&"robot_probe_on", true)   # the pack exports the robots' points for the visual checks
 	var m: Dictionary = ctx.read_json("match.json")
-	ball_r = float((ctx.read_json(String(m["cartridge"])) as Dictionary)["game"]["puck"]["radius_m"])
+	var g: Dictionary = (ctx.read_json(String(m["cartridge"])) as Dictionary)["game"]
+	ball_r = float(g["puck"]["radius_m"])
+	goal_line = float(g["rink"]["length_m"]) * 0.5 - 4.0
+	goal_half = float(g["rink"]["goal_width_m"]) * 0.5
 
 
 func _bot_tick(frame: int) -> void:
@@ -47,11 +59,32 @@ func _bot_tick(frame: int) -> void:
 						vis_bad.append([frame, i, "%s pops %.3f rad" % [k, absf(float(p[k]) - float(q[k]))]])
 				if (p["foot"] as Vector3).distance_to(q["foot"]) > 0.6:
 					vis_bad.append([frame, i, "foot jumps %.2f m" % (p["foot"] as Vector3).distance_to(q["foot"])])
+		# the goal's frame (L/2 - 4, 1.5 m deep, posts at +-w/2): a robot drawn inside it, or through its side net
+		var rp: Vector2 = p["pos"]
+		if absf(rp.x) > goal_line and absf(rp.x) < goal_line + 1.5:
+			if absf(rp.y) < goal_half - 0.4:
+				vis_bad.append([frame, i, "inside the goal (%.2f, %.2f)" % [rp.x, rp.y]])
+			elif absf(absf(rp.y) - goal_half) < 0.38:
+				vis_bad.append([frame, i, "through the goal's side net (%.2f, %.2f)" % [rp.x, rp.y]])
 		for j: int in range(i + 1, all.size()):
 			var o: Dictionary = all[j]
 			if float(p["tip"]) == 0.0 and float(o["tip"]) == 0.0 and (p["pos"] as Vector2).distance_to(o["pos"]) < 0.7:
 				vis_bad.append([frame, i, "drawn into robot %d (%.2f m)" % [j, (p["pos"] as Vector2).distance_to(o["pos"])]])
 	var me: int = int(ctx.pack_state()["human"])
+	if me < all.size() and (all[me] as Dictionary).has("sim"):   # the tackles (Space) the hand makes, and what they win (stair step 3)
+		var ms: Dictionary = all[me]["sim"]
+		if bool(ms["poke"]):
+			tackles += 1
+		var res: int = int(ms["poke_res"])
+		if res == 1 and last_res != 1:
+			tackles_clean += 1
+			clean_at = frame
+		elif res == -1 and last_res != -1:
+			tackles_missed += 1
+		last_res = res
+		if clean_at >= 0 and int(ctx.pack_state()["carrier"]) == me and frame - clean_at <= 10:
+			tackles_won += 1
+			clean_at = -1
 	if ctx.root.has_meta(&"robot_cam") and me < all.size():
 		var eye: Vector3 = ctx.root.get_meta(&"robot_cam")
 		var r: Vector3 = (all[me] as Dictionary)["root"]
@@ -82,8 +115,9 @@ func _bot_tick(frame: int) -> void:
 
 func _bot_result() -> Dictionary:
 	var r: Dictionary = super._bot_result()
-	var ok: bool = bool(r["ok"]) and vis_bad.is_empty() and vis_frames > 600
+	var ok: bool = bool(r["ok"]) and vis_bad.is_empty() and vis_frames > 600 and tackles_won >= 1   # the tackle wins balls in play
 	(r["metrics"] as Dictionary).erase("raw")
-	r["metrics"]["visual"] = {"frames": vis_frames, "defects": vis_bad.size(), "first": vis_bad.slice(0, 12), "camera_clearance_min_m": cam_min, "knocks_seen": knocks_seen, "carried_frames": carry_seen, "ball_hidden_frames": carry_hidden, "ball_hidden_share": float(carry_hidden) / maxf(1.0, float(carry_seen))}
+	r["metrics"]["visual"] = {"frames": vis_frames, "defects": vis_bad.size(), "first": vis_bad.slice(0, 12), "camera_clearance_min_m": cam_min, "knocks_seen": knocks_seen, "carried_frames": carry_seen, "ball_hidden_frames": carry_hidden, "ball_hidden_share": float(carry_hidden) / maxf(1.0, float(carry_seen)),
+		"tackles": tackles, "tackles_clean": tackles_clean, "tackles_missed": tackles_missed, "tackles_won_in_10f": tackles_won}
 	return {"ok": ok, "summary": "%s; visual: %d defects in %d frames x %d robots, knocks drawn %d, camera clearance min %.2f m%s" % [String(r["summary"]), vis_bad.size(), vis_frames, prev.size(), knocks_seen, cam_min, (" first " + str(vis_bad[0])) if not vis_bad.is_empty() else ""],
 		"frames": r["frames"], "metrics": r["metrics"]}

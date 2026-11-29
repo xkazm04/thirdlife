@@ -1,0 +1,71 @@
+{
+  "note": "Contact's timelines (tests/bot_contact.gd), frames at 60 Hz, from the press. Rocket League: a bump below supersonic shoves, nobody is destroyed; a demolition needs supersonic (0.96 of top) and takes the victim out 3.0 s (180 frames). Ours: the bump at drive speed stumbles him; with the boost on (14.3 m/s) it knocks him down (skater.check_speed_min 7.6, knockdown_frames 180).",
+  "bands": [
+    [
+      "bump.press_to_impact",
+      1,
+      12,
+      "the bump's beat: the wind-up the eye catches, then the hit"
+    ],
+    [
+      "bump.victim_down",
+      0,
+      0,
+      "a bump at drive speed fells nobody (RL bump)"
+    ],
+    [
+      "bump.victim_stumble_frames",
+      8,
+      40,
+      "but he is shoved off his line"
+    ],
+    [
+      "bump.self_down",
+      0,
+      0,
+      ""
+    ],
+    [
+      "demo.victim_down",
+      1,
+      1,
+      "with the boost on, he goes down (RL demolition)"
+    ],
+    [
+      "demo.victim_knock_frames",
+      160,
+      200,
+      "for about 3 s (RL 180 frames)"
+    ],
+    [
+      "demo.fall_drawn_frames",
+      4,
+      14,
+      "the robot is seen on its side within a quarter second of the hit"
+    ],
+    [
+      "demo.up_drawn_frames",
+      150,
+      210,
+      "and seen standing again when the sim lets him play"
+    ],
+    [
+      "demo.self_down",
+      0,
+      0,
+      "the hitter stays up"
+    ],
+    [
+      "shove.press_to_impact",
+      1,
+      14,
+      "the shove's wind-up and its hit"
+    ],
+    [
+      "shove.victim_down",
+      0,
+      0,
+      "a shove stumbles, it does not fell"
+    ]
+  ]
+}

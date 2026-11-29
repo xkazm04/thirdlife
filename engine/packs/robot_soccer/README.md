@@ -30,6 +30,7 @@ Play it with `tl play robot_soccer` (the core must be built: `bash engine/tools/
 | `scripts/hud/*` | the base's HUD with the robot words (KICK, BUMP, TACKLE, DRIVE, BOOST; ROUND, KICKOFF) and the skin's `words` over the banks |
 | `tests/bot_gym.gd` | stair step 1: every key answers within 3 frames; speed, first step, stop, turn, boost against Rocket League's rows; visual checks |
 | `tests/bot_ball.gd`, `data/ball_rows.json` | stair step 2: the ball's scenes (pick-up, carry, tap kick, the wall, full kick and lift, spin) and how much of the carry the robot hides the ball from the camera |
+| `tests/bot_contact.gd`, `data/contact_rows.json` | stair step 3: the bump, the demo (with the boost: down 3 s) and the shove, each with its wind-up, impact and reaction frames (the key-less `contact` action: the gym with the parked robots drawn) |
 | `tests/bot_match_visual.gd` | a whole match with every robot checked every frame (under the grass, bone lengths, pops, robots drawn into each other, the ball, the camera in the robot) |
 | `tests/bot_words.gd` | no hockey word left in anything the commentator or the robots say |
 | `tests/` (the rest) | the base's match, first match, skin and toys tests |
