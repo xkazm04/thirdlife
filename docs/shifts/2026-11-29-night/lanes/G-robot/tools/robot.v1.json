@@ -1,0 +1,32 @@
+{
+ "theme": {"name": "Robot Pitch", "mood_words": ["sunny", "metal", "loud"], "palette": [{"name": "grass", "hex": "#4C9A3F"}, {"name": "yellow", "hex": "#FFD414"}, {"name": "blue", "hex": "#2468F2"}, {"name": "trim", "hex": "#FFFFFF"}, {"name": "dark", "hex": "#1C2233"}]},
+ "game.rink.length_m": 64,
+ "game.rink.width_m": 46,
+ "game.rink.corner_radius_m": 8,
+ "game.rink.board_restitution": 0.6,
+ "game.rink.ice_friction": 0.02,
+ "game.rink.goal_width_m": 9,
+ "game.rink.goal_height_m": 1.5,
+ "game.skater.speed": 8.5,
+ "game.skater.accel": 9,
+ "game.skater.turn_rate": 5,
+ "game.skater.lateral_grip": 4,
+ "game.skater.mass": 100,
+ "game.skater.brake_decel": 8,
+ "game.skater.sprint": {"bonus": 0.5, "drain_frames": 180, "refill_frames": 480},
+ "game.skater.carry_speed_mult": 0.85,
+ "game.skater.knockdown_frames": 150,
+ "game.puck.radius_m": 0.3,
+ "game.puck.max_speed": 30,
+ "game.puck.drag": 0.4,
+ "game.puck.colour_hex": "#F5F5F5",
+ "game.puck.gravity_mps2": 9.81,
+ "game.puck.ice_restitution": 0.55,
+ "game.shot.speed": 13,
+ "game.rules.score_to_win": 3,
+ "game.teams": [
+  {"id": "yellow", "colour_hex": "#FFD414", "skaters": [{"role": "player", "spawn": [-6, 0]}, {"role": "support", "spawn": [-10, 9]}, {"role": "back", "spawn": [-22, 0]}]},
+  {"id": "blue", "colour_hex": "#2468F2", "skaters": [{"role": "chaser", "spawn": [6, 0]}, {"role": "support", "spawn": [10, -9]}, {"role": "back", "spawn": [22, 0]}]}
+ ],
+ "game.look.trim_colour_hex": "#FFFFFF"
+}
