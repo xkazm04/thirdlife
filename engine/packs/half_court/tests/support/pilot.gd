@@ -22,6 +22,15 @@ var release_at := -1
 var jumped_for := {}
 var turbo_until := -1           # a shove or a dunk wants turbo held until its key has landed
 var dunk_until := -1
+var diary := {"first_touch_s": -1.0, "with_ball_s": 0.0, "dry_max_s": 0.0, "stolen": 0, "stripped": 0, "cut": 0, "blocked": 0,
+	"clock_out": 0, "dead_keys": 0, "fakes": 0, "shot_frames": [],
+	"team_shots": {"crew": [0, 0, 0.0], "quarry": [0, 0, 0.0]}, "timing": {}, "blocks_on": {"crew": 0, "quarry": 0}, "passes_to_you": 0,
+	"poss": {"crew": {}, "quarry": {}}, "oreb": {"crew": 0, "quarry": 0}, "poss_s": {"crew": 0.0, "quarry": 0.0}, "first_shot_s": {"crew": [], "quarry": []}}
+var _poss_team := ""
+var _poss_f := 0
+var _poss_shot := false
+var _dry := 0
+var _seen := {}
 var stats := {"shots": 0, "passes": 0, "steals": 0, "shoves": 0, "jumps": 0, "dunks": 0, "calls": 0}
 const HOOP := Vector2(0.0, 1.575)
 const LATE := {"perfect": 0, "sharp": 1, "regular": 4, "newcomer": 7}
@@ -48,10 +57,69 @@ func _bot_tick(frame: int) -> void:
 			hand.release_all()
 			hand.tick()
 		return
+	_diary(s, frame)
 	if hand == null:
 		return
 	_play(s, frame)
 	hand.tick()
+
+
+func _diary(s: Dictionary, f: int) -> void:
+	if s["owner"] == "you":
+		_dry = 0
+		diary["with_ball_s"] = float(diary["with_ball_s"]) + 1.0 / 60.0
+		if float(diary["first_touch_s"]) < 0.0:
+			diary["first_touch_s"] = snappedf(f / 60.0, 0.1)
+	else:
+		_dry += 1
+		diary["dry_max_s"] = maxf(float(diary["dry_max_s"]), snappedf(_dry / 60.0, 0.1))
+	for e in s["events"]:
+		var key := "%s|%d|%s|%s" % [e["kind"], e["frame"], e["by"], e["on"]]
+		if _seen.has(key):
+			continue
+		_seen[key] = true
+		var k: String = e["kind"]
+		# the possessions: who gets the ball and how, how long each side holds it, the offensive rebounds, the time to a first shot
+		if k == "possession" or (k == "pickup" and String(e["data"].get("how", "")) == "rebound"):
+			var pt: String = "quarry" if String(e["by"]) in ["crane", "pip", "moss"] else "crew"
+			if k == "possession":
+				if _poss_team != "":
+					diary["poss_s"][_poss_team] = snappedf(float(diary["poss_s"][_poss_team]) + (int(e["frame"]) - _poss_f) / 60.0, 0.1)
+				var how: String = String(e["data"].get("how", ""))
+				diary["poss"][pt][how] = int(diary["poss"][pt].get(how, 0)) + 1
+				_poss_team = pt
+				_poss_f = int(e["frame"])
+				_poss_shot = false
+			elif pt == _poss_team:
+				diary["oreb"][pt] += 1
+		if k == "shot" and not _poss_shot and _poss_team != "":
+			_poss_shot = true
+			(diary["first_shot_s"][_poss_team] as Array).append(snappedf((int(e["frame"]) - _poss_f) / 60.0, 0.1))
+		# every shot of both sides: count, makes, summed odds (what each side's shooting is worth), and the timings drawn
+		if k == "shot":
+			var tm: String = "quarry" if String(e["by"]) in ["crane", "pip", "moss"] else "crew"
+			var ts: Array = diary["team_shots"][tm]
+			ts[0] += 1
+			ts[1] += 1 if bool(e["data"]["make"]) else 0
+			ts[2] = snappedf(float(ts[2]) + float(e["data"]["odds"]), 0.01)
+			var tk: String = "%s:%s" % [tm, e["data"]["timing"]]
+			diary["timing"][tk] = int(diary["timing"].get(tk, 0)) + 1
+		if k == "block":
+			var bt: String = "quarry" if String(e["on"]) in ["crane", "pip", "moss"] else "crew"
+			diary["blocks_on"][bt] += 1
+		if k == "pass" and String(e["on"]) == "you":
+			diary["passes_to_you"] += 1
+		if String(e["on"]) == "you":
+			if k == "steal": diary["stolen"] += 1
+			if k == "strip": diary["stripped"] += 1
+			if k == "intercept" or k == "tip": diary["cut"] += 1
+			if k == "block": diary["blocked"] += 1
+		if String(e["by"]) == "you":
+			if k == "dead_key": diary["dead_keys"] += 1
+			if k == "fake": diary["fakes"] += 1
+			if k == "shot": (diary["shot_frames"] as Array).append([snappedf(f / 60.0, 0.1), e["data"]["timing"], e["data"]["make"], e["data"]["odds"], e["data"]["dist"]])
+		if k == "shot_clock" and String(e["data"].get("team", "")) == "crew" and String(e["by"]) == "you":
+			diary["clock_out"] += 1
 
 
 func _v(a: Array) -> Vector2:
@@ -92,7 +160,8 @@ func _play(s: Dictionary, f: int) -> void:
 			near = minf(near, _v(ps[id]["pos"]).distance_to(me))
 		if not bool(s["cleared"]):
 			hand.release(&"turbo")
-			_steer(HOOP + (me - HOOP).normalized() * (ARC + 1.0), me, 0.2)
+			# take it back just past the arc, where his shot rule (inside ARC + 0.8) lets him shoot it
+			_steer(HOOP + (me - HOOP).normalized() * (ARC + 0.6), me, 0.2)
 			return
 		hold += 1
 		if String(my["act"]) != "free":
@@ -204,7 +273,9 @@ func _play(s: Dictionary, f: int) -> void:
 	_steer(mark + (HOOP - mark).normalized() * gap, me, 0.25)
 	var dist := mark.distance_to(me)
 	# his shot: jump with him
-	if verbs["jump"] and String(man["act"]) in ["gather", "air_shot", "dunk_gather", "dunk", "layup"] and dist < 1.9:
+	# his shot: jump with him, once the ball is really going up (a player learns that a flick of 3 frames is a pump fake)
+	var going_up: bool = String(man["act"]) in ["air_shot", "dunk_gather", "dunk", "layup"] or (String(man["act"]) == "gather" and int(man["af"]) >= 4)
+	if verbs["jump"] and going_up and dist < 1.9:
 		var key := "%s%d" % [carrier, f - int(man["af"])]
 		if not jumped_for.has(key) and String(my["act"]) == "free":
 			jumped_for[key] = true
@@ -236,6 +307,14 @@ func _lane(a: Vector2, b: Vector2, ps: Dictionary, foes: Array) -> float:
 	return near
 
 
+func _by_player(s: Dictionary) -> Dictionary:
+	var out := {}
+	for id in s["stats"]:
+		var x: Dictionary = s["stats"][id]
+		out[id] = "shots %d makes %d steals %d shoves %d blocks %d passes %d" % [int(x.get("shot", 0)), int(x.get("make", 0)), int(x.get("steal", 0)), int(x.get("shove", 0)), int(x.get("block", 0)), int(x.get("pass", 0))]
+	return out
+
+
 func _bot_done() -> bool:
 	return done
 
@@ -250,4 +329,4 @@ func _bot_result() -> Dictionary:
 	return {"ok": ok, "summary": "%s hand at %s: %s %s in %d frames; you: shots %d makes %d passes %d steals %d shoves %d blocks %d dunks %d; hand %s" % [hand_profile, ["ROOKIE", "PRO", "ALL-STAR"][level], String(s["winner"]), str(s["score"]), ctx.frame,
 		int(st.get("shot", 0)), int(st.get("make", 0)), int(st.get("pass", 0)), int(st.get("steal", 0)), int(st.get("shove", 0)), int(st.get("block", 0)), int(st.get("dunk", 0)), str(stats)],
 		"won": won, "goals": int(s["score"]["crew"]), "against": int(s["score"]["quarry"]), "frames": ctx.frame, "shots": int(st.get("shot", 0)), "passes": int(st.get("pass", 0)),
-		"you": st, "intents": stats, "taps_lost": int(hs.get("taps_lost", 0)), "hand": hs}
+		"you": st, "intents": stats, "diary": diary, "by_player": _by_player(s), "taps_lost": int(hs.get("taps_lost", 0)), "hand": hs}

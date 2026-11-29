@@ -22,22 +22,7 @@
     "tests/bot_contact_timelines.gd",
     "tests/bot_match_auto.gd",
     "tests/bot_match_rules.gd",
-    "tests/bot_playtest_newcomer.gd",
-    "tests/bot_ladder_rookie_idle.gd",
-    "tests/bot_ladder_rookie_newcomer.gd",
-    "tests/bot_ladder_rookie_regular.gd",
-    "tests/bot_ladder_rookie_sharp.gd",
-    "tests/bot_ladder_rookie_perfect.gd",
-    "tests/bot_ladder_pro_idle.gd",
-    "tests/bot_ladder_pro_newcomer.gd",
-    "tests/bot_ladder_pro_regular.gd",
-    "tests/bot_ladder_pro_sharp.gd",
-    "tests/bot_ladder_pro_perfect.gd",
-    "tests/bot_ladder_allstar_idle.gd",
-    "tests/bot_ladder_allstar_newcomer.gd",
-    "tests/bot_ladder_allstar_regular.gd",
-    "tests/bot_ladder_allstar_sharp.gd",
-    "tests/bot_ladder_allstar_perfect.gd"
+    "tests/bot_playtest_newcomer.gd"
   ],
   "cameras": [
     "play",

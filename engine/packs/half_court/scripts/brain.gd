@@ -93,8 +93,15 @@ func _carry(p, m: Dictionary, lv: Dictionary) -> void:
 	m["hold"] = int(m["hold"]) + int(lv["think_f"])
 	if _busy(m):
 		return
+	# a mate who hears the person call gives it to him when the lane is clear (NBA Jam's partner): before the clear too,
+	# when the person stands past the arc; otherwise a mate plays his own ball (neither carrying nor ignoring the person)
+	var you = sim.p_of("you")
+	var called: bool = p.team == you.team and p.id != "you" and you.data.has("called") and sim.frame - int(you.data["called"]) < 45 and _lane_to(p, you) > 0.8
 	if not sim.cleared:
 		m["plan"] = "clear"
+		if called and sim.hoop_dist(you.pos) > float(tune["court"]["arc"]):
+			_pass_to(p, m, you, lv)
+			return
 		var mate = _open_mate(p, true)
 		if mate != null and press < 1.4 and rng.randf() < 0.5:
 			_pass_to(p, m, mate, lv)
@@ -102,8 +109,7 @@ func _carry(p, m: Dictionary, lv: Dictionary) -> void:
 	var clock: int = sim.shot_clock
 	var hold := int(m["hold"])
 	# a mate called (the human): give it to him when the lane to him is clear
-	var you = sim.p_of("you")
-	if p.team == you.team and p.id != "you" and you.data.has("called") and sim.frame - int(you.data["called"]) < 45 and _lane_to(p, you) > 0.8:
+	if called:
 		_pass_to(p, m, you, lv)
 		return
 	if clock < 150:
@@ -136,6 +142,9 @@ func _carry(p, m: Dictionary, lv: Dictionary) -> void:
 		if _lane_to(p, q) < 0.8:
 			continue
 		var qq: float = sim.shot_odds(q, "good") * (1.0 if sim.hoop_dist(q.pos) <= arc else 2.0) / (1.0 if d <= arc else 2.0)
+		# the person is the one the game is for (NBA Jam): mates look for him first when he stands open
+		if q.id == "you":
+			qq += float(tune["feed_you"])
 		if qq > best_q:
 			best_q = qq
 			best = q

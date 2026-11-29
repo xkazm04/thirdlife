@@ -10,6 +10,12 @@ var tune: Dictionary
 var rigs := {}
 var gait_on := {}
 var gait_v := {}
+# an upper-body clip (a pass, a call) takes the legs from the gait above 0.8 m/s and its own legs below it, switching in
+# one frame (TLRig): the speed told to the gait stays on the side it was on when the clip began, so a passer who slows
+# through 0.8 m/s mid-pass keeps one pair of legs (no sole snap, no hand pop)
+var upper_lock := {}
+var told := {}
+const UPPER_ONE_SHOTS := [&"hc_pass", &"hc_call"]
 var lifted := {}
 var limbs_now := {}
 var measure := true             # the visual checks and the foot lift: off only headless with no bot (smoke, invariants idle)
@@ -226,6 +232,16 @@ func tick(frame: int) -> void:
 		gait_v[p.id] = local
 		var grounded: bool = p.y <= 0.02
 		# the pose is drawing only (never in the state): a headless run with no bot skips it (ctx.headless, API.md section 2)
+		if rig.clip in UPPER_ONE_SHOTS:
+			if not upper_lock.has(p.id):
+				upper_lock[p.id] = (told.get(p.id, Vector3.ZERO) as Vector3).length() > 0.8
+			if upper_lock[p.id] and local.length() < 0.85:
+				local = (local.normalized() if local.length() > 0.01 else Vector3(0, 0, -1)) * 0.85
+			elif not upper_lock[p.id] and local.length() > 0.75:
+				local = local.normalized() * 0.75
+		else:
+			upper_lock.erase(p.id)
+		told[p.id] = local
 		if p.stop == 0 and measure:
 			rig.set_locomotion(local, grounded)
 			rig.tick(frame)

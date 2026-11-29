@@ -113,6 +113,9 @@ func shot_odds(p: P, timing: String) -> float:
 		odds *= float(s["air_mult"])
 	if p.turbo:
 		odds *= float(tune["turbo"]["shot_mult"])
+	# a bot's aim is its level's (a rookie's hand is looser); the person's shot is his own
+	if p.id != "you":
+		odds *= float(level_t(p.team).get("aim", 1.0))
 	return minf(odds, float(s["cap"]))
 
 
@@ -391,7 +394,13 @@ func _dead_step() -> void:
 		return
 	# the inbound: a pass from under the rim (or the line) to the receiving side's man nearest it; no hand intercepts it
 	var best: P = null
+	# the person inbounds his side's ball when he stands (NBA Jam: the player gets it first, every possession)
+	var you: P = by_id["you"]
+	if you.team == dead_to and players.has(you) and you.act not in ["down", "getup"]:
+		best = you
 	for p in players:
+		if best == you and best != null:
+			break
 		if p.team == dead_to and p.act not in ["down", "getup"] and (best == null or Vector2(dead_from.x, dead_from.z).distance_to(p.pos) < Vector2(dead_from.x, dead_from.z).distance_to(best.pos)):
 			best = p
 	if best == null:
