@@ -57,3 +57,14 @@ like hokej. The Director adds its menu row (names only, the old Create rows beco
   alone, the exe and **its menu opened in the exe**; VERDICT.md and the page with, per game, a parity table (stair step
   reached, tempo rows, ladder, ablation, the playtester's worst three) and a 60 s clip of a full round.
 - A game that does not reach step 5 is reported as not fixed, with the step it reached.
+
+## Launched (20:11)
+| Lane | Tree | Agent |
+|---|---|---|
+| G-robot | d29-robot | a721ed1f4793799fc |
+| G-arsenal | d29-arsenal | acd2a878ef3ddec86 |
+| G-kart | d29-kart | a65903229414ed591 |
+| G-court | d29-court | a442924609879b756 |
+| G-shield | d29-shield | aa66fb5eb0d7e05de |
+| G-plane (queued) | d29-plane | - |
+- Timers: standups cron 9fda9b41 (hourly at :23); verdict cron e9eaf192 (30 Nov 06:13).
