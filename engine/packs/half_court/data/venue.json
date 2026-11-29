@@ -1,0 +1,11 @@
+{
+  "schema": "tl.layout/1",
+  "name": "half_court",
+  "seed": 3,
+  "_about": "Greybox half court: flat pad, 15 x 11 m asphalt at x -7.5..7.5, z 0..11, open apron at +z.",
+  "spawn": {"p": [0, 7], "yaw": 0},
+  "terrain": {"base_y": -3, "pads": [{"c": [0, 6], "r": 30, "blend": 14, "h": 0, "dirt": false}]},
+  "forest": {"density": 0.6, "clear": [[-34, 34, -26, 40]]},
+  "props": [],
+  "cams": {"side": {"pos": [14, 4, 6], "look": [0, 1.2, 4], "fov": 45}}
+}

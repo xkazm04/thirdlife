@@ -1,0 +1,57 @@
+{
+  "id": "game.half_court",
+  "version": "0.2.0",
+  "kernelApi": "1.31",
+  "title": "Half-court 3 v 3: street basketball under the viaduct arches",
+  "capabilities": [
+    "physics",
+    "input",
+    "ui",
+    "audio",
+    "vfx",
+    "camera",
+    "ball",
+    "kit",
+    "style"
+  ],
+  "entry": "scripts/main.gd",
+  "assets": [],
+  "tests": [
+    "tests/bot_gym_moves.gd",
+    "tests/bot_ball_scenes.gd",
+    "tests/bot_contact_timelines.gd",
+    "tests/bot_match_auto.gd",
+    "tests/bot_match_rules.gd",
+    "tests/bot_playtest_newcomer.gd",
+    "tests/bot_ladder_rookie_idle.gd",
+    "tests/bot_ladder_rookie_newcomer.gd",
+    "tests/bot_ladder_rookie_regular.gd",
+    "tests/bot_ladder_rookie_sharp.gd",
+    "tests/bot_ladder_rookie_perfect.gd",
+    "tests/bot_ladder_pro_idle.gd",
+    "tests/bot_ladder_pro_newcomer.gd",
+    "tests/bot_ladder_pro_regular.gd",
+    "tests/bot_ladder_pro_sharp.gd",
+    "tests/bot_ladder_pro_perfect.gd",
+    "tests/bot_ladder_allstar_idle.gd",
+    "tests/bot_ladder_allstar_newcomer.gd",
+    "tests/bot_ladder_allstar_regular.gd",
+    "tests/bot_ladder_allstar_sharp.gd",
+    "tests/bot_ladder_allstar_perfect.gd"
+  ],
+  "cameras": [
+    "play",
+    "side"
+  ],
+  "params": [
+    {
+      "name": "level",
+      "file": "data/tuning.json",
+      "path": "level",
+      "min": 0,
+      "max": 2,
+      "step": 1,
+      "label": "Rivals: 0 rookie, 1 pro, 2 all-star"
+    }
+  ]
+}

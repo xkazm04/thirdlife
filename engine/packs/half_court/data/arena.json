@@ -1,0 +1,26 @@
+{
+  "colors": {
+    "apron": "#4a4140", "court": "#2f66b0", "court_worn": "#2a578f", "key": "#e0782a", "key_worn": "#bd6424",
+    "brick": "#6e3b30", "brick_dark": "#4a2a26", "voussoir": "#9a5238", "coping": "#7d6a5c",
+    "leaf_yellow": "#e8b62c", "leaf_rust": "#b4521f", "leaf_gold": "#d98f22", "trunk": "#59392a",
+    "lamp_off": "#3a3436", "lamp_on": "#ffd27a", "skin": "#d9a57e", "legs": "#33303a",
+    "coats": ["#5d7a4a", "#8a8f99", "#a8543c", "#4d6d8c", "#c9a24b", "#6b4a63"]
+  },
+  "paint": {
+    "apron_y": 0.003, "court_y": 0.008, "key_y": 0.0095, "worn_y": 0.0105, "key_w": 4.9, "key_d": 5.8,
+    "_worn": "x, z, width, depth, 0 = on court blue, 1 = on the key",
+    "worn": [[-5.2, 8.4, 2.2, 1.3, 0], [4.6, 2.4, 1.6, 2.1, 0], [3.8, 8.8, 2.6, 0.9, 0], [-4.4, 2.0, 1.1, 1.5, 0], [0.2, 9.4, 1.8, 0.8, 0], [0.3, 2.3, 2.0, 1.4, 1], [-0.9, 4.6, 1.3, 0.9, 1]]
+  },
+  "arches": {"z": -3.0, "depth": 0.8, "centres": [-5.4, 0.0, 5.4], "pier_w": 0.9, "spring_y": 2.6, "radius": 2.25, "ring": 0.35, "height": 7.4, "voussoirs": 13, "fill_steps": 10},
+  "piers": {"x": 12.5, "z": [1.0, 4.0, 7.0, 10.0], "size": [0.7, 1.25, 0.9], "cap_h": 0.12},
+  "crowns": {"count": 4, "radius": 0.2, "lift": 0.68, "spread": 0.17, "trunk_r": 0.03},
+  "leaf_piles": [[-9.2, -0.8, 0.9], [9.4, -0.6, 1.1], [-11.2, 5.6, 0.7], [11.0, 9.6, 0.9], [-4.4, -1.3, 0.55], [7.0, -1.5, 0.6], [11.3, 2.4, 0.6]],
+  "onlookers": {
+    "places": [[-7.2, -1.5], [-6.0, -1.8], [-4.5, -1.4], [-3.4, -1.9], [3.5, -1.7], [4.7, -1.4], [6.2, -1.9], [7.4, -1.5], [-11.0, 1.6], [-11.4, 3.8], [11.0, 2.0], [11.4, 5.0]],
+    "cheer_f": 75, "groan_f": 70, "hop": 0.22, "hop_f": 18, "sway": 0.04, "lean": 0.35
+  },
+  "lamps": {"on_s": 150, "y": 3.3, "size": 0.34, "cue_db": -14},
+  "leaves": {"count": 36, "x": 11.0, "z": [-2.0, 10.0], "top": 5.5, "fall": 0.5, "drift": 0.35, "sway": 0.45, "size": 0.11},
+  "burst": {"scale": 1.0, "y": 0.35},
+  "audio": {"squeak_speed": 3.5, "squeak_deg": 60, "squeak_back_f": 6, "squeak_gap_f": 24, "squeak_db": -16, "cheer_db": -12, "spring_window_f": 240}
+}
