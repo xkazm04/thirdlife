@@ -5,16 +5,16 @@ extends RefCounted
 ## length). The look follows the Create pack's robots: a rounded body in the team's colour, big round eyes, a dark chest
 ## plate with a lamp. Built facing +x (the sim's yaw 0); the parts are named pivots that robot_view.gd turns.
 ##
-## Measures (metres): wheels r 0.22 at z +-0.34 (0.12 wide); chassis 0.6 x 0.26 x 0.56; torso 0.5 x 0.5 x 0.56; head
-## 0.42 x 0.36 x 0.44, its top at 1.42 m; everything inside the sim's 0.4 m body circle but the leg. The leg: hip at
-## (0.16, 0.42, 0.2), thigh 0.62, shin 0.62, foot a paddle 0.24 x 0.1 x 0.16.
+## Measures (metres): wheels r 0.22 at z +-0.34 (0.12 wide); chassis 0.72 x 0.24 x 0.6; the head a dome 0.42 x 0.36 x 0.5
+## on the back half, its top at 0.81 m (a low rover: the camera sees the carried ball over it); everything inside the sim's
+## 0.4 m body circle but the leg. The leg: hip at (0.22, 0.34, 0.2), thigh 0.62, shin 0.62, foot a paddle 0.24 x 0.1 x 0.16.
 
 const WHEEL_R: float = 0.22
 const WHEEL_Z: float = 0.34
-const HIP: Vector3 = Vector3(0.16, 0.42, 0.2)
+const HIP: Vector3 = Vector3(0.22, 0.34, 0.2)
 const THIGH: float = 0.62
 const SHIN: float = 0.62
-const HEAD_TOP: float = 1.42
+const HEAD_TOP: float = 0.81
 
 
 static func generate(ctx) -> void:
@@ -52,25 +52,24 @@ static func robot(parent: Node3D, colour: Color, human: bool, nm: String) -> Dic
 		mk.boxm(Vector3(-0.16, -0.025, -0.07), Vector3(0.16, 0.025, 0.07), "steel")   # a spoke bar: the wheel's turn shows
 		_add(w, mk, "WheelMesh")
 		parts["wheel_l" if side < 0.0 else "wheel_r"] = w
+	# a low rover (lane G-robot step 2): the chase camera must see the carried ball over it, as Rocket League's low cars
+	# let it see theirs. A chassis 0.72 long and 0.24 deep on the wheels, a kick plate ahead, the head a dome on its back
+	# half (its top 0.81 m) with the eyes looking ahead over the plate.
 	var mk := TLMesh.new(62)
-	mk.rbox(Vector3(0.6, 0.26, 0.56), "white", shade, 0.06, Vector3(0, 0.36, 0))                 # chassis
-	mk.rbox(Vector3(0.5, 0.5, 0.56), "white", colour, 0.09, Vector3(-0.02, 0.74, 0))             # torso
-	mk.rbox(Vector3(0.05, 0.24, 0.34), "bot_dark", Color.WHITE, 0.02, Vector3(0.24, 0.78, 0))    # chest plate (facing +x)
-	mk.boxm(Vector3(0.26, 0.74, -0.06), Vector3(0.28, 0.86, 0.06), "head_light")                  # its lamp
-	mk.rbox(Vector3(0.18, 0.3, 0.4), "white", shade, 0.04, Vector3(-0.3, 0.74, 0))              # back pack
-	for side: float in [-1.0, 1.0]:
-		mk.rbox(Vector3(0.14, 0.34, 0.12), "white", shade, 0.05, Vector3(0.0, 0.7, side * 0.33))   # arm stubs, hugging the torso
-		mk.rbox(Vector3(0.16, 0.14, 0.14), "bot_dark", Color.WHITE, 0.05, Vector3(0.04, 0.5, side * 0.33))
+	mk.rbox(Vector3(0.72, 0.24, 0.6), "white", shade, 0.06, Vector3(0, 0.34, 0))                 # chassis
+	mk.rbox(Vector3(0.06, 0.16, 0.5), "bot_dark", Color.WHITE, 0.02, Vector3(0.36, 0.3, 0))      # the kick plate (facing +x)
+	mk.boxm(Vector3(0.38, 0.33, -0.12), Vector3(0.4, 0.37, 0.12), "head_light")                   # its lamp strip
+	mk.rbox(Vector3(0.12, 0.14, 0.3), "bot_dark", Color.WHITE, 0.04, Vector3(-0.36, 0.42, 0))     # the boost nozzle at the back
 	_add(body, mk, "RobotBody")
-	var head := _piece(body, "Head", Vector3(0, 1.0, 0))
+	var head := _piece(body, "Head", Vector3(-0.12, 0.45, 0))
 	var hm := TLMesh.new(63)
-	hm.rbox(Vector3(0.42, 0.36, 0.44), "white", colour, 0.1, Vector3(0, 0.22, 0))
+	hm.rbox(Vector3(0.42, 0.36, 0.5), "white", colour, 0.12, Vector3(0, 0.18, 0))
 	for side: float in [-1.0, 1.0]:
-		hm.blob(Vector3(0.06, 0.11, 0.1), 1, 0.0, "white", Color.WHITE, 0.0, Vector3(0.2, 0.24, side * 0.1))      # eye
-		hm.blob(Vector3(0.03, 0.055, 0.05), 1, 0.0, "bot_dark", Color.WHITE, 0.0, Vector3(0.245, 0.235, side * 0.09))  # pupil
+		hm.blob(Vector3(0.05, 0.1, 0.1), 1, 0.0, "white", Color.WHITE, 0.0, Vector3(0.2, 0.2, side * 0.11))         # eye
+		hm.blob(Vector3(0.025, 0.05, 0.05), 1, 0.0, "bot_dark", Color.WHITE, 0.0, Vector3(0.24, 0.195, side * 0.1))  # pupil
 	if human:
-		hm.cyl(0.03, 0.14, 6, "steel", Color.WHITE, -1.0, Vector3(0, 0.38, 0))
-		hm.blob(Vector3(0.07, 0.07, 0.07), 1, 0.0, "neon_lime", Color.WHITE, 0.0, Vector3(0, 0.55, 0))
+		hm.cyl(0.025, 0.16, 6, "steel", Color.WHITE, -1.0, Vector3(-0.08, 0.36, 0))
+		hm.blob(Vector3(0.06, 0.06, 0.06), 1, 0.0, "neon_lime", Color.WHITE, 0.0, Vector3(-0.08, 0.54, 0))
 	_add(head, hm, "RobotHead")
 	parts["head"] = head
 	# the kicking leg: thigh and shin along their own +y from their pivots, the foot at the shin's end

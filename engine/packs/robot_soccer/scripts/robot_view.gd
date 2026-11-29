@@ -61,8 +61,7 @@ func show_only(i: int) -> void:
 	for k: int in bodies.size():
 		shown[k] = k == i
 		(bodies[k] as Node3D).visible = k == i
-	puck.visible = false
-	(puck.get_meta(&"shadow") as Node3D).visible = false
+	# the gym keeps the ball: its scenes (tests/bot_ball.gd) are about it
 
 
 ## One sim frame: the show (hit-stop, shown carrier), every robot posed, the ball placed. Returns the hit-stop hold.
@@ -80,9 +79,15 @@ func draw(snap: Dictionary) -> bool:
 	return held
 
 
-## The proof modes: one robot alone.
+## The proof modes: one robot alone, and the ball where the sim has it.
 func draw_skater(i: int, s: Dictionary, _frame: int = 0) -> void:
 	pose(i, s, {})
+
+
+func draw_ball(snap: Dictionary) -> void:
+	var pk: Dictionary = snap["Puck"]
+	var at: Vector2 = pk["Pos"]
+	_place_ball(snap, Vector3(at.x, float(show.PUCK_HALF_HEIGHT_M) + float(pk["Z"]), at.y))
 
 
 func head_world(i: int) -> Variant:
@@ -208,12 +213,12 @@ func _leg(i: int, s: Dictionary, snap: Dictionary, fwd: Vector2) -> void:
 	var t: Vector3 = inv * world
 	if float(q["tip"]) > 0.05:
 		t = Build.HIP + Vector3(0.35, -0.2, 0.05)                  # folded while down
-	# the foot never jumps more than 0.4 m a frame (a kick's swing is 0.07 m a frame)
+	# the foot never jumps more than 0.3 m a frame in the body (a kick's swing is 0.07 m a frame)
 	if bool(q["foot_set"]) and not bool(q.get("cut", false)):
 		var prev: Vector3 = q["foot"]
 		var dlt: Vector3 = t - prev
-		if dlt.length() > 0.4:
-			t = prev + dlt.normalized() * 0.4
+		if dlt.length() > 0.3:
+			t = prev + dlt.normalized() * 0.3
 	q["foot"] = t
 	q["foot_set"] = true
 	solve_leg(p, t)
@@ -281,7 +286,7 @@ func probe(i: int) -> Dictionary:
 		var wn: Node3D = p[w]
 		var ax: Vector3 = wn.global_transform.basis.z.normalized()      # the axle: the disc's lowest point is r * sqrt(1 - axle.y^2) below its centre
 		lows.append(wn.global_transform.origin.y - Build.WHEEL_R * sqrt(maxf(0.0, 1.0 - ax.y * ax.y)))
-	for c: Vector3 in [Vector3(0.3, 0.23, 0.28), Vector3(0.3, 0.23, -0.28), Vector3(-0.3, 0.23, 0.28), Vector3(-0.3, 0.23, -0.28), Vector3(0, Build.HEAD_TOP, 0)]:
+	for c: Vector3 in [Vector3(0.36, 0.22, 0.3), Vector3(0.36, 0.22, -0.3), Vector3(-0.36, 0.22, 0.3), Vector3(-0.36, 0.22, -0.3), Vector3(-0.12, Build.HEAD_TOP, 0)]:
 		lows.append((body.global_transform * c).y)
 	var thigh: Node3D = p["thigh"]
 	var shin: Node3D = p["shin"]

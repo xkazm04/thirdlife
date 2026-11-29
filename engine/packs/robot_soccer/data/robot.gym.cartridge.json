@@ -136,11 +136,12 @@
     "refill_frames": 480
    },
    "carry_speed_mult": 0.85,
-   "knockdown_frames": 150
+   "knockdown_frames": 150,
+   "pass_speed": 12.5
   },
   "puck": {
    "radius_m": 0.3,
-   "max_speed": 30,
+   "max_speed": 32,
    "drag": 0.4,
    "colour_hex": "#F5F5F5",
    "gravity_mps2": 9.81,
@@ -148,9 +149,18 @@
   },
   "shot": {
    "reach_m": 1.5,
-   "speed": 13,
+   "speed": 16,
    "cooldown_frames": 24,
-   "aim_cone_deg": 8
+   "aim_cone_deg": 8,
+   "speed_scale": 1,
+   "charge_frames_max": 30,
+   "charge_speed_bonus": 13,
+   "lift": {
+    "tap_m": 0.1,
+    "half_m": 0.6,
+    "full_m": 1.2,
+    "half_frames": 15
+   }
   },
   "rules": {
    "mode": "first_to",
@@ -231,7 +241,7 @@
   "camera": {
    "mode": "third_person",
    "distance_m": 7,
-   "height_m": 4.6,
+   "height_m": 5.0,
    "look_ahead_m": 5,
    "lag_frames": 4,
    "fov_deg": 70,

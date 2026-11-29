@@ -11,6 +11,9 @@ var prev: Array = []
 var cam_min: float = 1e9
 var ball_r: float = 0.3
 var knocks_seen: int = 0
+var carry_seen: int = 0
+var carry_hidden: int = 0
+const BODY_BOXES: Array = [AABB(Vector3(-0.42, 0.0, -0.4), Vector3(0.84, 0.46, 0.8)), AABB(Vector3(-0.33, 0.45, -0.25), Vector3(0.42, 0.36, 0.5))]   # gen/robot_build.gd's body and head
 
 
 func _bot_setup(c) -> void:
@@ -56,6 +59,20 @@ func _bot_tick(frame: int) -> void:
 		cam_min = minf(cam_min, h + maxf(0.0, eye.y - 1.6))
 		if h < 0.9 and eye.y < 1.9:
 			vis_bad.append([frame, me, "the camera is inside the robot (%.2f m off, %.2f m up)" % [h, eye.y]])
+	if int(ctx.pack_state()["carrier"]) == me and ctx.root.has_meta(&"robot_cam") and ctx.root.has_meta(&"robot_ball") and me < all.size():
+		carry_seen += 1                               # the carried ball seen past the robot's own body (stair step 2's occlusion row)
+		var pm: Dictionary = all[me]
+		var inv := Basis(Vector3.UP, float(pm["yaw"])).inverse()
+		var ea: Vector3 = inv * ((ctx.root.get_meta(&"robot_cam") as Vector3) - (pm["root"] as Vector3))
+		var hits: int = 0
+		for tgt: Vector3 in [ctx.root.get_meta(&"robot_ball"), (ctx.root.get_meta(&"robot_ball") as Vector3) + Vector3(0, ball_r * 0.7, 0)]:
+			var eb: Vector3 = inv * (tgt - (pm["root"] as Vector3))
+			for box: AABB in BODY_BOXES:
+				if box.intersects_segment(ea, eb) != null:
+					hits += 1
+					break
+		if hits == 2:
+			carry_hidden += 1
 	if ctx.root.has_meta(&"robot_ball"):
 		var b: Vector3 = ctx.root.get_meta(&"robot_ball")
 		if b.y < ball_r - 0.02:
@@ -67,6 +84,6 @@ func _bot_result() -> Dictionary:
 	var r: Dictionary = super._bot_result()
 	var ok: bool = bool(r["ok"]) and vis_bad.is_empty() and vis_frames > 600
 	(r["metrics"] as Dictionary).erase("raw")
-	r["metrics"]["visual"] = {"frames": vis_frames, "defects": vis_bad.size(), "first": vis_bad.slice(0, 12), "camera_clearance_min_m": cam_min, "knocks_seen": knocks_seen}
+	r["metrics"]["visual"] = {"frames": vis_frames, "defects": vis_bad.size(), "first": vis_bad.slice(0, 12), "camera_clearance_min_m": cam_min, "knocks_seen": knocks_seen, "carried_frames": carry_seen, "ball_hidden_frames": carry_hidden, "ball_hidden_share": float(carry_hidden) / maxf(1.0, float(carry_seen))}
 	return {"ok": ok, "summary": "%s; visual: %d defects in %d frames x %d robots, knocks drawn %d, camera clearance min %.2f m%s" % [String(r["summary"]), vis_bad.size(), vis_frames, prev.size(), knocks_seen, cam_min, (" first " + str(vis_bad[0])) if not vis_bad.is_empty() else ""],
 		"frames": r["frames"], "metrics": r["metrics"]}

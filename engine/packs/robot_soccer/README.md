@@ -24,11 +24,12 @@ Play it with `tl play robot_soccer` (the core must be built: `bash engine/tools/
 | `data/robot.soccer.cartridge.json` | the game: `tj.cartridge/1` (made from hockey.regular by `docs/shifts/2026-11-29-night/lanes/G-robot/tools/make_cart.py` and the tuned rows file beside it) |
 | `data/match.json`, `data/skin.json`, `data/view.json` | the cut and the bots' level, the words, `robots: true` (robots, ball, pitch) |
 | `gen/pitch.gd` | the cartridge's rink drawn as a walled football pitch (grass, lines, walls, white goals) under the open sky |
-| `gen/robot_build.gd`, `scripts/robot_view.gd` | the robots on wheels (the sim's blade is the kicking foot: two fixed-length bones) and the ball, posed from the snapshot |
+| `gen/robot_build.gd`, `scripts/robot_view.gd` | the robots: low rovers on two wheels (0.81 m tall, so the camera sees the carried ball over them) (the sim's blade is the kicking foot: two fixed-length bones) and the ball, posed from the snapshot |
 | everything else | the rink_game base (`engine/templates/rink_game`), unchanged but for `scripts/main.gd`'s robot switch |
 | `data/robot.gym.cartridge.json`, `data/gym.json`, `data/gym_rows.json` | the gym's cut (the human clear of the ball) and the tempo bands it is held to |
 | `scripts/hud/*` | the base's HUD with the robot words (KICK, BUMP, TACKLE, DRIVE, BOOST; ROUND, KICKOFF) and the skin's `words` over the banks |
 | `tests/bot_gym.gd` | stair step 1: every key answers within 3 frames; speed, first step, stop, turn, boost against Rocket League's rows; visual checks |
+| `tests/bot_ball.gd`, `data/ball_rows.json` | stair step 2: the ball's scenes (pick-up, carry, tap kick, the wall, full kick and lift, spin) and how much of the carry the robot hides the ball from the camera |
 | `tests/bot_match_visual.gd` | a whole match with every robot checked every frame (under the grass, bone lengths, pops, robots drawn into each other, the ball, the camera in the robot) |
 | `tests/bot_words.gd` | no hockey word left in anything the commentator or the robots say |
 | `tests/` (the rest) | the base's match, first match, skin and toys tests |
