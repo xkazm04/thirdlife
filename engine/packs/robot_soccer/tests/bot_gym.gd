@@ -31,6 +31,7 @@ var trace: Array = []         # every 4th frame: [frame, drill, x, y, speed, pha
 
 func _bot_setup(c) -> void:
 	ctx = c
+	ctx.root.set_meta(&"robot_probe_on", true)   # the pack exports the robots' points for this test
 	rows = ctx.read_json("gym_rows.json")
 	plan = [
 		["run", "W", 230],            # the first step and the cruise from rest (40 % of the field)

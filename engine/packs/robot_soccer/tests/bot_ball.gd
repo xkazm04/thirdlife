@@ -35,6 +35,7 @@ const SCENES: Array = ["pickup", "carry", "tap", "chase", "charge", "chase2", "s
 
 func _bot_setup(c) -> void:
 	ctx = c
+	ctx.root.set_meta(&"robot_probe_on", true)   # the pack exports the robots' points for this test
 	rows = ctx.read_json("ball_rows.json")
 
 

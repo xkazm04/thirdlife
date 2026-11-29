@@ -136,8 +136,9 @@
     "refill_frames": 480
    },
    "carry_speed_mult": 0.85,
-   "knockdown_frames": 150,
-   "pass_speed": 12.5
+   "knockdown_frames": 180,
+   "pass_speed": 12.5,
+   "check_speed_min": 7.6
   },
   "puck": {
    "radius_m": 0.3,

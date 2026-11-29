@@ -183,3 +183,37 @@ mean speed is low (4.6-5.6 m/s): both are step 4-5 work (the goal's size, the bo
 
 Gates: packs-step verbs 11/11 PASS (lint, smoke, bot_gym, bot_ball, bot_match_visual, bot_match_hand, bot_first_match,
 bot_skin, bot_toys, bot_words, invariants); `tl check --tier fast` 5/5 PASS.
+
+## Step 3: contact (exit met 21:35)
+
+`tests/bot_contact.gd`: the contact gym (a key-less `contact` action: the gym's cut with the parked robots drawn and
+standing where the faceoff left them), each hit staged through the keys, its timeline held by `data/contact_rows.json`.
+Frames from the press, a perfect scripted hand. Rocket League: a bump below supersonic shoves and nobody is destroyed; a
+demolition needs supersonic (0.96 of top speed) and takes the victim out 3.0 s. Hokej's own law does the work: the core's
+check with `skater.check_speed_min` 7.6 m/s and `knockdown_frames` 180 (tools/robot.v4.json).
+
+| Hit | wind-up (sim) | press to impact | reaction | the hitter |
+|---|---|---|---|---|
+| bump (RMB) at drive speed, 8.9 m/s | 6 frames | **7** | stumbles **16 frames**, not down (RL bump) | stays up |
+| demo (RMB) with the boost on, 14.3 m/s | 6 | **7** | **down 189 frames (3.15 s; RL 3.0)**; drawn on its side 8 frames after the impact (smoothstep over 11), lies, drawn standing again at 189, the frame the sim lets him play | stays up |
+| shove (LMB, no ball) | 8 | **9** | stumbles 15 frames, not down | stays up |
+| tackle (Space) at a carrier, in a whole match (`bot_match_visual`, the scripted hand at rookie) | | | 21 presses: **6 clean takes, 14 misses** (the miss is the core's stumble), **5 balls his within 10 frames** of a clean take | |
+
+Against hokej (the lab's commit probes, thirdjam's law on both): the robot's check, lift and poke tables match hockey's
+regular cut row for row in shape (head-on: check fells 14 of 21 against hockey's 15; chase: stumbles 7 against 8).
+Still: `stills/step3_demo_timeline.jpg` (the demo: the run-up, the hit, the robot on its back, standing again).
+
+**The goal's side net** (the Director's ask): `bot_match_visual` now flags a robot drawn inside the goal's frame or through
+its side net (L/2 - 4 to 1.5 m behind, the posts at +-w/2) on every frame of a whole match: 0 frames. The step-2 still
+showed a robot standing beside the side net, not in it.
+
+Fixed on the way: the kicking foot could reach 1 mm under the grass in a hard turn (the target is now lifted until the
+solved foot is 6 cm up); the per-frame probe the tests read is exported only when a test asks (the frame budget for a pack
+in a world of many: p50 0.946 ms against 1.0 under a 99 % loaded machine; 1.11 with the probe always on).
+
+editor-finding: `validate.mjs` accepted `skater.check_speed_min` 11 (in its 1..12 range) but the core's loader refused it
+("above the skater's top speed 7.66, so no check could ever land"): the editor's cartridge check must run the loader, not
+only the schema.
+Gates (step 3): packs-step verbs 12/12 PASS (lint, smoke, bot_gym, bot_ball, bot_contact, bot_match_visual, bot_match_hand,
+bot_first_match, bot_skin, bot_toys, bot_words, invariants: frame p50 0.946 ms under the 1.0 budget, machine at 99 % CPU);
+`tl check --tier fast` 5/5 PASS.
