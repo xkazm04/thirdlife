@@ -108,9 +108,10 @@ func other(team: String) -> String:
 
 
 func level_t(team: String) -> Dictionary:
-	# the human's mates and the rivals play at the chosen level: the difference between the sides is the person
+	# the rivals play at the chosen level; the person's two mates always at PRO (NBA Jam's CPU partner): the level is how
+	# clumsy the other side is, and the person is the difference on his own
 	var lv: Array = tune["levels"]
-	return lv[clampi(level, 0, lv.size() - 1)]
+	return lv[1] if team == "crew" else lv[clampi(level, 0, lv.size() - 1)]
 
 
 func emit(kind: String, by: String = "", on: String = "", d: Dictionary = {}) -> void:

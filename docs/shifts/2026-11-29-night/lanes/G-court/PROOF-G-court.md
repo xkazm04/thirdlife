@@ -239,7 +239,7 @@ idea.
 
 Film: `clips/contact_step3.mp4` (11 s, the five contacts) and `stills/contact_step3_sheet.jpg`.
 
-## Step 4: bots and the hand ladder (in progress, not met yet)
+## Step 4: bots and the hand ladder (exit met, 23:57)
 
 **The brain** (`scripts/brain.gd`) is one brain for all five bots. Each bot:
 - carries the ball and weighs its own shot (the game's own odds) against its best open pass;
@@ -252,11 +252,13 @@ Film: `clips/contact_step3.mp4` (11 s, the five contacts) and `stills/contact_st
 
 **The levels differ only in clumsiness** (`data/tuning.json` levels):
 
-| Level | Sees late (frames) | Re-plans every (frames) | Jump error (frames) | Release error (frames) | Guard gap (m) |
-|---|---|---|---|---|---|
-| ROOKIE | 22 | 24 | 12 | 10 | 1.9 |
-| PRO | 14 | 15 | 7 | 6 | 1.4 |
-| ALL-STAR | 8 | 9 | 3 | 3 | 1.25 |
+| Level | Sees late (frames) | Re-plans every (frames) | Jump error (frames) | Release error (frames) | Guard gap (m) | Aim | Speed |
+|---|---|---|---|---|---|---|---|
+| ROOKIE | 26 | 24 | 12 | 10 | 1.9 | 0.9 | 0.85 |
+| PRO | 14 | 15 | 7 | 6 | 1.4 | 0.95 | 1.0 |
+| ALL-STAR | 8 | 9 | 3 | 3 | 1.25 | 1.05 | 1.0 |
+
+(As of the step-4 exit. The person's two mates always play at PRO, NBA Jam's CPU partner; the level is the rivals'.)
 
 Every verb is used by the bots in an autopilot match: `bot_match_auto` seed 1, 3.9 min, crew 11-10.
 - 51 shots, 16 baskets, 19 passes;
@@ -289,6 +291,88 @@ Changes:
 
 Ladder b (PRO, 10 seeds each, all completed): idle 10 %, newcomer 10 %, regular 20 %, sharp 100 %, perfect 80 %. The
 cliff between regular and sharp is the open problem of this step.
+
+### The newcomer, read match by match (restart, 23:15-23:35)
+
+Ladder c had the newcomer at 0 % on every level, with the mates at the chosen level. Ladder d (mates fixed at PRO) was
+killed at 23:10 and is not a result. The pilot now keeps a diary of what a person meets (`tests/support/pilot.gd`
+`diary`): first touch, seconds with the ball, the longest stretch without it, steals and blocks against him, every shot
+of both sides with its odds and timing, every possession by how it began, offensive rebounds, and the time from a
+possession to its first shot.
+
+Seven matches through the newcomer hand, one at a time (code of 23:10: rookie aim 0.75, rookie release error 14 f):
+
+| Match | Score (crew:rivals) | His shots / makes | With the ball | Longest dry | Crew FG | Rivals FG |
+|---|---|---|---|---|---|---|
+| ROOKIE s1 | 6:3 won | 7 / 1 | 36.7 s | 33.9 s | - | crane 0 of 15 |
+| ROOKIE s2 | 9:1 won | 7 / 3 | 32.8 s | 53.2 s | - | 1 of 23 |
+| ROOKIE s3 | 6:7 lost | 8 / 3 | 41.5 s | 47.1 s | - | 5 of 25 |
+| ROOKIE s4 | 9:3 won | 3 / 2 | 26.1 s | 44.6 s | - | 2 of 20 |
+| ROOKIE s5 | 11:4 won | 8 / 3 | 35.8 s | 28.7 s | 7 of 18 | 2 of 21 |
+| PRO s1 | 4:11 lost (2:15) | 6 / 2 | 54.8 s | 25.7 s | 2 of 8 | 8 of 13 |
+| PRO s3 | 4:11 lost (2:46) | 8 / 2 | 57.4 s | 18.6 s | 3 of 11 | 6 of 12 |
+
+What he fails at, and why:
+- **At ROOKIE he no longer fails: the rivals do.** Rookie rivals made 5-10 % of their shots: aim 0.75 times a release
+  error of 14 frames (11 of 21 rival shots "poor" in s5). The level was easy by the rivals hardly scoring, a near-absence;
+  matches of 10 points in 4 minutes.
+- **At PRO the crew's offence was the person alone.** Every inbound goes to him; on top of that a mate who took a rebound
+  passed it straight back to him while clearing, and the open-pass bonus fed him. His mates shot 1-3 times a match.
+  He held the ball 40 % of the match (55 s of 135 s).
+- **His possessions are slow.** From the possession to the first shot: crew 6-10 s (s3), rivals 1.6-3.6 s. The pilot
+  took the ball back to ARC + 1.0 while his shot rule wants him inside ARC + 0.8: an extra walk every possession.
+- **Without the ball** he waits 19-53 s at a stretch. His call is answered only when a mate has cleared; a mate clearing
+  a rebound never heard it.
+
+Changes:
+- ROOKIE rivals: aim 0.9 (was 0.75), release error 10 f (was 14). They still see 26 f late (PRO 14) and run at 0.85.
+- The mates play their own ball. The unconditional give-back while clearing is gone. A call is answered while clearing
+  too, when the person stands past the arc.
+- The pilot takes the ball back to ARC + 0.6.
+
+Ladder e2 after the changes (`tools/ladder.sh e2 6 <rookie and pro cells> 3`, 6 seeds, all 60 runs completed; one
+cell is one match through the named hand):
+
+| Level | idle | newcomer | regular | sharp | perfect | goals for:against (newcomer) |
+|---|---|---|---|---|---|---|
+| ROOKIE | 0 % | 50 % (10..90) | 83 % | 100 % | 100 % | 9.17 : 8.83 |
+| PRO | 0 % | 17 % (0..46) | 33 % | 67 % | 100 % | 5.17 : 10.00 |
+
+The rows rise with the hand at both levels, perfect >= sharp, idle 0. A ROOKIE match through the newcomer hand now
+scores 18 points in 3.5 minutes (ladder c: 17.5, with the rivals ahead 11.6 : 5.9).
+
+**Ladder f: the exit** (`tools/ladder.sh f 10 "" 3` through `slot.sh 3`; 15 cells x 10 seeds, 150 of 150 completed;
+each figure is wins through the named hand, a 95 % interval in brackets):
+
+| Level | idle | newcomer | regular | sharp | perfect | goals for:against (newcomer) |
+|---|---|---|---|---|---|---|
+| ROOKIE | 0 % | 60 % (30..90) | 80 % | 100 % | 100 % | 9.50 : 8.50 |
+| PRO | 0 % | 10 % (0..29) | 40 % | 60 % | 100 % | 4.60 : 10.60 |
+| ALL-STAR | 0 % | 0 % | 0 % | 30 % | 30 % | 1.70 : 11.20 |
+
+- Each row rises with the hand; perfect >= sharp at every level; idle 0 everywhere. The idle person's crew loses with two
+  PRO mates: the mates do not carry him.
+- A newcomer wins at ROOKIE 60 % of the time. ROOKIE is easy by the rivals' clumsiness: they see 26 f late, aim 0.9,
+  release ±10 f, run at 0.85. They still shoot, steal and block; they are not absent.
+- Still weak: ALL-STAR is a grind. The perfect hand scores 3.8 points in 4 minutes there, against 6.3. That is the
+  first thing to open in step 5.
+
+**A visual defect the new play found** (packs gate, `bot_match_auto` seed 1): a hand pop of 0.51 m and 9 sole snaps,
+all in passes.
+- Mags slowed through 0.8 m/s in the middle of a pass. An upper-body clip takes its legs from the gait above that speed
+  and its own below it, and the rig switches them in one frame.
+- Fix (`scripts/view.gd`, drawing only): while a pass or call clip plays, the speed told to the gait stays on the side
+  of 0.8 m/s it was on when the clip began.
+- After: pop 0, foot_snap 1 (the gait's own footstep, reported, not gated).
+
+**Gates** (23:56):
+- Packs gate on the house game alone: PASS [1/1], verb runs 9 of 9. That is lint, smoke, the 6 bot tests and the
+  invariants, p50 0.430 ms.
+- Main counts 24 runs, because main's manifest still names the 15 ladder cells. They are out of the house manifest by
+  the Director's rule (22:20); `tools/ladder.sh` runs them on a snapshot. That is the only reason the count is lower.
+- Fast tier: PASS 5/5 (arch 12/12, assets 4/4, cards 3/3, devx.test 230/230, foreman.typecheck).
+- Playtester (`bot_playtest_newcomer`, PRO, seed 1). Worst three: 2 balls taken from me; 25.7 s longest without the
+  ball (was 28.0 at 22:20); 1.2 s on the floor.
 
 ### Fixes found on the way to the landing (step 3 landing package)
 - **The camera at the start.** In a window, the first possession starts at the top of the court (z 8.9) and you stood

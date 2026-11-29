@@ -21,10 +21,11 @@
   "rules": {"to": 11, "time_s": 240, "shot_clock_s": 12, "dead_f": 50, "make_lock_f": 30, "start_pos": [[0.0, 8.9], [-4.2, 7.2], [4.4, 6.6], [0.0, 7.6], [-3.6, 6.2], [3.8, 5.6]]},
   "camera": {"height": 6.6, "distance": 15.0, "look_z": 4.6, "keep_z": 6.0, "slide_z_max": 3.5, "slide": 0.45, "slide_max": 3.4, "fov": 52, "lag_f": 4, "look_h": 0.8, "side_dist": 8.0, "side_h": 2.6, "side_fov": 42},
   "levels": [
-    {"name": "ROOKIE", "react_f": 22, "think_f": 24, "jump_err_f": 12, "steal_rate": 0.25, "shove_rate": 0.0, "gap": 1.9, "shot_open": 1.8, "release_err_f": 10, "pass_err": 0.25, "shot_q": 0.3, "fake": 0.1, "speed": 0.9, "drive": 0.4},
-    {"name": "PRO", "react_f": 14, "think_f": 15, "jump_err_f": 7, "steal_rate": 0.5, "shove_rate": 0.25, "gap": 1.4, "shot_open": 1.5, "release_err_f": 6, "pass_err": 0.12, "shot_q": 0.36, "fake": 0.25, "speed": 1.0, "drive": 0.6},
-    {"name": "ALL-STAR", "react_f": 8, "think_f": 9, "jump_err_f": 3, "steal_rate": 0.8, "shove_rate": 0.5, "gap": 1.25, "shot_open": 1.3, "release_err_f": 3, "pass_err": 0.05, "shot_q": 0.4, "fake": 0.4, "speed": 1.0, "drive": 0.8}
+    {"name": "ROOKIE", "aim": 0.9, "react_f": 26, "think_f": 24, "jump_err_f": 12, "steal_rate": 0.25, "shove_rate": 0.0, "gap": 1.9, "shot_open": 1.8, "release_err_f": 10, "pass_err": 0.25, "shot_q": 0.28, "fake": 0.1, "speed": 0.85, "drive": 0.4},
+    {"name": "PRO", "aim": 0.95, "react_f": 14, "think_f": 15, "jump_err_f": 7, "steal_rate": 0.5, "shove_rate": 0.25, "gap": 1.4, "shot_open": 1.5, "release_err_f": 6, "pass_err": 0.12, "shot_q": 0.32, "fake": 0.25, "speed": 1.0, "drive": 0.6},
+    {"name": "ALL-STAR", "aim": 1.05, "react_f": 8, "think_f": 9, "jump_err_f": 3, "steal_rate": 0.6, "shove_rate": 0.35, "gap": 1.25, "shot_open": 1.3, "release_err_f": 3, "pass_err": 0.05, "shot_q": 0.34, "fake": 0.4, "speed": 1.0, "drive": 0.8}
   ],
   "level": 1,
+  "feed_you": 0.05,
   "verbs": {"shoot": true, "pass": true, "steal": true, "shove": true, "jump": true, "turbo": true, "dunk": true}
 }
