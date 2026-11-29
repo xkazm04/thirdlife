@@ -1,0 +1,255 @@
+{
+ "drive_in": {
+  "car": [
+   0,
+   30,
+   0,
+   0
+  ],
+  "ball": [
+   0,
+   1.484,
+   0,
+   0,
+   0,
+   0
+  ],
+  "why": "a car from rest at full throttle into a still ball: how fast it leaves against the car"
+ },
+ "boost_in": {
+  "car": [
+   0,
+   40,
+   0,
+   0
+  ],
+  "ball": [
+   0,
+   1.484,
+   0,
+   0,
+   0,
+   0
+  ],
+  "why": "the same with boost held"
+ },
+ "flip_in": {
+  "car": [
+   0,
+   12,
+   0,
+   18
+  ],
+  "ball": [
+   0,
+   1.484,
+   0,
+   0,
+   0,
+   0
+  ],
+  "why": "a forward flip into the ball from 18 m/s: the power shot"
+ },
+ "pop": {
+  "car": [
+   0,
+   12,
+   0,
+   8
+  ],
+  "ball": [
+   0,
+   6,
+   0,
+   0,
+   0,
+   0
+  ],
+  "why": "a dropping ball met with a held jump"
+ },
+ "roll_at": {
+  "car": [
+   0,
+   10,
+   0,
+   0
+  ],
+  "ball": [
+   0,
+   1.484,
+   -20,
+   0,
+   0,
+   15
+  ],
+  "why": "a rolling ball meets a still car: the car is heavy, the ball comes back"
+ },
+ "wall": {
+  "car": [
+   -40,
+   60,
+   0,
+   0
+  ],
+  "ball": [
+   40,
+   1.484,
+   0,
+   15,
+   0,
+   -15
+  ],
+  "why": "the ball meets the side boards at 45 degrees: it keeps its run along and loses 40 % across"
+ },
+ "drop": {
+  "car": [
+   -40,
+   60,
+   0,
+   0
+  ],
+  "ball": [
+   0,
+   10,
+   0,
+   0,
+   0,
+   0
+  ],
+  "why": "the ball dropped from 10 m: each bounce keeps 60 % of its fall speed"
+ },
+ "shot": {
+  "car": [
+   0,
+   -45,
+   0,
+   0
+  ],
+  "ball": [
+   0,
+   1.484,
+   -60,
+   0,
+   0,
+   0
+  ],
+  "why": "a straight drive puts the ball in the far goal"
+ },
+ "bar": {
+  "car": [
+   -40,
+   60,
+   0,
+   0
+  ],
+  "ball": [
+   0,
+   16,
+   -70,
+   0,
+   4,
+   -25
+  ],
+  "why": "a ball over the bar's height (10.28 m) is kept out by the wall above the goal"
+ },
+ "carry": {
+  "car": [
+   0,
+   30,
+   0,
+   8
+  ],
+  "ball": [
+   0,
+   2.52,
+   29.78,
+   0,
+   0,
+   -8
+  ],
+  "why": "the ball set on the roof of a kart rolling at 8 m/s: the dribble, carried while the kart drives straight"
+ },
+ "bump_side": {
+  "car": [
+   0,
+   24,
+   0,
+   18
+  ],
+  "rival": [
+   0,
+   8,
+   90,
+   0,
+   "mint_1"
+  ],
+  "why": "p1 at 1125 uu/s into a still rival's side: a bump"
+ },
+ "demo": {
+  "car": [
+   0,
+   50,
+   0,
+   36
+  ],
+  "rival": [
+   0,
+   20,
+   90,
+   0,
+   "mint_1"
+  ],
+  "why": "p1 supersonic (2250 uu/s, boost held) nose first into a rival: a demolition, 3 s out"
+ },
+ "soft": {
+  "car": [
+   0,
+   11,
+   0,
+   5
+  ],
+  "rival": [
+   0,
+   8,
+   90,
+   0,
+   "mint_1"
+  ],
+  "why": "p1 coasting at about 220 uu/s into a rival: closing under 400 uu/s, a push, no bump"
+ },
+ "mate": {
+  "car": [
+   0,
+   24,
+   0,
+   18
+  ],
+  "rival": [
+   0,
+   8,
+   90,
+   0,
+   "red_2"
+  ],
+  "why": "p1 at 1125 uu/s into a team mate: no bump between mates"
+ },
+ "bumped": {
+  "car": [
+   0,
+   8,
+   90,
+   0
+  ],
+  "rival": [
+   0,
+   30,
+   0,
+   20,
+   "mint_1"
+  ],
+  "rival_keys": {
+   "throttle": 1.0
+  },
+  "why": "a rival at 1250 uu/s into p1's side: p1 is thrown and loses the keys for the stun"
+ }
+}

@@ -1,0 +1,41 @@
+# Bumper-kart football (house game)
+
+Rocket League's Soccar on the pier, in bumper karts: three against three, five minutes, the most goals wins, a draw
+goes to overtime by golden goal. Rebuilt on the night of 29-30 Nov 2026 (lane G-kart) from the Create pack
+`n_kart_shelled` v0.1.12: the game owns its simulation (direction 8), on Rocket League's own numbers.
+Play it with `tl play bumper_kart_football`.
+
+| Key | Does |
+|---|---|
+| W / S (or the arrows) | throttle, brake and reverse; in the air: nose down / up |
+| A / D | steer (a car turns only while it moves, as RL's); in the air: turn |
+| SHIFT or left mouse | boost (100 a tank, 3 s; pads refill it: the small discs 12, the brass lamps 100; on an empty tank SHIFT beeps and the screen says so) |
+| SPACE or right mouse | jump (hold for the full height); again in the air: a double jump, or with W A S D held a flip that way (+500 uu/s, the hardest hit) |
+| C | ball cam on / off (on: the camera keeps the ball in view) |
+| H | show or hide the keys |
+| R | after the final whistle: a new match |
+
+Contact: touch the ball with the kart, it leaves faster than you came; a flip into it hits hardest. Hit a rival at speed
+and you bump him off the line; at supersonic speed (boost to the top) nose first, he is demolished for 3 s.
+
+| File | What |
+|---|---|
+| `data/tuning.json` | every number, in Rocket League's units (uu, 1 uu drawn as 1.6 cm), with its source in the lane's PROOF (docs/shifts/2026-11-29-night/lanes/G-kart/PROOF-G-kart.md, 0a) |
+| `data/match.json` | the team size (1-3), the bots' level (rookie, pro, allstar), abilities switched off (a data flag: subtract before adding) |
+| `data/bots.json` | the bot levels: the same brain, clumsier numbers (reaction, aim error, wobble, which verbs) |
+| `data/scenes.json` | the staged scenes of the ball (step 2) |
+| `scripts/sim/law.gd`, `car.gd` | the simulation: car (throttle curve, boost, brake, coast, RL's turning curvature, jump with hold, double jump, flip), ball (gravity, drag, restitution), arena (boards, glass to the ceiling, goal boxes, posts and bar), car-ball (inelastic + the Psyonix push), car-car (bump, demolition) |
+| `scripts/bot/brain.gd` | the bots: three roles (go, support, goalie), the kickoff flip, flips and jumps into the ball, pads |
+| `scripts/view/*` | the drawing: pose (lean, squat, hands, flip roll, landing squash, flame), camera (ball cam / car cam), boards, goals |
+| `scripts/main.gd` | the match: kickoff, countdown, goals, overtime, HUD, test hooks (no keys: `t_gym`, `t_size_N`, `t_level_X`, `t_no_<ability>`, `t_scene_<name>`) |
+
+| Test | Stair step |
+|---|---|
+| `tests/bot_gym.gd` | 1: every key's first drawn answer (frames), the tempo rows against RL, the eye (support/eye.gd) every frame |
+| `tests/bot_object.gd` | 2: the ball's staged scenes (`data/scenes.json`) against RL's law: the touch, the boost touch, the flip shot, a jump into a dropping ball, a ball into a still kart, the boards, a drop, a shot, the bar, the roof |
+| `tests/bot_contact.gd` | 3: bump, being bumped (p1's keys dead for the stun), demolition (3 s out), a soft push, a mate: the frame timelines |
+| `tests/bot_bots.gd` | 4: the bots' event rates at each level (every verb a minute, the kickoff, chasing, standing, the answer) |
+| `tests/bot_first_match.gd` | 5: a newcomer's first match at rookie: the HUD read against the game every frame, the first 30 s, the end card |
+| `tests/bot_ladder_<level>_<hand>.gd` | 4: the hand ladder (`tl ladder --pack engine/packs/bumper_kart_football`): rookie, pro, allstar x idle, newcomer, regular, sharp, perfect |
+| `tests/bot_ladder_abl<cell>_regular.gd` | 5: the mechanic matrix by ablation at pro through the regular hand: the hand without boost, jump or flip, or with only one of them |
+| `tests/bot_smoke_match.gd` | the bots alone play a whole match to its end |
