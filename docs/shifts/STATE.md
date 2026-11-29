@@ -577,3 +577,6 @@ on the frame and the figure and Fable on surfaces and nature, looping for 10 hou
   - main 752c4f3b (e578d878): a user row may carry "variant" (40 chars max); read_menu folds it into the game of the same title; every own row gets "version" from pack.json; the menu shows the name, then v<version>, and Q / E switch the variation Enter opens (selftest menu.variants; menu. 3/3, dungeon. 7/0, create. 29/0, fast 5/5).
   - The owner's exe list rewritten: 10 games, one row each at the newest version; the spike arms and hand copies are variants inside (shield wall 8, karts 4, robots 3, half-court 3, biplane 2, Arsenal 2); older versions dropped.
   - Exe 752c4f3 (export check PASS) started straight from ThirdLife.exe.
+
+### 2026-11-29 night: plan (six games to hockey parity, or the project stops)
+- Owner ~20:00: "all games are unplayable mess, we did not follow precisions and quality from hockey ... throw the project if not successful". Handshake: all 6 games, one lane each (5 at once); by hand with hockey's method; the bar is hockey parity. Plan docs/shifts/2026-11-29-night/PLAN.md. Each game becomes a house game in engine/packs/.
