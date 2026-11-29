@@ -2,7 +2,7 @@
 # G-robot: tl ladder on a copy of robot_soccer whose manifest names the ladder cells (the house manifest does not: the gate
 # would play 15 more matches). ladder.sh <seeds> <par> [cells]
 W=C:/Users/kazda/kiro/third-life/.claude/worktrees/d29-robot
-C=$W/.tl/robot/ladderpack
+C=${LADDER_COPY:-$W/.tl/robot/ladderpack}
 rm -rf $C; cp -r $W/engine/packs/robot_soccer $C
 python - "$C" <<'PY'
 import json, os, sys

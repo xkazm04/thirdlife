@@ -3,7 +3,8 @@ extends Node
 ## "words" (data/skin.json), and no hockey word is left in any of them (puck, ice, skate, stick, boards, rink, hockey,
 ## faceoff, goalie). The HUD's verb labels are the robot words (scripts/hud/rules.gd LABEL). Passes with none left.
 
-const HOCKEY: Array = ["puck", "pucks", "ice", "skate", "skates", "skating", "skater", "skaters", "stick", "sticks", "boards", "rink", "hockey", "faceoff", "goalie"]
+const HOCKEY: Array = ["puck", "pucks", "ice", "skate", "skates", "skating", "skater", "skaters", "stick", "sticks", "boards", "rink", "hockey", "faceoff", "goalie",
+	"backcheck", "forecheck", "buzzer", "one-timer", "blue line", "glove", "gloves", "intermission", "intermissions", "line change", "stickhandling", "blade", "blades"]   # step 5: the playtester's film read "Your backcheck arrives right after the buzzer"
 
 var ctx
 var result: Dictionary = {}

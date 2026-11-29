@@ -266,3 +266,130 @@ to 3: an idle hand's match at rookie ran past 30,000 frames and never ended). Ro
 Gates (step 4): packs-step verbs 12/12 PASS (the house match now opens the thirdlife core through the rules sidecar;
 bot_first_match: rookie, 6:0, the end card held); `tl check --tier fast` 5/5 PASS. The ladder: 15 cells found, 15
 completed, 4 of 4 seeds each (`tools/ladder.sh 4 6`).
+
+## Step 5: the match
+
+**Rules and the win condition.** 3 v 3, 3:00 on the clock, the leader wins at the horn, a tie goes to a golden goal (the
+core's own overtime, as Rocket League's). Reachable by a newcomer: the newcomer hand wins 3 of 4 at rookie (step 4) and
+4 of 6 in the six-seed run.
+
+**Goal tempo against Rocket League** (seconds of match per goal, both sides together, 4 seeds a cell; Rocket League
+about 50 s a goal [estimate: about 6 goals in a 5:00 3 v 3 match, not from the sources]):
+
+| level \ hand | idle | newcomer | regular | sharp | perfect |
+|---|---|---|---|---|---|
+| rookie | 83 s | **55 s** | 40 s | 34 s | 27 s |
+| pro | 52 s | 52 s | **38 s** | 28 s | 20 s |
+| all-star | 40 s | 37 s | 33 s | 39 s | 26 s |
+
+A person's hands (newcomer, regular) score or concede every 38-55 s: Rocket League's tempo, a little quicker for the
+regular hand. Only the perfect hand runs at twice it (20-27 s). The step-2 warning ("a goal every 16 s") was thirdjam's
+playtester at first to 3, a stronger hand than any person's. Kept the goal at 9 m (T7, the share of the width) rather than
+narrowing it to slow the skilled hands.
+
+**The mechanic matrix by ablation** (pro bots, the regular hand, 4 seeds a cell, `tests/bot_ladder_pro{no,only}<verb>_regular.gd`;
+the full hand wins 2 of 4 with a goal difference of +1.25 a match):
+
+| verb | taken away: wins, goal difference | what its loss costs | only this verb (and driving): wins, goal difference |
+|---|---|---|---|
+| (all verbs) | 2/4, +1.25 | | |
+| drive | 0/4, -3.50 | everything (an idle hand) | |
+| boost | 2/4, -1.25 | 2.5 goals of difference | 0/4, -4.75 |
+| kick | 1/4, -0.25 | 1.5 goals, a win | 1/4, -4.25 |
+| pass | 1/4, -2.00 | 3.25 goals, a win | 0/4, -2.25 |
+| bump | 0/4, -3.00 | 4.25 goals, both wins | 1/4, -1.25 |
+| tackle | 2/4, 0.00 | 1.25 goals | 0/4, -4.25 |
+| shove | 2/4, -0.50 | 1.75 goals | 0/4, -4.25 |
+
+Every verb's loss costs goals (no dead verb: the smallest, tackle, still 1.25 a match); no verb wins alone (the best
+single verb, bump or kick, wins 1 of 4 and loses on goals). The bump is the biggest verb (its loss costs both wins):
+Rocket League's ground game is the same, bumps and demos clear the way. 4 seeds a cell: a win is +-25 %, the goal
+difference is the steadier read.
+
+**The playtester's run in a window (real keys).** A whole rookie match played in a window (the real renderer, the real HUD,
+960x540 window, filmed at a fixed 60 fps) by the newcomer hand (`tests/bot_ladder_rookie_newcomer.gd`: TLHand presses the
+declared keys through `ctx.input` as a person does, with a newcomer's reaction and aim), `tools/winbot.sh` through slot.sh.
+The film is read as a person meets it: a frame every 5 s in sheets, then the goals and the end in full.
+
+Fix 1 (seen in the first 30 s): **the header lied about the round.** The base's take is hockey's first-to-n idea (1 + the
+leader's goals); on robot soccer's 3:00 clock the header read ROUND 2, ROUND 3 after each goal and the MATCH 1 card
+("ROUND 2 - KICKOFF - ROOKIE") came back up mid-match. Now a match on the clock is one round (`scripts/hud/cards.gd`), and
+a tie at the horn says GOLDEN GOAL in the header (`scripts/hud/hud.gd`). Held by `tests/bot_round.gd` (in the manifest:
+the core plays a whole match bot against bot, every snapshot through the pack's own HUD): main's HUD fails it ("frame
+7520: the MATCH card is up after 1 goals ('ROUND 2 - KICKOFF - PRO'); the header says 'ROUND 2'", 750 frames of the card
+after a goal); ours passes seeds 1-4 (seed 1: 6 goals, ROUND 1 on all 12,157 frames, the card after a goal on 0; seed 3:
+0:0 at the horn, GOLDEN GOAL on 3,111 frames).
+
+The run: rookie, newcomer hand, seed 1: **won 4:3** (3:3 at the horn, the winner in the golden goal at 4:08 of play,
+14,877 frames), 40 shots, 5 passes, 75 bumps, 74 tackles, 30 shoves, 1,578 frames on the ball; the hand's mean reaction
+18.6 frames, aim lag 20 frames. 0 script errors, 0 engine errors. Frame time p50 60 ms in the window while filming 1080p
+(the movie writer; the match itself runs at 60 Hz physics either way).
+
+What the person meets, worst first (read from the film: a frame every 5 s, then 4 frames a second around the bad moments):
+1. **The header lied about the round** (fixed, above): ROUND 2, 3, 4 and the MATCH card mid-match; the golden goal was
+   "ROUND 4 0:00" and only the caption said "Sudden death".
+2. **The camera in the corners and by the goal frame.** At 3:44 and 3:59 of the film (both in the golden goal) the human
+   drives the ball into the rounded corner: the camera rises over him and the frame fills with grass, his robot cut by
+   the bottom edge, the ball and every other robot off the screen for about a second; by the goal the view looks
+   through the side net. This is thirdjam's follow camera (`scripts/cam.gd`, ported line by line; its boards view and
+   corner lift) on a pitch whose robots are 0.81 m tall; not small: a camera change is a core-wide question (see below).
+3. **The camera turns fast.** camera_yaw_p90 243 deg/s in the window run (the runner's "steady" bar is 15). Measured
+   against hockey with the same scripted hand (`tests/bot_match_hand.gd`, headless): hokej 181 deg/s p90 (max 303),
+   robot soccer 174 (max 297). Hockey parity: the same camera, the same whip; the newcomer hand's 243 is its own jitter
+   on the keys. Not a robot-soccer fix; a note for the rink core's camera.
+4. (small, fixed) **Hockey words left in what the robots say**: "Your backcheck arrives right after the buzzer" on the
+   screen at 3:58. tests/bot_words.gd's list missed them. The skin's words now say track-back, press, horn, volley,
+   halfway line, gripper(s), half-time(s), substitution, dribbling, wheels; bot_words holds the longer list.
+
+How often the camera loses him, measured (`tests/bot_match_visual.gd` now counts, every frame in play, where the human's
+robot and the ball fall in the 16:9 frame; the pack exports where the camera looks, presentation only, not hashed): with
+the scripted hand's 11:0 match, him off the screen on 34 of 10,811 frames in play (0.3 %), at the frame's edge on 40
+(0.4 %), the ball off the screen on 4. Rare, and short: the corner moments of the film are these. Left as a question for
+the rink core's camera, not a lane fix.
+
+**The ladder at 8 seeds a cell** (`tools/ladder.sh 8 2` through slot.sh, k=2: 28 cells found, 28 completed, 8 of 8 seeds
+each; wins, the goal difference a match, seconds of match per goal; `ladder8.txt` beside this file):
+
+| level \ hand | idle | newcomer | regular | sharp | perfect |
+|---|---|---|---|---|---|
+| rookie | 0/8, -2.50, 76 s | **5/8, +0.50, 64 s** | 6/8, +2.87, 39 s | 8/8, +7.00, 29 s | 8/8, +9.25, 22 s |
+| pro | 0/8, -4.50, 42 s | 0/8, -3.50, 49 s | **3/8, -0.25, 35 s** | 6/8, +3.12, 28 s | 8/8, +6.50, 23 s |
+| all-star | 0/8, -5.12, 37 s | 0/8, -5.62, 34 s | 0/8, -5.12, 32 s | 2/8, -1.38, 35 s | 6/8, +1.50, 26 s |
+
+It spreads at every level (rookie 0 -> 5 -> 6 -> 8 -> 8, pro 0 -> 0 -> 3 -> 6 -> 8, all-star 0 -> 0 -> 0 -> 2 -> 6) and
+the 4-seed table holds its shape (rookie newcomer 3/4 -> 5/8). A person's hands meet a goal every 35-64 s: Rocket
+League's tempo (about 50 s [estimate]). Saturated ends: sharp and perfect both 8/8 at rookie; idle, newcomer and regular
+all 0/8 at all-star (the all-star gate is for a sharp hand).
+
+**The ablation at 8 seeds** (pro bots, the regular hand; the full hand 3/8, -0.25 a match):
+
+| verb | taken away: wins, goal difference | its loss costs | only this verb (and driving): wins, goal difference |
+|---|---|---|---|
+| drive | 0/8, -4.50 | 4.25 goals | |
+| boost | 4/8, -1.12 | 0.87 goals | 0/8, -4.75 |
+| kick | 4/8, +0.25 | **nothing (-0.50: better without)** | 1/8, -4.12 |
+| pass | 2/8, -1.38 | 1.13 goals, a win | 0/8, -3.50 |
+| bump | 2/8, -1.62 | 1.37 goals, a win | 1/8, -2.00 |
+| tackle | 3/8, -0.25 | **nothing (0.00)** | 0/8, -4.50 |
+| shove | 2/8, -1.50 | 1.25 goals, a win | 0/8, -3.62 |
+
+No verb wins alone (the best, bump or kick, 1 of 8). But the 4-seed reading "every verb's loss costs goals" does not
+hold at 8 seeds: **the kick and the tackle are dead verbs for the regular hand** (taking the kick away even gains half a
+goal: the hand that cannot kick carries the ball over the line instead and scores as many, 2.25 a match from 0 shots).
+In Rocket League the shot is the verb that scores; here driving the ball into the goal pays as well. Not small (the
+keeper's and the defenders' answer to a carrier, the kick's reward against a dribble); named as the next design work.
+The bump, pass and shove each cost a win and over a goal; boost about a goal.
+
+**The 60 s clip** (`clips/step5_full_round_60s.mp4`, 960x540, crf 30, 8.5 MB): the whole round of the playtester's
+seed (rookie, newcomer hand) with the header fix, filmed in a window at 60 fps through slot.sh (k=1) and played at 4.2x
+so the 4:13 of film (3:00 clock, the golden goal, the end card) fits 60 s: ROUND 1 through the match, GOLDEN GOAL at 0:00
+with 3:3, the winner, YOU WIN 4:3.
+
+Gates (step 5): packs-step verbs 13/13 PASS (lint, smoke, bot_gym, bot_ball, bot_contact, bot_match_visual 0 defects in
+13,212 frames, bot_match_hand, bot_first_match, bot_skin, bot_toys, bot_words 1,755 lines 0 hockey words, bot_round,
+invariants; `tools/packgate.sh` through slot.sh k=1); `tl check --tier fast` 5/5 PASS (devx.test 230/230); the ladder
+28/28 cells x 8 seeds completed.
+
+editor-finding: a game on a clock has no "take": the base's ROUND n (1 + the leader's goals) and its MATCH card belong to first-to-n rules only; a timed cut should say ROUND 1 and GOLDEN GOAL (tests/bot_round.gd is the check to copy).
+editor-finding: a skin's words must cover the jargon in the bark bank, not only the nouns (backcheck, forecheck, buzzer, one-timer, blue line, glove, intermission, line change, stickhandling): scan every line the game can say against a genre word list.
+editor-finding: the ablation needs 8 seeds a cell before a verb is called alive; at 4 seeds the kick and the tackle read as costing goals, at 8 they cost none.

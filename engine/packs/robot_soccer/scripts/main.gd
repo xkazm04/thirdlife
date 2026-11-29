@@ -308,6 +308,7 @@ func _present() -> void:
 	ctx.cameras.add_view(&"follow", eye, eye + fwd, float(cam.C["FovDeg"]))
 	if view.has_method(&"probe") and ctx.root.has_meta(&"robot_probe_on"):
 		ctx.root.set_meta(&"robot_cam", eye)       # robot soccer: where the camera stands (the visual checks; not hashed)
+		ctx.root.set_meta(&"robot_cam_view", [fwd, float(cam.C["FovDeg"])])   # and where it looks (the framing check, step 5)
 	if mode == "match":
 		# the YOU chevron and tag on the figure's head socket (HumanHeadWorld, HUDWidget.cpp:1089-1121): the full point to K5's HUD
 		screen = Screen.frame_of(screen, ctx, snap, null, last_in, last_raw, view.head_world(int(snap["HumanIndex"])))   # lane K5: the HUD, one call a drawn frame (possession for the buttons: from the glue's snapshot Controls, K5 round 2)

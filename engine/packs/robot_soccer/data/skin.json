@@ -62,6 +62,18 @@
     "saucer": "lob",
     "slapshot": "rocket",
     "period": "half",
-    "periods": "halves"
+    "periods": "halves",
+    "backcheck": "track-back",
+    "forecheck": "press",
+    "buzzer": "horn",
+    "one-timer": "volley",
+    "blue line": "halfway line",
+    "gloves": "grippers",
+    "glove": "gripper",
+    "intermissions": "half-times",
+    "intermission": "half-time",
+    "line change": "substitution",
+    "stickhandling": "dribbling",
+    "skate blades": "wheels"
   }
 }

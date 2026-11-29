@@ -21,6 +21,10 @@ var last_res: int = 0
 var clean_at: int = -1
 var goal_half: float = 4.5
 var carry_hidden: int = 0
+var framed: int = 0                 # step 5 (the playtester's window run): where the human's robot and the ball sit in the 16:9 frame
+var me_out: int = 0
+var me_edge: int = 0
+var ball_out: int = 0
 const BODY_BOXES: Array = [AABB(Vector3(-0.42, 0.0, -0.4), Vector3(0.84, 0.46, 0.8)), AABB(Vector3(-0.33, 0.45, -0.25), Vector3(0.42, 0.36, 0.5))]   # gen/robot_build.gd's body and head
 
 
@@ -92,6 +96,18 @@ func _bot_tick(frame: int) -> void:
 		cam_min = minf(cam_min, h + maxf(0.0, eye.y - 1.6))
 		if h < 0.9 and eye.y < 1.9:
 			vis_bad.append([frame, me, "the camera is inside the robot (%.2f m off, %.2f m up)" % [h, eye.y]])
+	if ctx.root.has_meta(&"robot_cam_view") and ctx.root.has_meta(&"robot_ball") and me < all.size() and int(ctx.pack_state()["phase"]) == 0:
+		var cv: Array = ctx.root.get_meta(&"robot_cam_view")
+		var e: Vector3 = ctx.root.get_meta(&"robot_cam")
+		framed += 1
+		var hp: Vector2 = _ndc(e, cv[0], float(cv[1]), ((all[me] as Dictionary)["root"] as Vector3) + Vector3(0, 0.4, 0))
+		if absf(hp.x) > 1.0 or absf(hp.y) > 1.0:
+			me_out += 1
+		elif absf(hp.x) > 0.85 or absf(hp.y) > 0.8:
+			me_edge += 1
+		var bp: Vector2 = _ndc(e, cv[0], float(cv[1]), ctx.root.get_meta(&"robot_ball"))
+		if absf(bp.x) > 1.0 or absf(bp.y) > 1.0:
+			ball_out += 1
 	if int(ctx.pack_state()["carrier"]) == me and ctx.root.has_meta(&"robot_cam") and ctx.root.has_meta(&"robot_ball") and me < all.size():
 		carry_seen += 1                               # the carried ball seen past the robot's own body (stair step 2's occlusion row)
 		var pm: Dictionary = all[me]
@@ -113,11 +129,24 @@ func _bot_tick(frame: int) -> void:
 	prev = all
 
 
+## A point's place in the 16:9 frame (-1..1 each way; past 1 is off the screen, 9 behind the camera). The fov is vertical.
+static func _ndc(eye: Vector3, fwd: Vector3, fov: float, pt: Vector3) -> Vector2:
+	var right: Vector3 = fwd.cross(Vector3.UP).normalized()
+	var up: Vector3 = right.cross(fwd).normalized()
+	var d: Vector3 = pt - eye
+	var z: float = d.dot(fwd)
+	if z <= 0.05:
+		return Vector2(9, 9)
+	var tv: float = tan(deg_to_rad(fov) * 0.5)
+	return Vector2(d.dot(right) / (z * tv * 16.0 / 9.0), -d.dot(up) / (z * tv))
+
+
 func _bot_result() -> Dictionary:
 	var r: Dictionary = super._bot_result()
 	var ok: bool = bool(r["ok"]) and vis_bad.is_empty() and vis_frames > 600 and tackles_won >= 1   # the tackle wins balls in play
 	(r["metrics"] as Dictionary).erase("raw")
 	r["metrics"]["visual"] = {"frames": vis_frames, "defects": vis_bad.size(), "first": vis_bad.slice(0, 12), "camera_clearance_min_m": cam_min, "knocks_seen": knocks_seen, "carried_frames": carry_seen, "ball_hidden_frames": carry_hidden, "ball_hidden_share": float(carry_hidden) / maxf(1.0, float(carry_seen)),
+		"framed_frames": framed, "human_off_screen": me_out, "human_at_edge": me_edge, "ball_off_screen": ball_out,
 		"tackles": tackles, "tackles_clean": tackles_clean, "tackles_missed": tackles_missed, "tackles_won_in_10f": tackles_won}
-	return {"ok": ok, "summary": "%s; visual: %d defects in %d frames x %d robots, knocks drawn %d, camera clearance min %.2f m%s" % [String(r["summary"]), vis_bad.size(), vis_frames, prev.size(), knocks_seen, cam_min, (" first " + str(vis_bad[0])) if not vis_bad.is_empty() else ""],
+	return {"ok": ok, "summary": "%s; visual: %d defects in %d frames x %d robots, knocks drawn %d, camera clearance min %.2f m; framing in play: him off the screen %d, at its edge %d, the ball off %d of %d frames%s" % [String(r["summary"]), vis_bad.size(), vis_frames, prev.size(), knocks_seen, cam_min, me_out, me_edge, ball_out, framed, (" first " + str(vis_bad[0])) if not vis_bad.is_empty() else ""],
 		"frames": r["frames"], "metrics": r["metrics"]}
