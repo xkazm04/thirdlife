@@ -268,6 +268,8 @@ func _scoreboard(snap: Dictionary, vw: float, my_team: int) -> void:
 	var home_sz := Vector2(18 + val_w + 18, 2 + val_h + 2)
 	var away_sz := Vector2(18 + val_wa + 18, 2 + val_h + 2)
 	var period := R.format_period(cards.take)                      # F.Take: the game mode's take (HokejGameMode.cpp:1619)
+	if cards.timer and int(snap.get("TimerLeft", 0)) <= 0 and R.phase_of(snap) != "win" and R.phase_of(snap) != "lose":   # G-robot step 5: a tie at the horn plays on to the next goal
+		period = "GOLDEN GOAL"
 	var rule := R.format_timer(int(snap.get("TimerLeft", 0))) if cards.timer else R.format_goal_rule(cards.score_to_win)   # lane H2d: a game on a clock shows the time left
 	var p_sz: Vector2 = lay.measure(period, R.LABEL_PT, "bold_condensed", R.TRACK_LABEL)
 	var r_sz: Vector2 = lay.measure(rule, R.LINE_PT, "bold_condensed", R.TRACK_LABEL)

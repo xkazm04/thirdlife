@@ -39,10 +39,12 @@ static func compute_take(score: Array, score_to_win_: int) -> int:
 func step(snap: Dictionary, phase: String) -> bool:
 	var f: int = int(snap["Frame"])
 	if f < last_frame or last_frame < 0:
-		take = compute_take(snap["Score"], score_to_win)       # UpdateTake(true): the build, a restart
+		take = 1 if timer else compute_take(snap["Score"], score_to_win)       # UpdateTake(true): the build, a restart
 		take_until = f + TAKE_CARD_FRAMES
 	elif int(snap["Phase"]) == 0:
-		var t: int = compute_take(snap["Score"], score_to_win)
+		# G-robot step 5: a match on the clock is one round. The take (1 + the leader's goals) is a first-to-n idea: on the
+		# clock it read ROUND 2, 3.. after each goal and put the MATCH card back up (the playtester's window run, 23:20).
+		var t: int = 1 if timer else compute_take(snap["Score"], score_to_win)
 		if t != take:
 			take = t
 			take_until = f + TAKE_CARD_FRAMES

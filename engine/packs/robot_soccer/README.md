@@ -20,6 +20,7 @@ Play it with `tl play robot_soccer` (the core must be built: `bash engine/tools/
 | R | a new match |
 
 The match: 3:00 on the clock (Rocket League plays 5:00), the leader wins at the horn, a tie goes to a golden goal.
+The header says GOLDEN GOAL while it plays; the end card says YOU WIN or YOU LOSE with the score and his numbers.
 
 | File | What |
 |---|---|
@@ -36,5 +37,6 @@ The match: 3:00 on the clock (Rocket League plays 5:00), the leader wins at the 
 | `tests/bot_contact.gd`, `data/contact_rows.json` | stair step 3: the bump, the demo (with the boost: down 3 s) and the shove, each with its wind-up, impact and reaction frames (the key-less `contact` action: the gym with the parked robots drawn) |
 | `tests/bot_match_visual.gd` | a whole match with every robot checked every frame (under the grass, bone lengths, pops, robots drawn into each other, the ball, the camera in the robot) |
 | `tests/bot_words.gd` | no hockey word left in anything the commentator or the robots say |
+| `tests/bot_round.gd` | stair step 5: on the 3:00 clock the header says ROUND 1 the whole match (never ROUND 2 after a goal, no MATCH card mid-match) and GOLDEN GOAL at 0:00 while a tie plays on |
 | `tests/support/ladder_hand.gd`, `tests/bot_ladder_<level>_<hand>.gd` | stair steps 4-5: one whole match at a level through a person's hand (TLHand: idle, newcomer, regular, sharp, perfect) with a brain that uses every verb; `pro{no,only}<verb>_regular` are the ablation cells. Not in the manifest (the gate would play 28 more matches): `docs/shifts/2026-11-29-night/lanes/G-robot/tools/ladder.sh <seeds> <par> [cells]` runs `tl ladder` on a copy that names them |
 | `tests/` (the rest) | the base's match, first match, skin and toys tests |
