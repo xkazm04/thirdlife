@@ -255,6 +255,8 @@ func _draw_figures() -> bool:
 		return held
 	var me: int = int(snap["HumanIndex"])
 	view.draw_skater(me, snap["Skaters"][me], int(snap["Frame"]))
+	if view.has_method(&"draw_ball") and mode == "gym":
+		view.draw_ball(snap)                       # robot soccer: the gym keeps the ball (stair step 2's scenes)
 	_probe()
 	return false
 

@@ -1,0 +1,17 @@
+{
+  "note": "The ball's scenes (tests/bot_ball.gd) and their expected results. drive_top_mps: the gym's drive top speed (tests/bot_gym.gd). Rocket League's shots as multiples of its drive top speed (1410 uu/s): a normal ground shot about 1500-2500 uu/s (1.1-1.8x), a power shot 3500-4600 uu/s (2.5-3.3x) [estimates: not from the two sources of PROOF-G-robot.md].",
+  "drive_top_mps": 8.79,
+  "bands": [
+    ["pickup.frames_from_2m", 0, 15, "his within a quarter second of reaching it"],
+    ["pickup.foot_to_ball_m", 0, 0.4, "drawn on his foot"],
+    ["chase2.frames_from_2m", 0, 15, "the same the second time"],
+    ["carry.lost_frames", 0, 0, "driven round two turns, never lost"],
+    ["carry.vs_drive", 0.75, 0.95, "the carry slower than the free drive (RL dribbling, estimate 0.8)"],
+    ["tap.vs_drive", 1.4, 2.1, "a tap kick: a normal shot, 1.4-1.8x drive"],
+    ["tap.bounce", 0.5, 1.0, "the wall gives the ball back (RL ball restitution 0.6 on the normal, estimate)"],
+    ["charge.vs_drive", 2.6, 3.6, "a full kick: a power shot, 2.5-3.3x drive"],
+    ["charge.max_lift_m", 0.9, 1.45, "a full kick lifts the ball, under the 1.5 m bar"],
+    ["spin.lost_frames", 0, 0, "the spin keeps the ball"],
+    ["occlusion.share", 0, 0.15, "the camera sees the carried ball past the robot's own body"]
+  ]
+}

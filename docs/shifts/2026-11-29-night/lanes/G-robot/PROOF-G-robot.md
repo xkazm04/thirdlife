@@ -146,3 +146,40 @@ Gates: packs-step verbs for robot_soccer 10/10 PASS (lint, smoke, bot_gym, bot_m
 bot_first_match, bot_skin, bot_toys, bot_words, invariants); `tl check --tier fast` 5/5 PASS.
 Known: the gym shows the match's kickoff card frozen (the base draws the HUD only in match mode; the gym is a test mode a
 person never meets).
+
+## Step 2: the ball (exit met 21:10)
+
+`tests/bot_ball.gd`: staged scenes in the gym (one robot, the ball on the centre spot, the game's camera, the keys and
+the cursor), each with its expected result in `data/ball_rows.json`. The gym now draws the ball (it was hidden).
+Rocket League's shot speeds are [estimates] (normal ground shot about 1500-2500 uu/s, power shot 3500-4600 uu/s: neither
+of the two sources gives them), taken as multiples of its drive top speed so they scale with ours.
+
+| Scene | Expected | Measured (perfect scripted hand) |
+|---|---|---|
+| pick-up: drive at the loose ball | his within 15 frames of coming within 2 m, drawn on his foot (<= 0.4 m) | **10 frames**, foot 0.15 m from the ball; again later: 10 frames |
+| carry: two turns with the ball, 480 frames | never lost; slower than the free drive, 0.75-0.95 (RL dribble, estimate 0.8) | **0 frames lost**, carry top 7.99 m/s = **0.91** of drive |
+| tap kick at the side wall | a normal shot: 1.4-2.1 x drive | **15.3 m/s = 1.74 x** |
+| the wall gives it back | 0.5-1.0 of its speed | 11.5 m/s in, 11.1 out (**0.97**, at an angle: the normal part is the walls' 0.6) |
+| the roll | | stops 6 s after the kick (0.5 m/s at 361 frames) |
+| full kick (held 30 frames) at the goal | a power shot: 2.6-3.6 x drive; lifted under the 1.5 m bar | **28.1 m/s = 3.20 x**, lifted to **1.25 m** |
+| spin (E) with the ball | kept | **0 frames lost** |
+| the carried ball seen by the camera | hidden by his own robot <= 15 % of carried frames | **0.4 %** (3 of 845); in a whole match `bot_match_visual`: **0.15 %** (1 of 687) |
+
+**The robot hid the carried ball** (the Director's ask): measured first, 81 % of carried frames in the gym and 59 % in a
+match had the ball's centre and top behind the robot's own body (a line from the camera to the ball through the body's
+two boxes). The fix is the Rocket League one: a low body. The robot is now a low rover (its top 0.81 m, was 1.42 m:
+chassis on the wheels, a kick plate ahead, the head a dome on its back half with the eyes looking over the plate), and
+the camera 5 m high (was 4.6) at 7 m. 0.4 % / 0.15 % hidden after. Still: `stills/step2_low_rover_match.jpg`.
+
+Changes to the cartridge (tools/robot.v3.json): shot.speed 16 at speed_scale 1 (was 13 x 2 = 26 m/s, 2.9 x drive: a power
+shot for a tap), charge bonus 13 over 30 frames, lift tap 0.1 / half 0.6 / full 1.2 m (hockey's 0.47 m full lift kept the
+ball on the grass), ball top speed 32 m/s, pass speed 12.5 m/s [RL estimate 1.4 x drive].
+
+Not staged here: the pass needs a mate (the gym parks them); passes and loose play are read from whole matches
+(`engine/tools/rink.sh check-cartridge`, thirdjam's playtester, 10 seeds a level): completed passes 1.4 / 1.6 / 2.1 a match
+at rookie / pro / all-star; the ball loose 18 / 24 / 33 % of play; a carry lasts 1.0-1.2 s. The same check warns: matches are
+very short (0.8 min to 3 goals at rookie: a goal every 16 s, against Rocket League's one in about 50 s [estimate]) and the
+mean speed is low (4.6-5.6 m/s): both are step 4-5 work (the goal's size, the bots), not the ball's.
+
+Gates: packs-step verbs 11/11 PASS (lint, smoke, bot_gym, bot_ball, bot_match_visual, bot_match_hand, bot_first_match,
+bot_skin, bot_toys, bot_words, invariants); `tl check --tier fast` 5/5 PASS.
