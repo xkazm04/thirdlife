@@ -34,7 +34,7 @@ func paint(lay, vh: float, f: int, with_puck: bool, press: bool, held: Dictionar
 
 	var cap_font := "black"   # ---- measure (the SizeBox: min 264, max 300 wide; rows of the 8 slots that are filled)
 	var word_font := "bold_condensed"
-	var head_t: String = "WITH THE PUCK" if show_with else "WITHOUT THE PUCK"
+	var head_t: String = "WITH THE BALL" if show_with else "WITHOUT THE BALL"
 	var head_sz: Vector2 = lay.measure(head_t, 12, word_font, R.TRACK_LABEL)
 	var head_h: float = maxf(10.0, head_sz.y)
 	var content_w: float = 2.0 + 10.0 + 8.0 + head_sz.x

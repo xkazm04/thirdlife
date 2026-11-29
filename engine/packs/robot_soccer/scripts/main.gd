@@ -163,6 +163,13 @@ func _pack_tick(frame: int) -> void:
 	elif frame == 0 and inp.pressed(&"gym"):
 		# the gym (the control rules' tests): the same core, the other nine parked (RinkCore.set_bot_mode, ... [base README: scripts/main.gd §6]
 		mode = "gym"
+		if gym.has("cartridge"):                    # robot soccer: the gym's own cut (the same game, the human spawned clear of the ball at the centre spot)
+			var g2 = ctx.cores.open("rink", String(gym["cartridge"]))
+			if g2 != null:
+				rink = g2
+				rink.set_difficulty(String(match_cfg["difficulty"]))
+				rink.set_human_mode("raw")
+				rink.reset(ctx.seed)
 		rink.set_bot_mode("parked")
 		rink.restart()
 		while int(rink.snapshot()["Phase"]) != 0 and rink.get_frame() < 600:
@@ -243,10 +250,24 @@ func _camera_step() -> void:
 ## The figures and the puck of this sim frame (the match: the show, the pawns, the puck; ... [base README: scripts/main.gd §9]
 func _draw_figures() -> bool:
 	if mode == "match":
-		return view.draw(snap)
+		var held: bool = view.draw(snap)
+		_probe()
+		return held
 	var me: int = int(snap["HumanIndex"])
 	view.draw_skater(me, snap["Skaters"][me], int(snap["Frame"]))
+	_probe()
 	return false
+
+
+## Robot soccer: the visual checks' points of every robot and the ball, each drawn frame (tests read the meta; not hashed).
+func _probe() -> void:
+	if not view.has_method(&"probe"):
+		return
+	var pr_all: Array = []
+	for i: int in view.bodies.size():
+		pr_all.append(view.probe(i))
+	ctx.root.set_meta(&"robot_probe", pr_all)
+	ctx.root.set_meta(&"robot_ball", view.puck.position)
 
 
 func _draw() -> void:
@@ -263,12 +284,8 @@ func _present() -> void:
 	var eye := Vector3(cp.x, float(pose["height"]), cp.y)
 	var fwd := Vector3(cos(pr) * cos(yr), sin(pr), cos(pr) * sin(yr))   # FRotator(pitch, yaw, 0)'s forward, z up -> y up
 	ctx.cameras.add_view(&"follow", eye, eye + fwd, float(cam.C["FovDeg"]))
-	if view.has_method(&"probe"):                  # robot soccer: the visual checks' points of every robot (tests read the meta; not hashed)
-		var pr_all: Array = []
-		for i: int in view.bodies.size():
-			pr_all.append(view.probe(i))
-		ctx.root.set_meta(&"robot_probe", pr_all)
-		ctx.root.set_meta(&"robot_cam", eye)
+	if view.has_method(&"probe"):
+		ctx.root.set_meta(&"robot_cam", eye)       # robot soccer: where the camera stands (the visual checks; not hashed)
 	if mode == "match":
 		# the YOU chevron and tag on the figure's head socket (HumanHeadWorld, HUDWidget.cpp:1089-1121): the full point to K5's HUD
 		screen = Screen.frame_of(screen, ctx, snap, null, last_in, last_raw, view.head_world(int(snap["HumanIndex"])))   # lane K5: the HUD, one call a drawn frame (possession for the buttons: from the glue's snapshot Controls, K5 round 2)

@@ -581,6 +581,6 @@ func paint(lay, vw: float, vh: float, tick: int, paused: bool, hidden: bool, hum
 
 ## A new line on the strip (UpdateCommentary cpp:1470-1478).
 func show(line: Dictionary, tick: int) -> void:
-	shown_line = line["text"] if team_names.is_empty() else GameSkin.team_words(String(line["text"]), team_names, team_plural)
+	shown_line = GameSkin.say(String(line["text"]) if team_names.is_empty() else GameSkin.team_words(String(line["text"]), team_names, team_plural))   # robot soccer: the skin's words
 	shown_tick = tick
 	shown_dur = int(line["dur"])

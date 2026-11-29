@@ -1,0 +1,42 @@
+{
+  "note": "The gym's exit (tests/bot_gym.gd): every key answers within answer_frames_max frames, and each measured row inside its band. Bands are Rocket League's rows (PROOF-G-robot.md T1-T5, T11) scaled to this pitch by the field's length (64 m against 102.4 m: a share of the field takes the same time), +-15 %.",
+  "answer_frames_max": 3,
+  "bands": [
+    [
+      "run.top_mps",
+      7.49,
+      10.13,
+      "T1: RL drive top 14.1 m/s on a 102.4 m field = 8.81 m/s on 64 m"
+    ],
+    [
+      "run.f_to_m.field10",
+      70,
+      96,
+      "T2: 10 % of the field from rest: RL 1.38 s = 83 frames"
+    ],
+    [
+      "run.f_to_m.field40",
+      182,
+      246,
+      "T1: 40 % of the field from rest: RL 3.57 s = 214 frames"
+    ],
+    [
+      "stop_S.frames",
+      20,
+      28,
+      "T5: the hard stop from top: RL 0.40 s = 24 frames"
+    ],
+    [
+      "turn.max_yaw_rate_rad_s",
+      4.68,
+      6.33,
+      "T11: RL 5.5 rad/s at most"
+    ],
+    [
+      "boost.boost_top_mps",
+      12.2,
+      16.5,
+      "T3: boost top 1.63 x drive top: RL 2300 uu/s = 14.37 m/s on 64 m"
+    ]
+  ]
+}

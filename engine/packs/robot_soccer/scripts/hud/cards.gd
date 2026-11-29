@@ -61,7 +61,7 @@ func step(snap: Dictionary, phase: String) -> bool:
 
 
 func sub_line() -> String:
-	return "PERIOD %d   -   FACEOFF   -   %s" % [maxi(1, take), level]
+	return "ROUND %d   -   KICKOFF   -   %s" % [maxi(1, take), level]   # robot soccer
 
 
 func paint(lay, vw: float) -> void:

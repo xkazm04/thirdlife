@@ -158,6 +158,6 @@ func _home(lay, vw: float, vh: float) -> void:
 	fill.a = 0.9
 	kit.plate("Panel", Rect2(Vector2(rx, sy), Vector2(704, sh)), fill, true)
 	lay.text(Vector2(rx + 32.0, sy + 28.0), "YOUR STICK", R.LINE_PT, R.ML_TEXT_DIM, {"face": "bold_condensed", "tracking": R.TRACK_LABEL})
-	lay.text(Vector2(rx + 32.0, sy + 28.0 + lh), "WITH THE PUCK:  LMB  SHOOT     RMB  PASS", R.LINE_PT, R.ML_TEXT, {"face": "bold_condensed", "tracking": R.TRACK_LABEL})
-	lay.text(Vector2(rx + 32.0, sy + 28.0 + lh * 2.0), "WITHOUT IT:  LMB  CROSS-CHECK     RMB  CHECK", R.LINE_PT, R.ML_TEXT, {"face": "bold_condensed", "tracking": R.TRACK_LABEL})
+	lay.text(Vector2(rx + 32.0, sy + 28.0 + lh), "WITH THE BALL:  LMB  KICK     RMB  PASS", R.LINE_PT, R.ML_TEXT, {"face": "bold_condensed", "tracking": R.TRACK_LABEL})
+	lay.text(Vector2(rx + 32.0, sy + 28.0 + lh * 2.0), "WITHOUT IT:  LMB  SHOVE     RMB  BUMP", R.LINE_PT, R.ML_TEXT, {"face": "bold_condensed", "tracking": R.TRACK_LABEL})
 	_footer(lay, vw, vh, [["ENTER / A", "PLAY"], ["LEFT / RIGHT", "LEVEL"], ["UP / DOWN", "MOVE"], ["ESC / B", "TITLE"]])

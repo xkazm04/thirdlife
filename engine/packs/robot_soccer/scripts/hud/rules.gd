@@ -83,7 +83,7 @@ const RADAR_H := 100.0
 
 # ---------------------------------------------------------------- formats
 static func format_period(take: int) -> String:              # h:354
-	return "PERIOD %d" % maxi(1, take)
+	return "ROUND %d" % maxi(1, take)   # robot soccer: rounds, not periods
 
 
 static func format_goal_rule(score_to_win: int) -> String:    # h:355
@@ -112,7 +112,7 @@ static func draw_result_text(won: bool) -> String:            # h:804
 
 
 static func faceoff_hint_text() -> String:                    # h:801, upper-cased by the one look (HUDOneLook.cpp:86)
-	return "press shoot at the drop, not before".to_upper()
+	return "press kick at the drop, not before".to_upper()   # robot soccer: the kick (lane G-robot)
 
 
 # ---------------------------------------------------------------- show rules
@@ -271,8 +271,8 @@ static func phase_of(snap: Dictionary) -> String:
 # ---------------------------------------------------------------- the controls panel's rows ... [base README: scripts/hud/rules.gd §3]
 const KEYCAP := {"Shoot": "LMB", "CrossCheck": "LMB", "Pass": "RMB", "Check": "RMB", "Poke": "SPACE", "Deke": "WHEEL", "Spin": "E",
 	"Ability": "F", "Sprint": "SHIFT", "Brake": "CTRL", "Skate": "WASD"}
-const LABEL := {"Shoot": "SHOOT", "CrossCheck": "CROSS-CHECK", "Pass": "PASS", "Check": "CHECK", "Poke": "POKE", "Deke": "DEKE",
-	"Spin": "SPIN", "Ability": "ABILITY", "Sprint": "SPRINT", "Brake": "BRAKE", "Skate": "SKATE"}   # GVerbs (InputMapping.cpp:82-87); the skate row says SKATE
+const LABEL := {"Shoot": "KICK", "CrossCheck": "SHOVE", "Pass": "PASS", "Check": "BUMP", "Poke": "TACKLE", "Deke": "FEINT",
+	"Spin": "SPIN", "Ability": "ABILITY", "Sprint": "BOOST", "Brake": "BRAKE", "Skate": "DRIVE"}   # robot soccer's words (lane G-robot)   # GVerbs (InputMapping.cpp:82-87); the skate row says SKATE
 
 
 ## Rows: [{verb, key, word, lit, poss}]. held: {verb: true}; saucer / braced: the hold's words.
@@ -280,14 +280,14 @@ static func panel_rows(with_puck: bool, ability: bool, held: Dictionary, saucer:
 	var rows: Array = []
 	if with_puck:
 		rows.append(_row("Shoot", LABEL["Shoot"], true, held))
-		rows.append(_row("Pass", "SAUCER" if saucer and held.has("Pass") else LABEL["Pass"], true, held))
+		rows.append(_row("Pass", "LOB" if saucer and held.has("Pass") else LABEL["Pass"], true, held))
 		rows.append(_row("Deke", LABEL["Deke"], true, held))
 		rows.append(_row("Spin", LABEL["Spin"], true, held))
 	else:
 		rows.append(_row("CrossCheck", "BRACED" if braced and held.has("CrossCheck") else LABEL["CrossCheck"], true, held))
 		rows.append(_row("Check", LABEL["Check"], true, held))
 		rows.append(_row("Poke", LABEL["Poke"], true, held))
-	rows.append(_row("Skate", "SKATE", false, held))
+	rows.append(_row("Skate", "DRIVE", false, held))
 	rows.append(_row("Sprint", LABEL["Sprint"], false, held))
 	rows.append(_row("Brake", LABEL["Brake"], false, held))
 	if ability:

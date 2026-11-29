@@ -15,7 +15,33 @@ const DEFAULTS: Dictionary = {
 	"ability_names": {},
 }
 const TYPES: Dictionary = {"schema": TYPE_STRING, "title": TYPE_STRING, "tagline": TYPE_STRING, "about": TYPE_ARRAY,
-	"team_names": TYPE_ARRAY, "team_plural": TYPE_ARRAY, "levels": TYPE_ARRAY, "commentary": TYPE_STRING, "barks": TYPE_STRING, "ability_names": TYPE_DICTIONARY}
+	"team_names": TYPE_ARRAY, "team_plural": TYPE_ARRAY, "levels": TYPE_ARRAY, "commentary": TYPE_STRING, "barks": TYPE_STRING, "ability_names": TYPE_DICTIONARY, "words": TYPE_DICTIONARY}
+static var WORDS: Dictionary = {}   # robot soccer: skin.json "words", e.g. {"puck": "ball"} (each in lower case; Capitalised and UPPER follow)
+
+
+## A bank line in the game's own words (skin "words"): whole words, their case kept ("Puck" -> "Ball", "PUCK" -> "BALL").
+static var _words_re: RegEx = null
+static func say(text: String) -> String:
+	if WORDS.is_empty():
+		return text
+	if _words_re == null:
+		var keys: Array = WORDS.keys()
+		keys.sort_custom(func(x: Variant, y: Variant) -> bool: return String(x).length() > String(y).length())
+		_words_re = RegEx.create_from_string("(?i)\\b(" + "|".join(PackedStringArray(keys)) + ")\\b")
+	var out: String = ""
+	var at: int = 0
+	for m: RegExMatch in _words_re.search_all(text):
+		var found: String = m.get_string(1)
+		var to: String = String(WORDS.get(found.to_lower(), found))
+		if found == found.to_upper() and found.length() > 1:
+			to = to.to_upper()
+		elif found.substr(0, 1) == found.substr(0, 1).to_upper():
+			to = to.substr(0, 1).to_upper() + to.substr(1)
+		out += text.substr(at, m.get_start() - at) + to
+		at = m.get_end()
+	return out + text.substr(at)
+
+
 const ABILITY_KINDS: PackedStringArray = ["shotgun", "hip_check", "shield", "slow_puck"]   # the core's kinds (JamCartridge.h abilities)
 
 
@@ -56,6 +82,13 @@ static func validate(raw: Dictionary, problems: Array) -> Dictionary:
 				if not bad.is_empty():
 					problems.append("ability_names: %s (keys are the core's kinds %s, values words)" % [", ".join(PackedStringArray(bad.map(func(x: Variant) -> String: return str(x)))), ", ".join(ABILITY_KINDS)])
 					continue
+			"words":                                       # robot soccer (lane G-robot): the sport's words over the banks' hockey words
+				var wbad: Array = (v as Dictionary).keys().filter(func(wk: Variant) -> bool: return not (wk is String and (v as Dictionary)[wk] is String))
+				if not wbad.is_empty():
+					problems.append("words maps a word to a word (strings)")
+					continue
+				WORDS = v
+				_words_re = null
 			"team_plural":
 				if (v as Array).size() != 2 or not ((v as Array)[0] is bool and (v as Array)[1] is bool):
 					problems.append("team_plural must be two booleans")
@@ -147,7 +180,12 @@ static func commentary_rows(ctx, s: Dictionary) -> Variant:
 static func bark_rows(ctx, s: Dictionary) -> Array:
 	if String(s["barks"]) == "off":
 		return []
-	return (ctx.read_json(String(s["barks"])) as Dictionary).get("lines", [])
+	var rows: Array = (ctx.read_json(String(s["barks"])) as Dictionary).get("lines", [])
+	if not WORDS.is_empty():
+		for r: Variant in rows:
+			if r is Array and (r as Array).size() > 4 and (r as Array)[4] is String:
+				(r as Array)[4] = say(String((r as Array)[4]))
+	return rows
 
 
 ## A line of thirdjam's bank in this skin's team words. [base README: scripts/hud/skin.gd §4]

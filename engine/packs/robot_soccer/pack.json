@@ -18,10 +18,13 @@
     "gen/robot_build.gd"
   ],
   "tests": [
+    "tests/bot_gym.gd",
+    "tests/bot_match_visual.gd",
     "tests/bot_match_hand.gd",
     "tests/bot_first_match.gd",
     "tests/bot_skin.gd",
-    "tests/bot_toys.gd"
+    "tests/bot_toys.gd",
+    "tests/bot_words.gd"
   ],
   "cameras": [
     "follow",

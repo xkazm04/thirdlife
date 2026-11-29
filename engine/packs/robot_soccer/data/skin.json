@@ -2,14 +2,66 @@
   "schema": "tl.rink.skin/1",
   "title": "ROBOT SOCCER",
   "tagline": "THREE ROBOTS A SIDE. WALLS, NO WHISTLE.",
-  "about": ["Three-a-side robot football in a walled pitch. WASD drives, the mouse aims your kicking foot.", "Left button kicks (hold for a harder, higher shot), right button passes, Shift boosts."],
-  "team_names": ["Bolts", "Rivets"],
-  "team_plural": [true, true],
+  "about": [
+    "Three-a-side robot football in a walled pitch. WASD drives, the mouse aims your kicking foot.",
+    "Left button kicks (hold for a harder, higher shot), right button passes, Shift boosts."
+  ],
+  "team_names": [
+    "Bolts",
+    "Rivets"
+  ],
+  "team_plural": [
+    true,
+    true
+  ],
   "levels": [
-    ["ROOKIE", "New to ball games? Start here: rookie robots are a step slower."],
-    ["PRO", "Played one before? Pro robots bump as a habit."],
-    ["ALL-STAR", "The wall. All-star robots hunt the ball. Beat pro first."]
+    [
+      "ROOKIE",
+      "New to ball games? Start here: rookie robots are a step slower."
+    ],
+    [
+      "PRO",
+      "Played one before? Pro robots bump as a habit."
+    ],
+    [
+      "ALL-STAR",
+      "The wall. All-star robots hunt the ball. Beat pro first."
+    ]
   ],
   "commentary": "builtin",
-  "barks": "hud_barks.json"
+  "barks": "hud_barks.json",
+  "words": {
+    "pucks": "balls",
+    "puck": "ball",
+    "the ice": "the pitch",
+    "ice": "grass",
+    "skaters": "robots",
+    "skater": "robot",
+    "skating": "driving",
+    "skates": "drives",
+    "skated": "drove",
+    "skate": "drive",
+    "sticks": "feet",
+    "stick": "foot",
+    "boards": "walls",
+    "board": "wall",
+    "glass": "wall",
+    "rink": "pitch",
+    "hockey": "football",
+    "faceoff": "kickoff",
+    "faceoffs": "kickoffs",
+    "goalie": "keeper",
+    "checks": "bumps",
+    "checked": "bumped",
+    "checking": "bumping",
+    "check": "bump",
+    "poke": "tackle",
+    "pokes": "tackles",
+    "deke": "feint",
+    "dekes": "feints",
+    "saucer": "lob",
+    "slapshot": "rocket",
+    "period": "half",
+    "periods": "halves"
+  }
 }
