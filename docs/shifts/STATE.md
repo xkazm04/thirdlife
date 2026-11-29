@@ -580,3 +580,4 @@ on the frame and the figure and Fable on surfaces and nature, looping for 10 hou
 
 ### 2026-11-29 night: plan (six games to hockey parity, or the project stops)
 - Owner ~20:00: "all games are unplayable mess, we did not follow precisions and quality from hockey ... throw the project if not successful". Handshake: all 6 games, one lane each (5 at once); by hand with hockey's method; the bar is hockey parity. Plan docs/shifts/2026-11-29-night/PLAN.md. Each game becomes a house game in engine/packs/.
+- 20:41 standup: G-robot step 0 landed; arsenal, kart, court and shield finished teardowns (kart and court rebuild their sims, shield on the duel core, arsenal on thirdjam's Arsenal cartridge).
