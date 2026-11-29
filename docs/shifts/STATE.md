@@ -588,3 +588,4 @@ on the frame and the figure and Fable on surfaces and nature, looping for 10 hou
 - 22:42 standup: court newcomer 0 at every level (asked for the cause); arsenal newcomer below idle at pro (asked); shield ruled a dungeon; plane waits on robot's step 5.
 - 23:20: the owner killed every Godot (about 20 at once froze the PC); rule: CPU under 70 %. Five lanes relaunched fresh with a shared governor (tools/slot.sh: 8 Godot slots, k<=3, waits at CPU 60 %) and a watchdog.
 - 23:30 standup: governor to 5 slots under CPU 50 % (6 read 82 %), reaping bug fixed; arsenal and court found their newcomer causes; shield rig/kit/shield selftests green.
+- 00:13: landed G-court step 4 (d79b639b): newcomer 6/10 at rookie (was 0), PRO 0/10/40/60/100, ALL-STAR 0/0/0/30/30; rookie rivals clumsy not absent. Director re-ran lint, invariants, 6 bots, fast 5/5 through slot.sh.
