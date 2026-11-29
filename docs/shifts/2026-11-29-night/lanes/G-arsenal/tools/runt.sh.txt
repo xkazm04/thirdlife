@@ -1,0 +1,14 @@
+#!/bin/bash
+# runt.sh <test> [<test>...]: adds each test to the pack's manifest if missing, runs it (seed 1), prints ok and the summary
+W=C:/Users/kazda/kiro/third-life/.claude/worktrees/d29-arsenal; P=${PACK:-$W/engine/packs/arsenal_hockey}
+for t in "$@"; do
+  node -e 'const f=process.argv[1];const j=require(f);const t="tests/"+process.argv[2]+".gd";if(!j.tests.includes(t))j.tests.push(t);require("fs").writeFileSync(f,JSON.stringify(j,null,2)+"\n")' $P/pack.json $t
+done
+for t in "$@"; do
+  ( bash $W/engine/tools/tl.sh bot --pack=$P --test=tests/$t.gd --seed=${SEED:-1} > $W/.tl/a/run_$t.log 2>&1 ) &
+done
+wait
+for t in "$@"; do
+  node -e 'const fs=require("fs"); const s=fs.readFileSync(process.argv[1],"utf8"); const l=s.trim().split("\n").filter(x=>x.startsWith("{\"schema\"")).pop(); if(!l){console.log("NOLINE", process.argv[2]); process.exit(0)} const v=JSON.parse(l); const r=(v.bot||{}).result||{}; const errs=(v.checks||[]).filter(c=>!c.ok&&c.id!=="bot.ok").map(c=>c.id+": "+String(c.detail).slice(0,200)); console.log((v.ok?"PASS ":"FAIL ")+process.argv[2]+"  "+(r.summary||"")+(errs.length?"  ERR "+errs.join("; "):""))' $W/.tl/a/run_$t.log $t
+  grep -m2 "SCRIPT ERROR" -A2 $W/.tl/a/run_$t.log | head -4
+done

@@ -1,0 +1,18 @@
+{
+  "schema": "tl.rink.skin/1",
+  "title": "ARSENAL HOCKEY",
+  "tagline": "GRAB A BOOST, GET A TRICK ON F.",
+  "about": [
+    "Five against five, first to three. WASD skates, the mouse is your stick.",
+    "Skate over a glowing boost in mid-ice: you get a trick on F, three uses.",
+    "The plate over the radar names it: shotgun, hip check, shield or slow puck."
+  ],
+  "team_names": ["Blue", "Orange"],
+  "levels": [
+    ["ROOKIE", "New to hockey games? Start here: rookies are a step slower."],
+    ["PRO", "Played one before? Pros hit as a habit."],
+    ["ALL-STAR", "The wall. All-stars hunt the puck. Beat pro first."]
+  ],
+  "commentary": "builtin",
+  "barks": "hud_barks.json"
+}

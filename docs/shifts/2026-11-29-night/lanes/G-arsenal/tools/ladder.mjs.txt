@@ -1,0 +1,24 @@
+// node ladder.mjs <content dir> <cartridge> [seeds] [extra args...]: lab ladder (thirdjam's playtester classes), one row per cell
+import { spawnSync } from "node:child_process";
+const [content, cart, seedsArg = "40", ...extra] = process.argv.slice(2);
+const X = "C:/Users/kazda/kiro/third-life/.claude/worktrees/d29-arsenal/engine/cores/rink/lab/bin/rinklab.exe";
+const levels = ["rookie", "pro", "all_star"];
+const hands = [["idle", ["-player=regular", "-remove=idle"]], ["novice", ["-player=novice"]], ["regular", ["-player=regular", "-playersprint"]], ["good", ["-player=good", "-playersprint"]]];
+const rows = [];
+for (const lv of levels) for (const [h, a] of hands) {
+  const r = spawnSync(X, ["match", content, `-cartridge=${cart}`, `-seeds=1-${seedsArg}`, `-difficulty=${lv}`, ...a, ...extra], { encoding: "utf8", maxBuffer: 1 << 28 });
+  const pt = r.stdout.split(/\r?\n/).filter((l) => l.startsWith('{"tool":"thirdjam.playtest/1"')).map((l) => JSON.parse(l));
+  const cells = r.stdout.split(/\r?\n/).filter((l) => l.startsWith('{"tool":"rinklab.cell/1"')).map((l) => JSON.parse(l).stats);
+  const n = pt.length, w = pt.filter((p) => p.result === "win").length;
+  const avg = (f) => (pt.reduce((s, p) => s + (Number(f(p)) || 0), 0) / Math.max(1, n));
+  const cavg = (f) => (cells.reduce((s, p) => s + (Number(f(p)) || 0), 0) / Math.max(1, cells.length));
+  const pm = (x, p) => x / Math.max(1, p.play_frames / 3600);
+  rows.push({ lv, h, n, win: Math.round(100 * w / Math.max(1, n)), gf: avg((p) => p.goals[0]).toFixed(2), ga: avg((p) => p.goals[1]).toFixed(2),
+    byHuman: avg((p) => p.goals_by_human).toFixed(2), passes: avg((p) => p.passes).toFixed(1), shots: avg((p) => p.shots).toFixed(1),
+    kdAll: avg((p) => p.knockdowns_all).toFixed(1), kdMe: avg((p) => p.knockdowns).toFixed(1), shotgunKd: avg((p) => p.knockdowns_by_shotgun).toFixed(1),
+    ab: avg((p) => p.abilities_used).toFixed(1), firstGoal: avg((p) => p.first_goal_for).toFixed(0), playMin: avg((p) => p.play_frames / 3600).toFixed(2),
+    carry_s: (cavg((c) => c.carry_frames / Math.max(1, c.carries)) / 60).toFixed(2), walk: cavg((c) => c.goals_walk[0]).toFixed(2), takesNoKey: cavg((c) => c.takes_nokey).toFixed(1) });
+}
+console.log(`cartridge ${cart}, ${seedsArg} seeds, extra ${extra.join(" ") || "-"}`);
+console.log("level    hand     n  win%  GF   GA   byHum pass shots kdAll kdMe shotgunKd abil carry_s walkIn takeNoKey playMin");
+for (const r of rows) console.log(`${r.lv.padEnd(8)} ${r.h.padEnd(8)} ${String(r.n).padStart(2)} ${String(r.win).padStart(4)} ${r.gf.padStart(5)} ${r.ga.padStart(4)} ${r.byHuman.padStart(5)} ${r.passes.padStart(4)} ${r.shots.padStart(5)} ${r.kdAll.padStart(5)} ${r.kdMe.padStart(4)} ${r.shotgunKd.padStart(6)} ${r.ab.padStart(6)} ${r.carry_s.padStart(6)} ${r.walk.padStart(6)} ${r.takesNoKey.padStart(6)} ${r.playMin.padStart(6)}`);
