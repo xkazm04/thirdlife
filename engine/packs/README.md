@@ -14,3 +14,5 @@ How to play it, what it is and how it is tested: `hockey/README.md`.
 [Timber Run](parkour/README.md) (`game.parkour`): a timed scaffold course with two running jumps, a low slide gate and a steep chute. Play with `tl play parkour`.
 
 [Bumper-kart football](bumper_kart_football/README.md) (`game.bumper_kart_football`): Rocket League's Soccar (3 v 3, five minutes) in bumper karts on the pier, on RL's own car, ball and arena numbers (lane G-kart, 29-30 Nov). Play with `tl play bumper_kart_football`.
+
+[Shield wall](shield_wall/README.md) (`game.shield_wall`): two against two with shields in a walled ring (For Honor's Brawl), on the house duel's melee core; hand-built on the night of 29-30 Nov (lane G-shield). Play with `tl play shield_wall`.

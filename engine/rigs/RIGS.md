@@ -108,6 +108,33 @@ moves with it. Layered on every clip, before `look_at`.
   +0.88 (cel), -1 rad by -0.87 / -0.96 (block 660, `rig.fight.yaw`).
 - During `cross_check` the right hand turns the shaft level across the chest and the stick slides 0.47 m up through the
   hand (its middle between the two hands); the stick's position is zero again 6 ticks after the clip ends.
+### Fight feel opt-ins (runtime params; lane G-shield, 29 Nov 2026)
+Six params a pack sets once per biped (`rig.set_param(...)` after the body is made). With none of them set the rig
+runs byte for byte as before (the house duel and every other pack hash as they did); `engine/packs/shield_wall` sets all
+six (`data/tuning.json` `rig.params`), and its gym (`tests/bot_gym.gd`, selftest block 930) holds them: no socket jumps more
+than 0.3 m a frame and no sole goes under the floor while every key is pressed, nor in a whole 2 v 2 match.
+- `upper_blend` (frames, int; absent or 0 = off): an `upper` clip (`strike`, `block`, `cross_check`) hands the legs and
+  hips to locomotion when the rig moves faster than 0.8 m/s. Off, that handover is one frame: every walk start and stop
+  and every lunge under a guard popped the feet and, through the hips, the hands 0.3-0.72 m in a frame (measured). On,
+  the handover's weight moves 1/`upper_blend` a tick (smoothstepped) both ways. 8 is what Shield wall uses.
+- `fight_blend_cap` (seconds, float; absent or 0 = off): each fight clip caps the blend-in a `play` asks for at its
+  table's `blend` (0.034 s, 2 frames: the wind-up must show at once). On, the cap is raised to this value, so a pack
+  that asks for a longer blend gets it (Shield wall: the guard stance re-entered after a block or a roll at 0.12 s, a
+  block raised at 0.067 s, a roll entered at 0.12 s); a pack that asks the default 0.034 still gets 2 frames.
+- `plant_soles` (bool; absent = false): the fight clips stand on the floor: `biped/hit_contacts.gd` `support` (the
+  falls' contact shapes, which lift the root by what goes under the sole plane) runs for the fight clips too. Off,
+  `strike_heavy` (clip frames 11.4-12.6) put a sole 0.046 m under the floor, `block` (1-3.2) 0.037 m, `roll` (1.3-3.1)
+  0.042 m (Shield wall's clip scan, `tests/bot_scan_clips.gd`). With it the reaction clips (`hit_*`, `block_stun`, `recoil`,
+  `parried`, `guard_broken`, `wall_splat`) stand on the floor too (`guard_broken` put a sole 0.129 m under it).
+- `react_blend` (seconds, float; absent or 0 = off): the kernel's reaction clips (`TLHit`: `hit_*` and the five
+  above) blend in at least this long (the kernel asks 0.034 s; the hit-stop already sells the impact). Shield wall: 0.083.
+- `pose_rate` (degrees, float; absent or 0 = off) and `hips_rate` (metres, float; absent or 0 = off): no bone turns
+  more than `pose_rate` in one tick and the hips move at most `hips_rate`; a pose that asks for more (a clip entered from
+  another in 2 frames, a fall) is taken the largest step's share of the way (`tl_rig_node.gd` `_rate_limited`). A
+  match of Shield wall had 404 socket jumps over 0.3 m a frame with the first three params alone and 0 with these
+  (10 degrees, 0.04 m). Drawing only, like every param here: no kernel rule reads a pose (a pack that puts poses in its
+  own state, as Shield wall's probe does, hashes them).
+
 ## Directional hits (falls arm A)
 
 | Clips | What the figure does |

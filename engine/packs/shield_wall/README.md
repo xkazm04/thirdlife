@@ -1,0 +1,53 @@
+# Shield wall: two against two (`game.shield_wall`)
+
+You (blue) and your mate BJORN (green), swords and round shields, against two raiders in a walled ring. For Honor's Brawl:
+2 v 2, no respawn, a round is won when both foes are down (at 90 s: the side with more standing, then the larger share
+of health), first to 3 rounds. Every shield guards its owner's front only: the raider you turn your back on lands.
+Built by hand on the night of 29-30 Nov 2026 (lane G-shield, hockey's stair) on the house duel's melee core
+(`engine/packs/duel`), which it copies whole; the Create pack of the same name (v0.1.19) was torn down and not kept
+(`docs/shifts/2026-11-29-night/lanes/G-shield/PROOF-G-shield.md`).
+
+```
+node devx/bin/tl.mjs play shield_wall      # or: bash engine/tools/tl.sh play --pack=engine/packs/shield_wall
+```
+
+## Keys (on the screen in the first round)
+
+| Key | Does |
+|---|---|
+| W A S D | walk; you face your lock (the raider marked ▼ in gold): W closes in, S backs off, A / D circle |
+| LMB or J | light: 30-frame wind-up; press again as it ends for a chain of 3 (24-frame wind-ups) |
+| RMB or K | heavy: 46 frames, armoured from frame 18. HOLD it past frame 28: the red unblockable (72) |
+| SPACE or L | hold: shield up (your front 120 degrees). TAP it as a blow lands: PARRY |
+| E | shield bash: breaks a raised guard, splats a raider on the wall; any blow already swinging beats it |
+| SHIFT | roll (with W / S or no direction: away) or dodge (with A / D) |
+| TAB | your lock to the next raider (held 2 s); without it the lock turns you to a raider who swings at you |
+| V | camera: behind your shoulder (both of you in the shot), side, wide |
+| R / ENTER | restart the match / after a won match, the next level |
+
+## What answers what (frames at 60 Hz; `data/timelines.json`, held by `tests/bot_timeline_*.gd`)
+A parried light leaves him open 60 frames: a heavy (46) lands. A parried heavy: 44, a light (30) lands. His heavy on
+your shield: he rebounds 52, your light lands. Your bash: he is guard-broken 46, a light lands; against the wall a
+heavy. A light that hits: +2, the chain is yours. A blow from beside or behind goes round your shield (the loss card
+names it: "blows from the foe you were not facing").
+
+## Levels (`data/rivals.json` levels; ENTER after a win goes up)
+0 THE WALL AND THE DUELIST (slow minds, never two on one); 1 the same, awake (a quarter of their lock checks join their
+partner on a man who shows them his back); 2 THE DUELIST AND THE DANCER (half); 3 THE CHAMPIONS (0.7). Your mate's mind
+is fixed (the duel's rung-2 tier): a level is harder by the raiders' skill, never by your mate's absence.
+
+## Files
+| File | What |
+|---|---|
+| `scripts/main.gd` | the ring, the four fighters, input, rounds, levels, gym, `_pack_state` |
+| `scripts/locks.gd` | who faces whom every frame: your soft lock and TAB, the mate's pick, the raiders' gank share |
+| `scripts/fighter.gd`, `contact.gd`, `feel.gd`, `brain.gd`, `show.gd` | the duel's, made for four (contacts between every pair of foes, the guard against the one who swings) |
+| `scripts/drills.gd` | drills one against one and the shield's scenes with a second raider |
+| `data/tuning.json` `rig` | the rig's fight-feel opt-ins (`engine/rigs/RIGS.md` "Fight feel opt-ins"): no pose pops, soles on the floor (selftest block 930) |
+| `scripts/probe.gd` | the eye's tests every frame: soles, limb lengths, pops, pushbox gap, the shield through its owner, key answers |
+| `tests/bot_gym.gd`, `bot_scan_clips.gd` | step 1: you alone, every key; the clip scan |
+| `tests/bot_shield_*.gd` | step 2: the shield's scenes |
+| `tests/bot_contact_*.gd`, `bot_timeline_*.gd` | step 3: every contact both-change, and their frame timelines |
+| `tests/bot_first30.gd` | step 5: a newcomer's first 30 seconds: the keys on screen, a blow landed, one stopped by the shield, a cue, no pop |
+| `tests/bot_ladder_ablno<verb>_regular.gd`, `bot_ladder_ablonly<verb>_regular.gd` | step 5: the mechanic matrix (level 1, regular hand without one verb, or with only one) |
+| `tests/bot_ladder_l<level>_<hand>.gd` | step 4: a match through a TLHand (`tl ladder --pack engine/packs/shield_wall`) |

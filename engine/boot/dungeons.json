@@ -6,6 +6,7 @@
     {"pack": "packs/arsenal_hockey", "title": "Arsenal hockey", "look": "crisp"},
     {"pack": "packs/half_court", "title": "Half-court"},
     {"pack": "packs/bumper_kart_football", "title": "Bumper-kart football"},
+    {"pack": "packs/shield_wall", "title": "Shield wall"},
     {"pack": "packs/hockey", "title": "Ice hockey, three against three", "look": "crisp"},
     {"pack": "packs/parkour", "title": "Parkour: Timber Run"},
     {"pack": "seeds/seed_paddle", "title": "Paddle court: first to five"}

@@ -67,9 +67,10 @@ func set_param(pname: String, value: Variant) -> void:
 
 
 ## The blend-in a clip really gets (TLRigBiped._blend_of): a fight clip's wind-up is never hidden in a long blend.
-static func blend_of(cname: StringName, blend: float) -> float:
+## G-shield: `cap_over` > 0 (the rig's opt-in param fight_blend_cap) raises the clip's own cap to it; 0 keeps the table's.
+static func blend_of(cname: StringName, blend: float, cap_over: float = 0.0) -> float:
 	var tm: Dictionary = TIMING.get(String(cname), {})
-	return minf(blend, float(tm["blend"])) if not tm.is_empty() else blend
+	return minf(blend, maxf(float(tm["blend"]), cap_over)) if not tm.is_empty() else blend
 
 
 # ------------------------------------------------------------------ helpers

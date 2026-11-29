@@ -32,6 +32,7 @@ var _blend_i: int = 0
 var _vel: Vector3 = Vector3.ZERO
 var _grounded: bool = true
 var _loco_on: bool = false
+var _upper_w: float = 0.0             # G-shield (opt-in, param upper_blend): the weight of the legs' handover to locomotion
 var _phase: float = 0.0              # locomotion stride phase, in cycles
 
 
@@ -153,7 +154,10 @@ func tick(frame_no: int) -> void:
 			target = to_q(_loco_pose())
 		else:
 			target = to_q(_eval(String(clip), clip_t))
-			if bool(c["upper"]) and _loco_on and _vel.length() > 0.8:
+			var hand_n: int = int(params.get("upper_blend", 0))
+			if hand_n > 0:
+				target = _upper_handover(target, bool(c["upper"]), hand_n)
+			elif bool(c["upper"]) and _loco_on and _vel.length() > 0.8:
 				var legs: Dictionary = to_q(_loco_pose())
 				for bi: int in (target["q"] as Dictionary):
 					if _upper.has(bi):
@@ -161,10 +165,14 @@ func tick(frame_no: int) -> void:
 				target = legs
 	else:
 		target = to_q(_loco_pose())
+		_upper_w = 1.0 if _loco_on and _vel.length() > 0.8 else 0.0
 	if _blend_i < _blend_n and not _from.is_empty():
 		_blend_i += 1
 		var k: float = float(_blend_i) / float(_blend_n)
 		target = mix(_from, target, k * k * (3.0 - 2.0 * k))
+	var rate: float = float(params.get("pose_rate", 0.0))
+	if rate > 0.0 and not _last.is_empty():
+		target = _rate_limited(_last, target, deg_to_rad(rate), float(params.get("hips_rate", 0.0)))
 	_apply(target)
 	_last = target
 	_post_pose()
@@ -174,6 +182,41 @@ func tick(frame_no: int) -> void:
 
 func _advance() -> void:
 	pass
+
+
+## G-shield (opt-in: set_param(&"upper_blend", frames) > 0). An "upper" clip hands the legs and hips to locomotion when
+## the rig moves faster than 0.8 m/s; without the param that happens in one frame (a pop of the feet and, through the
+## hips, the hands). With it the handover's weight moves 1/frames a tick, smoothstepped, both ways.
+func _upper_handover(target: Dictionary, upper: bool, frames: int) -> Dictionary:
+	var on: bool = upper and _loco_on and _vel.length() > 0.8
+	_upper_w = move_toward(_upper_w, 1.0 if on else 0.0, 1.0 / float(frames))
+	if not upper or _upper_w <= 0.0:
+		return target
+	var legs: Dictionary = to_q(_loco_pose())
+	for bi: int in (target["q"] as Dictionary):
+		if _upper.has(bi):
+			legs["q"][bi] = target["q"][bi]
+	return mix(target, legs, _upper_w * _upper_w * (3.0 - 2.0 * _upper_w))
+
+
+## G-shield (opt-in: set_param(&"pose_rate", degrees) > 0). No bone turns more than that many degrees in one tick: when the
+## pose asks for more (a reaction or a clip entered from another pose in 2 frames), the whole pose moves the largest
+## step's share toward it, so a hand or a foot never jumps across the screen in one frame. Off: the pose is applied as
+## asked.
+static func _rate_limited(last: Dictionary, target: Dictionary, rate: float, hips: float = 0.0) -> Dictionary:
+	var lq: Dictionary = last["q"]
+	var tq: Dictionary = target["q"]
+	var most: float = 0.0
+	for bi: int in tq:
+		most = maxf(most, (lq.get(bi, Quaternion.IDENTITY) as Quaternion).angle_to(tq[bi]))
+	for bi: int in lq:
+		if not tq.has(bi):
+			most = maxf(most, (lq[bi] as Quaternion).angle_to(Quaternion.IDENTITY))
+	var k: float = 1.0 if most <= rate else rate / most
+	var hd: float = ((target["h"] as Vector3) - (last["h"] as Vector3)).length()
+	if hips > 0.0 and hd > hips:
+		k = minf(k, hips / hd)               # the param hips_rate (metres a tick): the hips do not jump either
+	return target if k >= 1.0 else mix(last, target, k)
 
 
 ## {BoneName: Vector3 degrees, "_hips": Vector3} -> {"q": {bone index: Quaternion}, "h": Vector3}

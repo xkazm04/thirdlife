@@ -435,7 +435,10 @@ func _land(t: float) -> Dictionary:
 
 ## The landing takes the fall at once: its blend is never longer than 4 frames.
 func _blend_of(cname: StringName, blend: float) -> float:
-	return minf(blend, 0.07) if cname == &"land" else TLRigBipedFight.blend_of(cname, blend)
+	var react: float = float(params.get("react_blend", 0.0))     # G-shield (opt-in): the reaction clips blend in this long
+	if react > 0.0 and (String(cname).begins_with("hit_") or preload("res://rigs/biped/reaction_poses.gd").FRAMES.has(String(cname))):
+		return maxf(blend, react)
+	return minf(blend, 0.07) if cname == &"land" else TLRigBipedFight.blend_of(cname, blend, float(params.get("fight_blend_cap", 0.0)))
 
 
 func _locomotion_changes(velocity_local: Vector3, grounded_now: bool) -> void:
