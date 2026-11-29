@@ -1,0 +1,338 @@
+{
+ "roll_jump_m": 2.0,
+ "colors": {
+  "red": "#c8342c",
+  "mint": "#8fd9b6",
+  "cream": "#f2e6c8",
+  "dark": "#1c1a1e",
+  "steel": "#b8bcc4",
+  "skin": "#e8ac84",
+  "brass": "#d9a33a",
+  "lamp": "#ffb52e",
+  "lamp_core": "#fff6c0",
+  "hot": "#ff4a1c",
+  "leather": "#f2e6c8",
+  "leather_dark": "#2d62b0",
+  "stitch": "#fff8e8",
+  "mint_deep": "#3fae86",
+  "iron": "#2f7050",
+  "iron_dark": "#1d4a36",
+  "warm": "#ffc450",
+  "silhouette": "#5a3560",
+  "planks": [
+   "#b9804a",
+   "#a96f3e",
+   "#c48c55"
+  ],
+  "gap": "#6e4526",
+  "walk": "#8a5a36",
+  "wood_dark": "#5a3520",
+  "panels": [
+   "#c8342c",
+   "#f2e6c8",
+   "#2f7f86",
+   "#f2e6c8"
+  ],
+  "flags": [
+   "#c8342c",
+   "#f2e6c8",
+   "#ffb52e",
+   "#2f7f86"
+  ],
+  "flash": "#ffffff",
+  "shadow": "#5a3018",
+  "skid": "#33221c",
+  "glow": "#fff0a0",
+  "lamp_off": "#6a5a48",
+  "pad_lamp_off": "#c99a55",
+  "lantern_off": "#8a4030",
+  "lantern_on": "#ffe066"
+ },
+ "hits": {
+  "power": {
+   "flank": 1.0,
+   "ram_flank": 1.3,
+   "ram_rear": 1.3,
+   "ram_headon": 1.3,
+   "whirl_block": 1.1,
+   "clash": 0.9,
+   "rear": 0.8,
+   "nose": 0.7,
+   "touch": 0.3,
+   "mate": 0.25,
+   "jolt": 0.3
+  },
+  "other_share": 0.6,
+  "shudder_m": 0.28,
+  "squash": 0.22,
+  "bounce_f": 20,
+  "pop_m": 0.45,
+  "flash_f": 5,
+  "dust_y": 0.5,
+  "dust_scale": 1.1,
+  "shadow_r": 1.2,
+  "shadow_offset": [
+   0.4,
+   0.3
+  ],
+  "shadow_y": 0.022,
+  "flame_back_m": 1.05,
+  "flame_y": 0.45,
+  "flame_grow_f": 6,
+  "flicker": 0.28,
+  "marks": 140,
+  "mark_life_f": 150,
+  "mark_every_f": 3,
+  "mark_w": 0.22,
+  "mark_y": 0.026,
+  "mark_jump_m": 2.5,
+  "wheel_x": 0.85,
+  "wheel_z": 0.5
+ },
+ "sky": {
+  "step_s": [
+   0,
+   60,
+   120
+  ],
+  "lamps_s": 90,
+  "band_tops": [
+   0.0,
+   3.0,
+   7.0,
+   70.0
+  ],
+  "sun_r": 7.0,
+  "sun_x": 9.0,
+  "glints": 12,
+  "steps": [
+   {
+    "bands": [
+     "#ffd25a",
+     "#ffab62",
+     "#ff8aa6",
+     "#e57cb4"
+    ],
+    "sea": "#4a6c98",
+    "foam": "#ffd7a8",
+    "sun": "#fff0a8"
+   },
+   {
+    "bands": [
+     "#ffb848",
+     "#ff8660",
+     "#f26a9a",
+     "#b866ac"
+    ],
+    "sea": "#47588a",
+    "foam": "#ffc090",
+    "sun": "#ffdc78"
+   },
+   {
+    "bands": [
+     "#ff9458",
+     "#f0608a",
+     "#c0529c",
+     "#6c4c94"
+    ],
+    "sea": "#3d4878",
+    "foam": "#f7a0a8",
+    "sun": "#ffb060"
+   },
+   {
+    "bands": [
+     "#a8527a",
+     "#5c3f78",
+     "#36335f",
+     "#1c2244"
+    ],
+    "sea": "#1d2c4c",
+    "foam": "#7a70a8",
+    "sun": "#ff7a50"
+   }
+  ]
+ },
+ "driver": {
+  "helmet_r": 0.56,
+  "head_up": 0.08,
+  "stripes": 7,
+  "torso_r": 0.44,
+  "arm_r": 0.13,
+  "glove_r": 0.18
+ },
+ "pavilion": {
+  "col_x": 43.0,
+  "roof_out": 48.0,
+  "eave_y": 8.0,
+  "ridge_y": 10.6,
+  "near_z": 53.0,
+  "far_z": -55.0,
+  "side_bays": 5,
+  "stripe_w": 1.7,
+  "valance_h": 1.0,
+  "lamp_drop": 1.3,
+  "lamp_r": 0.55,
+  "far_eave_y": 10.2,
+  "far_roof_h": 2.8,
+  "far_columns": [
+   -42.4,
+   -19.0,
+   19.0,
+   42.4
+  ],
+  "far_lamps": 12
+ },
+ "far_pier": {
+  "z": -90.0,
+  "deck_y": -1.2,
+  "spans": [
+   [
+    -75,
+    -14
+   ],
+   [
+    26,
+    75
+   ]
+  ],
+  "post_step": 5.0,
+  "bulb_r": 0.35,
+  "wheel_x": -26.0,
+  "wheel_r": 4.5
+ },
+ "pier": {
+  "plank_w": 1.2,
+  "circle_r": 6.0,
+  "panel_w": 2.4,
+  "panel_low": 0.2,
+  "panel_high": 1.05,
+  "walk_x": 50.0,
+  "walk_z": 60.0,
+  "sea_y": -3.0,
+  "horizon": 110.0,
+  "horizon_side": 170.0,
+  "lantern_r": 0.24,
+  "stalls": [
+   [
+    -44,
+    52
+   ],
+   [
+    44,
+    52
+   ],
+   [
+    -24,
+    -56
+   ],
+   [
+    24,
+    -56
+   ]
+  ],
+  "mast_lamps": [
+   [
+    -45,
+    12.3,
+    -47
+   ],
+   [
+    45,
+    12.3,
+    -47
+   ],
+   [
+    -45,
+    12.3,
+    -4
+   ],
+   [
+    45,
+    12.3,
+    -4
+   ],
+   [
+    -45,
+    12.3,
+    30
+   ],
+   [
+    45,
+    12.3,
+    30
+   ]
+  ],
+  "flag_step": 1.6,
+  "flag_h": 0.9,
+  "bunting": [
+   [
+    [
+     -45,
+     9,
+     -47
+    ],
+    [
+     -45,
+     9,
+     -4
+    ]
+   ],
+   [
+    [
+     -45,
+     9,
+     -4
+    ],
+    [
+     -45,
+     9,
+     30
+    ]
+   ],
+   [
+    [
+     45,
+     9,
+     -47
+    ],
+    [
+     45,
+     9,
+     -4
+    ]
+   ],
+   [
+    [
+     45,
+     9,
+     -4
+    ],
+    [
+     45,
+     9,
+     30
+    ]
+   ],
+   [
+    [
+     -45,
+     8,
+     -54
+    ],
+    [
+     45,
+     8,
+     -54
+    ]
+   ]
+  ]
+ },
+ "scenery_scale": 2.0,
+ "scenery_deck": {
+  "half_x": 32.75,
+  "half_z": 40.96,
+  "corner": 9.216,
+  "goal_half": 7.142,
+  "board_h": 1.12
+ }
+}

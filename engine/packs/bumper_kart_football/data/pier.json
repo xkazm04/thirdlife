@@ -1,0 +1,217 @@
+{
+ "schema": "tl.layout/1",
+ "name": "pier_dressing",
+ "seed": 11,
+ "props": [
+  {
+   "id": "rib_a",
+   "kind": "arch_rib",
+   "p": [
+    0,
+    0,
+    -58
+   ],
+   "yaw": 90,
+   "params": {
+    "span": 40,
+    "apex": 13
+   }
+  },
+  {
+   "id": "rib_b",
+   "kind": "arch_rib",
+   "p": [
+    0,
+    0,
+    -63
+   ],
+   "yaw": 90,
+   "params": {
+    "span": 40,
+    "apex": 15
+   }
+  },
+  {
+   "id": "mast_w1",
+   "kind": "light_mast",
+   "p": [
+    -45,
+    0,
+    -47
+   ],
+   "params": {
+    "height": 12,
+    "light": false
+   }
+  },
+  {
+   "id": "mast_e1",
+   "kind": "light_mast",
+   "p": [
+    45,
+    0,
+    -47
+   ],
+   "params": {
+    "height": 12,
+    "light": false
+   }
+  },
+  {
+   "id": "mast_w2",
+   "kind": "light_mast",
+   "p": [
+    -45,
+    0,
+    -4
+   ],
+   "params": {
+    "height": 12,
+    "light": false
+   }
+  },
+  {
+   "id": "mast_e2",
+   "kind": "light_mast",
+   "p": [
+    45,
+    0,
+    -4
+   ],
+   "params": {
+    "height": 12,
+    "light": false
+   }
+  },
+  {
+   "id": "mast_w3",
+   "kind": "light_mast",
+   "p": [
+    -45,
+    0,
+    30
+   ],
+   "params": {
+    "height": 12,
+    "light": false
+   }
+  },
+  {
+   "id": "mast_e3",
+   "kind": "light_mast",
+   "p": [
+    45,
+    0,
+    30
+   ],
+   "params": {
+    "height": 12,
+    "light": false
+   }
+  },
+  {
+   "id": "stand_w1",
+   "kind": "stands",
+   "p": [
+    -42,
+    0,
+    -22
+   ],
+   "yaw": 90,
+   "params": {
+    "length": 20,
+    "rows": 5
+   }
+  },
+  {
+   "id": "stand_e1",
+   "kind": "stands",
+   "p": [
+    42,
+    0,
+    -22
+   ],
+   "yaw": 270,
+   "params": {
+    "length": 20,
+    "rows": 5
+   }
+  },
+  {
+   "id": "stand_w2",
+   "kind": "stands",
+   "p": [
+    -42,
+    0,
+    11
+   ],
+   "yaw": 90,
+   "params": {
+    "length": 20,
+    "rows": 5
+   }
+  },
+  {
+   "id": "stand_e2",
+   "kind": "stands",
+   "p": [
+    42,
+    0,
+    11
+   ],
+   "yaw": 270,
+   "params": {
+    "length": 20,
+    "rows": 5
+   }
+  },
+  {
+   "id": "flag_w1",
+   "kind": "flag",
+   "p": [
+    -42,
+    0,
+    -54
+   ],
+   "params": {
+    "height": 8
+   }
+  },
+  {
+   "id": "flag_e1",
+   "kind": "flag",
+   "p": [
+    42,
+    0,
+    -54
+   ],
+   "params": {
+    "height": 8
+   }
+  },
+  {
+   "id": "flag_m1",
+   "kind": "flag",
+   "p": [
+    -12,
+    0,
+    -58
+   ],
+   "params": {
+    "height": 7
+   }
+  },
+  {
+   "id": "flag_m2",
+   "kind": "flag",
+   "p": [
+    12,
+    0,
+    -58
+   ],
+   "params": {
+    "height": 7
+   }
+  }
+ ]
+}

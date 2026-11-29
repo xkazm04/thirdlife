@@ -1,0 +1,22 @@
+{
+ "schema": "tl.layout/1",
+ "name": "pier_flat",
+ "seed": 3,
+ "props": [
+  {
+   "id": "deck",
+   "kind": "ground_patch",
+   "p": [
+    0,
+    0,
+    0
+   ],
+   "params": {
+    "size_x": 140,
+    "size_z": 200,
+    "thickness": 0.5,
+    "surface": "wood"
+   }
+  }
+ ]
+}
