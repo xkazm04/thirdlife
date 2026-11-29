@@ -1,0 +1,40 @@
+// Writes engine/packs/arsenal_hockey/data/scenes/*.cartridge.json and data/scenes.json from data/arsenal.cartridge.json:
+// each scene is the game's cut with its skaters placed (spawns), and the toys the scene needs. Run: node scenes.mjs
+import fs from "node:fs";
+const P = "C:/Users/kazda/kiro/third-life/.claude/worktrees/d29-arsenal/engine/packs/arsenal_hockey/data";
+const base = JSON.parse(fs.readFileSync(`${P}/arsenal.cartridge.json`, "utf8"));
+// the bench: where a skater the scene does not use stands (along the side boards, away from the play)
+const benchBlue = [[-30, -19], [-36, -19], [-42, -12], [-42, 12]];
+const benchOrange = [[-30, 19], [-36, 19], [-24, 19], [-24, -19], [-18, 19]];
+const ab = (k, trig = "mode") => ({ kind: k, trigger: trig, charges: 3, cooldown_frames: 180 });
+const S = {
+  carry_pass: { note: "the puck: the human wins it at the drop, carries it, passes to a mate 14 m up and wide; nobody else near", blue: [[-1.5, 0], [12, 8]], orange: [], bots: "parked" },
+  shot_open: { note: "the puck: a shot at an empty net from 12 m (every orange skater on the bench)", blue: [[-1.5, 0]], orange: [], bots: "parked" },
+  shot_crease: { note: "the puck: a shot from 12 m at the net with orange's back standing in the crease (parked)", blue: [[-1.5, 0]], orange: [[39.5, 0]], bots: "parked" },
+  boost: { note: "a boost: one speed pickup on the line he skates back on (S turns him round on an arc that ends 2.7 m to the side), 16-28 m behind him; the four tricks as the game's pool", blue: [[-1.5, 0]], orange: [], bots: "parked",
+    zones: [{ id: "spot", shape: "rect", x: -22, z: 2.7, w: 12, d: 1, kind: "boost_only", visible: false }],
+    pickups: [{ kind: "speed", spawn_every_frames: 120, duration_frames: 300, magnitude: 1.5, max_on_ice: 1, zone: "spot" }], abilities: "pool" },
+  shotgun: { note: "the shotgun: held from the drop; three orange skaters parked on the line to the far net", blue: [[-1.5, 0]], orange: [[6, 0], [10, 0.3], [14, -0.3]], bots: "parked", abilities: [ab("shotgun")] },
+  hip_check: { note: "the hip check: held from the drop; an orange skater parked 2.5 m ahead", blue: [[-1.5, 0]], orange: [[2.2, 0.6]], bots: "parked", abilities: [ab("hip_check")] },
+  plain_check: { note: "the same stand without the trick: a check from a standstill", blue: [[-1.5, 0]], orange: [[2.2, 0.6]], bots: "parked", abilities: [] },
+  shield: { note: "the shield: held from the drop; the orange bots play (brain) and come for the puck", blue: [[-1.5, 0]], orange: [[6, 3], [6, -3], [10, 0]], bots: "brain", abilities: [ab("shield")] },
+  no_shield: { note: "the same as shield with no trick: the control", blue: [[-1.5, 0]], orange: [[6, 3], [6, -3], [10, 0]], bots: "brain", abilities: [] },
+  slow_puck: { note: "the slow puck: held from the drop; a pass to a mate 14 m up and wide", blue: [[-1.5, 0], [12, 8]], orange: [], bots: "parked", abilities: [ab("slow_puck")] },
+};
+const index = { note: "G-arsenal: the staged scenes of the stair's tests (proof only; a test presses the key-less action scene_<name> on frame 0, scripts/main.gd _stage). Each cartridge is data/arsenal.cartridge.json with the skaters placed by their spawns; written by the lane's tools/scenes.mjs.", scenes: {} };
+fs.mkdirSync(`${P}/scenes`, { recursive: true });
+for (const [name, s] of Object.entries(S)) {
+  const c = JSON.parse(JSON.stringify(base));
+  c.id = `arsenal-scene-${name.replace(/_/g, "-")}`; c.title = `Arsenal scene ${name}`;
+  delete c.game.meta;
+  const place = (team, at, bench) => c.game.teams[team].skaters.forEach((sk, i) => { sk.spawn = at[i] ?? bench[i - at.length] ?? bench[bench.length - 1]; });
+  place(0, s.blue, benchBlue); place(1, s.orange, benchOrange);
+  if (s.zones) c.game.rink.zones = s.zones; else delete c.game.rink.zones;
+  if (s.pickups) c.game.pickups = s.pickups; else delete c.game.pickups;
+  if (s.abilities === "pool") { /* keep the game's four */ } else if (s.abilities && s.abilities.length) c.game.abilities = s.abilities; else delete c.game.abilities;
+  const file = `scenes/${name}.cartridge.json`;
+  fs.writeFileSync(`${P}/${file}`, JSON.stringify(c, null, 2) + "\n");
+  index.scenes[name] = { cartridge: file, bots: s.bots, note: s.note };
+}
+fs.writeFileSync(`${P}/scenes.json`, JSON.stringify(index, null, 2) + "\n");
+console.log(Object.keys(S).join(" "));

@@ -1,0 +1,55 @@
+{
+  "note": "G-arsenal: the staged scenes of the stair's tests (proof only; a test presses the key-less action scene_<name> on frame 0, scripts/main.gd _stage). Each cartridge is data/arsenal.cartridge.json with the skaters placed by their spawns; written by the lane's tools/scenes.mjs.",
+  "scenes": {
+    "carry_pass": {
+      "cartridge": "scenes/carry_pass.cartridge.json",
+      "bots": "parked",
+      "note": "the puck: the human wins it at the drop, carries it, passes to a mate 14 m up and wide; nobody else near"
+    },
+    "shot_open": {
+      "cartridge": "scenes/shot_open.cartridge.json",
+      "bots": "parked",
+      "note": "the puck: a shot at an empty net from 12 m (every orange skater on the bench)"
+    },
+    "shot_crease": {
+      "cartridge": "scenes/shot_crease.cartridge.json",
+      "bots": "parked",
+      "note": "the puck: a shot from 12 m at the net with orange's back standing in the crease (parked)"
+    },
+    "boost": {
+      "cartridge": "scenes/boost.cartridge.json",
+      "bots": "parked",
+      "note": "a boost: one speed pickup on the line he skates back on (S turns him round on an arc that ends 2.7 m to the side), 16-28 m behind him; the four tricks as the game's pool"
+    },
+    "shotgun": {
+      "cartridge": "scenes/shotgun.cartridge.json",
+      "bots": "parked",
+      "note": "the shotgun: held from the drop; three orange skaters parked on the line to the far net"
+    },
+    "hip_check": {
+      "cartridge": "scenes/hip_check.cartridge.json",
+      "bots": "parked",
+      "note": "the hip check: held from the drop; an orange skater parked 2.5 m ahead"
+    },
+    "plain_check": {
+      "cartridge": "scenes/plain_check.cartridge.json",
+      "bots": "parked",
+      "note": "the same stand without the trick: a check from a standstill"
+    },
+    "shield": {
+      "cartridge": "scenes/shield.cartridge.json",
+      "bots": "brain",
+      "note": "the shield: held from the drop; the orange bots play (brain) and come for the puck"
+    },
+    "no_shield": {
+      "cartridge": "scenes/no_shield.cartridge.json",
+      "bots": "brain",
+      "note": "the same as shield with no trick: the control"
+    },
+    "slow_puck": {
+      "cartridge": "scenes/slow_puck.cartridge.json",
+      "bots": "parked",
+      "note": "the slow puck: held from the drop; a pass to a mate 14 m up and wide"
+    }
+  }
+}

@@ -3,6 +3,7 @@
   "dungeons": [
     {"pack": "packs/hokej", "title": "Hokej: thirdjam's match, five against five", "look": "crisp"},
     {"pack": "packs/robot_soccer", "title": "Robot soccer", "look": "crisp"},
+    {"pack": "packs/arsenal_hockey", "title": "Arsenal hockey", "look": "crisp"},
     {"pack": "packs/hockey", "title": "Ice hockey, three against three", "look": "crisp"},
     {"pack": "packs/parkour", "title": "Parkour: Timber Run"},
     {"pack": "seeds/seed_paddle", "title": "Paddle court: first to five"}

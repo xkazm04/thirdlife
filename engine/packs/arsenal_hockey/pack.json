@@ -1,0 +1,41 @@
+{
+  "id": "game.arsenal_hockey",
+  "version": "0.2.0",
+  "kernelApi": "1.31",
+  "title": "Arsenal hockey: five against five, a trick on F from the boosts",
+  "capabilities": [
+    "audio",
+    "input",
+    "camera",
+    "kit",
+    "style",
+    "ui"
+  ],
+  "entry": "scripts/main.gd",
+  "assets": [
+    "gen/tj_rink.gd"
+  ],
+  "tests": [
+    "tests/bot_match_hand.gd",
+    "tests/bot_first_match.gd",
+    "tests/bot_skin.gd",
+    "tests/bot_toys.gd",
+    "tests/bot_gym.gd",
+    "tests/bot_obj_carry_pass.gd",
+    "tests/bot_obj_shot.gd",
+    "tests/bot_obj_shot_crease.gd",
+    "tests/bot_obj_boost.gd",
+    "tests/bot_trick_shotgun.gd",
+    "tests/bot_trick_hip.gd",
+    "tests/bot_trick_hip_plain.gd",
+    "tests/bot_trick_shield.gd",
+    "tests/bot_trick_shield_none.gd",
+    "tests/bot_trick_slow.gd",
+    "tests/bot_contact.gd"
+  ],
+  "cameras": [
+    "follow",
+    "top"
+  ],
+  "subject": "Skater"
+}

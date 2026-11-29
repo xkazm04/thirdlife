@@ -1,0 +1,31 @@
+// node pt.mjs <pack dir> <test,test,...> <seedFrom-seedTo> [par] : runs tl.sh bot per (test, seed), prints one row per run and a table per test
+import { spawn } from "node:child_process";
+import fs from "node:fs";
+const [pack, testsArg, seedsArg, parArg = "4"] = process.argv.slice(2);
+const TL = "C:/Users/kazda/kiro/third-life/.claude/worktrees/d29-arsenal/engine/tools/tl.sh";
+const [a, b] = seedsArg.split("-").map(Number);
+const jobs = [];
+for (const t of testsArg.split(",")) for (let s = a; s <= (b ?? a); s++) jobs.push({ t, s });
+const out = [];
+const run = (j) => new Promise((res) => {
+  const p = spawn("bash", [TL, "bot", `--pack=${pack}`, `--test=tests/${j.t}.gd`, `--seed=${j.s}`, "--frames=36000"], { stdio: ["ignore", "pipe", "pipe"] });
+  let so = ""; p.stdout.on("data", (d) => (so += d));
+  p.on("close", (code) => {
+    const line = so.split(/\r?\n/).reverse().find((l) => l.startsWith('{"schema":"tl.verify/1"'));
+    let r = null, errs = 0, hash = "";
+    try { const v = JSON.parse(line); r = v.bot?.result; errs = (v.checks || []).filter((c) => !c.ok && c.id !== "bot.ok").length; hash = v.metrics?.state_hash?.slice(0, 12); } catch {}
+    out.push({ ...j, code, r, errs, hash }); res();
+  });
+});
+const queue = [...jobs];
+await Promise.all(Array.from({ length: Number(parArg) }, async () => { while (queue.length) await run(queue.shift()); }));
+fs.writeFileSync(process.env.PT_OUT || "pt_last.json", JSON.stringify(out));
+const by = {};
+for (const o of out) (by[o.t] ??= []).push(o);
+console.log("test                      n  done won  GF   GA  shots pass reach takesAg downs down_s firstTouch mega:me mega:rival kd:me");
+for (const [t, rs] of Object.entries(by)) {
+  const ok = rs.filter((x) => x.r);
+  const av = (f) => (ok.reduce((s, x) => s + (Number(f(x.r)) || 0), 0) / Math.max(1, ok.length)).toFixed(1);
+  console.log(`${t.padEnd(25)} ${String(rs.length).padStart(2)} ${String(ok.length).padStart(4)} ${String(ok.filter((x) => x.r.won).length).padStart(3)} ${av((r) => r.goals).padStart(4)} ${av((r) => r.against).padStart(4)} ${av((r) => r.shots).padStart(5)} ${av((r) => r.passes).padStart(4)} ${av((r) => r.passes_reached).padStart(5)} ${av((r) => r.counts.takes_against).padStart(7)} ${av((r) => r.counts.downs).padStart(5)} ${av((r) => r.down_frames / 60).padStart(6)} ${av((r) => r.counts.first_touch).padStart(10)} ${av((r) => r.events["fx:mega:me"]).padStart(7)} ${av((r) => r.events["fx:mega:rival"]).padStart(10)} ${av((r) => r.events["knockdown:me"]).padStart(5)}`);
+}
+for (const o of out) if (!o.r || o.errs) console.log("BAD", o.t, o.s, o.code, o.errs);
