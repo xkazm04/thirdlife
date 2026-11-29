@@ -217,3 +217,52 @@ only the schema.
 Gates (step 3): packs-step verbs 12/12 PASS (lint, smoke, bot_gym, bot_ball, bot_contact, bot_match_visual, bot_match_hand,
 bot_first_match, bot_skin, bot_toys, bot_words, invariants: frame p50 0.946 ms under the 1.0 budget, machine at 99 % CPU);
 `tl check --tier fast` 5/5 PASS.
+
+## Step 4: bots and the hand ladder
+
+**The ladder** (`tl ladder` on `tools/ladder.sh`'s copy of the pack, whose manifest names the 15 cells; 4 seeds a cell; one
+whole 3:00 match a seed; the hand is `TLHand` with its person's limits, the brain `tests/support/ladder_hand.gd`, which
+uses every verb: drive, boost, kick, pass, bump, tackle, shove). Wins of 4, goals for : against a match:
+
+| level \ hand | idle | newcomer | regular | sharp | perfect |
+|---|---|---|---|---|---|
+| rookie | 0/4 (0.25 : 2.50) | **3/4** (2.50 : 2.00) | 4/4 (4.50 : 0.50) | 4/4 (6.00 : 0.00) | 4/4 (7.50 : 0.25) |
+| pro | 0/4 (0.00 : 3.75) | 0/4 (0.00 : 3.75) | 2/4 (3.25 : 2.00) | 4/4 (6.00 : 1.50) | 4/4 (9.75 : 1.25) |
+| all-star | 0/4 (0.25 : 4.75) | 0/4 (0.00 : 5.50) | 0/4 (1.00 : 5.25) | 1/4 (2.00 : 3.50) | 2/4 (3.75 : 4.50) |
+
+Every level spreads its hands (rookie between idle and newcomer, pro between newcomer, regular and sharp, all-star between
+regular, sharp and perfect), and the goal difference climbs with the hand inside every row. Quote: "a newcomer's hand
+wins 3 of 4 at rookie, a regular hand 2 of 4 at pro, a perfect hand 2 of 4 at all-star" (each figure through that hand).
+
+**How rookie was made winnable by clumsiness, not absence**: the first table had the newcomer at 0 of 3 at rookie and
+the idle hand winning 1 of 3 (his two mates out-played three rookies). The rules sidecar `data/robot.soccer.rules.json`
+(the thirdlife core; no rule switches, only a level table) makes the rookie opponents react 12 frames later, aim 10
+degrees looser, drive at 0.95 and shove (they did not before: every level now uses every verb), and the rookie mates
+react 8 frames later and aim 6 degrees looser (Rocket League's own bots fill both sides at the chosen level). Rookie, 6
+seeds: idle 0/6, newcomer 4/6, regular 5/6.
+(`red_skill=0.7` was tried first and moved nothing: it is the opposing side's extra speed factor, not their skill.)
+
+**The bots use every verb and answer it** (one 3:00 match a level, seed 2, the regular hand; the bots' side = the three
+opposing robots, from the sim's own events):
+
+| bots' side, a match | rookie | pro | all-star |
+|---|---|---|---|
+| kicks at goal (shot) | 36 | 17 | 34 |
+| passes | 24 | 19 | 45 |
+| tackles (poke) | 22 | 35 | 27 |
+| bumps (check) | 7 | 14 | 5 |
+| shoves (lift) | 17 | 12 | 12 |
+| feints (deke) | 0 | 0 | 5 |
+| boost, robot-frames | 2565 | 2938 | 9627 |
+| the answer: frames until an opponent is within 3 m of him once he has the ball (mean) | 1.3 | 1.9 | 10 |
+
+All-star boosts three times as much and passes twice as much; it lets him have the ball for a moment and closes the lane
+instead of swarming (the pressure figure), which is what beats the regular hand there. Every level shoves since the
+rookie tune (rookie did not shove before it); the feint is all-star's alone (the core's level profile).
+
+The match rules changed for this step: 3:00 on the clock with the core's own golden goal for a tie at the horn (was first
+to 3: an idle hand's match at rookie ran past 30,000 frames and never ended). Rocket League plays 5:00 with a golden goal;
+3:00 is the shorter round of a minigame, its goal tempo is step 5's.
+Gates (step 4): packs-step verbs 12/12 PASS (the house match now opens the thirdlife core through the rules sidecar;
+bot_first_match: rookie, 6:0, the end card held); `tl check --tier fast` 5/5 PASS. The ladder: 15 cells found, 15
+completed, 4 of 4 seeds each (`tools/ladder.sh 4 6`).

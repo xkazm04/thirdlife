@@ -19,9 +19,12 @@ Play it with `tl play robot_soccer` (the core must be built: `bash engine/tools/
 | wheel, E | dribble feint, spin |
 | R | a new match |
 
+The match: 3:00 on the clock (Rocket League plays 5:00), the leader wins at the horn, a tie goes to a golden goal.
+
 | File | What |
 |---|---|
 | `data/robot.soccer.cartridge.json` | the game: `tj.cartridge/1` (made from hockey.regular by `docs/shifts/2026-11-29-night/lanes/G-robot/tools/make_cart.py` and the tuned rows file beside it) |
+| `data/robot.soccer.rules.json` (and the gym's copy) | the rules sidecar (`tl.rink.rules/1`, the thirdlife core): only a level table, the rookie bots clumsier (later to react, a looser aim, a step slower, they shove) and the rookie mates too, so a newcomer's hand can win at rookie and an idle one cannot |
 | `data/match.json`, `data/skin.json`, `data/view.json` | the cut and the bots' level, the words, `robots: true` (robots, ball, pitch) |
 | `gen/pitch.gd` | the cartridge's rink drawn as a walled football pitch (grass, lines, walls, white goals) under the open sky |
 | `gen/robot_build.gd`, `scripts/robot_view.gd` | the robots: low rovers on two wheels (0.81 m tall, so the camera sees the carried ball over them) (the sim's blade is the kicking foot: two fixed-length bones) and the ball, posed from the snapshot |
@@ -33,4 +36,5 @@ Play it with `tl play robot_soccer` (the core must be built: `bash engine/tools/
 | `tests/bot_contact.gd`, `data/contact_rows.json` | stair step 3: the bump, the demo (with the boost: down 3 s) and the shove, each with its wind-up, impact and reaction frames (the key-less `contact` action: the gym with the parked robots drawn) |
 | `tests/bot_match_visual.gd` | a whole match with every robot checked every frame (under the grass, bone lengths, pops, robots drawn into each other, the ball, the camera in the robot) |
 | `tests/bot_words.gd` | no hockey word left in anything the commentator or the robots say |
+| `tests/support/ladder_hand.gd`, `tests/bot_ladder_<level>_<hand>.gd` | stair steps 4-5: one whole match at a level through a person's hand (TLHand: idle, newcomer, regular, sharp, perfect) with a brain that uses every verb; `pro{no,only}<verb>_regular` are the ablation cells. Not in the manifest (the gate would play 28 more matches): `docs/shifts/2026-11-29-night/lanes/G-robot/tools/ladder.sh <seeds> <par> [cells]` runs `tl ladder` on a copy that names them |
 | `tests/` (the rest) | the base's match, first match, skin and toys tests |
