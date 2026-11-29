@@ -80,3 +80,4 @@ across all lanes, k <= 3 a command, waits while CPU >= 60 %). The Director's wat
 | G-kart | a704b5b72c7be499e |
 | G-court | a756e70e9f03220a2 |
 | G-shield | a9fdd8f8d3a1a5335 |
+| G-plane | launched (00:25) |
