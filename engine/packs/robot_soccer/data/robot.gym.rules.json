@@ -1,0 +1,7 @@
+{
+  "schema": "tl.rink.rules/1",
+  "title": "robot soccer: the rookie bots clumsier, not absent (lane G-robot step 4): later to react, a looser aim, a step slower; and they shove, as every level does",
+  "levels": {
+    "rookie": "opp.reaction_frames=12;opp.aim_error_deg=10;opp.lift=1;opp.lift_cooldown_frames=150;speed_scale=0.95;mate.reaction_frames=8;mate.aim_error_deg=6"
+  }
+}

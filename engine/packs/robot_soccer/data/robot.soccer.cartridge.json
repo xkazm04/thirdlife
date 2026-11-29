@@ -164,11 +164,11 @@
    }
   },
   "rules": {
-   "mode": "first_to",
-   "score_to_win": 3,
+   "mode": "timer",
    "goal_pause_frames": 120,
    "offside": false,
-   "penalties": false
+   "penalties": false,
+   "timer_frames": 10800
   },
   "teams": [
    {
