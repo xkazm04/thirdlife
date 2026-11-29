@@ -1,0 +1,11 @@
+{
+  "note": "The gym: the human alone at his spawn (robot.soccer.cartridge.json game.teams[0].skaters[0].spawn [-6, 0]), facing +x; the far goal is the one team 0 attacks at x = +(L/2 - 4). No hall: robot soccer is played outdoors.",
+  "spawn": [
+    -6.0,
+    0.0
+  ],
+  "spawn_yaw": 0.0,
+  "attack_sign": 1,
+  "net_inset_m": 4.0,
+  "net_height_m": 3.0
+}
