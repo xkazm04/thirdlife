@@ -2,7 +2,7 @@
 
 Tree `C:/Users/kazda/kiro/third-life/.claude/worktrees/d29-plane` (branch d29-plane, from main; foreman built, class cache imported). Model: Opus.
 Lane folder: `C:/Users/kazda/kiro/third-life/.claude/worktrees/d29-plane/docs/shifts/2026-11-29-night/lanes/G-plane/` (STANDUP.md, PROOF-G-plane.md, clips/, stills/).
-Your house game: `engine/packs/biplane_duel/`. Selftest blocks: 870-879.
+Your house game: `engine/packs/biplane_duel/`. Selftest blocks: 940-949.
 
 - **The game now:** C:/Users/kazda/kiro/third-life/.tl/proof-games/n_biplane_taught (v0.1.11, Create; loop, barrel roll, harpoon Q). Copy it from there; never change the original.
 - **The reference to measure against:** Crimson Skies / Star Fox dogfights (turn rate against speed, energy, lead aim, stall).

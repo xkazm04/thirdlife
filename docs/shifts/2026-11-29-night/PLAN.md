@@ -50,7 +50,7 @@ like hokej. The Director adds its menu row (names only, the old Create rows beco
 - The window lock is shared by five lanes: film only at step exits; measure headless.
 - Lanes never block a tool call on a monitor, a tail -f or a long job (the juice day lost a lane twice that way).
 - Kernel, kit, rigs and style changes: only by asking the Director first (one lane's kernel change can break five games).
-- Selftest blocks: robot 820-829, arsenal 830-839, kart 840-849, court 850-859, shield 860-869, plane 870-879.
+- Selftest blocks: robot 820-829, arsenal 900-909, kart 910-919, court 920-929, shield 930-939, plane 940-949 (corrected 21:10: 830-869 were taken).
 
 ## Times
 - 20:30 launch. Standups every 90 minutes. 06:15 verdict: on main the fast tier, the packs step, the uncapped suite
