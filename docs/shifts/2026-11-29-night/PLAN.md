@@ -71,7 +71,7 @@ like hokej. The Director adds its menu row (names only, the old Create rows beco
 
 ## Restart (23:20): the owner's CPU rule
 The owner killed every Godot at about 23:10 (about 20 ran at once, the PC froze) and asked to keep CPU under 70 %. The five agents
-were relaunched fresh from their trees' files, with a shared governor: `tools/slot.sh <k> <lane> -- <cmd>` (8 Godot slots
+were relaunched fresh from their trees' files, with a shared governor: `tools/slot.sh <k> <lane> -- <cmd>` (6 Godot slots (cut from 8 at 23:20: 8 read CPU 71 %)
 across all lanes, k <= 3 a command, waits while CPU >= 60 %). The Director's watchdog logs to `.tl/slots-watch.log`.
 | Lane | Agent (23:20) |
 |---|---|
