@@ -1,0 +1,63 @@
+# Half-court 3 v 3 (house game, `game.half_court`)
+
+Street basketball under the viaduct arches. You (the green ring) play with Mags and Dex against Crane, Pip and Moss.
+
+- **Rules:** FIBA 3x3, played to 11 (a street game) or until 4:00.
+  - A basket inside the arc is 1 point, from beyond it 2.
+  - The shot clock is 12 s.
+  - After a basket the other side inbounds from under the rim.
+  - After a steal or a defensive rebound the ball must go back past the arc before a shot. Until then Space is a pump
+    fake, and the legend says so.
+- **Verbs:** NBA Jam's three buttons.
+
+Rebuilt by hand on the night of 29-30 Nov 2026 (lane G-court), replacing the Create game `n_court_taught` v0.1.11. The
+teardown, the reference rows and every figure are in
+`docs/shifts/2026-11-29-night/lanes/G-court/PROOF-G-court.md`.
+
+Play it with `tl play half_court`. The level of the rivals is the param `level` (0 ROOKIE, 1 PRO, 2 ALL-STAR), or keys
+1 2 3 before the first two seconds and after the end.
+
+| Key | Does (the legend at the bottom always says what each key does now) |
+|---|---|
+| W A S D (or the arrows) | move; W is toward the hoop |
+| Shift (held) | turbo: faster, a higher jump. The bar (top left) lasts 3 s and refills when you rest |
+| Space with the ball | shoot: hold, and let go at the top of the jump (perfect within 3 frames of the top) |
+| Shift + Space near the rim (up to 4.2 m) | dunk |
+| Space while running in close (2.4 m) | layup |
+| Space without the ball | jump: block a shot (jump with the shooter), take a rebound |
+| Q (or E, right mouse) with the ball | pass: to the mate you steer toward, else the most open one |
+| Q on offence without the ball | call for the ball |
+| Q on defence | steal: a reach at the carrier near you (a ball turned away from you is shielded) |
+| Shift + Q | shove: knocks a man down for about a second; a carrier drops the ball. It costs 30 % of the turbo bar |
+| R | a new match (after the end) |
+
+## How it is built
+- **The simulation is the game's own** (direction 8): `scripts/sim_base.gd` holds the state and helpers,
+  `scripts/sim_ball.gd` the ball, and `scripts/sim.gd` the frame, the bodies, the verbs and the rules.
+  - Six bodies and a ball are plain numbers, stepped once a frame from one intent each.
+  - No physics body is used, so it is deterministic and a game in a world plays as it does alone.
+- **One brain for the five bots** (`scripts/brain.gd`): the human's mates at PRO, the rivals at the chosen level. A level
+  differs only in clumsiness: how late it sees, how often it re-plans, how wrong its jump and its release are, how loose
+  it guards.
+- **The view** (`scripts/view.gd`) draws the figures (TLRigs biped plus the pack's basketball pose clips in
+  `data/clips.json`), the ball, the hoop, the camera and the HUD. Every frame, headless too, it runs the visual checks:
+  - no foot under the court;
+  - no two bodies through each other;
+  - no bone scale other than 1;
+  - no hand or head that pops (its motion changing by more than 0.45 m in a frame).
+- **The arena** (`scripts/arena.gd`, `data/arena.json`, `data/arena_layout.json`, `data/venue.json`) is kept from the
+  Create game. It is presentation only.
+- **Every number is in `data/tuning.json`.**
+
+## Tests (the stair, one or more per step)
+
+| Test | Step | Holds |
+|---|---|---|
+| `bot_gym_moves.gd` | 1 gym | you alone; every key answers within 3 frames; run, sprint, start, stop, reverse, turn, taps and jump against the tempo rows; 0 visual defects |
+| `bot_ball_scenes.gd` | 2 the ball | 16 staged scenes: pick-up, carry and dribble, perfect and early release, pass, layup, dunk, block early / on time / late, the dunk rejected, steals open and shielded, shove and strip, rebound, the body-up |
+| `bot_contact_timelines.gd` | 3 contact | the shove, steal, block and bump as frame timelines of both bodies (hit-stop, down, get-up, stagger) |
+| `bot_match_auto.gd` | 4 bots | a whole match with the brain at every place: it ends, every verb is used, 0 visual defects |
+| `bot_match_rules.gd` | 5 match | the first possession, the shot clock, the clear past the arc, 1 and 2 points, the inbound after a basket, the end |
+| `bot_ladder_<level>_<hand>.gd` | 4-5 | one match through a person's hand (`tests/support/pilot.gd` through `TLHand`): `tl ladder --pack engine/packs/half_court` |
+
+Drills for the tests are input actions with no key (`drill_<kind>`, `autopilot`; `sim.gd` DRILLS).

@@ -1,0 +1,77 @@
+extends Node
+## Half-court 3 v 3 (house game). You are "you" (the green ring), with Mags and Dex against Crane, Pip and Moss.
+## The game is the simulation (sim.gd); the bots are one brain (brain.gd); the view draws it (view.gd).
+## Keys: W A S D move (W toward the hoop), Shift turbo, Space shoot / jump, Q pass / steal / call, Shift+Q shove,
+## R a new match, 1 2 3 the rivals' level (ROOKIE, PRO, ALL-STAR). The legend at the bottom says what each key does now.
+
+var ctx
+var tune: Dictionary
+var sim
+var view
+var brain
+var bots_for_you := false
+
+
+func _pack_setup(c) -> void:
+	ctx = c
+	tune = ctx.read_json("tuning.json")
+	sim = ctx.load_script("scripts/sim.gd").new()
+	sim.setup(tune, ctx.rng)
+	brain = ctx.load_script("scripts/brain.gd").new()
+	brain.setup(sim, tune, int(ctx.seed))
+	view = ctx.load_script("scripts/view.gd").new()
+	view.setup(ctx, sim, tune)
+	var keys := {"up": [KEY_W, KEY_UP], "down": [KEY_S, KEY_DOWN], "left": [KEY_A, KEY_LEFT], "right": [KEY_D, KEY_RIGHT],
+		"turbo": [KEY_SHIFT], "shoot": [KEY_SPACE], "pass": [KEY_Q, KEY_E], "rematch": [KEY_R],
+		"level_1": [KEY_1], "level_2": [KEY_2], "level_3": [KEY_3]}
+	for k in keys:
+		ctx.input.declare(StringName(k), keys[k], [MOUSE_BUTTON_LEFT] if k == "shoot" else ([MOUSE_BUTTON_RIGHT] if k == "pass" else []))
+	# drills for the tests (no key: a test taps them on its first frames)
+	for d in sim.DRILLS:
+		ctx.input.declare(StringName("drill_" + d), [])
+	ctx.input.declare(&"autopilot", [])
+
+
+func _pack_start() -> void:
+	ctx.info("tip off: %s" % String(tune["levels"][sim.level]["name"]))
+
+
+func _human() -> Dictionary:
+	var inp = ctx.input
+	var v: Vector2 = inp.vector(&"left", &"right", &"up", &"down")
+	return {"move": v, "turbo": inp.pressed(&"turbo"), "shoot": inp.pressed(&"shoot"), "pass": inp.pressed(&"pass")}
+
+
+func _pack_tick(frame: int) -> void:
+	var inp = ctx.input
+	for d in sim.DRILLS:
+		if inp.just_pressed(StringName("drill_" + d)):
+			sim.set_drill(d)
+	if inp.just_pressed(&"autopilot"):
+		bots_for_you = true
+	for i in 3:
+		if inp.just_pressed(StringName("level_%d" % (i + 1))) and (sim.over or sim.clock < 120 or sim.drill != ""):
+			sim.level = i
+			sim.restart()
+	if inp.just_pressed(&"rematch") and sim.over:
+		sim.restart()
+	var intents := {}
+	for p in sim.players:
+		if p.id == "you" and not bots_for_you:
+			intents[p.id] = _human()
+		else:
+			intents[p.id] = brain.decide(p)
+	sim.step(frame, intents)
+	view.tick(frame)
+
+
+func _pack_state() -> Dictionary:
+	var s: Dictionary = sim.snapshot()
+	s["events"] = sim.events.duplicate(true)
+	s["counts"] = sim.counts.duplicate()
+	s["stats"] = sim.stats.duplicate(true)
+	s["level"] = sim.level
+	s["drill"] = sim.drill
+	s["view"] = view.state()
+	s["state"] = "over" if sim.over else "play"
+	return s
