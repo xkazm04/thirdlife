@@ -17,9 +17,11 @@ var foe
 var world
 var rng := RandomNumberGenerator.new()
 var pressed := {}
+var first_hit_f := -1
+var first_taken_f := -1
 var presses := {"guns": 0, "boost": 0, "brake": 0, "roll": 0, "loop": 0}
-const MIND := {"name": "PLAYER", "think_f": 6, "aim_err_deg": 1.0, "stick": 1.0, "lead": 1.0, "fire_cone_deg": 5.0, "fire_range": 100,
-	"burst_f": 60, "rest_f": 15, "roll_chance": 0.4, "loop_chance": 0.2, "boost": true, "brake": true, "defend_range": 55}
+const MIND := {"name": "PLAYER", "think_f": 8, "aim_err_deg": 1.5, "track": true, "stick": 1.0, "lead": 1.0, "fire_cone_deg": 5.0, "fire_range": 100,
+	"burst_f": 60, "rest_f": 15, "roll_chance": 0.3, "loop_chance": 0.15, "boost": true, "brake": true, "defend_range": 55, "react_tail_f": 10, "defend_max_f": 200, "reverse_f": 90}
 
 
 func _bot_setup(c) -> void:
@@ -63,6 +65,10 @@ func _bot_tick(frame: int) -> void:
 			hand.release_all()
 			hand.tick()
 		return
+	if first_hit_f < 0 and int(s["you"]["counts"]["hits"]) > 0:
+		first_hit_f = frame
+	if first_taken_f < 0 and int(s["rival"]["counts"]["hits"]) > 0:
+		first_taken_f = frame
 	if hand == null:
 		return
 	_fill(me, s["you"])
@@ -104,9 +110,9 @@ func _bot_result() -> Dictionary:
 	var rv: Dictionary = s["rival"]["counts"]
 	var ok: bool = done and (hand == null or int(hs.get("intents", 0)) > 0)
 	var acc: float = float(you["hits"]) / maxf(1.0, float(you["shots"]))
-	return {"ok": ok, "summary": "%s hand at %s: %s %d-%d in %d frames; you hits %d/%d (%.0f %%), rolls %d loops %d dodged %d; Vesper hits %d/%d rolls %d loops %d; on screen %.0f %% of the fight" % [hand_profile, s["level_name"], String(s["winner"]), int(s["score"]["you"]), int(s["score"]["rival"]), ctx.frame,
-		int(you["hits"]), int(you["shots"]), acc * 100.0, int(you["rolls"]), int(you["loops"]), int(you["dodged"]), int(rv["hits"]), int(rv["shots"]), int(rv["rolls"]), int(rv["loops"]),
-		100.0 * float(s["in_frame_f"]) / maxf(1.0, float(s["fight_f"]))],
-		"won": won, "goals": int(s["score"]["you"]), "against": int(s["score"]["rival"]), "frames": ctx.frame,
-		"metrics": {"you": you, "rival": rv, "presses": presses, "in_frame_share": float(s["in_frame_f"]) / maxf(1.0, float(s["fight_f"])), "taps_lost": int(hs.get("taps_lost", 0))},
+	return {"ok": ok, "summary": "%s hand at %s: %s %d-%d in %d frames; you hits %d/%d (%.0f %%), rolls %d loops %d dodged %d; Vesper hits %d/%d rolls %d loops %d boost %d brake %d; rounds %s s; on screen %.0f %% of the fight" % [hand_profile, s["level_name"], String(s["winner"]), int(s["score"]["you"]), int(s["score"]["rival"]), ctx.frame,
+		int(you["hits"]), int(you["shots"]), acc * 100.0, int(you["rolls"]), int(you["loops"]), int(you["dodged"]), int(rv["hits"]), int(rv["shots"]), int(rv["rolls"]), int(rv["loops"]), int(rv["boost_f"]), int(rv["brake_f"]),
+		str((s["rounds_f"] as Array).map(func(x): return int(round(float(x) / 60.0)))), 100.0 * float(s["in_frame_f"]) / maxf(1.0, float(s["fight_f"]))],
+		"won": won, "shots": int(you["shots"]), "goals": int(s["score"]["you"]), "against": int(s["score"]["rival"]), "frames": ctx.frame,
+		"metrics": {"first_hit_s": snappedf(float(first_hit_f) / 60.0, 0.1), "first_taken_s": snappedf(float(first_taken_f) / 60.0, 0.1), "rounds_s": (s["rounds_f"] as Array).map(func(x): return snappedf(float(x) / 60.0, 0.1)), "you": you, "rival": rv, "presses": presses, "in_frame_share": float(s["in_frame_f"]) / maxf(1.0, float(s["fight_f"])), "taps_lost": int(hs.get("taps_lost", 0))},
 		"hand": hs}

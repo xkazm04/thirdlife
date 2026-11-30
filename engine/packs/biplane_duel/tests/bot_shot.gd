@@ -20,8 +20,12 @@ var fired := false
 const SCENES := [["ahead", "drill_ahead", 90], ["far", "drill_far", 120], ["cross_nolead", "drill_cross", 150], ["cross_lead", "drill_cross", 150], ["dodge", "drill_behind", 140]]
 
 
+var dmg := 5.0
+
+
 func _bot_setup(c) -> void:
 	ctx = c
+	dmg = float(ctx.read_json("tune.json")["guns"]["damage"])
 
 
 func _bot_tick(frame: int) -> void:
@@ -106,7 +110,7 @@ func _play(name: String, k: int) -> void:
 				cur["lead_off_deg"] = lead_off
 		"dodge":
 			var hull: float = float(me["hull"])
-			var taken: int = int(round((float(cur["h0"]) - hull) / 5.0))
+			var taken: int = int(round((float(cur["h0"]) - hull) / dmg))
 			if me["state"] == "roll" and int(me["state_f"]) >= 3 and int(me["state_f"]) <= 26:
 				cur["taken_in_roll"] = int(cur["taken_in_roll"]) + maxi(0, taken - int(cur["taken"]))
 			cur["taken"] = taken

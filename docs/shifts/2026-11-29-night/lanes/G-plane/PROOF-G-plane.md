@@ -152,3 +152,89 @@ is the measure of whether a person can win.
 Gate for the landing (a copy of the pack as the only gate root, `TL_GATE_PACKS_DIR`): `PASS packs [1/1] found 1,
 completed 1; verb runs 6 of 6` (lint, smoke, bot_gym, bot_shot, bot_contact, invariants). `tl check --tier fast`: PASS
 5/5 (249 units). After the camera fix: bot_gym ok (2574 frames, 0 faults), bot_shot ok, bot_contact ok.
+
+## Step 4: bots
+
+**The rival** (`scripts/pilot.gd`, one mind for every level; the levels in `data/tune.json` `levels`). Every level flies,
+chases, leads its aim, fires in bursts, boosts, defends (a break turn toward the side its chaser sits on, so it turns
+across his nose), rolls when the chaser's guns are hot and loops off a close tail; the ACE also brakes to make a chaser
+overshoot. Below 21 m/s it stops climbing (energy sense). A level is easy by clumsiness only:
+
+| | ROOKIE | PRO | ACE |
+|---|---|---|---|
+| decides every (frames) | 26 | 14 | 7 |
+| aim error (deg) / share of the lead | 9 / 35 % | 4.5 / 80 % | 2 / 100 % |
+| aim between decisions | stale (the last look) | tracked | tracked |
+| stick | 55 % | 80 % | 100 % |
+| fires inside (deg, m) | 9, 85 | 6, 100 | 4.5, 110 |
+| roll / loop off a tail (chance a look) | 10 % / 0 | 30 % / 12 % | 45 % / 25 % |
+| boost / brake | no / no | yes / no | yes / yes |
+
+**The player's hands** (`tests/support/hand_pilot.gd`): the same pilot mind at a player's settings (decides every 8
+frames, 1.5 deg, full lead: what the lead ring shows) reads both planes and presses the declared keys through TLHand
+(newcomer, regular, sharp, perfect); idle presses nothing. 15 cells `tests/bot_ladder_<level>_<hand>.gd`, kept out of
+the manifest, run with `tools/ladder.sh` (tl ladder on a copy whose manifest names them).
+
+Changes at step 4 (named): guns damage 5 -> 3 (time to kill with every round on target 100 / 3 / 12 = 2.8 s, the
+Director's "about 3 s"; T13 in the tempo map moves from 1.7 s to 2.8 s); `drill_down` puts Vesper on 2 hull (one round
+still downs her); the tests read the damage from tune.json.
+
+**What the first window run of the hands showed** (`tools/winbot.sh`, rookie x newcomer, 90 s, before the fix): both
+planes circled each other for the whole round (a Lufbery circle), Vesper broke away from every tail and fired 0 rounds
+in 90 s, the newcomer hit 6 of 96, the round went to the clock at 0-0. A rival that never shoots is absent, not clumsy.
+Fix: she notices a tail late (react_tail_f), breaks for at most defend_max_f, then reverses into her chaser
+(reverse_f), and fires whenever her nose is on you or on the lead (the nearer of the two).
+
+**Ladder C** (6 seeds, --par 2, all 15 cells; `ladder6_C.txt`), the rival above with ROOKIE stick 0.7, cone 14:
+
+| level | idle | newcomer | regular | sharp | perfect |
+|---|---|---|---|---|---|
+| ROOKIE | 0/6 | 6/6 | 6/6 | 6/6 | 6/6 |
+| PRO | 0/6 | 4/6 | 6/6 | 6/6 | 6/6 |
+| ACE | 0/6 | 0/6 | 0/6 | 1/6 | 6/6 |
+
+**Ladder D** (6 seeds; ROOKIE re-tuned: decides every 22, 7 deg, half the lead, stick 0.75, sees a tail after 45; ACE
+softened once: every 8 frames, 2.6 deg; `ladder6_D.txt`): ROOKIE idle 0/6, newcomer 6/6, regular 6/6, sharp 6/6,
+perfect 6/6; ACE idle 0/6, newcomer 0/6, regular 0/6, sharp 1/6, perfect 6/6. The Director (02:25): ACE too steep, a
+sharp human should win sometimes; softened again (every 10 frames, 3.4 deg, sees a tail after 14, rolls 40 %, loops 20 %).
+
+## Step 5 (in progress): the mechanic matrix
+
+**Ablation at PRO x regular** (6 seeds each, `ablation6_E.txt`; base PRO x regular from ladder C: 6/6, 2.00 : 0.00):
+
+| hand's verbs | wins | rounds for : against |
+|---|---|---|
+| all | 6/6 | 2.00 : 0.00 |
+| all but guns | 1/6 | 1.00 : 1.67 |
+| all but boost | 6/6 | 2.00 : 0.00 |
+| all but brake | 5/6 | 1.83 : 0.50 |
+| all but roll | 6/6 | 2.00 : 0.17 |
+| all but loop | 6/6 | 2.00 : 0.00 |
+| steer + guns only | 6/6 | 2.00 : 0.17 |
+| steer + boost only | 0/6 | 0.17 : 2.00 |
+| steer + brake only | 2/6 | 1.17 : 1.50 |
+| steer + roll only | 1/6 | 0.50 : 1.67 |
+| steer + loop only | 1/6 | 0.50 : 1.67 |
+
+Read honestly: at PRO a regular hand wins with guns alone; boost, roll and loop cost it nothing. The base is saturated
+(6/6), so the matrix cannot show what a verb is worth there. Wins without guns come from rounds that go to the clock
+(the rival loses hull on the ground and in rams). The matrix is being re-read at ACE x sharp, where the base is not
+saturated.
+
+## Step 4 exit: the ladder as landed (6 seeds a cell, --par 2, wins of a best-of-three, rounds for : against)
+
+PRO from ladder C (its numbers and the mind's code did not change after it), ROOKIE from ladder D, ACE from ladder F
+(`ladder6_F_ace.txt`, after the Director's softening). Every figure through the named TLHand profile.
+
+| level | idle | newcomer | regular | sharp | perfect |
+|---|---|---|---|---|---|
+| ROOKIE | 0/6 (0.00:2.00) | **6/6** (2.00:0.00) | 6/6 (2.00:0.00) | 6/6 (2.00:0.00) | 6/6 (2.00:0.00) |
+| PRO | 0/6 (0.00:2.00) | 4/6 (1.67:0.67) | 6/6 (2.00:0.00) | 6/6 (2.00:0.17) | 6/6 (2.00:0.17) |
+| ACE | 0/6 (0.00:2.00) | 0/6 (0.17:2.00) | 1/6 (1.00:1.83) | **3/6** (1.50:1.00) | **5/6** (1.83:0.50) |
+
+- Idle is 0 everywhere; the newcomer wins at ROOKIE 6/6; perfect >= sharp at every level; ACE spreads 0 / 1 / 3 / 5.
+- ROOKIE spreads by match length, not wins: newcomer 9689 frames a match, regular 5811, sharp 3379, perfect 4675 (no
+  hand loses a round at ROOKIE: she is easy, she still fires 10-20 rounds a round and hits).
+- Round length (cell runs, seed 1, before ladder D): ROOKIE x newcomer rounds 83 and 90 s (both to the clock on hull);
+  PRO x regular 90 and 59 s. From the ladders' match lengths (frames less intros and endings, per round played):
+  ROOKIE x sharp ~25 s, PRO x perfect ~32 s, ACE x sharp ~60 s.

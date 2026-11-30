@@ -13,9 +13,12 @@ var err := Vector3.ZERO
 var aim_at := Vector3.ZERO
 var burst_left := 0
 var rest_left := 0
-var plan := "chase"        # chase | defend | climb | home
+var plan := "chase"        # chase | defend | reverse | home
 var want := {"turn": 0.0, "pitch": 0.0, "fire": false, "boost": false, "brake": false, "roll": false, "loop": false}
 var why := ""
+var break_dir := 1.0
+var tailed_f := 0          # frames the foe has sat on my tail
+var plan_f := 0            # frames in the current plan
 
 
 func setup(level: Dictionary, t: Dictionary, w, r: RandomNumberGenerator) -> void:
@@ -51,6 +54,8 @@ func think(me, foe, f: int) -> Dictionary:
 	var fwd: Vector3 = me.forward()
 	# is the foe on my tail (behind me, nose on me)?
 	var tailed: bool = dist < float(lv["defend_range"]) and fwd.dot(rel) < 0.0 and foe.forward().angle_to(-rel) < deg_to_rad(20.0)
+	tailed_f = tailed_f + 1 if tailed else 0
+	plan_f += 1
 	if f >= next_think:
 		next_think = f + int(lv["think_f"])
 		var e: float = deg_to_rad(float(lv["aim_err_deg"]))
@@ -65,11 +70,29 @@ func think(me, foe, f: int) -> Dictionary:
 			elif r < float(lv["loop_chance"]) + float(lv["roll_chance"]) and foe.gun_cool > 0:
 				want["roll"] = true
 				why = "roll under fire"
-		plan = "defend" if tailed else "chase"
+		# a tail is seen late (react_tail_f) and a break is held at most defend_max_f; then she reverses into him
+		var was: String = plan
+		if plan == "reverse" and plan_f < int(lv["reverse_f"]):
+			pass
+		elif plan == "defend" and plan_f >= int(lv["defend_max_f"]):
+			plan = "reverse"
+		elif tailed and tailed_f >= int(lv["react_tail_f"]):
+			plan = "defend"
+		else:
+			plan = "chase"
+		if plan != was:
+			plan_f = 0
+		# the break goes toward the side the chaser sits on: it turns across his nose and makes him overshoot
+		var side_x: float = (Basis.from_euler(Vector3(me.pitch, me.yaw, 0.0)).inverse() * rel).x
+		break_dir = 1.0 if side_x >= 0.0 else -1.0
+	if bool(lv.get("track", false)) and plan == "chase":
+		aim_at = lead_point(me, foe)
 	var target: Vector3 = aim_at
+	if plan == "reverse":
+		target = foe.pos
 	if plan == "defend":
 		# break turn: hard across the chaser's line
-		target = me.pos + (me.right() * (1.0 if (f / 120) % 2 == 0 else -1.0) + fwd * 0.3) * 50.0
+		target = me.pos + (me.right() * break_dir + fwd * 0.3) * 50.0
 	# keep off the ground and inside the ring
 	var floor_y: float = world.top_at(me.pos.x, me.pos.z) + 14.0
 	var flat := Vector2(me.pos.x, me.pos.z)
@@ -86,10 +109,11 @@ func think(me, foe, f: int) -> Dictionary:
 	var stick: float = float(lv["stick"])
 	want["turn"] = clampf(-yaw_err * 3.0, -1.0, 1.0) * stick
 	want["pitch"] = clampf(pitch_err * 3.0, -1.0, 1.0) * stick
-	if me.stall:
-		want["pitch"] = -1.0
+	# energy sense: below 21 m/s the nose goes down before the stall, not after
+	if me.stall or (me.speed < 21.0 and want["pitch"] > 0.0):
+		want["pitch"] = -1.0 if me.stall else 0.0
 	# guns: a burst while the nose is near the lead, then a rest
-	var off: float = rad_to_deg(fwd.angle_to(aim_at - me.pos))
+	var off: float = rad_to_deg(minf(fwd.angle_to(aim_at - me.pos), fwd.angle_to(rel)))
 	var on_target: bool = off < float(lv["fire_cone_deg"]) and dist < float(lv["fire_range"]) and plan != "home"
 	if burst_left > 0:
 		burst_left -= 1
@@ -103,5 +127,7 @@ func think(me, foe, f: int) -> Dictionary:
 	# throttle: boost to close a long gap, brake not to overshoot a close one
 	var ahead: bool = fwd.dot(rel) > 0.0
 	want["boost"] = bool(lv["boost"]) and ((ahead and dist > 80.0) or (plan == "defend" and dist > 25.0)) and me.energy > 30.0
-	want["brake"] = bool(lv["brake"]) and ahead and dist < 30.0 and me.speed > foe.speed + 2.0
+	want["brake"] = bool(lv["brake"]) and ((ahead and dist < 30.0 and me.speed > foe.speed + 2.0) or (plan == "defend" and dist < 30.0))
+	if want["brake"]:
+		want["boost"] = false
 	return want

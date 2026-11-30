@@ -35,6 +35,8 @@ var skid_at := {"you": -9999, "rival": -9999}
 var stats := {"you": {}, "rival": {}}
 var in_frame_f := 0
 var fight_f := 0
+var round_fight_f := 0
+var rounds_f: Array = []   # each finished round's fighting frames (the tests' round length)
 
 
 func _pack_setup(c) -> void:
@@ -98,6 +100,7 @@ func _new_match() -> void:
 	brain_on = true
 	rival_guns_held = false
 	stats = {"you": {}, "rival": {}}
+	rounds_f = []
 	_new_round()
 
 
@@ -118,6 +121,7 @@ func _new_round() -> void:
 	bullets.clear()
 	phase = "intro"
 	phase_f = 0
+	round_fight_f = 0
 	round_left = int(r["seconds"]) * 60
 	cam.snap()
 	_emit("round_start", "", "")
@@ -176,7 +180,7 @@ func _drills() -> void:
 				rival.state = "parked"
 			"down":
 				rival.place(Vector3(0, 50, 0), 0.0, cruise)
-				rival.hull = 5.0
+				rival.hull = 2.0
 			"behind":
 				rival.place(Vector3(0, 50, 110), 0.0, cruise)
 				rival_guns_held = true
@@ -421,6 +425,7 @@ func _rounds(_f: int) -> void:
 	if phase == "fight":
 		round_left -= 1
 		fight_f += 1
+		round_fight_f += 1
 		var down: bool = me.state == "down" or rival.state == "down"
 		if down or round_left <= 0:
 			var w: String = ""
@@ -433,6 +438,7 @@ func _rounds(_f: int) -> void:
 			if w != "":
 				score[w] += 1
 			_emit("round_over", w, "", {"round": round_no})
+			rounds_f.append(round_fight_f)
 			phase = "round_over"
 			phase_f = 0
 			if w != "" and score[w] >= int(r["wins"]):
@@ -473,4 +479,4 @@ func _pack_state() -> Dictionary:
 	return {"phase": phase, "phase_f": phase_f, "round": round_no, "round_left_f": round_left, "score": score.duplicate(), "winner": winner,
 		"over": phase == "match_over", "level": level, "level_name": String(tune["levels"][level]["name"]), "drill": drill,
 		"you": _plane_state(me), "rival": _plane_state(rival), "bullets": bullets.size(), "events": events.slice(maxi(0, events.size() - 40)),
-		"stats": stats.duplicate(true), "cam": cam.state(), "in_frame_f": in_frame_f, "fight_f": fight_f, "brain": pilot.plan}
+		"stats": stats.duplicate(true), "cam": cam.state(), "in_frame_f": in_frame_f, "fight_f": fight_f, "rounds_f": rounds_f.duplicate(), "brain": pilot.plan}
