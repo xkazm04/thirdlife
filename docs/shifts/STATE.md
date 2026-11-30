@@ -601,3 +601,4 @@ on the frame and the figure and Fable on surfaces and nature, looping for 10 hou
 - 03:13: landed G-court step 5: ALL-STAR block lock fixed (25/27 blocked -> about 2 a match; perfect 17 %); ablation: shoot carries, pass/call cost the regular hand, dunk never fires for him; playtester worst three small; 60 s clip. Lane done.
 - 03:29 standup: every game's step 4 on main, robot and court step 5; CPU spikes from non-Godot work (ffmpeg -threads 2 from now); arsenal fixing its shot and poke bugs.
 - 04:05: landed G-plane step 5 (lane done): defences cut her hits, ladder spreads (ACE 0/0/1/2/4), guns alone 1/6 at ACE and no reversal open; 60 s clip.
+- 04:06: G-court round 6 held (not landed by the rule: pass and dunk better, call worse, sharp -1); kept on branch d29-court-r6 (2bbd1337, pushed), with a real sim fix inside (late Q on offence was a 33-frame steal lockout). G-plane done.
