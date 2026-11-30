@@ -252,6 +252,56 @@
           "changedAt": "2026-09-10",
           "confidence": "probable",
           "state": "unknown"
+        },
+        {
+          "subject": "machine-builder-kit",
+          "bundle": "game-production",
+          "source": "conform",
+          "confidence": "strong",
+          "digest": "sha256-b2:b5e37c6fbf24203b",
+          "revision": 1,
+          "changedAt": "2026-11-30",
+          "state": "deviation",
+          "evidence": "added by /conform (the kernel holds the bypass counter and the simulation side of the kit). counted-bypass-as-drift-figure: engine/kernel/runner/lint.gd:159 still counts Timer.new() as a bypass after engine/kernel/runner/lint.gd:143 promoted Timer to a fence error; a promoted row is removed from the count, so the figure double-reports it",
+          "evaluatedAt": "2026-11-30",
+          "evaluatedAgainst": "sha256-b2:b5e37c6fbf24203b",
+          "evaluatedRevision": 1
+        },
+        {
+          "subject": "perf-regression-gating",
+          "bundle": "game-production",
+          "source": "conform",
+          "confidence": "strong",
+          "digest": "sha256-b2:016973a104fdbf8a",
+          "revision": 6,
+          "changedAt": "2026-11-30",
+          "state": "deviation",
+          "evidence": "added by /conform. tenant-share-frame-budget step 5: engine/kernel/host/invariants.gd:14 sets one-of-many p50 at 1.0 ms against a 6 ms front tier (engine/kernel/host/invariants.gd:13), but a 4 ms stage game plus four sidelines at that limit is 8 ms; the sum closes only at the 0.5 ms target and nothing says so, so the limit admits a world that does not fit",
+          "evaluatedAt": "2026-11-30",
+          "evaluatedAgainst": "sha256-b2:016973a104fdbf8a",
+          "evaluatedRevision": 6
+        },
+        {
+          "subject": "deterministic-simulation-authority",
+          "bundle": "game-production",
+          "source": "conform",
+          "confidence": "strong",
+          "digest": "sha256-b2:34a3984c3185c147",
+          "revision": 1,
+          "changedAt": "2026-11-30",
+          "state": "unknown",
+          "evidence": "added by /conform: the kernel hosts many packs that must replay from seed and hash alone. 2 of 9 techniques anchored (state-digest: engine/kernel/host/statehash.gd:62 hashes rng.state; composed: engine/kernel/world/pack.gd:173 one space per pack); below the floor. Next run: engine/kernel/api/tl_fracture.gd:92 falls back to an unseeded generator, and the tier valve reads measured cost"
+        },
+        {
+          "subject": "runtime-observation-evidence",
+          "bundle": "game-production",
+          "source": "conform",
+          "confidence": "strong",
+          "digest": "sha256-b2:6f066b903ec8b2a3",
+          "revision": 5,
+          "changedAt": "2026-11-30",
+          "state": "unknown",
+          "evidence": "added by /conform. processor-time-watchdog-blame realized (engine/kernel/host/cpuclock.gd:166 runaway by processor time, engine/kernel/host/cpuclock.gd:170 starved is the machine's, engine/kernel/host/host.gd:40 bounded re-runs; wall fallback labelled at engine/kernel/host/cpuclock.gd:168, which step 5 allows). 1 of 8 techniques anchored; below the floor"
         }
       ],
       "governance": "governed"
@@ -275,7 +325,11 @@
           "revision": 1,
           "changedAt": "2026-11-30",
           "confidence": "probable",
-          "state": "unknown"
+          "state": "deviation",
+          "evidence": "constructed-entries-share-the-asset-manifest: engine/kits/KIT.md:46 admits a mesh asset (TLKitAsset, D2 of 18 Nov) while contracts/KIT-RIG-STYLE.md:9 still says \"no imported asset\"; builders are briefed from the contract the manifest contradicts (procedural-part-vocabulary realized: engine/kits/tl_kit.gd:159 refuses unknown params)",
+          "evaluatedAt": "2026-11-30",
+          "evaluatedAgainst": "sha256-b2:b5e37c6fbf24203b",
+          "evaluatedRevision": 1
         },
         {
           "subject": "asset-class-poly-budgeting",
@@ -313,7 +367,11 @@
           "revision": 1,
           "changedAt": "2026-11-30",
           "confidence": "probable",
-          "state": "unknown"
+          "state": "deviation",
+          "evidence": "constructed-entries-share-the-asset-manifest: engine/rigs/RIGS.md:247 lists the imported skater (skater_body.scn, skater_clips.res) inside the rig module, with no manifest row, licence or provenance; devx/lib/assets/check.mjs:68 scans assets/ only, so a closed directory proves nothing about this figure",
+          "evaluatedAt": "2026-11-30",
+          "evaluatedAgainst": "sha256-b2:b5e37c6fbf24203b",
+          "evaluatedRevision": 1
         }
       ],
       "governance": "governed"
@@ -489,6 +547,17 @@
           "changedAt": "2026-11-30",
           "confidence": "probable",
           "state": "unknown"
+        },
+        {
+          "subject": "proxy-player-tuning-loop",
+          "bundle": "game-production",
+          "source": "conform",
+          "confidence": "strong",
+          "digest": "sha256-b2:5c145382dd05f128",
+          "revision": 1,
+          "changedAt": "2026-11-30",
+          "state": "unknown",
+          "evidence": "added by /conform: the rink lab is a bot tuning loop (engine/cores/rink/lab/experiments/run.mjs:14 same seeds, paired before/after, kept or rejected per change). Not judged: its keep rule is 2 SE from zero, not a salt-only null floor; agent-salt-null-floor and bounded-knob-authority need reading next run"
         }
       ],
       "governance": "governed"
@@ -965,7 +1034,33 @@
       "name": "foreman",
       "group": "foreman",
       "paths": [],
-      "subjects": [],
+      "subjects": [
+        {
+          "subject": "unattended-build-loop",
+          "bundle": "game-production",
+          "source": "conform",
+          "confidence": "strong",
+          "digest": "sha256-b2:1786f46b0a8f4ba7",
+          "revision": 6,
+          "changedAt": "2026-11-30",
+          "state": "deviation",
+          "evidence": "added by /conform (the Foreman is the unattended builder). no-gate-self-certifies: foreman/src/conduct.ts:62 lets any DEVIATIONS sentence mentioning kit/bypass turn a measured kit_regression into a pass (contracts/JOB.md:173); the producer's words overrule the observer, and a learned phrase passes every regressing round",
+          "evaluatedAt": "2026-11-30",
+          "evaluatedAgainst": "sha256-b2:1786f46b0a8f4ba7",
+          "evaluatedRevision": 6
+        },
+        {
+          "subject": "agent-cli-transport",
+          "bundle": "software-engineering",
+          "source": "conform",
+          "confidence": "strong",
+          "digest": "sha256-b2:75305e592863efd7",
+          "revision": 15,
+          "changedAt": "2026-11-30",
+          "state": "unknown",
+          "evidence": "added by /conform: the Foreman drives the builder through a CLI adapter. derived-bash-allowlist realized (foreman/src/builder/allowlist.ts:2 grants only the verifier's own runner calls); 1 of 10 techniques anchored"
+        }
+      ],
       "governance": "weak"
     },
     {
@@ -1122,7 +1217,47 @@
       "name": "devx",
       "group": "devx",
       "paths": [],
-      "subjects": [],
+      "subjects": [
+        {
+          "subject": "proxy-player-tuning-loop",
+          "bundle": "game-production",
+          "source": "conform",
+          "confidence": "strong",
+          "digest": "sha256-b2:5c145382dd05f128",
+          "revision": 1,
+          "changedAt": "2026-11-30",
+          "state": "deviation",
+          "evidence": "added by /conform (tl ladder is the bracket instrument). human-hand-skill-brackets rule 6: devx/lib/commands/ladder.mjs:56 reports win rates with the normal approximation, which collapses to zero width at 0 or all wins where ladder cells sit (devx/lib/cards/hands.mjs:9 already has Wilson); rule 7: the gap is declared twice (docs/GAME-QUALITY.md:285 15 points, docs/design/HOCKEY-BALANCE.md:162 10 pp)",
+          "evaluatedAt": "2026-11-30",
+          "evaluatedAgainst": "sha256-b2:5c145382dd05f128",
+          "evaluatedRevision": 1
+        },
+        {
+          "subject": "metric-gates",
+          "bundle": "software-engineering",
+          "source": "conform",
+          "confidence": "strong",
+          "digest": "sha256-b2:3944525f66186dd9",
+          "revision": 4,
+          "changedAt": "2026-11-30",
+          "state": "deviation",
+          "evidence": "added by /conform. ratchet-design: the count-ratchet baseline is the latest row of .tl/gate-history.jsonl (docs/GATE-HONESTY.md:25), and .gitignore:29 ignores .tl/; a fresh worktree passes with \"no earlier count\" (devx/lib/gate/drops.mjs:31), so the floor is per-machine, unreviewed and launderable",
+          "evaluatedAt": "2026-11-30",
+          "evaluatedAgainst": "sha256-b2:3944525f66186dd9",
+          "evaluatedRevision": 4
+        },
+        {
+          "subject": "quality-gates",
+          "bundle": "software-engineering",
+          "source": "conform",
+          "confidence": "strong",
+          "digest": "sha256-b2:1c4c662d19c3f2fb",
+          "revision": 58,
+          "changedAt": "2026-11-30",
+          "state": "unknown",
+          "evidence": "added by /conform: tl check is the landing gate. gate-liveness realized (devx/lib/gate/engine.mjs:7 fails found 0 or completed != found); 1 of 28 techniques anchored"
+        }
+      ],
       "governance": "weak"
     },
     {
@@ -1172,6 +1307,17 @@
           "changedAt": "2026-10-27",
           "confidence": "probable",
           "state": "unknown"
+        },
+        {
+          "subject": "untrusted-extension-host",
+          "bundle": "software-engineering",
+          "source": "conform",
+          "confidence": "probable",
+          "digest": "sha256-b2:9734f4c869780cb0",
+          "revision": 7,
+          "changedAt": "2026-11-30",
+          "state": "unknown",
+          "evidence": "added by /conform: docs/SHARING.md designs run-time install of other players' items. two-tier-extension-format realized on paper (docs/SHARING.md:26 tier computed, docs/SHARING.md:140 code withheld until an isolation boundary exists); no installer in the tree yet; 1 of 11"
         }
       ],
       "governance": "governed"
@@ -1474,6 +1620,17 @@
           "changedAt": "2026-11-11",
           "confidence": "probable",
           "state": "unknown"
+        },
+        {
+          "subject": "deterministic-simulation-authority",
+          "bundle": "game-production",
+          "source": "conform",
+          "confidence": "probable",
+          "digest": "sha256-b2:34a3984c3185c147",
+          "revision": 1,
+          "changedAt": "2026-11-30",
+          "state": "unknown",
+          "evidence": "added by /conform: boot owns the world gate (context-map rule: every game of engine/boot/games.json hashes in one world as it does alone), which is composed-simulations-hash-as-alone; not judged this run"
         }
       ],
       "governance": "governed"

@@ -1,0 +1,118 @@
+{
+  "schema": "rkb-run-result/1",
+  "run_id": "conform-2026-11-30-1",
+  "skill": "conform",
+  "skill_version": "1.8.4",
+  "mode": "named",
+  "domain": null,
+  "started_at": "2026-11-30T17:18:00Z",
+  "ended_at": "2026-11-30T17:29:41Z",
+  "exit": 1,
+  "counts": {
+    "dispatched": 0,
+    "landed": 7,
+    "declined": 12,
+    "idled": 0,
+    "contended": 0
+  },
+  "subjects": [
+    {
+      "id": "machine-builder-kit",
+      "at": "2026-11-30",
+      "engine": "claude-opus-5-5",
+      "outcome": "landed",
+      "points_before": null,
+      "points_after": null
+    },
+    {
+      "id": "perf-regression-gating",
+      "at": "2026-11-30",
+      "engine": "claude-opus-5-5",
+      "outcome": "landed",
+      "points_before": null,
+      "points_after": null
+    },
+    {
+      "id": "proxy-player-tuning-loop",
+      "at": "2026-11-30",
+      "engine": "claude-opus-5-5",
+      "outcome": "landed",
+      "points_before": null,
+      "points_after": null
+    },
+    {
+      "id": "unattended-build-loop",
+      "at": "2026-11-30",
+      "engine": "claude-opus-5-5",
+      "outcome": "landed",
+      "points_before": null,
+      "points_after": null
+    },
+    {
+      "id": "metric-gates",
+      "at": "2026-11-30",
+      "engine": "claude-opus-5-5",
+      "outcome": "landed",
+      "points_before": null,
+      "points_after": null
+    }
+  ],
+  "verdicts": [],
+  "files": [
+    ".ai/registry-map.json"
+  ],
+  "commits": [],
+  "pr": null,
+  "declined": [
+    {
+      "subject": "deterministic-simulation-authority",
+      "reason": "engine/kernel pair added, left unknown: 2 of 9 techniques anchored, below the evidence floor; an unseeded fallback and the cost-driven tier valve need reading next run"
+    },
+    {
+      "subject": "deterministic-simulation-authority",
+      "reason": "engine/boot pair added (owns the composed-world hash gate), not judged this run"
+    },
+    {
+      "subject": "runtime-observation-evidence",
+      "reason": "engine/kernel pair added, left unknown: 1 of 8 anchored; the application's wall-fallback deviation is not upheld by step 5 as written"
+    },
+    {
+      "subject": "proxy-player-tuning-loop",
+      "reason": "engine/cores pair added, left unknown: the rink lab keeps a change at 2 SE paired, not against a salt-only null floor; agent-salt-null-floor and bounded-knob-authority need reading"
+    },
+    {
+      "subject": "agent-cli-transport",
+      "reason": "foreman/foreman pair added, left unknown: 1 of 10 techniques anchored (derived-bash-allowlist realized)"
+    },
+    {
+      "subject": "quality-gates",
+      "reason": "devx/devx pair added, left unknown: 1 of 28 techniques anchored (gate-liveness realized)"
+    },
+    {
+      "subject": "untrusted-extension-host",
+      "reason": "docs/docs pair added, left unknown: design only, no installer in the tree; 1 of 11 anchored"
+    },
+    {
+      "subject": "procedural-level-planning",
+      "reason": "not paired: no room graph or placement plan in the tree; the seed contract evidenced is a simulation seed, which deterministic-simulation-authority governs (technique-shaped resonance)"
+    },
+    {
+      "subject": "repo-manifest-standard",
+      "reason": "not paired: the evidence is a pack manifest and kernel API versioning, not a repository manifest (technique-shaped resonance)"
+    },
+    {
+      "subject": "resource-network-simulation",
+      "reason": "not paired: the tree has no item or resource network; the application itself finds the pack scheduler is not one"
+    },
+    {
+      "subject": "shared-field-navigation",
+      "reason": "not paired: engine/kernel/API.md:970 states steering only, no path-finding; no grid of movement kinds"
+    },
+    {
+      "subject": "concept-scene-parity",
+      "reason": "not paired to a new context: the look loop judges against a reference game's strip, near the reference-parity-gating seam; the existing engine/look pair was not judged"
+    }
+  ],
+  "failure_signature": null,
+  "notes": "Onboarding-evidence pass: 12 pairs added (source conform), 7 deviations written, 7 added pairs left unknown below the floor. Pairs in weak contexts devx and foreman were judged because they were established by reading code, not by the matcher."
+}
