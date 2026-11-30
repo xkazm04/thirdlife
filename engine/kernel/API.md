@@ -1379,5 +1379,8 @@ core's part (`ctx.cores.part("rink", "audio")`, section 24).
   signal or property changed (`docs/generated/API-V1.json` lists `TLKit.PARTS` by name, not by its entries).
 - Not API (the visitor's side, never a pack's): the visitor steps up the risers of the Home's blocks
   (`kernel/world/terrain/walker_riser.gd`, `world_body.gd` `step_risers`, off for every `TLBiped`: a pack's walker and
-  its state hash are what they were; selftest 766), and a results card follows a person's dungeon in the exe
+  its state hash are what they were; selftest 766); since 30 Nov (lane F1) his body also fits the grid: he walks and runs
+  through an opening 2 blocks high (the ground move's sweep is retried from a low lift under a lintel) and a jump at a walk
+  stands on one Home block (`kernel/world/terrain/walker_grid.gd`, `world_body.gd` `fits_grid`, off for every `TLBiped`;
+  selftests 795, 796); and a results card follows a person's dungeon in the exe
   (`kernel/dungeon/results_card.gd`; selftest 767).
