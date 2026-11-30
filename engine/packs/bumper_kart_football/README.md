@@ -22,7 +22,7 @@ and you bump him off the line; at supersonic speed (boost to the top) nose first
 |---|---|
 | `data/tuning.json` | every number, in Rocket League's units (uu, 1 uu drawn as 1.6 cm), with its source in the lane's PROOF (docs/shifts/2026-11-29-night/lanes/G-kart/PROOF-G-kart.md, 0a) |
 | `data/match.json` | the team size (1-3), the bots' level (rookie, pro, allstar), abilities switched off (a data flag: subtract before adding) |
-| `data/bots.json` | the bot levels: the same brain, clumsier numbers (reaction, aim error, wobble, which verbs) |
+| `data/bots.json` | the bot levels: the same brain, clumsier numbers (reaction, aim error, wobble, which verbs); `mates`: `level` puts your two mates at the chosen level too (Rocket League's offline rule), a level name fixes them there |
 | `data/scenes.json` | the staged scenes of the ball (step 2) |
 | `scripts/sim/law.gd`, `car.gd` | the simulation: car (throttle curve, boost, brake, coast, RL's turning curvature, jump with hold, double jump, flip), ball (gravity, drag, restitution), arena (boards, glass to the ceiling, goal boxes, posts and bar), car-ball (inelastic + the Psyonix push), car-car (bump, demolition) |
 | `scripts/bot/brain.gd` | the bots: three roles (go, support, goalie), the kickoff flip, flips and jumps into the ball, pads |
@@ -36,6 +36,6 @@ and you bump him off the line; at supersonic speed (boost to the top) nose first
 | `tests/bot_contact.gd` | 3: bump, being bumped (p1's keys dead for the stun), demolition (3 s out), a soft push, a mate: the frame timelines |
 | `tests/bot_bots.gd` | 4: the bots' event rates at each level (every verb a minute, the kickoff, chasing, standing, the answer) |
 | `tests/bot_first_match.gd` | 5: a newcomer's first match at rookie: the HUD read against the game every frame, the first 30 s, the end card |
-| `tests/bot_ladder_<level>_<hand>.gd` | 4: the hand ladder (`tl ladder --pack engine/packs/bumper_kart_football`): rookie, pro, allstar x idle, newcomer, regular, sharp, perfect |
-| `tests/bot_ladder_abl<cell>_regular.gd` | 5: the mechanic matrix by ablation at pro through the regular hand: the hand without boost, jump or flip, or with only one of them |
+| `tests/bot_ladder_<level>_<hand>.gd` | 4: the hand ladder: rookie, pro, allstar x idle, newcomer, regular, sharp, perfect. Not in the manifest (the gate would play 23 more matches): `bash docs/shifts/2026-11-29-night/lanes/G-kart/tools/ladder.sh <seeds> <par>` copies the pack to `.tl/kart/ladderpack` with a manifest that names them and runs `tl ladder` there under the night governor (`tools/run.sh <out> <seeds> <par>` keeps each run's touches and goals, `tools/table.py <out>` prints them) |
+| `tests/bot_ladder_abl<cell>_regular.gd` | 5: the mechanic matrix by ablation, 1 v 1 against a pro rival through the regular hand: the hand without boost, jump or flip, or with only one of them (the same tool) |
 | `tests/bot_smoke_match.gd` | the bots alone play a whole match to its end |

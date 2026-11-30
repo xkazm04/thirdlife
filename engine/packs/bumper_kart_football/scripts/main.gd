@@ -174,10 +174,11 @@ func set_level(l: String) -> void:
 			k.brain.setup(self, k, _level_of(k))
 
 
-## The rivals play at the chosen level; the player's mates always at data/bots.json "mates" (the level is the rivals'
-## clumsiness, never the mates': the Create pack's own rule, mate_tier).
+## The rivals play at the chosen level; the player's mates at data/bots.json "mates": "level" fills both sides at the
+## chosen level (Rocket League's offline rule; an idle player then leaves two against three of the same level), a level
+## name fixes them there (the Create pack's mate_tier rule: two pro mates beat three rookies with p1 idle, 2 of 8).
 func _level_of(k) -> Dictionary:
-	if k.team == player_team():
+	if k.team == player_team() and str(levels["mates"]) != "level":
 		return levels[str(levels["mates"])]
 	return levels[level]
 
