@@ -596,3 +596,4 @@ on the frame and the figure and Fable on surfaces and nature, looping for 10 hou
 - 01:29 standup: six games in the menu; arsenal time-boxed to 03:00; court's k=3 ladder starved 50 min (split into k=1 jobs); CPU mean 43 %, one 82 % sample.
 - 02:29 standup: CPU mean 47 % max 62 %; arsenal step 4 in Director re-check; shield step 4 near landable (parry is a trap in its ablation); plane ace too steep.
 - 02:34: landed G-arsenal step 4: newcomer 6/6 rookie, 2/6 pro (= idle), 0/6 all-star (< idle 2/6, open); Director re-ran lint, smoke, invariants, 16/16 bots, fast 5/5 through slot.sh.
+- 02:53: landed G-plane step 4: rival fights; ladder spreads (ROOKIE 0/6/6/6/6, PRO 0/4/6/6/6, ACE 0/0/1/3/5); steering + guns alone wins at PRO (step 5 checks at ACE).
