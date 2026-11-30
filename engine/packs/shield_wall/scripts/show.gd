@@ -55,9 +55,10 @@ func setup(main) -> void:
 	for f in [g.you, g.mate] + g.pool.values():  # every fighter's name and health over his head; your lock's in gold
 		hud.add_tag(StringName("over_" + f.id), f.body, "", Vector3(0, 2.15, 0))
 		hud.set_plate(StringName("over_" + f.id), true)
-	hud.font_size = 20
+	hud.font_size = 24                          # step 5 playtest: 20 px on sand did not read at 960 px; a plate and 24
 	hud.add_label(&"keys", "", &"bottom")
 	hud.set_align(&"keys", &"center")
+	hud.set_plate(&"keys", true)
 	for id: StringName in [&"you", &"rival", &"round"]:
 		hud.set_plate(id, true)
 	var c: Dictionary = g.tune["camera"]
@@ -168,7 +169,7 @@ func tick() -> void:
 			shown["cue"] = ""
 	if hint_left > 0:
 		hint_left -= 1
-		hud.set_text(&"keys", "WASD move    LMB light    RMB heavy (hold: unblockable)    SPACE shield (tap: parry)    E shield bash    SHIFT roll    TAB next foe" if hint_left > 0 else "")
+		hud.set_text(&"keys", "WASD move   LMB light   RMB heavy (hold: red)   SPACE shield (tap: parry)   E bash   SHIFT roll   TAB foe" if hint_left > 0 else "")
 	for f in g.fighters:
 		if f.side != "crew" and f.in_play and f.foe == you:
 			_glint(f)

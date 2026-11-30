@@ -1,5 +1,5 @@
 {
- "_about": "Shield wall (lane G-shield): the duel's matrix retimed to For Honor's speeds (moves.json). The guarantees kept with a 6-frame margin for a press made as the defender's own stun ends: a parried light opens 60 (a heavy of 46 after PARRY_OK 8 lands at 54); a parried heavy 44 (a light of 30 after 8: 38); a blocked heavy rebounds 52 against the defender's blockstun 16 (a light of 30: 46); a bash's GUARDBROKEN 46 against the attacker's 10 (a light: 40); a light that hits flinches 22 against the attacker's recovery 20 (+2, as the duel). The duel's text: DUEL-PLAYBOOK section 6.3: what every contact does to BOTH fighters. hitstop freezes both bodies and rigs (frames); push is metres the defender slides, recoil metres the attacker slides back. Stun lengths are frames. poses: the clip a state shows and how its time runs ([state frame, clip frame]); strength sizes the flinch (TLHit scale: 0.3 tap, 0.7 solid, 1.2+ big).",
+ "_about": "Shield wall (lane G-shield): the duel's matrix retimed to For Honor's speeds (moves.json). The guarantees kept with a 6-frame margin for a press made as the defender's own stun ends: a parried light opens 60 (a heavy of 46 after PARRY_OK 8 lands at 54); a parried heavy 44 (a light of 30 after 8: 38); a blocked heavy rebounds 52 against the defender's blockstun 16 (a light of 30: 46); a bash's GUARDBROKEN 46 against the attacker's 10 (a light: 40); a light that hits flinches 22 against the attacker's recovery 20 (+2, as the duel). The duel's text: DUEL-PLAYBOOK section 6.3: what every contact does to BOTH fighters. hitstop freezes both bodies and rigs (frames); push is metres the defender slides, recoil metres the attacker slides back. Stun lengths are frames. poses: the clip a state shows and how its time runs ([state frame, clip frame]); strength sizes the flinch (TLHit scale: 0.3 tap, 0.7 solid, 1.2+ big). <move>_parried.stamina (step 5): the stamina a parried attacker loses (For Honor: a parry drains the attacker); with moves.json parried_posture (light 34, heavy 50) three parried lights or two parried heavies break his posture.",
  "light_hit": {
   "hitstop": 5,
   "push": 0.25
@@ -26,18 +26,21 @@
   "recoil": 0.2
  },
  "light_parried": {
+  "stamina": 20,
   "hitstop": 10,
   "parried": 60,
   "defender": 8,
   "recoil": 0.35
  },
  "heavy_parried": {
+  "stamina": 30,
   "hitstop": 10,
   "parried": 44,
   "defender": 8,
   "recoil": 0.35
  },
  "charged_parried": {
+  "stamina": 30,
   "hitstop": 10,
   "parried": 66,
   "defender": 8,

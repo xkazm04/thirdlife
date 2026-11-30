@@ -316,3 +316,75 @@ fumbled read block (`clumsy.gd` `read_late`) rises 2 frames after your next ligh
 `bot_first30` seeds 1-4: 4 of 4 PASS, 12 blows landed. Level 0 at 6 seeds now spreads in order: **0 / 3 / 4 / 5 / 6**
 (idle / newcomer / regular / sharp / perfect; the first row of the ladder above). All 48 manifest tests of the tree
 pass (`tools/hashes_slot.sh`), lint, smoke and invariants pass.
+
+### Parry and roll: the pilot's double reaction, then the parry made to pay (03:10-04:10)
+**Cause of the +2.** `tests/support/pilot.gd` scheduled the parry tap for the blade's arrival (`left - 7`) and the roll for
+`left - 10`; `TLHand.tap` then adds the hand's reaction (regular 8-13 frames). The regular hand's guard rose 1-6 frames
+after the blade was live (no window can catch that), and its roll started at about the impact, missing the roll's
+invulnerable frames (4-21). The ablation measured the bot, not the verb. **Fix (pilot only):** a timed press is sent
+early by the hand's mean reaction (`lead`: regular 10, newcomer 18-19, sharp 6, perfect 0), the windows tied to it shift by
+the same lead, and the hand's spread stays. A person who knows the tempo presses before the blade; he does not react to
+the impact. The duel's pilot has the same code (left alone, the Director's ruling).
+
+Level 1, regular hand, 6 seeds, pilot fixed, game as landed in step 4: full hand **6 of 6** (3 : 0.50; it was 4 of 6),
+without parry 6 of 6 (3 : **1.17**), without roll 6 of 6 (3 : 0.33). At level 1 the regular hand now wins all six, so
+wins no longer separate the rows; the rounds lost do: parry now saves rounds (0.50 lost with it, 1.17 without), roll is
+within noise.
+
+**The parry made to pay (game, For Honor's shape):**
+- window: a fresh guard counts as a parry from its frame 2 to **16** (was 13): 250 ms [For Honor's is shorter, about
+  100-200 ms, estimate; ours is wider for a keyboard and a regular hand];
+- reward: the guaranteed hit stays (a parried light opens 60 frames, a heavy 44), and now the parried attacker **loses
+  stamina** (light 20, heavy and charged 30; `contacts.json` `<move>_parried.stamina`) and **more posture**
+  (`moves.json` `parried_posture` light 20 -> 34, heavy and charged 30 -> 50): three parried lights or two heavies break
+  him into BROKEN (90 frames), the For Honor "guard break and a free hit";
+- cost: a tap that meets nothing is PARRY_WHIFF, 20 frames open (counter-hit), and 8 stamina (unchanged).
+
+**Roll's threat.** The roll is the answer to the two blows a shield cannot stop: the shield bash (the cue "Shoulder dip =
+BASH coming: roll or hit him first") and the red charged heavy (unblockable). The pilot rolls only against those
+(`skill.roll_unblockable` 0.85). Against a level that rarely throws them, taking roll away costs nothing, as measured.
+
+**The rows again, on the new parry** (level 1, regular hand, pilot fixed, 6 seeds, all completed):
+
+| hand | wins of 6 | rounds for : against | against the full hand |
+|---|---|---|---|
+| full | 6 | 3 : 0.17 | |
+| without parry | 5 | 2.83 : 0.50 | **-1 win, 3x the rounds lost: parry pays now** |
+| without roll | 6 | 3 : 0.33 | rounds lost x2, within noise at 6 seeds |
+
+Before the fix the same row read +2 for taking parry away. Not re-run on the new parry and the fixed pilot (not enough
+machine time before 05:15): the other eight ablation rows and the 20-cell ladder. Their tables above were read through
+the old pilot, so their parry and roll figures carry the double reaction for every hand except perfect.
+
+### The playtester run (04:14; a window, the real keys)
+`tools/winplay.sh` on the tree's pack: 960x540, fixed 60 fps, Movie Maker, 4200 frames (70 s), level 0, through the engine's
+input path, with a newcomer key stream (`tools/newcomer_sw.mjs`: only the keys the key line names, pressed late and
+mashed: walks at the raider, three clicks, the shield up late, a heavy, a bash or a roll now and then). Result: 0 script
+errors; round 1 lost to a KO at 47 s (the loss card: "WHAT BEAT YOU: his heavy swings (2 hits, 40 damage). Hold SPACE when
+he raises his weapon"), round 2 running at 70 s, 57 % health; first minute: landed 6, took 8, blocked 4, parried 1,
+bashed 1, punished 1; 0 pops, no sole under the floor (sheet `.tl/film5/sheet.jpg`).
+
+**Worst three, as a person meets it:**
+1. **The key line did not read**: 20 px white on sand, no plate, at 960 px wide. Fixed: 24 px on a plate, shorter words
+   (`show.gd`). Small.
+2. **A raider fills the frame**: in round 2 the Duelist walked between the camera and you and took a third of the shot
+   (round 1 at 46 s, round 2 at 0:14). The shoulder camera (5.2 m) does not dodge a body. Not fixed tonight. Small to
+   medium.
+3. **The newcomer whiffs from too far**: 12 of his 28 swings met air. The cues name a raider's whiff ("He missed: hit him while he recovers"), never yours, and
+   nothing on screen says what range is. Not fixed. Small.
+None stops a person from playing or winning: the keys answer, the cues teach, the loss card names the cause, the
+round ends.
+
+After the key-line fix the same run filmed again (04:23; same rounds and first minute: the HUD is drawing only):
+`clips/s5_shield_wall_newcomer_round_60s.mp4` (60 s from 0:02: all of round 1, lost to a KO at 47 s, the loss card, and the
+start of round 2; 960 px, crf 30; 60 s because the brief's final message asks for a full round, over the lane rule's
+30 s), `stills/s5_shield_wall_playtest_sheet.jpg` (a still every 5 s), `stills/s5_keyline_10s.jpg` (the key line on its
+plate reads). Seen in that still, small: the raider panel's "HP" label is cut to "P" where the round panel overlaps it.
+
+### Step 5 gates (04:21, the final tree)
+All 48 manifest tests pass (`tools/hashes_slot.sh`, each through slot.sh), lint, smoke and invariants pass,
+`tl check --tier fast` 5/5. Behaviour changes in step 5, named: the parry window 2-13 -> 2-16, a parried attacker's
+stamina and posture loss (`contacts.json`, `moves.json`), the pilot's lead (all non-perfect hands' parry and roll
+timing, so every bot hash through those hands moved), the key line (24 px on a plate). `bot_clumsy`'s check was
+restated (per raider one kind of clumsiness, per match all three kinds) because the Wall stopped swinging early with
+the fixed pilot.

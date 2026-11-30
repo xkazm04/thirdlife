@@ -19,6 +19,7 @@ var decided: int = -1
 var block_until: int = -1
 var parry_at: int = -1
 var roll_at: int = -1
+var lead: int = 0                      ## step 5: frames a timed press (parry, roll) is sent early: the hand's mean reaction
 var started: bool = false
 var done: bool = false
 var frame_now: int = 0
@@ -39,6 +40,10 @@ func _bot_setup(c) -> void:
 	ctx = c
 	if hand_profile != "idle":
 		hand = TLHand.create(ctx, hand_profile)
+		# A parry or a roll is timed to the blow, not reacted to (a person who knows the tempo presses before the blade);
+		# TLHand adds its reaction to every tap, so the pilot sends the tap that much early and the hand's spread stays.
+		var rr: Array = TLHand.PROFILES[hand_profile].get("reaction", [0, 0])
+		lead = int(round((float(rr[0]) + float(rr[1])) * 0.5))
 	rng.seed = int(ctx.seed) * 7919 + level * 31 + 5
 
 
@@ -111,10 +116,10 @@ func _play(s: Dictionary) -> void:
 		var left: int = int(rv["windup"]) - int(rv["mf"])
 		if (rmv == "bash" or rmv == "charged") and allowed("roll"):
 			if rng.randf() < float(skill["roll_unblockable"]):
-				roll_at = f + maxi(1, left - 10)
+				roll_at = f + maxi(1, left - 10 - lead)
 				plan = []
 		elif allowed("parry") and rmv != "bash" and rmv != "charged" and rng.randf() < float(skill["parry"]) * (1.6 if rmv == "heavy" else 1.0):
-			parry_at = f + maxi(1, left - 7)
+			parry_at = f + maxi(1, left - 7 - lead)
 			plan = []
 		elif allowed("block"):
 			block_until = f + left + 12
@@ -122,7 +127,7 @@ func _play(s: Dictionary) -> void:
 	var blocking: bool = f < block_until
 	if blocking:
 		hand.press(&"block")
-	elif f > parry_at + 6:
+	elif f > parry_at + 6 + lead:
 		hand.release(&"block")
 	# move: hold the range, circle a little; back off when tired; roll needs a direction: away
 	var want: float = 1.9
@@ -132,10 +137,10 @@ func _play(s: Dictionary) -> void:
 	if f % 140 == 0:
 		strafe = -strafe
 	var steer := Vector2(strafe * 0.5, -fwd)
-	if f == roll_at or f == roll_at - 1:
+	if f >= roll_at - 1 and f <= roll_at + lead:
 		steer = Vector2(strafe, 0.6)                    # roll back and to the side
 	hand.steer(&"left", &"right", &"up", &"down", steer if steer.length() > 0.25 else Vector2.ZERO)
-	if blocking or f < parry_at + 8 or not plan.is_empty():
+	if blocking or f < parry_at + 8 + lead or not plan.is_empty():
 		return
 	var mst: String = str(me["state"])
 	if not (mst in ["IDLE", "BLOCK", "RECOVERY", "PARRY_OK", "BLOCKSTUN"]):
