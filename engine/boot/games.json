@@ -10,6 +10,12 @@
     {"name": "ex_car", "from": "engine/kernel/examples/ex_car"},
     {"name": "ice_hockey_three_against", "from": "engine/packs/hockey"},
     {"name": "parkour", "from": "engine/packs/parkour"},
-    {"name": "hokej", "from": "engine/packs/hokej"}
+    {"name": "hokej", "from": "engine/packs/hokej"},
+    {"name": "robot_soccer", "from": "engine/packs/robot_soccer"},
+    {"name": "arsenal_hockey", "from": "engine/packs/arsenal_hockey"},
+    {"name": "half_court", "from": "engine/packs/half_court"},
+    {"name": "bumper_kart_football", "from": "engine/packs/bumper_kart_football"},
+    {"name": "shield_wall", "from": "engine/packs/shield_wall"},
+    {"name": "biplane_duel", "from": "engine/packs/biplane_duel"}
   ]
 }
