@@ -18,7 +18,10 @@ func _bot_result() -> Dictionary:
 	var c: Dictionary = n
 	var first_touch: int = int(c["first_touch"])
 	var first_shot: int = int(c.get("first_shot", -1))
-	var refused: int = int(c.get("shots_refused", 0))
+	# the refusals as the game counts them from the keys that reached it (main.gd _shot_answer: the button let go with the puck
+	# his, a charge built, and no shot): step 5 (30 Nov) moved this from the player's own count, which timed from its intent
+	# to let go (the hand lets go 14-23 frames later, and the game's release wait may hold it 12 more)
+	var refused: int = int(ctx.root.get_meta(&"refused_shots", 0))
 	var ok: bool = done and first_touch > 0 and first_touch <= 600 and first_shot > 0 and first_shot <= PLAY_FRAMES and refused == 0 \
 		and int(c["down_frames"]) < PLAY_FRAMES / 4
 	r["ok"] = ok

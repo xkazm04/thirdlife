@@ -29,9 +29,11 @@ const PICKUP_COLOUR: Dictionary = {
 	"reverse_other": Color(1.0, 0.15, 0.1),
 }
 const HOVER_M: float = 0.45                 # JamPickupActor.h:40 HoverM (the token)
-const BEACON_OBJECT_M: float = 1.25         # :72 the shape's centre over the ice
-const BEACON_SIZE_M: float = 0.8            # :73 the shape's largest side
-const BEACON_PEDESTAL_M: float = 1.0        # :74
+# G-arsenal step 5 (30 Nov): lower and smaller than thirdjam's (1.25 m, 0.8 m, 1.0 m): the follow camera sits low behind
+# the skater, and a boost between the lens and him stood tall in front of the play (the 60 s clip at 45 s). Presentation only.
+const BEACON_OBJECT_M: float = 0.8          # :72 the shape's centre over the ice (thirdjam 1.25)
+const BEACON_SIZE_M: float = 0.5            # :73 the shape's largest side (thirdjam 0.8)
+const BEACON_PEDESTAL_M: float = 0.6        # :74 (thirdjam 1.0)
 const BEACON_PEDESTAL_W: float = 0.2        # :75
 const BEACON_RING_R: float = 1.1            # :76
 const BEACON_CLEAR_M: float = 1.6           # :78 a skater or the puck this close: the low profile

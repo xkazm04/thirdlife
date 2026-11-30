@@ -30,6 +30,10 @@ var done: bool = false
 var net_x: float = 41.0
 var goal_w: float = 4.0
 var shot_hold: int = 0
+## Step 5 (30 Nov): frames the left button stays up after a shot's hold. Without it the player decided the next shot on
+## the frame the last hold ended, so the button never came up: one press held for seconds (seed 1 of the first 30 s: a
+## 224-frame carry to the crease with the button down, no shot), counted as 46 "wind-ups" a match at rookie.
+var shot_rest: int = 0
 var shot_len: int = 0
 var aim_pt := Vector2.ZERO
 var think_at: int = 0
@@ -122,6 +126,10 @@ func _answer_watch(s: Dictionary, me: Dictionary) -> void:
 		var is_down: bool = down.has(k)
 		if is_down and not key_wait.has(k):
 			key_wait[k] = f
+		# a poke pressed in its cooldown is the pack's to keep (main.gd POKE_BUFFER, 8 frames): it answers late, after the release
+		var late_ok: bool = k == "SpaceBar" and key_wait.has(k) and not is_down and not got[k] and f - int(key_wait[k]) <= 12
+		if late_ok:
+			continue
 		if key_wait.has(k) and (got[k] or not is_down):
 			var dt: int = f - int(key_wait[k])
 			var a: Array = answers.get(k, [0, 0, 0, 0])
@@ -163,6 +171,9 @@ func _bot_tick(frame: int) -> void:
 	var net := Vector2(net_x if team == 0 else -net_x, 0.0)
 	var own := -net
 	_answer_watch(s, meS)
+	var praw: Array = (s.get("raw", {}) as Dictionary).get("Pressed", [])
+	if praw.has("LeftMouseButton") and carrier == hi:
+		n["windups"] = int(n.get("windups", 0)) + 1      # a real press of the left button with the puck on his stick
 	_count(sn, hi, team, frame)
 	var h: String = str(ctx.root.get_meta(&"rink_hint", ""))
 	if h != last_hint:
@@ -241,15 +252,19 @@ func _bot_tick(frame: int) -> void:
 				if score > best_score:
 					best_score = score
 					best = m
+		if shot_rest > 0:
+			shot_rest -= 1                                  # the button let go: a person's finger comes up before the next shot
 		if shot_hold > 0:
 			lmb = true
 			aim = aim_pt
 			shot_hold -= 1
+			if shot_hold == 0:
+				shot_rest = {"newcomer": 24, "regular": 12, "sharp": 8}.get(HAND, 4)
 		elif kind == "shotgun" and d_net < 24.0 and _can("trick"):
 			f_tap = true
 		elif kind == "shield" and near_rival < 4.0 and _can("trick"):
 			f_tap = true
-		elif _can("shoot") and d_net < shoot_m() and absf(me.y) < goal_w * 3.0 + 4.0 and (me.x * signf(net.x)) < absf(net.x):
+		elif _can("shoot") and shot_rest == 0 and d_net < shoot_m() and absf(me.y) < goal_w * 3.0 + 4.0 and (me.x * signf(net.x)) < absf(net.x):
 			aim_pt = net + Vector2(0.0, (goal_w * 0.3) * (1.0 if me.y < 0.0 else -1.0))
 			aim = aim_pt
 			shot_len = (6 + (int(frame) % 6) if HAND == "newcomer" else 16 + (int(frame) % 15)) + (20 if trick == "shotgun" else 0)
@@ -546,7 +561,8 @@ func _bot_result() -> Dictionary:
 		ans[k] = {"n": a[0], "mean_f": snappedf(float(a[1]) / maxf(1.0, float(a[0])), 0.1), "worst_f": a[2], "unanswered": a[3]}
 	var r: Dictionary = {"ok": done, "won": gf > ga, "goals": gf, "against": ga, "frames": int(ctx.frame), "passes": n["passes"],
 		"passes_reached": n["passes_reached"], "down_frames": n["down_frames"], "shots": n["shots"], "taps_lost": int(hand.stats().get("taps_lost", 0)),
-		"hand": HAND, "level": LEVEL, "verbs": VERBS, "counts": n, "diag": diag, "answers": ans, "events": ev, "hints": hints, "hand_stats": hand.stats(), "carries_log": c_log}
+		"hand": HAND, "level": LEVEL, "verbs": VERBS, "counts": n, "diag": diag, "answers": ans, "events": ev, "hints": hints, "hand_stats": hand.stats(), "carries_log": c_log,
+		"shot_refusals": ctx.root.get_meta(&"shot_refusals", {}), "assist": ctx.root.get_meta(&"rink_assist", {})}
 	r["summary"] = "%s at %s: %d:%d %s, shots %d, passes %d (reached %d), carries %d, takes against %d, downs %d (%d f), first touch %d" % [HAND,
 		LEVEL, gf, ga, "won" if gf > ga else "lost/drawn", n["shots"], n["passes"], n["passes_reached"], n["carries"], n["takes_against"], n["downs"], n["down_frames"], n["first_touch"]]
 	return r
