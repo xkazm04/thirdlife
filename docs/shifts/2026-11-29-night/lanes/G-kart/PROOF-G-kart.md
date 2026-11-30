@@ -247,3 +247,69 @@ the time (RL players far more [estimate]) and demolitions are rare. They are bot
   come off the throttle when the target is inside the circle the kart can turn at its speed (and brake when deep
   inside). After: bot touches a minute rookie 5.5 -> 16.7, pro 2.0 -> 9.8; a regular hand's touches a match at pro 20 ->
   44, a perfect hand's 41 -> 203 (it now dribbles). Every bot and ladder figure before 22:05 is from the orbiting brain.
+
+### 4b (again). Event rates after the orbit fix (22:10, `bot_bots` in the gate run; the three rivals at their level)
+
+| Level | touches /bot/min | jumps | flips | flips a touch | boost share | bumps /min | demos /min | pads /bot/min | kickoff 1st touch | 3 chasing | still | answer (median) | goals /min (both sides, p1 idle) |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| rookie | 16.7 | 1.7 | 0.5 | 0.03 | 0.053 | 6.0 | 0.0 | 5.2 | 154 f | 0.596 | 0.043 | 96 f | 0.5 |
+| pro | 9.8 | 1.8 | 1.3 | 0.14 | 0.052 | 0.5 | 0.5 | 4.2 | 130 f | 0.062 | 0.013 | 169 f | 0.0 |
+| allstar | 4.2 | 2.5 | 2.0 | 0.48 | 0.056 | 3.5 | 0.0 | 7.8 | 153 f | 0.013 | 0.015 | 123 f | 2.5 |
+
+The levels part by clumsiness, every one present: rookies swarm the ball in threes (60 % of the time) and flip on 3 %
+of their touches; allstars rotate (1 % in threes) and flip on 48 %. Still low against RL [estimate]: boost share 5 %,
+demolitions rare (0-0.5 a minute).
+
+### 4d. The hand ladder at 8 seeds (23:55-00:50, after the 23:10 stop; every run its own `slot.sh 1 kart` claim)
+Tool: `tools/run.sh .tl/kart/lad8 8 2` (runs.py: one whole match a cell and seed through `tl.sh bot`, each run's own
+result kept), `tools/table.py .tl/kart/lad8`. Earlier figures (before 23:10) were killed runs and are not used.
+
+**Mates at the chosen level.** The first rookie row (mates fixed at pro, the Create pack's mate_tier rule) had an idle
+hand winning 2 of 8 (two pro mates beat three rookies: easy by absence, not by clumsiness). Now `data/bots.json`
+`"mates": "level"` fills both sides at the chosen level, as Rocket League's offline matches do. Rookie row again:
+
+| level \ hand (wins of 8, goals for : against) | idle | newcomer | regular | sharp | perfect |
+|---|---|---|---|---|---|
+| rookie | 0 (2.00 : 4.25) | 5 (1.62 : 1.38) | 7 (3.12 : 0.88) | 6 (2.50 : 0.88) | 8 (4.12 : 1.00) |
+| pro | 1 (1.50 : 3.38) | 4 (2.00 : 1.75) | 5 (2.62 : 2.00) | 4 of 7 (2.86 : 2.57) | 7 (3.12 : 1.50) |
+| allstar | 2 (2.00 : 3.50) | 2 (1.62 : 3.12) | 3 (2.38 : 3.00) | 3 (2.38 : 2.25) | 6 (3.75 : 3.00) |
+
+p1 touches a match (the hand's own): rookie 1.1 / 18.8 / 38.4 / 26.0 / 102; pro 1.1 / 14.9 / 40.6 / 40.3 / 207;
+allstar 1.2 / 17.4 / 29.1 / 47.6 / 192. One pro sharp run of 8 did not complete in the pool's window (7 of 8 shown).
+
+Read honestly:
+- A newcomer's hand wins at rookie (5 of 8) and the idle hand never does (0 of 8); perfect >= sharp at every level.
+- Every row climbs from idle to perfect in goal difference except the allstar row's bottom: there the newcomer (-1.5) is
+  no better than idle (-1.5), and idle wins 2 of 8 (two allstar mates against three). At 8 seeds 2 of 8 is not told
+  apart from 1 of 8 (95 % interval 0-55 %).
+- sharp under regular at rookie (6 vs 7) and pro (4/7 vs 5/8) is inside the noise, and it is partly the plan, not the
+  hand: the pilot's sharp and perfect hands leave the ball to a nearer mate, regular and newcomer chase it; with rookie
+  mates that deference costs (sharp's touches 26 against regular's 38 at rookie). Next: one plan for every hand.
+- **The first 30 seconds (step 5's):** at rookie the newcomer's first touch comes 33 s after GO (median of 8; 12-43 s);
+  at pro and allstar 2.3 s (the kickoff). At rookie both rookie mates go for the kickoff with him (no rotation) and boost
+  past him; the rookie rival taker arrives first too.
+
+### 5d. The mechanic matrix by ablation (1 v 1 against a pro rival, the regular hand, 8 seeds; the hand's verbs taken away)
+
+| cell | wins of 8 | goals for : against | p1 touches |
+|---|---|---|---|
+| full (boost, jump, flip) | 7 | 4.12 : 1.75 | 51.1 |
+| no boost | 1 | 2.38 : 8.12 | 36.2 |
+| no flip | 5 | 3.00 : 1.88 | 53.9 |
+| no jump | 7 | 4.00 : 1.12 | 54.5 |
+| drive only | 1 | 2.25 : 10.12 | 40.9 |
+| only boost | 8 | 7.00 : 1.88 | 64.2 |
+| only flip | 1 | 2.75 : 11.25 | 43.5 |
+| only jump | 1 | 2.12 : 8.88 | 42.8 |
+
+Boost carries the game (taken away: 7 -> 1 wins; given alone: 1 -> 8), the flip is worth about two wins of eight and a
+goal a match, the plain jump nothing measurable to this plan (it jumps only at a ball 2.8-5 m up, rare in 1 v 1). As in
+RL, boost management is the first skill [estimate: RL's coaching consensus]; unlike RL, the jump has no use here yet
+(no aerials in the pilot's plan, no wall play).
+
+### 4e. Step 4 gates (00:56, on the tree's pack, through `slot.sh 2 kart`)
+`TL_GATE_PACKS_DIR=.tl/kart/gateroot tl check --tier full --only packs` (a copy of the tree's pack alone):
+`PASS packs [1/1] found 1, completed 1; verb runs 11 of 11` (lint, smoke, the 8 manifest bots, invariants). The count
+fell from 34 to 11 by design: the 23 ladder and ablation cells left the manifest (the gate would play 23 more whole
+matches); they run through `tools/run.sh`. `tl check --tier fast`: arch 12/12, assets 4/4, cards 3/3, devx 230/230,
+foreman typecheck PASS.

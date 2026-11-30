@@ -33,6 +33,8 @@ var speed_sum: float = 0.0
 var slow_f: int = 0
 var stuck_f: int = 0
 var back_f: int = 0
+var pl_go_f: int = -1
+var pl_first_touch_f: int = -1
 
 
 func _bot_setup(c) -> void:
@@ -64,6 +66,8 @@ func _bot_tick(frame: int) -> void:
 	for e: Dictionary in s["events"]:
 		if e["type"] == "touch" and e["car"] == "p1":
 			touches += 1
+			if pl_first_touch_f < 0 and pl_go_f >= 0:
+				pl_first_touch_f = ctx.frame - pl_go_f
 		if e["type"] == "goal" and e["scorer"] == "p1" and e["team"] == "red":
 			goals_by_p1 += 1
 		if e["type"] == "goal" and e["scorer"] == "p1" and e["team"] == "mint":
@@ -74,6 +78,8 @@ func _bot_tick(frame: int) -> void:
 	if over or hand == null:
 		return
 	if s["phase"] == "live":
+		if pl_go_f < 0:
+			pl_go_f = ctx.frame
 		live += 1
 		_play(s, frame)
 	else:
@@ -209,7 +215,7 @@ func _bot_result() -> Dictionary:
 	var won: bool = str(res.get("winner", "")) == "red"
 	var st: Dictionary = hand.stats() if hand != null else {}
 	return {"ok": over or ctx.frame >= 35500, "won": won, "long_overtime": not over, "goals": gf, "against": ga, "frames": ctx.frame, "hand": hand_profile, "level": rung,
-		"p1_touches": touches, "p1_goals": goals_by_p1, "p1_own_goals": own_goals, "taps_lost": int(st.get("taps_lost", 0)), "ablate": ablate, "only": only, "hand_verbs": hand_verbs,
+		"p1_touches": touches, "p1_goals": goals_by_p1, "p1_own_goals": own_goals, "p1_first_touch_after_go_f": pl_first_touch_f, "taps_lost": int(st.get("taps_lost", 0)), "ablate": ablate, "only": only, "hand_verbs": hand_verbs,
 		"summary": "%s %s: %s %d-%d, p1 touches %d goals %d own goals %d" % [rung, hand_profile, "won" if won else "lost/drew", gf, ga, touches, goals_by_p1, own_goals],
 		"hand_stats": st, "near_ball_share": snappedf(float(near) / maxf(live, 1), 0.001), "mean_speed": snappedf(speed_sum / maxf(live, 1), 0.1),
 		"slow_share": snappedf(float(slow_f) / maxf(live, 1), 0.001)}
