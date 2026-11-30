@@ -387,3 +387,128 @@ all in passes.
   - The pose, the foot lift and the visual checks are drawing and test instruments. They now run in a window or under a
     bot (`view.measure`), never in a headless run with no bot.
   - After: p50 0.630 ms, p99 2.14 ms. Determinism held.
+
+## Step 5: match (exit evidence below, 03:05)
+
+### 5.1 The ALL-STAR lock (00:10-00:40)
+
+Ladder f had the perfect hand scoring 3.8 points in 4 minutes at ALL-STAR. Three matches were read through the
+diary, with the code that landed as step 4:
+
+| Match | Score | His shots | Blocked | Rivals' shots |
+|---|---|---|---|---|
+| ALL-STAR perfect s1 | 2:4 | 27 | 25 (Crane, his man) | 4 |
+| ALL-STAR perfect s2 | 10:8 | 21 | 13 | 18 |
+| ALL-STAR regular s1 | 3:10 | 17 | 13 | 12 |
+
+The causes:
+- **Every jump shot was blocked.** The new diary column (the nearest rival at the release) read 1.35-1.48 m. A
+  defender a step off swatted every jumper.
+  - A larger jump error did not change it: 20 blocks at ±5 and at ±7 frames.
+  - The geometry did. The ball rises past a guard who stands on the shooter-rim line. At `reach_xz` 0.6-0.7 the
+    blocks went to 0, but the staged on-time block (1.1 m) failed too. That knob is a cliff.
+- **The guard tracked the carrier frame-perfect at 1.4 m**, as fast as he is. The carrier runs at 0.92 of a free
+  runner, so he could never beat his man.
+- **The pilot had a dead zone.** No shot unless he was open past 1.7 m, and no pass unless the guard was inside 1.4 m.
+  Against a guard at 1.4-1.5 m he drifted away to 11.6 m and the shot clock made him shoot from there (13 of 27 shots
+  in s1).
+
+What was tried, and what was kept. Each variant ran one row per k=1 job, 6 seeds unless marked; win % through
+idle / newcomer / regular / sharp / perfect:
+
+| Variant | ROOKIE | PRO | ALL-STAR | Verdict |
+|---|---|---|---|---|
+| step 4 as landed (ladder f, 10 seeds) | 0/60/80/100/100 | 0/10/40/60/100 | 0/0/0/30/30, perfect 3.8:6.3 | the lock |
+| g: block only within 1.25 m + guard lag 14/10/8 f + pilot passes inside 1.7 m and steps past the guard | 0/33/0/50/100 | 0/17/17/0/100 | 0/0/0/0/50 | the pilot change halved his shots: rejected |
+| A (4 seeds): g's game + pilot shoots past 1.3 m, passes inside | -/50/75/-/- | -/-/0/0/- | -/-/-/25/25 | rejected |
+| B (4 seeds): A without the first step | -/0/0/-/- | - | -/-/-/0/25 | rejected |
+| E: step-4 pilot, block within 1.25 m, guard lag 10/6/4 | 0/33/50/83/100 | 0/0/17/50/83 | 0/0/0/17/0 | the crew lost its own blocks too: rejected |
+| **F (kept)**: step-4 pilot and brain; a block's chance falls from 1 at 1.1 m to 0 at 1.6 m from the shooter, drawn once per shot and defender | 0/67/33/100/100 | 0/17/17/67/100 | 0/0/0/33/17, perfect 5.0:9.0 | kept |
+| G: F + A's pilot | 0/17/83/67/83 | - | 0/0/0/0/33 | rejected |
+
+The kept change (`scripts/sim_ball.gd` `_block_check`, `data/tuning.json` `block.sure_m` 1.1, `block.none_m` 1.6):
+- A hand in the shooter's face swats the ball as before. The staged on-time block stands at 1.1 m and is still sure.
+- A hand a step off gets a fingertip at best. At 1.4 m the chance is 40 %, drawn once per shot and defender.
+- The guard lag and every pilot change are gone (subtract before adding).
+
+What it gives at ALL-STAR:
+- Blocks on the perfect hand: 25 -> 2 a match.
+- His shots get through, and the match scores about 14 points instead of 10.
+- The lock is opened in part, not in full: perfect 17 % and sharp 33 % over 6 seeds. Perfect is below sharp there
+  (1 and 2 wins of 6, inside the noise).
+
+Still open: the rivals out-rebound the crew on their own misses (14-17 offensive rebounds at ALL-STAR).
+
+### 5.2 The ladder now (vF = the tree; 6 seeds a cell, 90 of 90 completed; wins through the named hand)
+
+| Level | idle | newcomer | regular | sharp | perfect | goals for:against (perfect) |
+|---|---|---|---|---|---|---|
+| ROOKIE | 0 % | 67 % (29..100) | 33 % | 100 % | 100 % | 11.83 : 4.33 |
+| PRO | 0 % | 17 % | 17 % | 67 % | 100 % | 10.83 : 6.17 |
+| ALL-STAR | 0 % | 0 % | 0 % | 33 % | 17 % | 5.00 : 9.00 |
+
+- A newcomer can reach the win: 67 % at ROOKIE.
+- Idle is 0 at every level.
+- Not monotone in two places, both inside the noise of 6 seeds:
+  - ROOKIE regular (2 of 6) sits below newcomer (4 of 6). At 10 seeds in ladder f it was 80 %.
+  - ALL-STAR perfect (1 of 6) sits below sharp (2 of 6).
+- ALL-STAR is no longer a lock (blocks on him 25 -> 2 a match), but it is still hard and low-scoring: about 14 points in
+  4 minutes for the perfect hand. Read the PRO regular figure against the matrix below.
+
+### 5.3 The mechanic matrix by ablation (PRO, regular hand, 6 seeds a cell, 90 of 90 completed)
+
+`tools/matrix.sh` (cells renamed `no<verb>` / `only<verb>`: the manifest schema allows no dash). Moving is always there.
+
+| Cell | Wins | Goals for:against | His shots |
+|---|---|---|---|
+| full | 17 % | 7.17 : 10.67 | 49 |
+| without shoot | 0 % | 1.67 : 9.00 | 0 |
+| without pass | 67 % | 10.17 : 8.67 | 61 |
+| without call | 67 % | 9.17 : 8.33 | 57 |
+| without shove | 50 % | 8.33 : 8.67 | 46 |
+| without turbo | 50 % | 8.50 : 8.50 | 45 |
+| without jump | 17 % | 8.33 : 11.17 | 47 |
+| without steal | 17 % | 7.17 : 9.33 | 46 |
+| without dunk | 17 % | 7.17 : 10.67 | 49 (identical to full) |
+| shoot only | 17 % | 9.33 : 10.83 | 58 |
+| pass / steal / shove / jump / dunk only | 0 % | 1.0-2.2 : 8.2-9.8 | 0 |
+
+What it says:
+- **Shooting is the game.** Without it the hand scores 1.7 points; shooting alone matches the full hand.
+- **The pass and the call cost the regular hand.** Without either, he wins 67 % instead of 17 %. When he passes or calls,
+  the ball goes away from his shot and comes back late. The mates do not convert it: at PRO they shoot 1-3 times a
+  match.
+  - This is the strongest step-5 finding.
+  - Next: a mate who receives with an open look should shoot it, not give it back.
+- **Shove and turbo cost him too** (50 % without each). A shove spends 30 % of the bar. Why turbo costs him is not
+  measured yet.
+- **The dunk is a dead verb for the regular hand.** The cell without it has numbers identical to full. The
+  pilot's dunk rule (turbo, under 4 m, an open lane) never fires at PRO.
+  - editor-finding: a verb that a measured hand never reaches needs its own approach route, not just a key.
+- Jump and steal: no effect at 6 seeds.
+
+### 5.4 The playtester (newcomer hand at PRO, the keys the screen names; 3 seeds)
+
+| Seed | Score | Worst three | First touch / first shot / first score |
+|---|---|---|---|
+| 1 | 2:11 | longest without the ball 25.7 s; balls taken from me 1; on the floor 1.2 s | 0.0 / 10.2 / 11.5 s |
+| 2 | 3:12 | balls taken from me 2; on the floor 1.2 s; soles snapping 2 | 0.0 / 5.8 / 21.8 s |
+| 3 | 8:12 | longest without the ball 20.3 s; dead keys 0; balls taken 0 | 0.0 / 6.0 / 25.5 s |
+
+- The worst three are small. Time without the ball stays under 26 s in every seed (the 30 s line holds). There are no
+  dead keys, at most 2 balls lost a match, and 1.2 s on the floor.
+- What a newcomer would really feel is losing. At PRO the newcomer wins 17 %, which is the level's job, and ROOKIE is
+  there for him.
+
+### 5.5 The 60 s clip
+- `clips/round_60s_step5.mp4`: 60.07 s, 960 x 540, newcomer hand at PRO, seed 3, from the first frame, in a window
+  through the movie writer, 0 script errors.
+- `clips/round_60s_step5_sheet.jpg`: a still every 2 s for the first 24 s. It shows the legend changing with the
+  situation (shoot / call / block keys), the shot clock, both scores and the camera keeping all six figures.
+
+### 5.6 Gates (03:03)
+- Packs gate on the house game alone (slot.sh 1): PASS [1/1], verb runs 9 of 9.
+  - The block drills' state hashes are unchanged (`bot_ball_scenes` ce40fa64…): the on-time block at 1.1 m is still
+    sure.
+  - `bot_match_auto` b65ca938… is unchanged.
+- Fast tier: PASS 5/5 (arch 12/12, assets 4/4, cards 3/3, devx.test 230/230, foreman.typecheck).

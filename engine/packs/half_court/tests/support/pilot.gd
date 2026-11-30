@@ -117,9 +117,18 @@ func _diary(s: Dictionary, f: int) -> void:
 		if String(e["by"]) == "you":
 			if k == "dead_key": diary["dead_keys"] += 1
 			if k == "fake": diary["fakes"] += 1
-			if k == "shot": (diary["shot_frames"] as Array).append([snappedf(f / 60.0, 0.1), e["data"]["timing"], e["data"]["make"], e["data"]["odds"], e["data"]["dist"]])
+			if k == "shot": (diary["shot_frames"] as Array).append([snappedf(f / 60.0, 0.1), e["data"]["timing"], e["data"]["make"], e["data"]["odds"], e["data"]["dist"], _nearest_foe(s)])
 		if k == "shot_clock" and String(e["data"].get("team", "")) == "crew" and String(e["by"]) == "you":
 			diary["clock_out"] += 1
+
+
+# the nearest rival to you, in metres, as the screen shows it now (for the diary: how open a shot was at the release)
+func _nearest_foe(s: Dictionary) -> float:
+	var me := _v(s["players"]["you"]["pos"])
+	var near := 99.0
+	for id in ["crane", "pip", "moss"]:
+		near = minf(near, _v(s["players"][id]["pos"]).distance_to(me))
+	return snappedf(near, 0.01)
 
 
 func _v(a: Array) -> Vector2:

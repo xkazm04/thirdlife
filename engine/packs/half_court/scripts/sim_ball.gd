@@ -205,8 +205,18 @@ func _block_check(at_release: bool) -> void:
 		var dxz := Vector2(ball.x, ball.z).distance_to(o.pos)
 		# the hand must be up at the ball: its top at or over it, and not so far over that the ball passes under
 		if dxz <= float(b["reach_xz"]) and top >= ball.y - float(b["under"]) and top <= ball.y + float(b["reach_h"]):
-			_blocked(o, shooter, false)
-			return
+			# a hand in the shooter's face swats it; from a step off it gets a fingertip at best: the chance falls from 1 at
+			# block.sure_m to 0 at block.none_m from the shooter, drawn once per shot and defender
+			var tried: Dictionary = flight.get("tried_block", {})
+			if tried.has(o.id):
+				continue
+			tried[o.id] = true
+			flight["tried_block"] = tried
+			var gap: float = o.pos.distance_to(shooter.pos)
+			var chance := clampf((float(b["none_m"]) - gap) / (float(b["none_m"]) - float(b["sure_m"])), 0.0, 1.0)
+			if chance >= 1.0 or rng.randf() < chance:
+				_blocked(o, shooter, false)
+				return
 
 
 func _blocked(o: P, shooter: P, dunk: bool) -> void:
