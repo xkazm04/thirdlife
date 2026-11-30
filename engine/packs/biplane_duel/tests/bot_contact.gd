@@ -1,9 +1,9 @@
 extends Node
 ## Step 3, contact: every hit's impact and reaction, as frame timelines held by this test (README.md, "Contact").
-##   hit       one round into Vesper 60 m ahead. Frame H (the round lands): hull -5, hit_f = H, wobble 12 frames; the
+##   hit       one round into Vesper 60 m ahead. Frame H (the round lands): hull - guns.damage, hit_f = H, wobble 12 frames; the
 ##             drawn plane leans by more than 3 degrees within 2 frames; she is flying again (wobble 0) at H + 12 and
 ##             still answers her stick (she never stops).
-##   down      Vesper on 5 hull: frame H she is falling (smoke, flame); she meets the ground by H + 150 (crash); on the
+##   down      Vesper on 2 hull (one round): frame H she is falling (smoke, flame); she meets the ground by H + 150 (crash); on the
 ##             ground she lies still (state down) at the ground's height.
 ##   ram       head on, nose to nose: frame R both lose 8 hull and wobble 24 frames; no frame closer than 7.5 m (no body
 ##             through a body); one ram only (no second within 60 frames); they fly on past each other (> 40 m apart
@@ -22,8 +22,12 @@ var fired := false
 const SCENES := [["hit", "drill_ahead", 60], ["down", "drill_down", 220], ["ram", "drill_ram", 200], ["skid", "drill_ground", 160]]
 
 
+var dmg := 5.0
+
+
 func _bot_setup(c) -> void:
 	ctx = c
+	dmg = float(ctx.read_json("tune.json")["guns"]["damage"])
 
 
 func _bot_tick(frame: int) -> void:
@@ -146,8 +150,8 @@ func _bot_result() -> Dictionary:
 	if int(h.get("at", -1)) < 0:
 		f.append("hit: the round never landed")
 	else:
-		if absf(float(h["hull_at"]) - (float(h["h0"]) - 5.0)) > 0.01:
-			f.append("hit: hull %.1f at the impact (want %.1f)" % [float(h["hull_at"]), float(h["h0"]) - 5.0])
+		if absf(float(h["hull_at"]) - (float(h["h0"]) - dmg)) > 0.01:
+			f.append("hit: hull %.1f at the impact (want %.1f)" % [float(h["hull_at"]), float(h["h0"]) - dmg])
 		if int(h["wobble_at"]) != 12:
 			f.append("hit: wobble %d at the impact (want 12)" % int(h["wobble_at"]))
 		if float(h["lean_max_deg"]) < 3.0:
