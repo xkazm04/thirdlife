@@ -66,6 +66,8 @@ func _bot_tick(frame: int) -> void:
 
 func _diary(s: Dictionary, f: int) -> void:
 	if s["owner"] == "you":
+		var dd := _v(s["players"]["you"]["pos"]).distance_to(HOOP)
+		diary["min_d"] = snappedf(minf(float(diary.get("min_d", 99.0)), dd), 0.01)
 		_dry = 0
 		diary["with_ball_s"] = float(diary["with_ball_s"]) + 1.0 / 60.0
 		if float(diary["first_touch_s"]) < 0.0:
@@ -178,18 +180,20 @@ func _play(s: Dictionary, f: int) -> void:
 		var clock := int(s["shot_clock"])
 		# drive and dunk: turbo when the lane opens near the rim
 		var lane := _lane(me, HOOP, ps, foes)
-		var beaten := true
-		for id in foes:
-			var fp := _v(ps[id]["pos"])
-			if fp.distance_to(HOOP) < d and fp.distance_to(me) < 2.6:
-				beaten = false
-		if verbs["dunk"] and verbs["turbo"] and d < 4.0 and d > 1.0 and (lane > 0.9 or beaten) and float(my["energy"]) > 0.25:
+		# near the rim with the bar, an NBA Jam player goes up (Shift + Space) whoever stands there: the risk is a rejection
+		if verbs["dunk"] and verbs["turbo"] and d < 4.0 and d > 1.0 and float(my["energy"]) > 0.25:
 			hand.press(&"turbo")
 			_steer(HOOP, me, 0.1)
 			hand.tap(&"shoot", 6)
 			dunk_until = f + 40
 			stats["dunks"] += 1
 			hold = 0
+			return
+		# the open lane is worth more than the open jumper (a dunk goes in 97 %, a jumper 38-55 %): a player learns to take
+		# it with turbo from outside, so he arrives under 4 m with the bar still held (his dunk rule above then fires)
+		if verbs["dunk"] and verbs["turbo"] and d >= 4.0 and d < ARC + 1.5 and lane > 1.2 and float(my["energy"]) > 0.5 and hold > 10 and clock > 150:
+			hand.press(&"turbo")
+			_steer(HOOP, me)
 			return
 		if verbs["shoot"] and ((near > 1.7 and d < ARC + 0.8 and hold > 40) or clock < 150 or hold > 300):
 			hand.release(&"turbo")

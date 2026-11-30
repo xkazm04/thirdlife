@@ -282,6 +282,7 @@ func _pass_step() -> void:
 	if Vector2(ball.x, ball.z).distance_to(to.pos) < float(pk["pick_r"]) and to.act not in ["down", "getup"]:
 		var by: String = flight["by"]
 		_gain(to, "pass")
+		to.data["caught"] = frame
 		emit("catch", to.id, by)
 		if hoop_dist(to.pos) > float(tune["court"]["arc"]):
 			cleared = true
