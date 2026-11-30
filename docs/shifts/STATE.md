@@ -605,3 +605,4 @@ on the frame and the figure and Fable on surfaces and nature, looping for 10 hou
 - 04:08: landed G-arsenal step 5 (dead keys fixed in the game; bot_first30 passes; pro newcomer 0/6 below idle 2/6, open). Director re-ran lint, smoke, invariants, 17/17 bots, fast 5/5.
 - 04:27: landed G-shield step 5 (lane done): parry pays (taking it away now costs a win), pilot double-timing fixed, key line readable; ladder not re-run with the fixed pilot; camera blocked by a raider and range unclear: open.
 - 04:29 standup: five lanes done; kart step 5 in re-check; verdict list starts after it.
+- 04:30: landed G-kart step 5 (lane done): first touch 2.6 s, boost not alone; idle 3/6 at rookie/pro, flip no effect, playtester's worst three (camera behind boards, boost pads unreadable, teams look alike): open. All six lanes done.
