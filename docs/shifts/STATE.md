@@ -597,3 +597,4 @@ on the frame and the figure and Fable on surfaces and nature, looping for 10 hou
 - 02:29 standup: CPU mean 47 % max 62 %; arsenal step 4 in Director re-check; shield step 4 near landable (parry is a trap in its ablation); plane ace too steep.
 - 02:34: landed G-arsenal step 4: newcomer 6/6 rookie, 2/6 pro (= idle), 0/6 all-star (< idle 2/6, open); Director re-ran lint, smoke, invariants, 16/16 bots, fast 5/5 through slot.sh.
 - 02:53: landed G-plane step 4: rival fights; ladder spreads (ROOKIE 0/6/6/6/6, PRO 0/4/6/6/6, ACE 0/0/1/3/5); steering + guns alone wins at PRO (step 5 checks at ACE).
+- 03:10: landed G-shield step 4: level 0 0/3/4/5/6, levels 1-3 spread idle 0 -> perfect 6 (level 2 easier than 1, sharp < regular: open); the parry 'trap' is the test pilot pressing late (also likely in the duel's pilot).
