@@ -21,7 +21,7 @@ var first_hit_f := -1
 var first_taken_f := -1
 var presses := {"guns": 0, "boost": 0, "brake": 0, "roll": 0, "loop": 0}
 const MIND := {"name": "PLAYER", "think_f": 8, "aim_err_deg": 1.5, "track": true, "stick": 1.0, "lead": 1.0, "fire_cone_deg": 5.0, "fire_range": 100,
-	"burst_f": 60, "rest_f": 15, "roll_chance": 0.3, "loop_chance": 0.15, "boost": true, "brake": true, "defend_range": 55, "react_tail_f": 10, "defend_max_f": 200, "reverse_f": 90}
+	"burst_f": 60, "rest_f": 15, "roll_chance": 0.6, "loop_chance": 0.3, "tail_cone_deg": 30.0, "boost": true, "brake": true, "defend_range": 55, "react_tail_f": 10, "defend_max_f": 200, "reverse_f": 90}
 
 
 func _bot_setup(c) -> void:

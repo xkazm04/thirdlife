@@ -165,7 +165,7 @@ func _drills() -> void:
 			"cross":
 				rival.place(Vector3(-40, 50, -20), -PI * 0.5, cruise)
 			"tail":
-				rival.place(Vector3(0, 50, 100), 0.0, cruise)
+				rival.place(Vector3(0, 50, 85), 0.0, cruise)
 				brain_on = true
 			"merge":
 				me.place(Vector3(0, 50, 110), 0.0, cruise)
