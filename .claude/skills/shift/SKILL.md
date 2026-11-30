@@ -304,3 +304,16 @@ remain). Then plan the day: a `/shift` day or a `/spark`.
   exported exe reads `%APPDATA%/ThirdLife` (project.godot `custom_user_dir_name.thirdlife_exe`), and 55 titles broke the
   80-character limit; "every pack runs with --dungeon" was taken as "the menu lists it". Verify menu rows through the
   game's own loader (`read_menu` with `TL_USER_DUNGEONS` = the exe's file) and by opening Dungeons in the exe.
+- 2026-11-29 (night, six games to parity): five lanes each running their own Godot ladders spawned ~20 processes and froze the
+  owner's PC. A machine-wide governor (shift tools/slot.sh: N mkdir-lock slots, start only under a CPU gate, the Director's
+  own runs too) and a watchdog belong in the launch from the start: 5 slots under 50 % held 7 workers and CPU < 70 % in
+  369 of 380 minutes. Its own lessons: a claim of 3 slots at once starves (split ladders into 1-slot jobs); never reap a
+  claim when `tasklist` fails under load (dead only on "No tasks"); the remaining spikes were ffmpeg and node (-threads 2,
+  through a slot).
+- 2026-11-29: a test pilot that pressed twice per reaction made the parry look worthless in the ablation; a verb's value
+  read through a scripted hand needs that hand's input timeline checked first (shield; the duel's pilot has the same bug).
+- 2026-11-29: six new house games joined dungeons.json at each landing but not engine/boot/games.json; only the verdict's
+  export caught it (and world = alone had covered 9 of 15 games all night). Register a new house game in both files at its
+  first landing.
+- 2026-11-29: the 600-line ratchet (tl_rig_biped.gd 603) was again caught only by the Director's fast tier at landing
+  (third sighting): lanes that touch shared engine files run the fast tier before "landable".

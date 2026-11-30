@@ -4,6 +4,7 @@ The campaign memory for `/shift` (`.claude/skills/shift/SKILL.md`). Read in full
 writes it back. Newest shift-log entry last.
 
 ## Now
+- Since 30 Nov 05:45 (night of 29 Nov, docs/shifts/2026-11-29-night/VERDICT.md): the six games (robot soccer, half-court, bumper-kart football, shield wall, Arsenal hockey, biplane duel) are house games at step 5 of hockey's stair, all in the exe (build 20147ee). Unplayed by a person: the owner plays each at the easy level and answers the asks; that decides whether the project goes on.
 - Focus (owner, 18 Nov): make the game playable and fun before measuring anything. The walking figure, camera and terrain
   immersion, the parkour course, and the minigame editor as the backbone of player-made games. Hockey decisions and win
   measurement are deferred (hockey re-opened as the first dungeon on 20 Nov); the construction process comes later. Since 19 Nov 22:35: the engine's look (art-engine-duo).
@@ -44,6 +45,7 @@ writes it back. Newest shift-log entry last.
   after changes, a rebased game's new tests not listed, a builder note's last segment only).
 
 ## Open owner verdicts
+Asks from the night of 29 Nov (docs/shifts/2026-11-29-night/VERDICT.md, page https://claude.ai/artifact/X8HfvMNpMAqntuuFvfZvvk): two per game (robot camera/kick; court mates shoot, all-star rebounds; kart idle at rookie, flip; shield duel pilot, shared camera rule; arsenal poke cue, boost marker; plane roll/brake worth, ACE bait). Plus: any of the 28 dropped exe menu rows back?
 Asks from the day of 27 Nov (Home M6, docs/shifts/2026-11-27-day/VERDICT.md): 1 land F1; 2 street lamp free; 3 drop
 layers.ground_refused; 4 door opens its foundation cell; 5 rename runs on paste; 6 steppable pieces, "best 0", shore.
 Asks from the day of 21 Nov: ANSWERED ~18:50 (see Decisions).
@@ -606,3 +608,4 @@ on the frame and the figure and Fable on surfaces and nature, looping for 10 hou
 - 04:27: landed G-shield step 5 (lane done): parry pays (taking it away now costs a win), pilot double-timing fixed, key line readable; ladder not re-run with the fixed pilot; camera blocked by a raider and range unclear: open.
 - 04:29 standup: five lanes done; kart step 5 in re-check; verdict list starts after it.
 - 04:30: landed G-kart step 5 (lane done): first touch 2.6 s, boost not alone; idle 3/6 at rookie/pro, flip no effect, playtester's worst three (camera behind boards, boost pads unreadable, teams look alike): open. All six lanes done.
+- 05:45 verdict: main 20147eec pushed. The six games joined engine/boot/games.json (export refused robot_soccer without it); world = alone 15/15, fast 5/5, packs 9/10 (hockey many_budget 1.059 ms, pre-shift tree 0.989/1.046 on the same quiet machine: inherited), uncapped suite 815/2 (both base line checks, pre-shift), export + check PASS (10 dungeons), read_menu on the owner's list 10 shipped + 4 own, 0 errors. Owner exe list trimmed 32 -> 4 rows (backup in scratchpad). CPU: 11 of 380 minutes at 70 % or more (3 in the restart quarter hour, 8 ffmpeg/node bursts). Claims released, timers deleted.
