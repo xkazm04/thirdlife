@@ -182,7 +182,7 @@ func _act_step(p: P, e: Dictionary, mine: bool) -> void:
 						_to_act(p, "pass")
 						p.data["pass_dir"] = e["move"]
 						emit("press", p.id, "", {"verb": "pass"})
-				elif side == p.team and (ball_state == "held" or not e["turbo"]):
+				elif side == p.team and (ball_state == "held" or (ball_state in ["pass", "shot"] and not e["turbo"])):
 					# on offence Q without the ball is the call, also while a mate's pass or shot is in the air (a late press
 					# used to become a steal reach at nobody: 33 frames locked out of the play); a mate answers it once he holds
 					# the ball, within the call's 45 frames
