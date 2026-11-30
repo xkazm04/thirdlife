@@ -1,6 +1,7 @@
 # D27 item 8 (lane T-editor, 27 Nov): a rink game whose core refuses its cartridge or rules file says so and stops; it never
 # goes on with a null core (S4: main's exe refused "unknown rule bot_ability_share" in data/harbour.rules.json, then crashed
 # with exit 139). The fix is the base's (engine/templates/rink_game/scripts/main.gd, byte-equal in packs/hokej).
+#   (the unknown switch was bot_ability_share until core patch 0005 made it a real one; now no_such_switch)
 #   rink.refused_smoke     the base with a rules file of an unknown switch: the 600 frames run to the end with exactly the
 #                          core's error and the base's plain-words line (2 errors), not a cascade stopped by the watchdog
 #   rink.refused_dungeon   the same pack as a dungeon through boot (the exe's scene), headless: it ends on its frames, no crash
@@ -8,7 +9,7 @@ rr_t="$HERE/../templates/rink_game"
 rr_p="$OUT/rink_refused"
 if [ -z "$FILTER" ] || [[ "rink.refused" == *"$FILTER"* ]]; then
   rm -rf "$rr_p"; cp -r "$rr_t" "$rr_p"; find "$rr_p" -name "*.uid" -delete
-  printf '{"schema": "tl.rink.rules/1", "rules": {"bot_ability_share": 0.7}}\n' > "$rr_p/data/hockey.regular.rules.json"
+  printf '{"schema": "tl.rink.rules/1", "rules": {"no_such_switch": 0.7}}\n' > "$rr_p/data/hockey.regular.rules.json"
 fi
 check rink.refused_smoke 1 smoke "--pack=$rr_p" --frames=600 -- '"detail":"2 errors in 600 frames"' 'unknown rule' 'so the game cannot start' '"id":"smoke.watchdog","ok":true'
 if [ -z "$FILTER" ] || [[ "rink.refused_dungeon" == *"$FILTER"* ]]; then
