@@ -11,13 +11,21 @@ extends Node
 
 var HAND: String = "newcomer"
 var LEVEL: String = "rookie"
-var VERBS: Array = ["sprint", "shoot", "pass", "check", "poke", "trick"]
+var VERBS: Array = ["sprint", "shoot", "pass", "check", "lift", "poke", "trick"]
 var MAX_FRAMES: int = 36000
-const SHOOT_M: float = 13.0
+const SHOOT_M: float = 17.0
+## A newcomer shoots sooner and quicker (a snap from 22 m, a 6-11 frame wind-up) and gives the puck back to the nearest mate
+## when a man is on him: what a person new to the game does with a puck he cannot keep (step 4: a newcomer who held it lost it).
+func shoot_m() -> float:
+	return 22.0 if HAND == "newcomer" else SHOOT_M
 
 var ctx
 var hand: TLHand
 var cart: Dictionary = {}
+var was_lmb: bool = false
+var fo_was_phase: int = -1
+var fo_tapped: bool = false
+var shot_wait: int = -1
 var done: bool = false
 var net_x: float = 41.0
 var goal_w: float = 4.0
@@ -73,9 +81,22 @@ func _steer(s: Dictionary, want: Vector2) -> void:
 		return
 	var cy: float = deg_to_rad(float(s["cam_yaw"]))
 	var w: Vector2 = want.normalized()
-	var kx: float = w.dot(Vector2(-sin(cy), cos(cy)))
-	var ky: float = w.dot(Vector2(cos(cy), sin(cy)))
-	hand.steer(&"k_a", &"k_d", &"k_w", &"k_s", Vector2(kx, -ky))
+	var a: float = atan2(w.dot(Vector2(-sin(cy), cos(cy))), w.dot(Vector2(cos(cy), sin(cy))))
+	# a person holds W while the target is roughly ahead (the lens turns with him: W+D held for long walks him in a
+	# circle), adds a side key for a real turn, and pulls back (S) for what is behind him
+	var x: float = 0.0
+	var y: float = 0.0
+	var ad: float = absf(rad_to_deg(a))
+	if ad <= 25.0:
+		y = -1.0
+	elif ad <= 80.0:
+		y = -1.0
+		x = signf(a)
+	elif ad <= 125.0:
+		x = signf(a)
+	else:
+		y = 1.0
+	hand.steer(&"k_a", &"k_d", &"k_w", &"k_s", Vector2(x, y))
 
 
 func _button(action: StringName, on: bool) -> void:
@@ -126,7 +147,10 @@ func _bot_tick(frame: int) -> void:
 		ctx.input.release_all()
 		return
 	var sn: Dictionary = _snap()
-	if sn.is_empty() or not sn.has("Skaters") or HAND == "idle":
+	if sn.is_empty() or not sn.has("Skaters"):
+		return
+	_diagnose(sn, frame)
+	if HAND == "idle":
 		return
 	var sk: Array = sn.get("Skaters", [])
 	var hi: int = int(sn.get("HumanIndex", 0))
@@ -165,6 +189,7 @@ func _bot_tick(frame: int) -> void:
 	var lmb: bool = false
 	var rmb_tap: bool = false
 	var space_tap: bool = false
+	var lift_tap: bool = false
 	var f_tap: bool = false
 	var aim: Vector2 = puck
 	var phase: int = int(sn.get("Phase", 0))
@@ -176,14 +201,29 @@ func _bot_tick(frame: int) -> void:
 	var charges: int = int(meS.get("AbilityCharges", -1))
 	var trick_ready: bool = slot >= 0 and charges != 0 and int(meS.get("AbilityReadyFrame", 0)) <= int(sn.get("Frame", 0))
 	var kind: String = _trick_kind(slot) if trick_ready else ""
-	if phase == 3:                                       # a faceoff: still, then the left button at the drop
+	# A faceoff: a tap of the left button for the drop (hokej's own hand taps it). Step 4 (30 Nov): the player used to hold the
+	# button from the countdown on, and a won draw's release fired a shot from centre ice (42 m; seed 1's carries log: all three
+	# won draws). A person decides on the countdown's last frame and his reaction carries the press past the drop; the perfect
+	# hand has no reaction (TLHand presses at once) and a press inside the countdown loses the draw (JamSim StepFaceoff, "early"),
+	# so it decides on the drop itself.
+	var drop: bool = fo_was_phase == 3 and phase != 3
+	fo_was_phase = phase
+	if phase != 3:
+		fo_tapped = false
+	if HAND == "perfect" and drop and carrier < 0 and _can("shoot"):
+		hand.tap(&"m_left", 2)
+	if phase == 3:
 		aim = net
-		lmb = int(sn.get("FaceoffCountdown", 0)) <= 2 and _can("shoot")
+		if HAND != "perfect" and int(sn.get("FaceoffCountdown", 0)) <= 1 and not fo_tapped and _can("shoot"):
+			hand.tap(&"m_left", 2)
+			fo_tapped = true
 	elif carrier == hi:
 		n["carry_frames"] += 1
 		var d_net: float = me.distance_to(net)
 		want = net - me
-		sprint = _can("sprint") and d_net > 22.0 and near_rival > 4.0
+		# thirdjam's novice never sprints (PlaytesterProfile: SprintPct 0): the sprinting carrier's puck rides at full reach and his
+		# shield is shorter (skater.sprint.carry_bonus, stick.sweep_sprint_shield_mult)
+		sprint = _can("sprint") and d_net > 22.0 and near_rival > 4.0 and HAND != "newcomer"
 		# a pass: a rival closing within 3.5 m and a mate open further up the ice
 		var best: int = -1
 		var best_score: float = -1e9
@@ -209,10 +249,10 @@ func _bot_tick(frame: int) -> void:
 			f_tap = true
 		elif kind == "shield" and near_rival < 4.0 and _can("trick"):
 			f_tap = true
-		elif _can("shoot") and d_net < SHOOT_M and absf(me.y) < goal_w * 3.0 + 4.0 and (me.x * signf(net.x)) < absf(net.x):
+		elif _can("shoot") and d_net < shoot_m() and absf(me.y) < goal_w * 3.0 + 4.0 and (me.x * signf(net.x)) < absf(net.x):
 			aim_pt = net + Vector2(0.0, (goal_w * 0.3) * (1.0 if me.y < 0.0 else -1.0))
 			aim = aim_pt
-			shot_len = 12 + (int(frame) % 13) + (20 if trick == "shotgun" else 0)
+			shot_len = (6 + (int(frame) % 6) if HAND == "newcomer" else 16 + (int(frame) % 15)) + (20 if trick == "shotgun" else 0)
 			shot_hold = shot_len
 			lmb = true
 			n["shots"] += 1
@@ -220,15 +260,30 @@ func _bot_tick(frame: int) -> void:
 			aim = _v(sk[best]["Pos"]) + _v(sk[best]["Vel"]) * 0.3
 			rmb_tap = true
 			pass_cool = frame
-		elif false:
-			aim_pt = net + Vector2(0.0, (goal_w * 0.3) * (1.0 if me.y < 0.0 else -1.0))
-			aim = aim_pt
-			shot_len = 12 + (int(frame) % 13) + (20 if trick == "shotgun" else 0)
-			shot_hold = shot_len
-			lmb = true
-			n["shots"] += 1
+		elif HAND == "newcomer" and _can("pass") and near_rival < 2.5 and frame - pass_cool > 45 and mates.size() > 0:
+			# a newcomer under pressure gives the puck back to the nearest mate standing, whatever his lane
+			var near_m: int = -1
+			var near_d: float = 1e9
+			for m2: int in mates:
+				if not bool(sk[m2].get("IsDown", false)) and me.distance_to(_v(sk[m2]["Pos"])) < near_d:
+					near_d = me.distance_to(_v(sk[m2]["Pos"]))
+					near_m = m2
+			if near_m >= 0 and near_d < 25.0:
+				aim = _v(sk[near_m]["Pos"])
+				rmb_tap = true
+				pass_cool = frame
 		else:
-			aim = net
+			# the stick where the mouse holds it (thirdjam's playtester, JamPlaytester.cpp "Look"): where he skates, bent away from the
+			# nearest rival inside the class's pressure distance (newcomer 3 m, regular 4, sharper 5)
+			var look: Vector2 = (net - me).normalized()
+			var press_m: float = 3.0 if HAND == "newcomer" else (4.0 if HAND == "regular" else 5.0)
+			var nr: int = -1
+			for r2: int in rivals:
+				if nr < 0 or me.distance_to(_v(sk[r2]["Pos"])) < me.distance_to(_v(sk[nr]["Pos"])):
+					nr = r2
+			if nr >= 0 and near_rival < press_m and near_rival > 1e-3:
+				look = (look + (me - _v(sk[nr]["Pos"])).normalized() * 0.8).normalized()
+			aim = me + look * 6.0
 	else:
 		shot_hold = 0
 		if carrier >= 0 and int(sk[carrier]["Team"]) != team:
@@ -243,14 +298,23 @@ func _bot_tick(frame: int) -> void:
 				f_tap = true
 			elif me.distance_to(cp) < 2.6:
 				var closing: float = (_v(meS["Vel"]) - _v(sk[carrier]["Vel"])).dot((cp - me).normalized())
-				if _can("check") and (closing > 3.0 or not _can("poke")) and frame % 3 == 0:
+				var in_front: bool = _v(sk[carrier]["Vel"]).dot(me - cp) > 0.0     # he skates towards me
+				if _can("check") and closing > 4.0 and frame % 4 == 0:
 					rmb_tap = true
-				elif _can("poke") and frame % 3 == 1:
+				elif _can("lift") and me.distance_to(cp) < 1.9 and frame % 4 == 1:
+					lift_tap = true
+				elif _can("poke") and in_front and frame % 4 == 2:
 					space_tap = true
 		elif carrier >= 0:
-			var cp2: Vector2 = _v(sk[carrier]["Pos"])                 # a mate carries: get open ahead and wide
-			var spot := cp2 + (net - cp2).normalized() * 9.0 + Vector2(0.0, -6.0 if cp2.y > 0.0 else 6.0)
+			# a mate carries: thirdjam's support spot (JamPlaytester.cpp, bMateCarries): 12 m ahead of him, on the far side of the ice
+			# (8 m off the middle), never in his lane to the net. Step 4 (29 Nov, 23:25): the old spot, 9 m ahead toward the net, stood in the
+			# carrier's shooting lane: the brain passed to him instead (mates' shots 2.8 a match with the idle hand, 1.2 with the newcomer)
+			var cp2: Vector2 = _v(sk[carrier]["Pos"])
+			var sg: float = signf(net.x)
+			var spot := Vector2(clampf(cp2.x * sg + 12.0, -absf(net.x) + 6.0, absf(net.x) - 6.0) * sg, (-8.0 if cp2.y >= 0.0 else 8.0))
 			want = spot - me
+			if want.length() < 2.0:
+				want = want * 0.0
 			aim = puck
 		else:
 			var lead: Vector2 = puck + pv * clampf(me.distance_to(puck) / 14.0, 0.0, 0.6)
@@ -263,7 +327,13 @@ func _bot_tick(frame: int) -> void:
 	_button(&"k_shift", sprint)
 	if sprint:
 		n["sprint_frames"] += 1
-	_button(&"m_left", lmb)
+	if lmb:
+		hand.press(&"m_left")
+	elif was_lmb:
+		hand.release(&"m_left")
+		if carrier == hi:
+			shot_wait = frame                            # a shot was let go: the core should show it within a few frames
+	was_lmb = lmb
 	if rmb_tap:
 		hand.tap(&"m_right", 3)
 		if carrier == hi:
@@ -271,6 +341,9 @@ func _bot_tick(frame: int) -> void:
 			pass_out = frame
 		else:
 			n["checks"] += 1
+	if lift_tap and carrier != hi:
+		hand.tap(&"m_left", 2)
+		n["lifts"] = int(n.get("lifts", 0)) + 1
 	if space_tap:
 		hand.tap(&"k_space", 2)
 		n["pokes"] += 1
@@ -297,6 +370,7 @@ static func _seg_dist(p: Vector2, a: Vector2, b: Vector2) -> float:
 
 func _count(sn: Dictionary, hi: int, team: int, frame: int) -> void:
 	var carrier: int = int(sn.get("Carrier", -1))
+	var carried_before: bool = was_carrier == hi        # a shot of his own leaves his blade (a faceoff draw is not one)
 	var sk: Array = sn["Skaters"]
 	if carrier == hi and was_carrier != hi:
 		n["carries"] += 1
@@ -315,9 +389,20 @@ func _count(sn: Dictionary, hi: int, team: int, frame: int) -> void:
 	if d and not was_down:
 		n["downs"] += 1
 	was_down = d
+	if shot_wait >= 0 and frame - shot_wait > 20:
+		n["shots_refused"] = int(n.get("shots_refused", 0)) + 1   # the button let go with the puck, and no shot left
+		shot_wait = -1
 	for e: Dictionary in sn.get("Events", []):
 		var nm: String = str(e.get("Name", ""))
 		var who: int = int(e.get("Who", -1))
+		if nm == "shot" and who == hi:
+			shot_wait = -1
+			if carried_before:
+				n["shot_events"] = int(n.get("shot_events", 0)) + 1
+			if carried_before and int(n.get("first_shot", -1)) < 0:
+				n["first_shot"] = frame
+		if nm == "goal" and int(n.get("first_goal", -1)) < 0:
+			n["first_goal"] = frame
 		var side: String = "me" if who == hi else ("mate" if who >= 0 and who < sk.size() and int(sk[who]["Team"]) == team else "rival")
 		var key: String = nm + ":" + side
 		ev[key] = int(ev.get(key, 0)) + 1
@@ -327,6 +412,122 @@ func _count(sn: Dictionary, hi: int, team: int, frame: int) -> void:
 			var side2: String = "me" if who2 == hi else ("mate" if who2 >= 0 and who2 < sk.size() and int(sk[who2]["Team"]) == team else "rival")
 			var key2: String = "fx:" + str(e.get("Kind", "")) + ":" + side2
 			ev[key2] = int(ev.get(key2, 0)) + 1
+
+
+## Where the puck is and how it changes hands, for every hand (idle too): the team's share of play, how the human loses
+## the puck (the event on that frame or the two before), what becomes of mates' passes to him.
+var diag: Dictionary = {"play_f": 0, "f_me": 0, "f_mates": 0, "f_rivals": 0, "f_loose": 0, "lost_poke": 0, "lost_lift": 0, "lost_check": 0,
+	"lost_body": 0, "lost_after_pass": 0, "lost_after_shot": 0, "lost_other": 0, "mate_lost": 0, "to_me_passes": 0, "to_me_caught": 0,
+	"my_carry_f": 0, "goals_for": 0, "goals_against": 0, "shots_team": 0, "shots_rivals": 0}
+var d_was_carrier: int = -1
+var d_recent: Array = []          # [frame, name, who, kind] of the last few frames
+var d_my_last: String = ""        # what the human last did with the puck: "pass" | "shot" | ""
+var d_pass_to_me: int = -1
+func _diagnose(sn: Dictionary, frame: int) -> void:
+	var sk: Array = sn["Skaters"]
+	var hi: int = int(sn["HumanIndex"])
+	var team: int = int(sk[hi]["Team"])
+	var c: int = int(sn.get("Carrier", -1))
+	for e: Dictionary in sn.get("Events", []):
+		var nm: String = str(e.get("Name", ""))
+		var who: int = int(e.get("Who", -1))
+		var side_mine: bool = who >= 0 and who < sk.size() and int(sk[who]["Team"]) == team
+		d_recent.append([frame, nm, who, str(e.get("Kind", ""))])
+		if nm == "pass" and who == hi:
+			d_my_last = "pass"
+		elif nm == "shot" and who == hi:
+			d_my_last = "shot"
+		elif nm == "pass" and side_mine and str(e.get("Kind", "")) == "to_%d" % hi:
+			diag["to_me_passes"] += 1
+			d_pass_to_me = frame
+		elif nm == "goal":
+			diag["goals_for" if side_mine else "goals_against"] += 1
+		elif nm == "shot":
+			diag["shots_team" if side_mine else "shots_rivals"] += 1
+	d_recent = d_recent.filter(func(x: Array) -> bool: return frame - int(x[0]) <= 2)
+	if int(sn.get("Phase", 0)) == 0:
+		diag["play_f"] += 1
+		if c < 0:
+			diag["f_loose"] += 1
+		elif c == hi:
+			diag["f_me"] += 1
+		elif int(sk[c]["Team"]) == team:
+			diag["f_mates"] += 1
+		else:
+			diag["f_rivals"] += 1
+	if c == hi:
+		d_my_last = ""
+		if d_pass_to_me >= 0:
+			diag["to_me_caught"] += 1
+			d_pass_to_me = -1
+	if d_pass_to_me >= 0 and frame - d_pass_to_me > 120:
+		d_pass_to_me = -1
+	if d_was_carrier >= 0 and c >= 0 and c != d_was_carrier and int(sk[c]["Team"]) != team and int(sk[d_was_carrier]["Team"]) == team:
+		if d_was_carrier != hi:
+			diag["mate_lost"] += 1
+		else:
+			var why: String = "lost_other"
+			for x: Array in d_recent:
+				if int(x[2]) == c:
+					if String(x[1]) == "poke":
+						why = "lost_poke"
+					elif String(x[1]) == "lift":
+						why = "lost_lift"
+					elif String(x[1]) == "check":
+						why = "lost_check"
+					elif String(x[1]) == "possess" and String(x[3]) == "body":
+						why = "lost_body"
+			diag[why] += 1
+	# the puck taken off him after it was loose: his own pass or shot that went to a rival
+	if c >= 0 and d_was_carrier < 0 and int(sk[c]["Team"]) != team and d_my_last != "":
+		diag["lost_after_" + d_my_last] += 1
+		d_my_last = ""
+	if c >= 0 and int(sk[c]["Team"]) == team and c != hi:
+		d_my_last = ""
+	_carry_log(sn, frame, hi, team, c)
+	d_was_carrier = c
+
+
+## Every carry of the human's, for reading one match (step 4's question: why touching the keys loses to standing still):
+## when it began and how, where (metres to the rival net, nearest rival), how long, and how it ended (shot, pass, taken by
+## a poke / lift / check / body, or loose). The first 80 go in the result as "carries_log".
+var c_open: Dictionary = {}
+var c_log: Array = []
+func _carry_log(sn: Dictionary, frame: int, hi: int, team: int, c: int) -> void:
+	var sk: Array = sn["Skaters"]
+	var me: Vector2 = _v(sk[hi]["Pos"])
+	var net := Vector2(net_x if team == 0 else -net_x, 0.0)
+	var near: float = 1e9
+	for i: int in sk.size():
+		if int(sk[i]["Team"]) != team and not bool(sk[i].get("InBox", false)):
+			near = minf(near, me.distance_to(_v(sk[i]["Pos"])))
+	if c == hi and d_was_carrier != hi:
+		var how: String = "loose"
+		for x: Array in d_recent:
+			if String(x[1]) == "possess" and int(x[2]) == hi:
+				how = "possess:" + String(x[3])
+			elif String(x[1]) == "faceoff":
+				how = "faceoff"
+		c_open = {"at": frame, "how": how, "net0": snappedf(me.distance_to(net), 0.1), "near0": snappedf(near, 0.1), "mates0": int(diag["f_mates"])}
+	elif c != hi and d_was_carrier == hi and not c_open.is_empty():
+		var end: String = "loose"
+		for x: Array in d_recent:
+			if int(x[2]) == hi and (String(x[1]) == "shot" or String(x[1]) == "pass"):
+				end = String(x[1])
+		if c >= 0 and int(sk[c]["Team"]) != team:
+			end = "taken"
+			for x: Array in d_recent:
+				if int(x[2]) == c and ["poke", "lift", "check", "possess"].has(String(x[1])):
+					end = "taken:" + String(x[1]) + ("" if String(x[3]) == "" else ":" + String(x[3]))
+		elif c >= 0:
+			end = "to_mate" if end == "loose" else end
+		c_open["f"] = frame - int(c_open["at"])
+		c_open["end"] = end
+		c_open["net1"] = snappedf(me.distance_to(net), 0.1)
+		c_open["near1"] = snappedf(near, 0.1)
+		if c_log.size() < 80:
+			c_log.append(c_open)
+		c_open = {}
 
 
 func _bot_done() -> bool:
@@ -345,7 +546,7 @@ func _bot_result() -> Dictionary:
 		ans[k] = {"n": a[0], "mean_f": snappedf(float(a[1]) / maxf(1.0, float(a[0])), 0.1), "worst_f": a[2], "unanswered": a[3]}
 	var r: Dictionary = {"ok": done, "won": gf > ga, "goals": gf, "against": ga, "frames": int(ctx.frame), "passes": n["passes"],
 		"passes_reached": n["passes_reached"], "down_frames": n["down_frames"], "shots": n["shots"], "taps_lost": int(hand.stats().get("taps_lost", 0)),
-		"hand": HAND, "level": LEVEL, "verbs": VERBS, "counts": n, "answers": ans, "events": ev, "hints": hints, "hand_stats": hand.stats()}
+		"hand": HAND, "level": LEVEL, "verbs": VERBS, "counts": n, "diag": diag, "answers": ans, "events": ev, "hints": hints, "hand_stats": hand.stats(), "carries_log": c_log}
 	r["summary"] = "%s at %s: %d:%d %s, shots %d, passes %d (reached %d), carries %d, takes against %d, downs %d (%d f), first touch %d" % [HAND,
 		LEVEL, gf, ga, "won" if gf > ga else "lost/drawn", n["shots"], n["passes"], n["passes_reached"], n["carries"], n["takes_against"], n["downs"], n["down_frames"], n["first_touch"]]
 	return r
