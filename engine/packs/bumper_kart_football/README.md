@@ -37,5 +37,5 @@ and you bump him off the line; at supersonic speed (boost to the top) nose first
 | `tests/bot_bots.gd` | 4: the bots' event rates at each level (every verb a minute, the kickoff, chasing, standing, the answer) |
 | `tests/bot_first_match.gd` | 5: a newcomer's first match at rookie: the HUD read against the game every frame, the first 30 s, the end card |
 | `tests/bot_ladder_<level>_<hand>.gd` | 4: the hand ladder: rookie, pro, allstar x idle, newcomer, regular, sharp, perfect. Not in the manifest (the gate would play 23 more matches): `bash docs/shifts/2026-11-29-night/lanes/G-kart/tools/ladder.sh <seeds> <par>` copies the pack to `.tl/kart/ladderpack` with a manifest that names them and runs `tl ladder` there under the night governor (`tools/run.sh <out> <seeds> <par>` keeps each run's touches and goals, `tools/table.py <out>` prints them) |
-| `tests/bot_ladder_abl<cell>_regular.gd` | 5: the mechanic matrix by ablation, 1 v 1 against a pro rival through the regular hand: the hand without boost, jump or flip, or with only one of them (the same tool) |
+| `tests/bot_ladder_abl<cell>_regular.gd` | 5: the mechanic matrix by ablation, 1 v 1 against an allstar rival through the regular hand: the hand without boost, jump or flip, or with only one of them (the same tool) |
 | `tests/bot_smoke_match.gd` | the bots alone play a whole match to its end |

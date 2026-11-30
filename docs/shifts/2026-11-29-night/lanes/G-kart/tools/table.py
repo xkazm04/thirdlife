@@ -2,7 +2,10 @@
 import json, glob, os, sys, collections, math
 d = sys.argv[1]
 cells = collections.defaultdict(list)
+MAXS = int(os.environ.get("KART_MAX_SEED", "999"))
 for f in sorted(glob.glob(d + "/*.json")):
+    if int(os.path.basename(f).rsplit("_s", 1)[1][:-5]) > MAXS:
+        continue
     name = os.path.basename(f).rsplit("_s", 1)[0]
     try:
         v = json.loads(open(f).read())

@@ -24,6 +24,7 @@ var pads: Array = []                 # {pos, big, timer}
 var phase: StringName = &"countdown"
 var phase_f: int = 0
 var live_f: int = 0
+var kick_f: int = 0                  # live frames since this kickoff's GO (every kickoff, not only the match's first)
 var match_index: int = 0
 var kick: int = 0                    # which kickoff layout this one is
 var conceded: String = ""
@@ -205,6 +206,7 @@ func _kickoff() -> void:
 	var layouts: Array = kc["by_size"][str(n)]
 	var pick: Array = layouts[ctx.rng.randi_range(0, layouts.size() - 1)]
 	kick += 1
+	kick_f = 0
 	for k in cars:
 		k.out = gym and k != player or k.slot >= n
 		if k.out:
@@ -302,6 +304,7 @@ func _frozen() -> void:
 ## bodies moving with nobody driving (after_goal), as the match's ball rolls on into the net.
 func _live(frame: int, after_goal: bool = false) -> void:
 	live_f += 1
+	kick_f += 1
 	session_live_f += 1
 	_predict()
 	for k in cars:
