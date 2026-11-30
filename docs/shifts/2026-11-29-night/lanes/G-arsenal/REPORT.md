@@ -67,3 +67,24 @@ NEXT THREE
    a hint or a shorter tap shot the newcomer gets off; re-run first 30 s and the ladder at 10 seeds.
 2. The poke's ready cue (and the lift/shot overload of the left button: 3.3 shots a match from a lift-only hand).
 3. The sprint at 10 seeds on the ablation (without it the regular hand won 3 of 4) and a carrier-sprint rule in the player.
+
+ADDENDUM (30 Nov, 04:05): STEP 5 ROUND 2, LANDED (the Director's run: lint, smoke, invariants, 17/17 manifest bots, fast 5/5)
+The playtester's worst two, fixed in the game (scripts/main.gd, on the raw keys before the core; deterministic; core untouched):
+- Space in the poke's cooldown is kept up to 8 frames and fired when the poke is ready (it was dropped with no sign,
+  140 of 501 presses at rookie). Space now answers within 8-14 frames.
+- A shot let go with the puck behind him (TryShoot's 60-degree rule) or inside the shot cooldown is held up to 12 frames
+  while the puck comes round, then let go; a shot still refused says its reason on the hint line (puck behind you / too
+  soon / off your stick / lost the puck). A press that built no charge (the draw's tap, a lift) says nothing: the old line
+  said NO SHOT two seconds into every match.
+- The "46 wind-ups, 4.2 shots" was mostly the test player holding the button down for seconds (it re-decided a shot the
+  frame each hold ended); it now lets go between shots: 9-11 real wind-ups a match at rookie, 2-3 shots leave.
+- The boost beacon drawn lower and smaller (rink_toys.gd, the pack's own: 0.8 / 0.5 / 0.6 m vs thirdjam 1.25 / 0.8 / 1.0).
+- bot_first30 in the manifest and PASS (seed 1: first shot 17.4 s, 0 refused; its refusal count now the game's, from the keys).
+Ladder after round 2 (6 seeds, 60 of 60 runs):
+  rookie: idle 4/6, newcomer 4/6 (was 6/6), regular 6/6, sharp 6/6, perfect 6/6
+  pro:    idle 2/6, newcomer 0/6 (was 2/6), regular 4/6, sharp 2/6, perfect 4/6
+  all_star: not re-run (step 4 figures stand: newcomer 0/6 vs idle 2/6).
+OPEN: the newcomer below idle at pro (0/6 vs 2/6) and at all_star (0/6 vs 2/6). Met only at rookie (level with idle).
+Worst three now: 1 and 2 fixed as above; 3 (Shift late on an empty bar) small, unchanged.
+Still open: the 60 s clip predates round 2 (it shows the old NO SHOT line and the tall beacon); not re-filmed.
+STEP REACHED: 5 run and landed; its exit not met (newcomer >= idle only at rookie).
