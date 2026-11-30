@@ -28,7 +28,7 @@
      "owner": "foreman", "rule": "typecheck + tests; `contracts/JOB.md` is the contract"},
     {"name": "contracts", "group": "docs", "paths": ["contracts/**"],
      "owner": "Director only", "rule": "builders propose in reports"},
-    {"name": "devx", "group": "devx", "paths": ["devx/**", "assets/**", ".claude/**", "CLAUDE.md", "perf/**", "context-map.json", ".gitignore"],
+    {"name": "devx", "group": "devx", "paths": ["devx/**", "assets/**", ".claude/**", ".ai/**", "CLAUDE.md", "perf/**", "context-map.json", ".gitignore"],
      "owner": "devx", "rule": "`tl check --tier fast`; `perf/` measures under load and starts only processes it ends"},
     {"name": "docs", "group": "docs", "paths": ["docs/**", "reports/**", "research_notes/**", "briefs/**"],
      "owner": "whoever changes the thing", "rule": "docs in the same commit; `docs/generated/**` only from its generator"},

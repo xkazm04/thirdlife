@@ -28,7 +28,7 @@ Generated from `context-map.json` by `tl arch --index`; do not edit between the 
 | engine-tools | engine | `engine/tools/**` | engine | usage headers agree with verbs.json (`tl arch` verbs-contract); `tl check --tier full` |
 | foreman | foreman | `foreman/**` | foreman | typecheck + tests; `contracts/JOB.md` is the contract |
 | contracts | docs | `contracts/**` | Director only | builders propose in reports |
-| devx | devx | `devx/**`, `assets/**`, `.claude/**`, `CLAUDE.md`, `perf/**`, `context-map.json`, `.gitignore` | devx | `tl check --tier fast`; `perf/` measures under load and starts only processes it ends |
+| devx | devx | `devx/**`, `assets/**`, `.claude/**`, `.ai/**`, `CLAUDE.md`, `perf/**`, `context-map.json`, `.gitignore` | devx | `tl check --tier fast`; `perf/` measures under load and starts only processes it ends |
 | docs | docs | `docs/**`, `reports/**`, `research_notes/**`, `briefs/**` | whoever changes the thing | docs in the same commit; `docs/generated/**` only from its generator |
 | frozen | history | `spike/**`, `kitlab/**` | nobody | frozen history: do not build on it |
 | boot | engine | `engine/boot/**`, `engine/export_presets.cfg` | engine | `tl check --tier full --only world`: every game of `engine/boot/games.json` hashes in one world as it does alone; the exe exports (`docs/EXE.md`) |
