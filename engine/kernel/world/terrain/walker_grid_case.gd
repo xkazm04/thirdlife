@@ -13,7 +13,7 @@ extends SceneTree
 ##   wall     a wall 3 high with no opening, at 0 and 20 degrees, walked and run: the SHA-1 of the per-frame feet equals
 ##            the one with `fits_grid` off (against a wall nothing changes)
 ##   packs    the door and the stair door walked by world_body.gd with its defaults (a pack's TLBiped): the SHA-1 of the
-##            per-frame feet equals PACK_SHA, measured with world_body.gd as it was before this lane (98988c51)
+##            per-frame feet equals PACK_SHA, measured with world_body.gd as it was before this lane (main 92fbd458)
 ## hop (796)
 ##   row      one block up (3 wide): a walking jump pressed 0.2, 0.4 .. 2.0 m before the face (the capsule's front)
 ##            stands on it 10 of 10; a running one 10 of 10; a standing one (against the face, W held) too
@@ -31,8 +31,8 @@ const BlockMesh := preload("res://kernel/world/build/block_mesh.gd")
 const O := Vector3(10.0, 0.0, 20.0)
 const FACE := 18.0                       # every course's front face (z): its cells start at z 17
 const POP_MAX := 0.45                    # m: a hop's largest one-frame rise of the feet
-## world_body.gd before this lane (98988c51), driven as a pack's TLBiped: 180 frames at 4.5 m/s, straight
-const PACK_SHA := {"door": "", "stairdoor": ""}
+## world_body.gd before this lane (main 92fbd458, 30 Nov), driven as a pack's TLBiped: 180 frames at 4.5 m/s, straight
+const PACK_SHA := {"door": "1210d9df0751dc0d764a1c46c256d2e4bbbc1d72", "stairdoor": "e7979aa956863e90559ec2f61d4370bf50d952d3"}
 
 var ok_all := true
 var _frames := 0
@@ -45,6 +45,8 @@ func _process(_d: float) -> bool:
 		var what := OS.get_cmdline_user_args()
 		if what.has("door") or what.is_empty():
 			door()
+		if what.has("door") or what.has("packs") or what.is_empty():
+			packs()
 		if what.has("hop") or what.is_empty():
 			hop()
 		print("BODYGRID %s" % ("ok" if ok_all else "fail"))
@@ -99,14 +101,14 @@ func wall(w: int, h: int, deep: int, lintel := 0, floor_y := 0) -> Dictionary:
 ## One walker from `start` along `dir` at `speed` for `frames` frames; `jump_z`: the jump is pressed on the first frame
 ## the capsule's front (z - radius) is at or past it (INF: never; the walk's direction is -z). `top`: a course's top y
 ## ("stood": the first frame grounded within 0.2 m under it, on the course: z < FACE - 0.05). `mover`: a pack's
-## walker (world_body.gd, no flags) instead of the visitor.
-func walk(ws: Object, start: Vector3, dir: Vector3, speed: float, frames: int, jump_z := INF, top := INF, mover: RefCounted = null) -> Dictionary:
+## walker (world_body.gd, no flags) instead of the visitor. `past_z`: "past" is the first frame the feet are under it.
+func walk(ws: Object, start: Vector3, dir: Vector3, speed: float, frames: int, jump_z := INF, top := INF, mover: RefCounted = null, past_z := -INF) -> Dictionary:
 	ws.call("place", start)
 	if mover == null:
 		ws.call("rest")
 	var pos := start
 	var trace := PackedVector3Array()
-	var out := {"stood": -1, "minz": pos.z, "high": pos.y, "pop": 0.0, "blocked": 0}
+	var out := {"stood": -1, "past": -1, "minz": pos.z, "high": pos.y, "pop": 0.0, "blocked": 0}
 	var jumped := false
 	for f: int in frames:
 		var j := false
@@ -125,6 +127,8 @@ func walk(ws: Object, start: Vector3, dir: Vector3, speed: float, frames: int, j
 		trace.append(pos)
 		if int(out.stood) < 0 and is_finite(top) and str(d.mode) == "ground" and pos.y > top - 0.2 and pos.z < FACE - 0.05:
 			out.stood = f
+		if int(out.past) < 0 and pos.z < past_z:
+			out.past = f
 		out.minz = minf(out.minz, pos.z)
 		out.high = maxf(out.high, pos.y)
 		out.blocked += 1 if d.blocked else 0
@@ -148,19 +152,22 @@ func door() -> void:
 	var parts := []
 	var through := 0
 	var walks := 0
+	var slowest := 0
 	for spec: Array in [[1, 1], [2, 1], [1, 4]]:
 		var ws: Object = space_of(wall(spec[0], 2, spec[1]))
 		for speed: float in [4.5, 9.0]:
 			for deg: float in [0.0, 10.0, 20.0]:
 				var a := aimed(10.0 + spec[0] * 0.5, deg)
-				var r := walk(ws, a[0], a[1], speed, 150)
+				var r := walk(ws, a[0], a[1], speed, 150, INF, INF, null, 18.0 - spec[1] - 2.0)
 				walks += 1
 				var past: bool = float(r.minz) < 18.0 - spec[1] - 2.0
 				through += 1 if past else 0
+				if past:
+					slowest = maxi(slowest, int(r.past))
 				if not past:
 					parts.append("w%d d%d %.1f m/s %d deg stopped at z %.2f" % [spec[0], spec[1], speed, deg, r.minz])
 		ws.call("free_all")
-	say("doors", through == walks, "%d of %d walks through (1 and 2 wide, 1 deep; 1 wide 4 deep; 4.5 and 9 m/s; 0, 10, 20 deg)%s" % [through, walks, "; " + "; ".join(parts) if not parts.is_empty() else ""])
+	say("doors", through == walks, "%d of %d walks through (1 and 2 wide, 1 deep; 1 wide 4 deep; 4.5 and 9 m/s; 0, 10, 20 deg), the slowest past the wall's back at frame %d of 150%s" % [through, walks, slowest, "; " + "; ".join(parts) if not parts.is_empty() else ""])
 	# a 2-high doorway at the top of four 0.25 m risers (boxes tagged as Home blocks: real risers)
 	var sd := stair_door()
 	var sparts := []
@@ -201,7 +208,10 @@ func door() -> void:
 			wparts.append("%.1f %d deg: %s" % [speed, deg, "same" if on.sha == off.sha else "DIFFERS"])
 	ww.call("free_all")
 	say("wall", wok, "; ".join(wparts))
-	# a pack's walker
+
+
+## A pack's walker (world_body.gd with its defaults) through the door and the stair door: its feet as before this lane.
+func packs() -> void:
 	var pparts := []
 	var pok := true
 	for k: String in ["door", "stairdoor"]:
@@ -255,17 +265,21 @@ func hop() -> void:
 		for speed: float in [4.5, 9.0]:
 			var wins := 0
 			var bits := ""
+			var fr := []
 			for i: int in 10:
 				var r := walk(ws, Vector3(10.5, 0, O.z + 1.0), Vector3(0, 0, -1), speed, 100, FACE + 0.2 * (i + 1), top)
 				var on: bool = int(r.stood) >= 0 or (spec[0] == "pillar" and speed > 5.0 and float(r.minz) < 16.0 and float(r.high) > 0.99)
 				wins += 1 if on else 0
 				bits += "Y" if on else "."
+				if int(r.stood) >= 0:
+					fr.append(int(r.stood))
 				if spec[0] == "row" and speed < 5.0:
 					pop = maxf(pop, r.pop)
 			var st := walk(ws, Vector3(10.5, 0, FACE + Space.RADIUS + 0.01), Vector3(0, 0, -1), speed, 100, 99.0, top)
 			var st_on: bool = int(st.stood) >= 0
 			ok = ok and (wins == 10 and st_on if want else wins == 0 and not st_on)
-			parts.append("%s %.1f: %d of 10 (%s), standing %s" % ["walk" if speed < 5.0 else "run", speed, wins, bits, "on" if st_on else "not on"])
+			var on_at := "on top at frame %d..%d" % [fr.min(), fr.max()] if not fr.is_empty() else "never on top"
+			parts.append("%s %.1f: %d of 10 (%s, %s), standing %s" % ["walk" if speed < 5.0 else "run", speed, wins, bits, on_at, "on" if st_on else "not on"])
 		ws.call("free_all")
 		say(spec[0], ok, "; ".join(parts))
 	say("pop", pop <= POP_MAX, "largest one-frame rise of the feet in the walking hops %.3f m (at most %.2f)" % [pop, POP_MAX])
