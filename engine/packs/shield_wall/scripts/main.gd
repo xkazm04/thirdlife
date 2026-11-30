@@ -580,6 +580,7 @@ func _pack_state() -> Dictionary:
 		"rounds": round_log.duplicate(true), "matches": match_log.size(), "lock_switches": lock_switches,
 		"rival_passive_max": b.passive_max if b != null else 0, "rival_attacks": b.attacks if b != null else 0,
 		"you_counts": you.counts.duplicate(), "mate_counts": mate.counts.duplicate(), "rival_counts": rival.counts.duplicate() if rival != null else {},
+		"raider_counts": raiders.map(func(f): return [f.id, f.counts.duplicate(), brains[f.id].choices.duplicate() if brains.has(f.id) else {}]),
 		"first_minute": first_minute.duplicate(), "causes": causes.duplicate(true), "loss_causes": cause_log.duplicate(true),
 		"spacing": {"mean": snappedf(float(spacing.get("sum", 0.0)) / maxf(1.0, float(spacing.get("frames", 1))), 0.01),
 			"close_share": snappedf(float(spacing.get("close", 0)) / maxf(1.0, float(spacing.get("frames", 1))), 0.001), "min": snappedf(float(spacing.get("min", 0.0)), 0.01)},

@@ -241,3 +241,78 @@ On the final rig (six opt-ins), with no edit to the tree while it ran; logs in `
   dungeon (`invariants.frame_budget` PASS: **p99 2.620 ms** of the 4 ms stage budget; entity budget 443 nodes,
   39 bodies). Shield wall's other 78 runs (lint, smoke, 76 bots) passed. Under the dungeon row the Director adds
   (8 ms many budget) the p50 is inside the budget; I did not touch `engine/boot`.
+
+## Step 4: bots and the hand ladder (after steps 1-3 landed, main 7f05e05a fast-forwarded into the tree)
+
+**Level 0 is easy by the raiders' clumsiness** (`scripts/clumsy.gd`, `data/rivals.json` `tiers.rung1`, the tier only
+level 0 uses): `fumble` 0.5 / `fumble_late` 10: half their defences come 10 frames late (the block rises after the blade
+lands); `early` 0.35 / `early_m` 1.2: about a third of their strikes start 1.2 m too far (a whiff a person can punish).
+Absent at the other tiers, so nothing is drawn there and levels 1-3 run exactly as before. The tree's code gives the same
+hash as the copy the ladder measured (`bot_ladder_l0_newcomer` seed 2: f6439a64... both).
+Held by `tests/bot_clumsy.gd` (level 0: both raiders fumbled and swung early at least once, and still used every verb).
+
+**The bots use every verb** (`tests/bot_verbs.gd`, regular hand, level 1, one match: PASS): the Wall light 23, heavy 18,
+bash 11, blocks 6, taunt 4 (mind: defend_block 14, read_block 16, defend_parry 1); the Duelist light 42, heavy 20, bash 11,
+feints 7, tells 7, parries 2, blocks 3, dodges 1 (mind: whiff_read 9, read_parry 2, defend_dodge 1); your mate light 50,
+heavy 17, bash 9, feints 7, blocks 4, parries 1.
+
+**Level 0 before and after the clumsiness** (`tl ladder --seeds 6`, same cells; manifest copies under `.tl/`):
+
+| hand | before | after |
+|---|---|---|
+| idle | 0 of 6 (0.33 : 3) | 0 of 6 (0.67 : 3) |
+| newcomer | 2 of 6 (33 %) | **3 of 6 (50 %)** |
+| regular | 3 of 6 (50 %) | 5 of 6 (83 %) |
+| sharp | 5 of 6 (83 %) | 6 of 6 (100 %) |
+| perfect | 6 of 6 | 6 of 6 |
+
+**The hand ladder** (6 seeds a cell, 20 cells, every cell 6 of 6 completed; wins of 6, rounds for : against):
+
+| level | idle | newcomer | regular | sharp | perfect |
+|---|---|---|---|---|---|
+| 0 Wall + Duelist, clumsy (final, with the read fumble) | 0 (0.33:3) | 3 (1.67:2.17) | 4 (2.33:1.17) | 5 (2.83:1.17) | 6 (3:0.17) |
+| 1 Wall + Duelist, awake | 0 (0.33:3) | 1 (1.5:2.83) | 4 (2:1.67) | 3 (2.17:2) | 6 (3:0.5) |
+| 2 Duelist + Dancer | 0 (0:3) | 3 (1.83:1.83) | 5 (2.5:0.83) | 4 (2.5:1.17) | 6 (3:0.33) |
+| 3 the champions | 0 (0:3) | 1 (1.17:2.5) | 2 (1.33:2.33) | 1 (1.67:2.67) | 6 (3:1) |
+
+Read honestly: every level spreads from idle 0 to perfect 6, and the idle hand loses every match at every level (the
+raiders fight; nobody is absent). Not yet right: **level 2 plays easier than level 1** for the newcomer and regular
+hands, and **sharp is below
+regular at levels 1-3** (not yet explained; a guess to test: the sharper hand parries more, and the ablation shows parry costs the regular hand). With 6 seeds
+a cell the 95 % intervals are wide (3 of 6 = 10..90 %), so one-win steps are noise; the inversions of two wins are not.
+
+`tests/bot_clumsy.gd` (regular hand, level 0, one match): PASS. The Wall swung early 6 times and fumbled 1 defence, the
+Duelist swung early 8 times. Finding: the fumble lands rarely because most of the raiders' blocks are *read* from your
+chain (`read_block` 18 of 21 for the Wall), and `fumble` only delays the defences they *see* (`_defend`). Most of level 0's
+gain comes from the early swings. If level 0 must be softer still, the next knob is a fumble on `_read_chain`.
+
+## Step 5 (in progress): the mechanic matrix by ablation
+
+Level 1, the regular hand, 6 seeds a cell (`tests/bot_ladder_abl*_regular.gd`, `support/pilot.gd` `ban` / `only`); the
+full hand there wins **4 of 6** (2 : 1.67).
+
+| hand | wins of 6 | rounds for : against | against the full hand |
+|---|---|---|---|
+| without bash | 2 | 1.33 : 2.33 | -2 |
+| without block | **0** | 0.67 : 3 | **-4** (the verb the game stands on) |
+| without heavy | 3 | 2 : 2.5 | -1 |
+| without light | 3 | 2.17 : 2.33 | -1 |
+| without parry | **6** | 3 : 0.17 | **+2** (parry costs this hand) |
+| without roll | 4 | 2 : 1.83 | 0 (roll adds nothing) |
+| only light | 0 | 0.83 : 3 | |
+| only heavy | 0 | 0.83 : 3 | |
+| only bash | 0 | 0.17 : 3 | |
+| only the shield (block + parry) | 0 | 0 : 3 | |
+
+Read: no single verb wins alone, so nothing dominates. Block carries the defence. Bash is the second verb. Two things are
+wrong: **parry is a net loss for the regular hand** (a guess, not yet measured: its timing jitter turns parries into whiffs, and a whiffed parry
+leaves it open), and **roll is dead weight**. Either the parry's whiff costs too much against how often a regular hand
+lands one, or the hand's parry use is too eager. Both are measured by the regular hand only; a sharp hand was not ablated.
+
+**The read fumble (03:00).** `bot_first30` failed on seed 1 with the first clumsiness: the newcomer landed no blow in 30 s.
+Over seeds 1-4 the first 30 s had hardly changed (blows landed 11 against 10 without clumsiness, taken 24 against 25):
+seed 1 was an unlucky draw, and the early swings land on a newcomer who walks in. The fix follows the finding above: a
+fumbled read block (`clumsy.gd` `read_late`) rises 2 frames after your next light is live, so the chain's next hit lands.
+`bot_first30` seeds 1-4: 4 of 4 PASS, 12 blows landed. Level 0 at 6 seeds now spreads in order: **0 / 3 / 4 / 5 / 6**
+(idle / newcomer / regular / sharp / perfect; the first row of the ladder above). All 48 manifest tests of the tree
+pass (`tools/hashes_slot.sh`), lint, smoke and invariants pass.

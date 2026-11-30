@@ -32,7 +32,7 @@ heavy. A light that hits: +2, the chain is yours. A blow from beside or behind g
 names it: "blows from the foe you were not facing").
 
 ## Levels (`data/rivals.json` levels; ENTER after a win goes up)
-0 THE WALL AND THE DUELIST (slow minds, never two on one); 1 the same, awake (a quarter of their lock checks join their
+0 THE WALL AND THE DUELIST (slow minds, never two on one, and clumsy: half their defences come 10 frames late and about a third of their swings start 1.2 m too far, a whiff to punish; `scripts/clumsy.gd`); 1 the same, awake (a quarter of their lock checks join their
 partner on a man who shows them his back); 2 THE DUELIST AND THE DANCER (half); 3 THE CHAMPIONS (0.7). Your mate's mind
 is fixed (the duel's rung-2 tier): a level is harder by the raiders' skill, never by your mate's absence.
 
@@ -42,6 +42,7 @@ is fixed (the duel's rung-2 tier): a level is harder by the raiders' skill, neve
 | `scripts/main.gd` | the ring, the four fighters, input, rounds, levels, gym, `_pack_state` |
 | `scripts/locks.gd` | who faces whom every frame: your soft lock and TAB, the mate's pick, the raiders' gank share |
 | `scripts/fighter.gd`, `contact.gd`, `feel.gd`, `brain.gd`, `show.gd` | the duel's, made for four (contacts between every pair of foes, the guard against the one who swings) |
+| `scripts/clumsy.gd` | level 0's clumsiness (rivals.json tiers fumble / early; absent at the other levels) |
 | `scripts/drills.gd` | drills one against one and the shield's scenes with a second raider |
 | `data/tuning.json` `rig` | the rig's fight-feel opt-ins (`engine/rigs/RIGS.md` "Fight feel opt-ins"): no pose pops, soles on the floor (selftest block 930) |
 | `scripts/probe.gd` | the eye's tests every frame: soles, limb lengths, pops, pushbox gap, the shield through its owner, key answers |
