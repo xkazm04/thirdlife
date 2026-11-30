@@ -117,3 +117,49 @@ THE NEXT THREE THINGS
 2. ALL-STAR rebounding: find why the rivals win their own misses (positions at the release, the chase), then a
    10-seed ladder.
 3. Give the dunk an approach a regular hand reaches (or flag it off for him, as subtract-before-adding asks).
+
+ADDENDUM: ROUND 6 (03:14-04:10). NOT LANDED: the matrix improved in part, and the ladder did not hold
+------------------------------------------------------------------------------------------------------
+Brought main in first (ff to f0f9937f). The Director's two asks, and what each change did.
+Measurements: PRO regular-hand matrix rows and the PRO and ALL-STAR ladder rows, 6 seeds, one k=1 job per row.
+
+(1) A pass must be able to pay.
+- Change: a bot who has just caught a pass with an open look (no hand within its level's shot_open, and the game's
+  odds at least its shot_q) shoots it at once. A mate answers the person's call only when he has no open look himself.
+  (scripts/brain.gd; scripts/sim_ball.gd marks the catch frame)
+- Result: the cost of passing shrank. "Without pass" minus "full" went from +50 points (67 vs 17) to +17 (50 vs 33).
+  Passing still does not help him.
+
+(2) The dunk for the regular hand. Why his rule never fired:
+- His dunk rule wanted him under 4 m with the ball AND an open lane there.
+- But he shot the open jumper at the arc first, and drove only when not shooting.
+- Under 4 m the help defender always stands in the lane. So he was never there with the lane open, and "without dunk"
+  gave numbers identical to "full".
+- Changes (tests/support/pilot.gd):
+  - he takes an open lane with turbo from outside (4 m to ARC + 1.5, lane > 1.2, bar > 0.5);
+  - under 4 m with the bar he goes up whoever stands there, as an NBA Jam player does (the risk is a rejection).
+- Result: the dunk fires now. "Without dunk" differs from "full" (8.67:10.33 against 8.50:10.17).
+
+(3) Found on the way: the call (on Q) cost him because of a sim bug, not because of his mates.
+- Answering only when he stands open changed nothing (vJ gave numbers identical to vI).
+- The cause: on offence, a Q that lands while a mate's pass or shot is in the air (a hand's late press) became a steal
+  reach at nobody, which locked him out for 33 frames.
+- Fix (scripts/sim.gd): on offence, Q without the ball is always the call. Shift+Q is still a shove while the ball is
+  loose.
+- The call still costs: "without call" wins 6 of 6 against full's 2 of 6. The cause is not found yet. A guess, not
+  measured: a late Q that lands after a turnover becomes a steal whiff on defence.
+
+Figures (6 seeds; landed step 5 -> this round, vK):
+  Matrix  full 17 -> 33 %;  without pass 67 -> 50;  without call 67 -> 100;  without dunk 17 (identical) -> 33 (it fires)
+  PRO       idle/newcomer/regular/sharp/perfect  0/17/17/67/100  ->  0/17/33/50/100
+  ALL-STAR                                       0/0/0/33/17     ->  0/0/0/17/17
+Verdict by the Director's rule ("land only if the matrix improves without the ladder getting worse"):
+- The matrix improved in part: full is up, the pass and the dunk are better, the call is worse.
+- The sharp hand lost one win of 6 at both PRO and ALL-STAR. That is inside the noise, but it is not "no worse".
+- So nothing from this round is landed. Main keeps step 5.
+- The round's changes stay uncommitted in the tree (brain.gd, sim.gd, sim_ball.gd, pilot.gd) for the next session.
+  The variants and their rows are in STANDUP.md and in .tl/court/runs/lad_{h,i,j,k}_*.txt.
+
+For the owner (the Director's note): at ALL-STAR the rivals take 12-17 offensive rebounds a match on their own misses.
+Fixing that is the next lever to make ALL-STAR winnable. It is a design call: is a rebounding edge a fair part of the
+rivals' level?

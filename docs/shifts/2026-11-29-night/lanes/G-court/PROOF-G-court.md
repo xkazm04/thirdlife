@@ -512,3 +512,7 @@ What it says:
     sure.
   - `bot_match_auto` b65ca938… is unchanged.
 - Fast tier: PASS 5/5 (arch 12/12, assets 4/4, cards 3/3, devx.test 230/230, foreman.typecheck).
+
+### 5.7 Round 6 (03:14-04:10): measured, not landed
+
+Catch-and-shoot, a reachable dunk and a sim fix (on offence Q without the ball is always the call) were measured: matrix full 17 -> 33 %, without pass 67 -> 50, without call 67 -> 100, without dunk now differs from full (the dunk fires). The sharp hand lost one win of 6 at PRO and ALL-STAR, so by the Director's rule nothing landed. Full figures and causes: REPORT.txt, addendum.
