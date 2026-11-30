@@ -66,7 +66,9 @@
     "tests/bot_timeline_light_parried.gd",
     "tests/bot_timeline_shield_front.gd",
     "tests/bot_timeline_shield_parry.gd",
-    "tests/bot_first30.gd"
+    "tests/bot_first30.gd",
+    "tests/bot_verbs.gd",
+    "tests/bot_clumsy.gd"
   ],
   "cameras": [
     "duel",

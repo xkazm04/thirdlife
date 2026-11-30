@@ -59,11 +59,15 @@ var pushing: bool = true               ## the rhythm (rivals.json rhythm): a pus
 var rhythm_t: int = 0
 var step_left: int = 0                 ## frames left of a feint step in his breath
 var waves: int = 0                     ## pushes started (checklist item 12: the rival brings waves)
+var early_serial: int = -1               ## level 0's clumsiness: the step whose early swing was drawn
+var early_now: bool = false
+var CLUMSY = null                      ## scripts/clumsy.gd (level 0's clumsiness), loaded in setup
 var choices: Dictionary = {}           ## what the mind chose, counted (defences, reads, punishes): the bots read it
 
 
 func setup(main, rival, player, conf: Dictionary, t: Dictionary) -> void:
 	g = main
+	CLUMSY = main.ctx.load_script("scripts/clumsy.gd")
 	me = rival
 	you = player
 	cfg = conf
@@ -276,17 +280,18 @@ func _defend(p: Dictionary) -> void:
 	defence = pick
 	_note("defend_" + pick)
 	plan = []
+	var late: int = CLUMSY.late(self)                    # level 0's clumsiness (scripts/clumsy.gd)
 	match pick:
 		"block":
-			act_at = frame
+			act_at = frame + late
 			block_until = frame + left + int(you.moves[mv]["active"]) + 6
 		"parry":
-			act_at = frame + maxi(0, left - 5)
+			act_at = frame + maxi(0, left - 5) + late
 			block_until = act_at + 9
 		"roll", "dodge":
-			act_at = frame + maxi(0, left - (6 if pick == "roll" else 4))
+			act_at = frame + maxi(0, left - (6 if pick == "roll" else 4)) + late
 		"interrupt":
-			act_at = frame
+			act_at = frame + late
 
 
 ## A light is faster than a reaction (18 frames against 22): a chain is READ, not seen. While the player strings lights the
@@ -321,7 +326,7 @@ func _read_chain(p: Dictionary) -> void:
 	elif float(cfg["defence"]["block"]) > 0.2:
 		_note("read_block")
 		defence = "block"
-		act_at = frame
+		act_at = frame + CLUMSY.read_late(self, next_active)   # level 0: a fumbled read raises the guard as the blade lands
 		block_until = frame + maxi(8, next_active + int(you.moves["light"]["active"]) + 4)
 
 
@@ -533,7 +538,8 @@ func _run_plan() -> void:
 		return
 	var step: Dictionary = plan[0]
 	var m: String = str(step["m"])
-	if m in ["light", "heavy", "charged", "bash"] and me.dist() > float(me.moves[m]["reach"]) + float(me.moves[m]["lunge"]) + float(step.get("dash", 0.0)) + 0.4:
+	var eager: float = CLUMSY.eager(self, m, step)       # level 0's clumsiness (scripts/clumsy.gd)
+	if m in ["light", "heavy", "charged", "bash"] and me.dist() > float(me.moves[m]["reach"]) + float(me.moves[m]["lunge"]) + float(step.get("dash", 0.0)) + 0.4 + eager:
 		me.walk = Vector2(0.0, 1.0)                         # close in first; the string waits
 		last_action = frame                                 # closing in to strike is pressure, not idling
 		if me.st == "IDLE" and me.dist() > 6.0:
