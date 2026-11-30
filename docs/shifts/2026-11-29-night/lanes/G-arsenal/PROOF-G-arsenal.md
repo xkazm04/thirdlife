@@ -256,3 +256,208 @@ Step 3 exit: met (timelines written and held by a test on three seeds, at the ho
   bot_trick_shield_none, bot_trick_slow, bot_contact f537eabfc4e5@4381. bot_trick_shield twice: 5eced23c7d26 both times.
 - The ladder cells (`tests/bot_ladder_<level>_<hand>.gd`, 15) stay out of the manifest (the Director's ruling); `tl ladder`
   runs them.
+
+## Step 4: bots and the hand ladder
+
+The bots are thirdjam's own brain (the core's, unchanged): they pass, shoot, poke, lift, check and brace, and take the
+boosts; they never hold a trick (thirdjam: "Bots never hold one", CARTRIDGE.md `game.abilities`), so the trick on F is the
+person's edge, not a weapon used on him. Every level's bots play; a level is easier by their clumsiness (thirdjam's
+DifficultyProfile: rookie skates at 0.85 of top, never lifts, checks only from 6 m/s, pokes 10 f late), never by absence.
+
+### The hand-limited player (`tests/support/player.gd`, landed with step 4)
+
+A person's hockey through the keys and the cursor only, every press through `TLHand` (idle presses nothing). Changes for
+step 4, each because the first version could not win a match at pro with any hand:
+- **Steering as a person steers**: W alone while the target is within 25 degrees of straight ahead, W and a side key up to
+  80, a side key alone to 125, S beyond. The first version picked the nearest of eight ways every frame; because the lens
+  turns with the skater, a held W+D walks him in a circle round his target (seen in the scenes of step 2).
+- **The stick lift** (the left button without the puck) on a carrier within 1.9 m, as thirdjam's own hands defend (PLAY.md:
+  the cross-check is the hand's main defence, 9 presses a minute); the body check only when closing at 4 m/s or more; the
+  poke only on a carrier coming at him (the poke never works from behind, PLAY.md section 1).
+- **Shots from up to 17 m** with a 16-30 frame wind-up (was 13 m, 12-24 frames).
+- It counts, for step 5: shots that left his blade, and **shots let go with the puck that never left** (the facing rule).
+Tried and thrown away (measured worse): shooting only when facing the net within 45 degrees, and passing only up the ice
+with 3 m of room; with both, the regular hand at pro went from 5 of 10 to 0 of 10 (10 seeds, `.tl/a/pt_pn.txt`). Then
+thirdjam's own per-class ranges (shoot from 14 / 20 / 26 m, pass when a mate is 8 / 5 / 3 m nearer the net): the newcomer
+stayed at 0 of 10 at pro, the regular fell to 3 of 10 (`.tl/a/pt_pn2.txt`); thrown away too.
+
+### The ladder through the pack's keys (`tools/ladder.sh`: the house pack copied to `.tl/ladder/`, a manifest naming the 15 cells, `tl ladder --seeds 10` there; the cells stay out of the house manifest)
+
+Seeds 1-10 a cell, a whole match each (first to three; 10 minutes at most), 150 of 150 runs completed:
+
+| level | idle | newcomer | regular | sharp | perfect |
+|---|---|---|---|---|---|
+| rookie | 4 of 10 (40 %), 1.9 : 2.3 | **9 of 10 (90 %)**, 2.8 : 0.9 | 9 of 10, 2.9 : 0.7 | 10 of 10, 3.0 : 0.4 | 10 of 10, 3.0 : 0.0 |
+| pro | 2 of 10 (20 %), 1.1 : 2.6 | 0 of 10, 0.5 : 3.0 | 5 of 10, 1.9 : 2.4 | 5 of 10, 2.0 : 1.9 | 8 of 10, 2.5 : 1.1 |
+| all_star | 3 of 10 (30 %), 1.4 : 2.6 | 1 of 10, 0.4 : 2.9 | 3 of 10, 1.3 : 2.7 | 6 of 10, 2.4 : 1.8 | 9 of 10, 2.7 : 1.5 |
+
+(95 % intervals at 10 seeds are about +-30 points: the order is the reading, not the third figure.) Matches last 4,100
+frames (perfect, rookie) to 14,800 (newcomer, rookie). The same player on hokej: `.tl/a/ladder_hokej10.txt` (below when done).
+
+What it says:
+- **A newcomer wins at rookie** (9 of 10), and skill shows at every level: the perfect hand wins 100 / 80 / 90 %, the sharp
+  hand 100 / 50 / 60, the newcomer 90 / 0 / 10.
+- **The idle hand wins 40 % at rookie** because his four mates win it for him: thirdjam's and hokej's own rookie design
+  (thirdjam's playtester table, PLAY.md: idle 60.5 % at rookie). Accepted by the Director (29 Nov, 22:10) and noted here.
+- **Not met yet: the newcomer is below the idle hand at pro and all_star** (0 against 20 %, 10 against 30 %). A newcomer who
+  plays gives the puck away more than a man who stands still: 68 passes in 10 matches at pro, 17 reached; 25 shots. Thirdjam's
+  own novice class is above idle (34 against 15 % at pro). This is my player's newcomer as much as the game; it is the first
+  thing step 5's playtester looks at.
+
+### thirdjam's playtester on the same cartridge (the lab, 100 seeds a cell; `.tl/a/lad100_arsenal.txt`)
+
+| level | idle | novice | regular | good |
+|---|---|---|---|---|
+| rookie | 60 % | 99 % | 100 % | 100 % |
+| pro | 15 % | 34 % | 73 % | 83 % |
+| all_star | 16 % | 29 % | 66 % | 70 % |
+| thirdjam regular, pro (PLAY.md, 200 seeds) | 9.5 % | 24.5 % | 75.5 % | 76 % |
+
+### The tricks by ablation (the lab, pro, 100 seeds a cell, thirdjam's hands; `.tl/a/abl_arsenal_pro.txt`)
+
+| | novice | regular | good |
+|---|---|---|---|
+| Arsenal as shipped (four tricks from the boosts) | 34 % | 73 % | 83 % |
+| without the shotgun (three tricks) | 31 % | 72 % | 73 % |
+| no tricks (the boosts only) | 20 % | 58 % | 76 % |
+| the trick is the hand's only verb (skating, the stick's aim and F; four tricks) | | 40 % | 54 % |
+| the same, three tricks (no shotgun) | | 34 % | |
+| the same, the shotgun as every boost's trick | | **73 %** | |
+
+**The shotgun ruling.** The +27 points I reported came from a cartridge in which every boost hands out the shotgun: there
+the shotgun alone wins as much as the whole hand (73 %): a verb that wins alone. In the game as thirdjam ships it, the trick
+is one of four drawn at random, and the trick as the hand's only verb wins 40 % against the whole hand's 73: **no verb wins
+alone in Arsenal as shipped.** Taking the shotgun out of the pool costs the regular hand nothing (73 to 72) and the good hand
+10 points (83 to 73): it is the trick a better hand turns into wins, which is skill showing. So it stays on, as thirdjam
+ships it; the shotgun-for-every-boost cut is the one that must never ship. (Kept as a data fact: `game.abilities` of
+`data/arsenal.cartridge.json`, verbatim.)
+
+### Step 4 exit
+- Bots use every verb and answer it: thirdjam's brain, unchanged (the lab's ablation shows their play answering each of the
+  person's verbs; bot_contact shows them hitting and being hit, 31-43 hits a match).
+- The ladder spreads results at every level: met for the top (perfect 100 / 80 / 90, sharp 100 / 50 / 60) and at rookie;
+  **not met at the bottom of pro and all_star** (newcomer below idle). Said plainly.
+- Every figure above is quoted with its hand.
+
+### Why the newcomer lost to the idle hand at pro and all_star (restart, 29-30 Nov, 23:16 on)
+
+Read from the matches' own events (`tests/support/player.gd` now keeps a log of every carry of the human's: how it began,
+where, how long, how it ended; `carries_log` in the result; `.tl/a/tools/carries.mjs` reads it). Pro, seeds 1-10, the
+player as it stood at 22:49 (`.tl/a/pt_diag.json`), a match each, newcomer against idle:
+
+| per match (pro, 10 seeds) | idle | newcomer |
+|---|---|---|
+| goals for : against | 1.1 : 2.6 | 0.6 : 2.9 |
+| goals against a minute of play | 1.33 | 1.25 |
+| the human's own losses of the puck a minute | 4.46 | 4.00 |
+| mates' shots a match (a minute) | 2.8 (1.44) | 2.0 (0.86) |
+| mates' passes to the human (caught) | 7.4 (2.2) | 9.7 (4.1) |
+
+So the newcomer did not defend worse nor lose the puck more than the man standing still: **his team made less of the
+puck going forward** (mates' shots a minute about half). Two causes, both the player's and not the game's:
+
+1. **The won draw was thrown away.** The player held the left button from the faceoff countdown on (hokej's own hand taps
+   it). The draw won, the button let go fired the shot from centre ice: seed 1's carries log, all three of its won draws:
+   `faceoff, 42 m from the net, 18-21 frames, ended "shot" at 42-43 m` (a dump to the goalie). Now a 2-frame tap at the
+   drop, as hokej's `bot_match_hand` does.
+2. **His support spot was no outlet.** With a mate carrying, the old player skated to a point 9 m ahead of the carrier
+   toward the net and 6 m aside: among the defenders between the carrier and the net. Now thirdjam's own support spot
+   (`JamPlaytester.cpp`, `bMateCarries`): 12 m ahead of the carrier, 8 m off the middle on the far side of the ice. There
+   the brain finds him open: its passes to him went from 9.0 to 17.5 a match (seeds 1-6), and the team's shots from 4.6 to 5.5.
+
+Two more taken from thirdjam's novice with them: the newcomer never sprints (thirdjam's novice: `SprintPct 0`; a sprinting
+carrier's puck rides at full reach, the shield is shorter), and the carrier's cursor sits where he skates, bent away from
+the nearest rival inside the class's pressure distance (thirdjam's `Look`: 3 m newcomer, 4 regular, 5 sharper), not on the net.
+
+Measured, newcomer at pro, seeds 1-6, a match each (`.tl/a/pt_diag.json`, `pt_c2`, `pt_S`, `pt_SP`):
+
+| player | wins | goals for : against | shots: his + mates' | mates' passes to him (caught) |
+|---|---|---|---|---|
+| idle hand (the bar) | 2 of 6 | 1.5 : 2.3 | 0 + 3.7 | 6.3 (2.0) |
+| newcomer as at 22:49 | 0 of 6 | 0.7 : 3.0 | 1.8 + 2.8 | 9.0 (4.0) |
+| the tap, no sprint, the look | 0 of 6 | 0.3 : 3.0 | 1.3 + 1.2 | 7.2 (3.3) |
+| **and thirdjam's support spot (kept)** | **2 of 6** | **1.7 : 2.7** | **2.8 + 2.7** | **17.5 (5.3)** |
+| and thirdjam's novice pass rule on top (thrown away) | 0 of 6 | 0.0 : 3.0 | 0.8 + 0.0 | 6.7 (2.8) |
+
+The support spot is the change that moves the figure. The novice pass rule (pass only to a mate 8 m nearer the net, open,
+with the lane clear) starves the mates of the puck altogether (no mate shot in six matches) and is not kept. Every change
+is in the test's player; the game itself (scripts, data, the core) is untouched by step 4.
+
+editor-finding: a scripted (or LLM-made) hand's off-puck spot decides what its team does with the puck: thirdjam's
+support spot (ahead, on the far side) doubles the passes the brain gives him; a spot among the defenders is no outlet.
+editor-finding: one key doing two verbs back to back (the left button: the draw, then the shot) wants a tap from the
+hand; a held press wins the draw and fires a shot from centre ice on release.
+
+**The faceoff press, and what six seeds can and cannot tell.** A press inside the faceoff countdown loses the draw
+(`JamSim.cpp` StepFaceoff: "early"). The newcomer's tap, decided on the countdown's last frame, lands after the drop
+(TLHand's reaction, 14-23 frames); the perfect hand presses at once, inside the countdown. Deciding the tap on the drop
+itself for every hand (arm V4) moved the perfect hand to 6 of 6 at pro and 4 of 6 at all_star, and the newcomer at rookie
+from 6 of 6 to 1 of 6, with the same draws won (3.8 against 3.5 a match, seeds 1-6): the match plays out differently from
+the first faceoff on (the core is deterministic and chaotic: any change re-deals every seed), so a 6-seed cell moves by
+tens of points on a change that changes nothing a person would see. Kept: the newcomer, regular and sharp hands decide on
+the countdown's last frame, the perfect hand on the drop. Arms at all_star (seeds 1-6; perfect / regular / newcomer):
+the look and the support spot for the newcomer only, the others as before (V2) 3 / 2 / -, (V3, with the drop tap) 3 / 1 / 0;
+for every hand with the drop tap (V4) 4 / 1 / 0; the old held press (V5) perfect 2 of 6. The newcomer passing only on an
+open lane (N1): 0 of 6 at pro and at all_star; thrown away.
+
+### The ladder again, the player as it lands (30 Nov, 01:30-02:02; `tools/ladder_rows.sh`: the 15 cells one governor slot each)
+
+Seeds 1-6 a cell, a whole match each (first to three), 90 of 90 runs completed, 15 of 15 cells:
+
+| level | idle | newcomer | regular | sharp | perfect |
+|---|---|---|---|---|---|
+| rookie | 4 of 6 (67 %), 2.5 : 1.8 | **6 of 6**, 3.0 : 0.8 | 6 of 6, 3.0 : 0.8 | 6 of 6, 3.0 : 0.7 | 6 of 6, 3.0 : 0.0 |
+| pro | 2 of 6 (33 %), 1.5 : 2.3 | **2 of 6**, 1.7 : 2.7 | 1 of 6, 1.2 : 2.7 | 4 of 6, 2.2 : 1.8 | 6 of 6, 3.0 : 0.3 |
+| all_star | 2 of 6 (33 %), 1.3 : 2.5 | **0 of 6**, 0.2 : 3.0 | 1 of 6, 1.0 : 2.8 | 1 of 6, 1.8 : 2.8 | 4 of 6, 2.7 : 2.0 |
+
+(95 % intervals at 6 seeds are about +-40 points; the rows newcomer..perfect reproduce the arms they came from frame for
+frame: rookie newcomer 15,336 frames in both runs.) Matches last 3,700 frames (perfect, rookie) to 15,700 (regular, pro).
+
+- **Met at rookie and pro:** the newcomer at or above the idle hand (100 against 67 %, 33 against 33 %; was 90 / 0 at 10 seeds).
+- **Not met at all_star (open):** the newcomer 0 of 6 against idle's 2 of 6. Counted (seeds 1-6, the newcomer's side as it
+  lands, `.tl/a/pt_Hn.json`): 15 carries a match, 7.3 of them taken (poke 3.3, body 2.3, check 0.8); 10.3 passes pressed
+  under pressure, 1.3 reach a mate; 3 of his 89 carries in six matches end in a shot that left; mates' passes to him 10.8 a
+  match. At all_star a defender takes the puck inside the newcomer's reaction and wind-up (14-23 frames plus 6-11), and
+  the brain feeds him the puck (thirdjam's `mate.pass_to_human`, the human open) that four AI mates keep when he stands
+  still. thirdjam's own novice is above idle at all_star (29 against 16 %, 100 seeds): its novice reads the lanes and lines
+  up its shots, mine does not; the next try is its shot (from 14 m, lined up within 8 degrees) in the player, not the game.
+- Skill shows at every level: perfect 100 / 100 / 67, sharp 100 / 67 / 17; regular sits below sharp at pro (17 against 67 %).
+- Every figure is quoted with its hand; every change in step 4 is in `tests/support/player.gd` (the game is untouched).
+
+### Step 4 exit
+- Bots use every verb and answer it: thirdjam's brain, unchanged (as above).
+- The ladder spreads results at every level (perfect against idle: +33, +67, +33 points). The newcomer at or above idle:
+  met at rookie and pro, **not met at all_star** (reported open, with the counts above).
+
+### Gates at the step 4 landing (30 Nov, 02:02-02:20; `tools/gates.sh`, one Godot a governor slot, seed 1)
+
+- `node devx/bin/tl.mjs check --tier fast`: PASS (arch 12/12, assets 4/4, cards 3/3, devx.test 230/230, foreman.typecheck clean).
+- The pack (`tl.sh` on the absolute path): lint PASS (59 scripts, no fenced pattern); smoke PASS; invariants PASS;
+  16 of 16 manifest bots PASS (found 19 gate jobs, 19 completed):
+  - PASS bot_contact f537eabfc4e5@4381 11 hits (6 knockdowns) in 4380 frames; check wind-up 7..8 (median 7, n 3) f; down 72..135 (median 135
+  - PASS bot_first_match f703ec317ba8@4274 level rookie; 3973 frames, score 3:1 (over), carried 1436 frames, 35 shots, 143 checks/pokes, cor
+  - PASS bot_gym c8c1dc455e37@1553 tempo ok; answers {"A":1,"Ctrl":1,"D":1,"E":1,"LMB":1,"RMB":1,"S":1,"Shift":1,"Space":1,"W":1}; defects {
+  - PASS bot_match_hand f4989a601403@5467 5466 frames, score 3:0 (over), carried 1343 frames, 17 shots, 181 checks/pokes, core hash 6ffd988c
+  - PASS bot_obj_boost a1022a0b2e00@601 boost taken at frame 198; a trick (shield) in his hands at frame 198; the plate: 'F: SHIELD  READY  
+  - PASS bot_obj_carry_pass 156813a33614@421 the puck on his blade from frame 9, kept 191 of 191 frames, top 10.12 m/s (thirdjam's carrier 1
+  - PASS bot_obj_shot eba1dbb86e00@421 held from frame 151, released 181; the shot left 1 f after the release at 51.6 m/s (thirdjam full cha
+  - PASS bot_obj_shot_crease b417aa36a6b9@421 held from frame 151, released 181; the shot left 1 f after the release at 51.6 m/s (thirdjam f
+  - PASS bot_skin bdf584561855@2 title ARSENAL HOCKEY; teams ["Blue", "Orange"] in ["#1D4ED8", "#E8651A"]; commentary builtin (415 lines); b
+  - PASS bot_toys 5bdfb272935d@2401 zones 0 of 0, obstacles 0 of 0, pickups put down 24, taken 16, standing 8 (core 8) at frame 2400
+  - PASS bot_trick_hip c2976f3cc1c1@301 k_f at frame 24 on skater 5, closing at 4.60 m/s; down 5 f after the press, up again after 135 f; mo
+  - PASS bot_trick_hip_plain 0dc0d458115a@301  at frame 24 on skater 5, closing at 4.60 m/s; he stays up; moved 13.94 m
+  - PASS bot_trick_shield 5eced23c7d26@421 F at frame 12, shield up 360 frames; in the 360 frames from frame 12: 0 checks and 1 lifts by ora
+  - PASS bot_trick_shield_none 27fd371a7448@421 no trick (the control); in the 360 frames from frame 12: 0 checks and 1 lifts by orange (1 c
+  - PASS bot_trick_shotgun 1579c0ca487b@241 F at frame 30; the shot left 1 f later at 53.5 m/s (1.5 x 35.7 = 53.6); knockdowns by the shotgu
+  - PASS bot_trick_slow aca5b2daf3e5@361 F at 30, pass at 40; the puck slow (x0.50) from frame 44 for 119 frames; speed 2.77 -> 5.49 m/s on 
+  - PASS invariants dc1b84ce8d02@3600 
+  - PASS lint 
+  - PASS smoke dc1b84ce8d02@3600 
+- **A behaviour change in a test, named:** `tests/bot_contact.gd` (a sharp hand at pro, the contact timelines) read
+  its hits from a match played by the hand-limited player. The step-4 player re-dealt that match: 3 knockdowns by frame
+  4800, 4 in the whole match (the floor is 5; every timing bar held). The test now extends `tests/support/player_s3.gd`,
+  the step-3 player frozen (git HEAD a1df8ac4): the timelines are the core's, not the player's. Its hash is the step-3
+  landing's, f537eabfc4e5@4381 (11 hits, 6 knockdowns). No bar moved.
+- `engine/packs/arsenal_hockey/scripts/main.gd` carries the old agent's step-5 refused-shot line (the hint slot says
+  "NO SHOT: SKATE AT THE NET, THEN SHOOT" when the left button is let go with the puck and no shot leaves; presentation
+  only, the hash untouched): green in smoke, invariants and the 16 bots above; its own test (`bot_first30`) is step 5's.

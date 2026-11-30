@@ -202,6 +202,7 @@ func _pack_tick(frame: int) -> void:
 		over = false                                # (the show resets itself when the frame goes back: skater_show.step_sim)
 	snap = rink.snapshot()
 	ctx.root.set_meta(&"rink_snap", snap)           # G-arsenal: the frame's snapshot for the pack's own tests (the hand-limited player, the gym); presentation and hash untouched
+	_shot_answer(frame_was)                         # G-arsenal step 5: a refused shot is said (the hint slot)
 	toys.frame(snap)                                # lane E1b: pickups put down and taken on the sim's frame (the bus), also under a hit-stop
 	if sound != null:
 		sound.frame(snap)                          # lane K6: a held picture still sounds (before the hit-stop return)
@@ -232,6 +233,34 @@ func _stage(sc: String) -> void:
 	cam = Cam.new(cam.C)
 	_camera_step()
 	ctx.root.set_meta(&"rink_scene", sc)
+
+
+## G-arsenal step 5: a shot the core refused is said. thirdjam's TryShoot leaves no trace when the puck sits more than 60
+## degrees off the skater's front (JamSim.cpp:2818): the left button winds up, is let go, and nothing happens, a dead key
+## to a person. When the human lets the left button go with the puck still his SHOT_LOOK frames later and no shot left, the
+## pack's hint slot says why for SHOT_SAY frames. Presentation only (the core and the hash are untouched).
+const SHOT_LOOK: int = 3
+const SHOT_SAY: int = 90
+const SHOT_WORDS: String = "NO SHOT: SKATE AT THE NET, THEN SHOOT"
+var shot_let_go: int = -1
+var shot_said_until: int = -1
+var refused_shots: int = 0
+func _shot_answer(f: int) -> void:
+	var hi: int = int(snap["HumanIndex"])
+	var me: Dictionary = snap["Skaters"][hi]
+	var raw_down: PackedStringArray = last_raw.get("Down", PackedStringArray())
+	if lmb_was_down and not raw_down.has("LeftMouseButton") and int(snap["Carrier"]) == hi:
+		shot_let_go = f
+	lmb_was_down = raw_down.has("LeftMouseButton")
+	if bool(me.get("bShotThisFrame", false)) or int(snap["Carrier"]) != hi:
+		shot_let_go = -1
+	if shot_let_go >= 0 and f - shot_let_go >= SHOT_LOOK:
+		shot_let_go = -1
+		shot_said_until = f + SHOT_SAY
+		refused_shots += 1
+	ctx.root.set_meta(&"rink_hint", SHOT_WORDS if f < shot_said_until else "")
+	ctx.root.set_meta(&"refused_shots", refused_shots)
+var lmb_was_down: bool = false
 
 
 const LIGHT_SETTLE: int = 3
