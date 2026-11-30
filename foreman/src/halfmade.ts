@@ -12,6 +12,7 @@ import { pathsIn, widenedNote } from "./scopegrant.js";
 import fs from "node:fs";
 import { NO_KEY, catalogRows, keyHint, type CatalogRow } from "./keyfind.js";
 import { cartridgeOwner } from "./coreowner.js";
+import { juiceMore } from "./juicepass.js";
 
 /** A builder's line that says part of the change is not made here. */
 // D27 item 2 (lane J1, event 1012): "RULE: not done. ... It needs `data/harbour.cartridge.json`, which is outside my
@@ -71,6 +72,14 @@ export interface CoreHint {
 
 /** The events a merge appends after it: what the person's yes widened (H1f), and the rest of a half-made change (H1g). */
 export function afterMerge(plan: readonly PackageSpec[], events: readonly JobEvent[], id: string, round: number, files: readonly string[], request: string | undefined, core?: CoreHint): Record<string, unknown>[] {
+  const out = mergeRest(plan, events, id, round, files, request, core);
+  // S2-juice round 2: after the rest of the change, a big move whose JUICE: line skipped the launch, slow beat or camera follow gets one more round
+  const reason = [...events].reverse().find((e) => e.type === "reopened" && e.package === id);
+  if (request !== undefined && request !== "" && reason?.type === "reopened" && /change request|rest of your change/.test(reason.reason)) out.push(...juiceMore(events, id, round, request, reason.seq));
+  return out;
+}
+
+function mergeRest(plan: readonly PackageSpec[], events: readonly JobEvent[], id: string, round: number, files: readonly string[], request: string | undefined, core?: CoreHint): Record<string, unknown>[] {
   const out: Record<string, unknown>[] = [];
   const wide = widenedNote(plan, events, id, files);
   if (wide !== undefined) out.push({ type: "note", package: id, round, text: wide });

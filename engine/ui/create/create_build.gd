@@ -1,6 +1,8 @@
 extends "res://ui/create/create_design.gd"
 
 const Dungeons = preload("res://kernel/dungeon/dungeons.gd")
+var juicy: bool = false  # S2-juice arm B: the "make it juicy" card on the change row is picked
+const Juice = preload("res://ui/create/create_juice.gd")
 ## L3 (night of 21 Nov 2026): the Create page, part 3 of 4: the screens of the build (the phase strip, phase done with
 ## Try it / Pass / Hold, done, failed, error) and what their buttons do.
 
@@ -360,16 +362,18 @@ func _done() -> void:
 		_place(nl, Vector2(40, (376 if lines > 1 else 380) + dy))
 		below = maxf(414.0 + dy, 376.0 + dy + lines * (px + 6) + 10)
 	var bh: float = 110.0 if below <= 414.0 else 88.0
-	var play: Button = _button("Play", "Play", "play", HONEY, Vector2(W * 0.5 - 330, below), Vector2(310, bh), 46)
+	var row_x: float = Juice.row_x(job, W * 0.5 - 330)  # S2-juice arm B: a move built plain moves the row left for "Juice that move"
+	var play: Button = _button("Play", "Play", "play", HONEY, Vector2(row_x, below), Vector2(310, bh), 46)
 	play.pressed.connect(func() -> void: launch(Model.play_dir(job)))
 	_body.add_child(play)
 	# E4: one press puts the game in the main menu's Dungeons (the person's own list, kernel/dungeon/dungeons.gd)
 	var listed: bool = not Dungeons.user_row(job_dir, menu_list).is_empty()
 	var mb: Button = _button("RemoveMenu" if listed else "AddMenu", "In the menu" if listed else "Add to menu", "check" if listed else "plus", GREEN if listed else CREAM,
-		Vector2(W * 0.5 + 20, below), Vector2(310, bh), 30)
+		Vector2(row_x + 350, below), Vector2(310, bh), 30)
 	mb.tooltip_text = "Press to take it out of the menu" if listed else "Show it in the main menu's Dungeons"
 	mb.pressed.connect(remove_from_menu if listed else add_to_menu)
 	_body.add_child(mb)
+	Juice.follow_up(self, job, Vector2(row_x + 660, below), bh)  # only when the Foreman offered the pass
 	_change_row(Vector2(150, 572.0 if below <= 414.0 else minf(below + bh + 16.0, H - 84.0)))
 
 
@@ -387,7 +391,7 @@ func _change_row(at: Vector2) -> void:
 	cb.add_theme_stylebox_override("normal", sb)
 	cb.add_theme_stylebox_override("focus", sb)
 	cb.position = at
-	cb.size = Vector2(740, 80)
+	cb.size = Vector2(490, 80)
 	cb.max_length = 800  # N27: a person's ability needs room (J2's hammer sentence lost its charge, cooldown and glow to a 240 cut)
 	cb.text = _change_draft
 	cb.text_changed.connect(func(t: String) -> void: _change_draft = t)
@@ -397,6 +401,7 @@ func _change_row(at: Vector2) -> void:
 	var go_b: Button = _button("SendChange", "Change it", "redo", ORANGE, at + Vector2(760, 0), Vector2(220, 80), 28)
 	go_b.pressed.connect(send_change)
 	_body.add_child(go_b)
+	Juice.card(self, at)  # S2-juice arm B: "make it juicy", a card choice for this change (create_juice.gd)
 
 
 func send_change() -> void:
@@ -405,6 +410,10 @@ func send_change() -> void:
 		message = "Say what should change first."
 		_rebuild()
 		return
+	_send(text + (" " + Model.JUICY if juicy and not text.to_lower().contains("juicy") else ""))
+
+
+func _send(text: String) -> void:
 	var err: String = door.change(job_dir, text)
 	if not err.is_empty() and not door.dry:
 		message = err
@@ -415,6 +424,7 @@ func send_change() -> void:
 		_sent_change = text
 		started_at = _now()
 		_change_draft = ""
+		juicy = false
 	_rebuild()
 
 
