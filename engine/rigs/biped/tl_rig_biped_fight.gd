@@ -68,7 +68,11 @@ func set_param(pname: String, value: Variant) -> void:
 
 ## The blend-in a clip really gets (TLRigBiped._blend_of): a fight clip's wind-up is never hidden in a long blend.
 ## G-shield: `cap_over` > 0 (the rig's opt-in param fight_blend_cap) raises the clip's own cap to it; 0 keeps the table's.
-static func blend_of(cname: StringName, blend: float, cap_over: float = 0.0) -> float:
+## G-shield: `react` > 0 (the rig's opt-in param react_blend) makes every reaction clip (hit_*, the reaction poses) blend in
+## at least this long; 0 changes nothing.
+static func blend_of(cname: StringName, blend: float, cap_over: float = 0.0, react: float = 0.0) -> float:
+	if react > 0.0 and (String(cname).begins_with("hit_") or preload("res://rigs/biped/reaction_poses.gd").FRAMES.has(String(cname))):
+		return maxf(blend, react)
 	var tm: Dictionary = TIMING.get(String(cname), {})
 	return minf(blend, maxf(float(tm["blend"]), cap_over)) if not tm.is_empty() else blend
 
