@@ -1,0 +1,22 @@
+{
+ "flight": {"cruise": 30, "boost_speed": 46, "brake_speed": 20, "throttle_k": 0.4, "boost_k": 1.3, "brake_k": 0.9, "gravity": 9.81, "turn_bleed": 2.0,
+  "speed_min": 9, "speed_max": 62, "stall_speed": 17, "stall_out": 21, "stall_ctrl": 0.35, "stall_nose_deg": -35, "stall_drop_dps": 70,
+  "rate_max_dps": 90, "corner_speed": 30, "rate_slow_share": 0.35, "pitch_rate_dps": 75, "pitch_max_deg": 60, "level_dps": 30,
+  "bank_max_deg": 55, "bank_dps": 300},
+ "energy": {"max": 100, "regen": 14, "boost_drain": 32, "roll_cost": 25, "loop_cost": 35},
+ "roll": {"frames": 36, "side_m": 9, "safe_from": 3, "safe_to": 26, "turn_share": 0.5},
+ "loop": {"frames": 96, "speed_floor": 20},
+ "buffer_f": 18,
+ "guns": {"every_f": 5, "speed": 150, "life_f": 60, "damage": 5, "hit_r": 3.6, "muzzle_ahead": 3.5, "muzzle_side": 0.35},
+ "hull": {"max": 100, "smoke_at": 50, "fire_at": 25},
+ "contact": {"hit_wobble_f": 12, "hit_jolt_deg": 14, "ram_dist": 7.5, "ram_damage": 8, "ram_wobble_f": 24, "ram_again_f": 60,
+  "skid_damage": 6, "skid_again_f": 30, "floor": 2.5, "ceiling": 105, "ring_soft": 132, "fall_f": 150, "fall_spin_dps": 540},
+ "round": {"seconds": 90, "wins": 2, "intro_f": 90, "over_f": 180, "alt": 45, "first_gap": 70, "merge_gap": 220},
+ "levels": [
+  {"name": "ROOKIE", "think_f": 26, "aim_err_deg": 9, "stick": 0.55, "lead": 0.35, "fire_cone_deg": 9, "fire_range": 85, "burst_f": 50, "rest_f": 70, "roll_chance": 0.10, "loop_chance": 0.0, "boost": false, "brake": false, "defend_range": 45},
+  {"name": "PRO", "think_f": 14, "aim_err_deg": 4.5, "stick": 0.8, "lead": 0.8, "fire_cone_deg": 6, "fire_range": 100, "burst_f": 70, "rest_f": 35, "roll_chance": 0.3, "loop_chance": 0.12, "boost": true, "brake": false, "defend_range": 55},
+  {"name": "ACE", "think_f": 7, "aim_err_deg": 2.0, "stick": 1.0, "lead": 1.0, "fire_cone_deg": 4.5, "fire_range": 110, "burst_f": 90, "rest_f": 20, "roll_chance": 0.45, "loop_chance": 0.25, "boost": true, "brake": true, "defend_range": 60}
+ ],
+ "camera": {"back": 18, "up": 5.0, "ahead": 30, "fov": 62, "follow": 0.35, "max_tilt_deg": 25, "look": 0.3, "pull_from_deg": 10, "pull_max": 0.5, "floor": 2.0},
+ "hud": {"cross_m": 80, "near": 0.5}
+}

@@ -1,0 +1,11 @@
+{
+  "id": "game.biplane_duel",
+  "version": "0.2.0",
+  "kernelApi": "1.31",
+  "title": "Biplane Duel",
+  "capabilities": ["physics", "input", "ui", "audio", "vfx", "camera", "kit", "style"],
+  "entry": "scripts/main.gd",
+  "assets": ["gen/planes.gd", "gen/harvest.gd"],
+  "tests": ["tests/bot_gym.gd", "tests/bot_shot.gd", "tests/bot_contact.gd"],
+  "cameras": ["chase"]
+}
