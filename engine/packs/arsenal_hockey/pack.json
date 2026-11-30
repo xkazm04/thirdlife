@@ -31,7 +31,8 @@
     "tests/bot_trick_shield.gd",
     "tests/bot_trick_shield_none.gd",
     "tests/bot_trick_slow.gd",
-    "tests/bot_contact.gd"
+    "tests/bot_contact.gd",
+    "tests/bot_first30.gd"
   ],
   "cameras": [
     "follow",

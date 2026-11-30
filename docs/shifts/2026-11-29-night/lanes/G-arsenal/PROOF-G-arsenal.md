@@ -461,3 +461,139 @@ frame: rookie newcomer 15,336 frames in both runs.) Matches last 3,700 frames (p
 - `engine/packs/arsenal_hockey/scripts/main.gd` carries the old agent's step-5 refused-shot line (the hint slot says
   "NO SHOT: SKATE AT THE NET, THEN SHOOT" when the left button is let go with the puck and no shot leaves; presentation
   only, the hash untouched): green in smoke, invariants and the 16 bots above; its own test (`bot_first30`) is step 5's.
+
+## Step 5: the match
+
+### The mechanic matrix by ablation (30 Nov, 02:35-03:05)
+
+The regular hand at pro through the keys, as the ladder's player (`tests/support/player.gd`), its `VERBS` cut: every verb;
+each verb taken away; each verb alone (with skating); skating alone. 16 cells, seeds 1-4, a whole match each, 64 of 64
+runs completed (`.tl/a/pt_abl.json`; the cells: `tools/ablation/bot_abl_*.gd.txt`, copied into a scratch pack, out of the manifest).
+
+| cell (regular, pro) | wins | goals for : against | his shots that left | taken off him |
+|---|---|---|---|---|
+| all | 1 of 4 | 1.3 : 2.5 | 6.5 | 18.5 |
+| no_sprint | 3 of 4 | 2.5 : 1.8 | 3.3 | 11.8 |
+| only_sprint | 0 of 4 | 0.8 : 3.0 | 0.0 | 12.0 |
+| no_shoot | 1 of 4 | 1.3 : 2.5 | 3.5 | 12.8 |
+| only_shoot | 1 of 4 | 1.3 : 2.5 | 0.0 | 14.8 |
+| no_pass | 1 of 4 | 2.0 : 2.3 | 4.8 | 16.0 |
+| only_pass | 0 of 4 | 0.5 : 3.0 | 0.0 | 12.0 |
+| no_check | 0 of 4 | 0.5 : 3.0 | 3.0 | 12.8 |
+| only_check | 0 of 4 | 1.3 : 3.0 | 0.0 | 20.8 |
+| no_lift | 0 of 4 | 0.5 : 3.0 | 0.5 | 9.8 |
+| only_lift | 2 of 4 | 1.8 : 2.3 | 3.3 | 19.5 |
+| no_poke | 1 of 4 | 1.0 : 2.8 | 4.5 | 11.8 |
+| only_poke | 1 of 4 | 2.0 : 2.5 | 0.0 | 25.8 |
+| no_trick | 0 of 4 | 0.5 : 3.0 | 3.0 | 13.3 |
+| only_trick | 0 of 4 | 1.0 : 3.0 | 0.0 | 19.0 |
+| none | 0 of 4 | 1.3 : 3.0 | 0.0 | 15.3 |
+
+What 4 seeds can carry (a 95 % interval is about +-50 points): only the large gaps.
+- **Skating alone wins nothing** (0 of 4, 1.3 : 3.0), and neither does the sprint alone or the pass alone: the verbs carry
+  the game, the skating does not.
+- **The sprint costs the regular hand** (without it 3 of 4, 2.5 : 1.8; with it 1 of 4, 1.3 : 2.5), as it cost the newcomer
+  in step 4. thirdjam's sprinting carrier carries the puck at full reach with a shorter shield; my player sprints on any
+  long chase. The next measurement, with more seeds.
+- **Alone, the lift (2 of 4) and the poke (1 of 4, 2.0 : 2.5) do as well as the whole hand** (1 of 4), which sits low at
+  pro (the ladder's regular: 1 of 6). At 4 seeds that is no finding; it says only that no verb is dead weight and none
+  wins by itself by a margin these seeds could show. The tricks by ablation with thirdjam's own hands, 100 seeds (step 4,
+  above), stay the firm reading for F.
+- **The left button is two verbs, and a late press turns one into the other**: with the lift alone (no shooting at all)
+  3.3 shots a match still left his blade. A lift tap decided on a carrier lands, after the hand's reaction, when the puck
+  is on his own blade: there the left button shoots. A person meets the same (step 4 found it at the faceoff draw too).
+- Not readable at 4 seeds: the order of shoot, pass, check, poke, trick taken away (0-1 of 4 each).
+
+### The playtester's worst three (the newcomer hand, the player as landed; seeds 1-6 a level, `.tl/a/pt_rS`, `pt_S`, `pt_Hn`)
+
+Read as a person meets them: the keys he presses and what answers.
+
+1. **His shots do not leave.** At rookie he winds up 46 shots a match and 4.2 leave his blade; at pro 2.5 and 2.8, at
+   all_star 4.0 and 1.5. Most are taken during the wind-up (the hand's reaction 14-23 frames plus 6-11 of wind-up);
+   2.2 a match at rookie are let go with the puck on his stick and nothing leaves (thirdjam's facing rule: the puck more
+   than 60 degrees off his front). The hint line says so ("NO SHOT: SKATE AT THE NET, THEN SHOOT", 35 times in six rookie
+   matches). **The first 30 seconds at rookie (`bot_first30`, seed 1): first touch at 1.7 s, no shot of his own in 30 s,
+   5 of 8 carries taken, the hint at 2.0 s; FAIL** against its own bar (a shot inside 30 s). The step-4 shot it passed on
+   was the faceoff dump from centre ice that step 4 removed. **Not small.**
+2. **Space is dead one press in four.** 140 of 501 poke presses at rookie (28 %; pro 185 of 640, all_star 99 of 398) show nothing:
+   thirdjam's poke has a window and a cooldown (`TryPoke`: PokeWindowFrames + 6 frames before the next), and a press
+   inside it is dropped without a sign. My player presses every fourth frame in reach, so the share is high; a person
+   mashing Space meets the same silence. The answer would be presentation (the poke's ready cue), not the core.
+3. **Shift answers up to 2 s late on an empty bar.** The sprint showed as late as 99 frames after Shift went down
+   (rookie), 118 (all_star), and 195 presses in six rookie matches were let go before it showed: the stamina is spent
+   (`StepSkater`: no sprint at Stamina 0). Against 31,404 presses that answered, and with the bar on the HUD: **small**.
+And the open one from step 4: at all_star the newcomer's carries end taken (7.3 of 14.8 a match).
+
+editor-finding: a key with a cooldown needs a visible not-ready state; a press dropped in silence reads as a dead key.
+editor-finding: one button for two verbs (the left: lift without the puck, shot with it) turns a late press into the other
+verb; the ablation counted 3.3 shots a match from a hand allowed only to lift.
+
+### thirdjam's novice shot for the all_star newcomer (arm N2: open)
+
+The newcomer as thirdjam's novice shoots: from 14 m (was 22), the button held up to 24 frames and let go once lined up
+within 8 degrees after 12, skating at the aim while it winds up. Seeds 1-6 (`.tl/a/pt_N2.txt`): rookie 6 of 6 (3.0 : 0.5;
+landed 6 of 6), pro **0 of 6** (0.5 : 3.0; landed 2 of 6), all_star 1 of 6 (0.8 : 2.8; landed 0 of 6). At pro he got 0.2
+shots a match off: inside 14 m a newcomer rarely arrives with the puck. Not kept; **the all_star newcomer below idle stays open.**
+
+### The 60 s clip (30 Nov, 03:15)
+
+`clips/s5_round60_newcomer_rookie.mp4` (62 s, 960 px, crf 30, 8.8 MB; sheet `stills/s5_round60_sheet_10s.jpg`): the engine in
+a real window (`tools/clipw.sh`, the movie writer, the shared window lock, through slot.sh), the landed player as a
+newcomer hand through the keys at rookie, seed 1, from the opening faceoff. **Not a full round:** a newcomer's rookie match
+lasts about 4 minutes (15,336 frames, the ladder); the clip is its first minute (1 : 1 at 60 s). What it shows: the
+controls panel switching between WITHOUT THE PUCK and WITH THE PUCK, the hint line's NO SHOT at 50 s, and a boost pickup
+drawn tall and pink right in front of the lens (frame 5 of the sheet) covering the play. The window run printed one script
+error at quit (`kernel/runner/worker.gd:387`, the watchdog's lock at shutdown: the kernel's, after the last frame).
+
+## Step 5 exit: not met
+- Rules, win condition, HUD: a newcomer wins at rookie (6 of 6); the HUD names every key (the panel, the hint line).
+- First 30 seconds: **FAIL** (no shot of his own inside 30 s at rookie, seed 1).
+- Ablation: run (64 of 64), readable only in its large gaps at 4 seeds.
+- Playtester's worst three: two are not small (shots that do not leave; Space silent one press in four).
+
+## Step 5, round 2: the dead keys fixed in the game (30 Nov, 03:20 on; the Director's ruling)
+
+**What the "46 wind-ups, 4.2 shots" really was.** The player counted a shot each time it decided one, and decided the next
+on the frame the last hold ended: the left button never came up. Seed 1 of the first 30 s: one carry of 224 frames from
+15 m to the crease with the button held throughout, no shot, taken by a check at 1 m. The player now lets the button up
+for a person's beat after each hold (24 frames newcomer, 12 regular, 8 sharp, 4 perfect) and counts real presses with the
+puck (`windups`): rookie newcomer seeds 1-3, 9-11 a match, 2-3 shots leave.
+
+**The game (`scripts/main.gd`, before the core sees the keys; deterministic, the core untouched):**
+1. **The poke buffer.** Space pressed while the poke is not ready (`PokeReadyFrame`, `PokeWindow`, `StickLockLeft`) is
+   kept up to 8 frames and handed to the core as a new press on the first frame the poke is ready. Rookie newcomer seeds
+   1-3: 6-8 presses a match kept, 2-5 fired, 0-4 expired; Space answers within 8-14 frames where it answered never.
+2. **The shot's release wait.** The left button let go with the puck more than 60 degrees off his front (TryShoot's
+   facing rule) or inside the shot's cooldown is held for him up to 12 frames while the puck comes round and the cooldown
+   ends, then let go. Rookie seeds 1-3: 4-5 waits a match, 0-2 fired a shot, the rest ended by the puck lost or the wait out.
+3. **The refusal said with its reason** on the hint line: "THE PUCK WAS BEHIND YOU - SKATE AT THE NET, THEN SHOOT",
+   "TOO SOON AFTER THE LAST ONE", "THE PUCK WAS OFF YOUR STICK", "YOU LOST THE PUCK - PRESS AGAIN". A press that built no
+   charge (the draw's tap, a lift) is no shot and says nothing: the old line said NO SHOT two seconds into every match after
+   the faceoff tap (seen in the 60 s clip at 2 s and in `bot_first30`'s hints).
+4. **The boost beacon lowered** (`scripts/rink_toys.gd`, the pack's own drawing: shape at 0.8 m, 0.5 m across, pedestal
+   0.6 m; thirdjam 1.25 / 0.8 / 1.0): it stood tall between the lens and the skater. Presentation only.
+
+**`bot_first30` joins the manifest.** Its "no refused shot" bar now reads the game's own count (`refused_shots`, from the
+keys that reached the core) instead of the player's, which timed 20 frames from its intent to let go (the hand lets go
+14-23 frames later; the release wait may hold 12 more). A behaviour change in a test, named. Rookie, seeds 1-3, after the
+changes: first shot at 17.4, 17.0 and 2.2 s; refused 0, 0, 0.
+
+**The rookie and pro rows again** (03:36-03:52, `tools/ladder_rows.sh ... 6 "rookie pro"`, one slot a cell, 60 of 60 runs):
+
+| level | idle | newcomer | regular | sharp | perfect |
+|---|---|---|---|---|---|
+| rookie | 4 of 6, 2.5 : 1.8 | 4 of 6, 2.7 : 1.0 (was 6 of 6) | 6 of 6, 3.0 : 0.5 | 6 of 6, 3.0 : 0.2 | 6 of 6, 3.0 : 0.0 |
+| pro | 2 of 6, 1.5 : 2.3 | **0 of 6, 0.2 : 3.0** (was 2 of 6) | 4 of 6, 2.2 : 1.8 (was 1) | 2 of 6, 1.8 : 2.5 (was 4) | 4 of 6, 2.7 : 1.3 (was 6) |
+
+The idle rows are frame for frame the earlier ones (no keys, so no assist: the game is the same game). Every pressing hand's
+matches are re-dealt by the new keys. The newcomer at rookie stays at idle (4 of 6 each); **at pro he falls below idle
+again (0 of 6 against 2 of 6): the step-4 target is no longer met at pro.** At 6 seeds this moves by tens of points on any
+change (step 4's own lesson); it is reported, not explained. all_star was not re-run (the Director's scope).
+
+**Gates (03:53-03:59; `tools/gates.sh`, seed 1, one Godot a slot):** `tl check --tier fast` PASS 5/5 (arch 12/12 after
+the ablation cells in the lane folder were renamed `.gd.txt`: a `.gd` without a `.uid` there is an arch orphan; devx.test
+230/230). The pack: lint PASS, smoke PASS (dc1b84ce8d02@3600), invariants PASS, 17 of 17 manifest bots PASS (20 of 20
+jobs): bot_first30 801039dfc64b@1801 (first shot 17.4 s, 0 refused), bot_contact f537eabfc4e5@4381 (unchanged). Named
+hash moves (the assists re-read the keys of every test that presses them): bot_match_hand f4989a601403@5467 to
+01ab9c772fcd@9411 (3:1), bot_first_match f703ec317ba8@4274 to a422fd76535d@3976 (3:1), bot_toys 5bdfb272935d to
+862c88a2c728 (pickups 23 down, 15 taken, 8 standing = the core's 8). Every other bot's hash is the step-4 landing's.

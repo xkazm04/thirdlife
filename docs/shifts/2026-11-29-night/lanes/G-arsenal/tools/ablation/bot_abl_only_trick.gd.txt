@@ -1,0 +1,6 @@
+extends "support/player.gd"
+## G-arsenal step 5 ablation cell: the regular hand at pro, skating and trick only
+func _init() -> void:
+	HAND = "regular"
+	LEVEL = "pro"
+	VERBS = ["trick"]

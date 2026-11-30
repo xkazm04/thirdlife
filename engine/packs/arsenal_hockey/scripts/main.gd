@@ -192,6 +192,8 @@ func _pack_tick(frame: int) -> void:
 	var aim_ok: bool = inp.aim_valid(&"aim")
 	var a: Vector3 = inp.aim(&"aim")
 	last_raw = Human.raw(inp, cam_yaw, aim_ok, inp.aim_pixel(&"aim"), Vector2(a.x, a.z))
+	if mode == "match":
+		_assist(last_raw, frame)                     # G-arsenal step 5: the poke buffer and the shot's release wait (the keys a person pressed, kept)
 	var frame_was: int = int(snap["Frame"])
 	rink.set_raw_input(last_raw)                    # R restarts inside (RestartMatch, GAMEMODE.md row 14); signals 1-4 too
 	if not over:
@@ -235,32 +237,132 @@ func _stage(sc: String) -> void:
 	ctx.root.set_meta(&"rink_scene", sc)
 
 
-## G-arsenal step 5: a shot the core refused is said. thirdjam's TryShoot leaves no trace when the puck sits more than 60
-## degrees off the skater's front (JamSim.cpp:2818): the left button winds up, is let go, and nothing happens, a dead key
-## to a person. When the human lets the left button go with the puck still his SHOT_LOOK frames later and no shot left, the
-## pack's hint slot says why for SHOT_SAY frames. Presentation only (the core and the hash are untouched).
+## G-arsenal step 5 (30 Nov): two keys a person pressed that the core dropped without a sign (the playtester's worst two).
+## 1. Space inside the poke's cooldown (thirdjam's TryPoke: the window plus 6 frames; a press in it is dropped): the press is
+##    kept up to POKE_BUFFER frames and handed to the core as a new press on the first frame the poke is ready again.
+## 2. The left button let go with the puck more than 60 degrees off his front (TryShoot's facing rule) or inside the shot's
+##    cooldown (ShotReadyFrame): nothing leaves and the charge is lost. The button is held for him up to SHOT_WAIT frames
+##    while the puck comes round in front and the cooldown runs out, then let go.
+## A shot still refused is said on the hint line with its reason. Both are the pack's reading of the raw keys before the
+## core sees them (deterministic: same keys, same frames, same hash); the core and its rules are untouched.
+const POKE_BUFFER: int = 8
+const SHOT_WAIT: int = 12
 const SHOT_LOOK: int = 3
 const SHOT_SAY: int = 90
-const SHOT_WORDS: String = "NO SHOT: SKATE AT THE NET, THEN SHOOT"
+const SHOT_FRONT_DOT: float = 0.5                  # JamSim.h ShotFrontDot: must face within 60 degrees
+const SHOT_WORDS: Dictionary = {
+	"facing": "NO SHOT: THE PUCK WAS BEHIND YOU - SKATE AT THE NET, THEN SHOOT",
+	"cooldown": "NO SHOT: TOO SOON AFTER THE LAST ONE",
+	"reach": "NO SHOT: THE PUCK WAS OFF YOUR STICK",
+	"dead": "NO SHOT: YOU LOST THE PUCK - PRESS AGAIN",
+	"other": "NO SHOT: SKATE AT THE NET, THEN SHOOT",
+}
+var poke_until: int = -1
+var shot_wait_until: int = -1
+var lmb_raw_was: bool = false
+var assist_n: Dictionary = {"poke_buffered": 0, "poke_fired": 0, "poke_expired": 0, "shot_waits": 0, "shot_wait_fired": 0, "shot_wait_expired": 0}
+func _me() -> Dictionary:
+	return snap["Skaters"][int(snap["HumanIndex"])]
+func _puck_front_dot(me: Dictionary) -> float:
+	var p: Vector2 = snap["Puck"]["Pos"]
+	var d: Vector2 = p - Vector2(me["Pos"])
+	if d.length() < 0.05:
+		return 1.0
+	var yaw: float = float(me["Yaw"])
+	return Vector2(cos(yaw), sin(yaw)).dot(d.normalized())
+func _assist(raw: Dictionary, f: int) -> void:
+	if int(snap["Phase"]) != 0:
+		poke_until = -1
+		shot_wait_until = -1
+		lmb_raw_was = false
+		return
+	var me: Dictionary = _me()
+	var mine: bool = int(snap["Carrier"]) == int(snap["HumanIndex"])
+	var down: PackedStringArray = raw.get("Down", PackedStringArray())
+	var pressed: PackedStringArray = raw.get("Pressed", PackedStringArray())
+	var sf: int = int(snap["Frame"])
+	var poke_ready: bool = sf >= int(me.get("PokeReadyFrame", 0)) and int(me.get("PokeWindow", 0)) == 0 and int(me.get("StickLockLeft", 0)) == 0 and bool(me.get("CanAct", true))
+	# 1. the poke buffer (without the puck: with it Space is the deke's, untouched)
+	if pressed.has("SpaceBar") and not mine and not poke_ready:
+		poke_until = f + POKE_BUFFER
+		assist_n["poke_buffered"] += 1
+	elif poke_until >= 0 and not pressed.has("SpaceBar"):
+		if mine or f > poke_until:
+			poke_until = -1
+			assist_n["poke_expired"] += 1
+		elif poke_ready:
+			pressed.append("SpaceBar")
+			if not down.has("SpaceBar"):
+				down.append("SpaceBar")
+			poke_until = -1
+			assist_n["poke_fired"] += 1
+	elif pressed.has("SpaceBar"):
+		poke_until = -1
+	# 2. the shot's release wait
+	var lmb: bool = down.has("LeftMouseButton")
+	if shot_wait_until >= 0:
+		if lmb or not mine or int(me.get("ChargeFrames", 0)) <= 0:
+			shot_wait_until = -1                    # pressed again, the puck gone, or nothing charged: his own keys again
+		elif _puck_front_dot(me) >= SHOT_FRONT_DOT + 0.05 and sf >= int(me.get("ShotReadyFrame", 0)):
+			shot_wait_until = -1                    # in front: let go now, the shot leaves on this frame
+			assist_n["shot_wait_fired"] += 1
+		elif f > shot_wait_until:
+			shot_wait_until = -1
+			assist_n["shot_wait_expired"] += 1
+		else:
+			down.append("LeftMouseButton")
+	elif lmb_raw_was and not lmb and mine and int(me.get("ChargeFrames", 0)) > 0 and (_puck_front_dot(me) < SHOT_FRONT_DOT + 0.05 or sf < int(me.get("ShotReadyFrame", 0))):
+		shot_wait_until = f + SHOT_WAIT
+		assist_n["shot_waits"] += 1
+		down.append("LeftMouseButton")
+	lmb_raw_was = lmb
+	raw["Down"] = down
+	raw["Pressed"] = pressed
+	ctx.root.set_meta(&"rink_assist", assist_n)
+
+
+## A shot the core refused is said, with its reason (TryShoot / StepCharge): the left button let go with the puck his and
+## no shot left SHOT_LOOK frames later. Counted by reason in the meta "shot_refusals" for the pack's tests.
 var shot_let_go: int = -1
+var shot_reason: String = ""
 var shot_said_until: int = -1
-var refused_shots: int = 0
+var shot_said: String = ""
+var refusals: Dictionary = {}
+var lmb_was_down: bool = false
+var charge_was: int = 0
 func _shot_answer(f: int) -> void:
 	var hi: int = int(snap["HumanIndex"])
 	var me: Dictionary = snap["Skaters"][hi]
 	var raw_down: PackedStringArray = last_raw.get("Down", PackedStringArray())
-	if lmb_was_down and not raw_down.has("LeftMouseButton") and int(snap["Carrier"]) == hi:
+	var mine: bool = int(snap["Carrier"]) == hi
+	# a press that built no charge (charge_was 0: the button went down without the puck in reach, a draw or a lift) is no shot
+	if lmb_was_down and not raw_down.has("LeftMouseButton") and mine and not bool(me.get("bShotThisFrame", false)) and charge_was != 0:
 		shot_let_go = f
+		if charge_was < 0:
+			shot_reason = "dead"
+		elif int(snap["Frame"]) < int(me.get("ShotReadyFrame", 0)):
+			shot_reason = "cooldown"
+		elif _puck_front_dot(me) < SHOT_FRONT_DOT:
+			shot_reason = "facing"
+		elif (Vector2(snap["Puck"]["Pos"]) - Vector2(me["Pos"])).length() > 1.7:
+			shot_reason = "reach"
+		else:
+			shot_reason = "other"
 	lmb_was_down = raw_down.has("LeftMouseButton")
-	if bool(me.get("bShotThisFrame", false)) or int(snap["Carrier"]) != hi:
+	charge_was = int(me.get("ChargeFrames", 0))
+	if bool(me.get("bShotThisFrame", false)) or not mine:
 		shot_let_go = -1
 	if shot_let_go >= 0 and f - shot_let_go >= SHOT_LOOK:
 		shot_let_go = -1
 		shot_said_until = f + SHOT_SAY
-		refused_shots += 1
-	ctx.root.set_meta(&"rink_hint", SHOT_WORDS if f < shot_said_until else "")
-	ctx.root.set_meta(&"refused_shots", refused_shots)
-var lmb_was_down: bool = false
+		shot_said = SHOT_WORDS.get(shot_reason, SHOT_WORDS["other"])
+		refusals[shot_reason] = int(refusals.get(shot_reason, 0)) + 1
+	ctx.root.set_meta(&"rink_hint", shot_said if f < shot_said_until else "")
+	ctx.root.set_meta(&"shot_refusals", refusals)
+	var total: int = 0
+	for k: String in refusals:
+		total += int(refusals[k])
+	ctx.root.set_meta(&"refused_shots", total)
 
 
 const LIGHT_SETTLE: int = 3
