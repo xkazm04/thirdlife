@@ -12,6 +12,7 @@ import { median, trend } from "../lib/gate/history.mjs";
 import { execute } from "../lib/commands/check.mjs";
 import { hookAction, HOOK_SCRIPT } from "../lib/commands/hook.mjs";
 import * as ctx from "../lib/ctx.mjs";
+import { mkTmp } from "./tmp.mjs";
 
 const fake = (id, run, extra = {}) => ({ id, tiers: ["fast", "full"], paths: [`${id}/**`], run, ...extra });
 async function gate(args, steps, deps = {}) {
@@ -75,7 +76,7 @@ test("flaky: a second failure is a real FAIL; a non-clock failure is never retri
 });
 
 test("clock classification reads the case reports; unknown means real", () => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "tlt_"));
+  const dir = mkTmp("tlt_");
   fs.writeFileSync(path.join(dir, "a.json"), '{"watchdog":{"reason":"tick_timeout"}}');
   fs.writeFileSync(path.join(dir, "b.json"), '{"checks":[{"id":"invariants.frame_budget","ok":false}]}');
   fs.writeFileSync(path.join(dir, "c.json"), '{"checks":[{"id":"smoke.no_script_errors","ok":false}]}');
@@ -119,7 +120,7 @@ test("--changed maps injected git output to steps; an unmatched path runs everyt
 
 test("discovery: missing dir ok; a throwing file and a malformed step become FAILs naming the file", async () => {
   assert.deepEqual(await discoverSteps(path.join(os.tmpdir(), "tl_no_such_dir_xyz")), { steps: [], broken: [] });
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "tld_"));
+  const dir = mkTmp("tld_");
   fs.writeFileSync(path.join(dir, "ok.mjs"), 'export const id="ok"; export const tiers=["fast"]; export const paths=["a/**"]; export async function run(){return {ok:true}}');
   fs.writeFileSync(path.join(dir, "throws.mjs"), 'throw new Error("load boom");');
   fs.writeFileSync(path.join(dir, "bad.mjs"), 'export const id="bad"; export const tiers="fast";');
@@ -135,7 +136,7 @@ test("discovery: missing dir ok; a throwing file and a malformed step become FAI
 });
 
 test("history is appended and --trend prints medians", async () => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "tlh_")); const file = path.join(dir, ".tl", "gate-history.jsonl");
+  const dir = mkTmp("tlh_"); const file = path.join(dir, ".tl", "gate-history.jsonl");
   for (let i = 0; i < 3; i++) await gate([], [fake("h", async () => ({ ok: true }))], { historyFile: file });
   const rows = fs.readFileSync(file, "utf8").trim().split("\n").map((l) => JSON.parse(l));
   assert.equal(rows.length, 3); assert.equal(rows[0].steps[0].id, "h"); assert.equal(typeof rows[0].load, "number"); assert.equal(rows[0].tier, "full");
@@ -155,7 +156,7 @@ function gitInit(repo) {
 }
 
 test("hook: install/remove round-trip in a temp repo, refuses a foreign hook", () => {
-  const repo = fs.mkdtempSync(path.join(os.tmpdir(), "tlk_"));
+  const repo = mkTmp("tlk_");
   gitInit(repo);
   const hook = path.join(repo, ".git", "hooks", "pre-push");
   assert.match(hookAction("status", repo).message, /not installed/);
@@ -175,7 +176,7 @@ test("hook: install/remove round-trip in a temp repo, refuses a foreign hook", (
 });
 
 test("hook script blocks a push on a failing gate (run under sh with a stub tl)", () => {
-  const repo = fs.mkdtempSync(path.join(os.tmpdir(), "tlp_"));
+  const repo = mkTmp("tlp_");
   gitInit(repo);
   fs.mkdirSync(path.join(repo, "devx", "bin"), { recursive: true });
   const hook = path.join(repo, ".git", "hooks", "pre-push");

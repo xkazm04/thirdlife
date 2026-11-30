@@ -5,9 +5,10 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { findSiteRoot, readJob, readLedger } from "../lib/commands/ledger.mjs";
+import { mkTmp } from "./tmp.mjs";
 
 function job(events) {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "tl-ledger-"));
+  const dir = mkTmp("tl-ledger-");
   const d = path.join(dir, "job-a");
   fs.mkdirSync(d);
   const base = "2026-01-01T10:";
@@ -85,7 +86,7 @@ test("readLedger skips underscore dirs and dirs without a log, and totals only k
 });
 
 test("findSiteRoot honours TL_SITE_DIR first", () => {
-  const d = fs.mkdtempSync(path.join(os.tmpdir(), "tl-site-"));
+  const d = mkTmp("tl-site-");
   assert.equal(findSiteRoot({ TL_SITE_DIR: d }, d), path.resolve(d));
 });
 

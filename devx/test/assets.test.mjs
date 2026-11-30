@@ -11,6 +11,7 @@ import { checkAssets } from "../lib/assets/check.mjs";
 import { addAsset } from "../lib/assets/add.mjs";
 import { parseScan, runScan } from "../lib/assets/scan.mjs";
 import { serializeManifest, sha256File, validateManifest, validateEntry } from "../lib/assets/model.mjs";
+import { mkTmp } from "./tmp.mjs";
 
 const REPO = ctx.REPO;
 const OWNER = "game.test_pack";
@@ -24,7 +25,7 @@ function png(w, h) { // a valid PNG header with a real IHDR; the body is irrelev
 
 /** A repo-like root with the real budgets, one mesh, one texture, one data file, all registered and valid. */
 function fixture() {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), "tl-assets-"));
+  const root = mkTmp("tl-assets-");
   const dir = path.join(root, "assets", OWNER);
   fs.mkdirSync(dir, { recursive: true });
   fs.copyFileSync(path.join(REPO, "assets", "budgets.json"), path.join(root, "assets", "budgets.json"));

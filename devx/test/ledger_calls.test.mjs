@@ -3,12 +3,12 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
-import os from "node:os";
 import path from "node:path";
 import { findHome, readCalls } from "../lib/commands/ledger.mjs";
+import { mkTmp } from "./tmp.mjs";
 
 function home(lines) {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "tl-ledger-home-"));
+  const dir = mkTmp("tl-ledger-home-");
   fs.writeFileSync(path.join(dir, "llm_calls.jsonl"), lines.map((l) => (typeof l === "string" ? l : JSON.stringify(l))).join("\n") + "\n");
   return dir;
 }

@@ -6,6 +6,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { parseAlone, judgeWorld, readGames, run, paths, tiers } from "../lib/gate/steps/world.mjs";
+import { mkTmp } from "./tmp.mjs";
 
 const HEAD = "pack | mode | own ticks | hash in the world | runner alone (tl.sh bot), same ticks | verdict";
 const row = (pack, ticks, w, a, verdict = w === a ? "same" : "DIFFERENT") => `${pack} | bot | ${ticks} | ${w} | ${a} (${ticks} frames) | ${verdict}`;
@@ -47,7 +48,7 @@ test("parseAlone reads the table and the trailer; a row without the runner's has
 });
 
 test("readGames: the exe's games; a missing game that is not optional is an error; the step is full tier and claims the engine", () => {
-  const r = fs.mkdtempSync(path.join(os.tmpdir(), "tl_world_test_"));
+  const r = mkTmp("tl_world_test_");
   fs.mkdirSync(path.join(r, "engine", "boot"), { recursive: true });
   fs.mkdirSync(path.join(r, "g1"), { recursive: true });
   fs.writeFileSync(path.join(r, "g1", "pack.json"), "{}");
@@ -61,7 +62,7 @@ test("readGames: the exe's games; a missing game that is not optional is an erro
 });
 
 test("run: no Godot is could not run; no games is a FAIL (found 0)", async () => {
-  const r = fs.mkdtempSync(path.join(os.tmpdir(), "tl_world_test_"));
+  const r = mkTmp("tl_world_test_");
   fs.mkdirSync(path.join(r, "engine", "boot"), { recursive: true });
   fs.mkdirSync(path.join(r, "g1"), { recursive: true });
   fs.writeFileSync(path.join(r, "g1", "pack.json"), "{}");

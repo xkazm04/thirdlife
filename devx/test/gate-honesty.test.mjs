@@ -6,9 +6,10 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
+import { mkTmp } from "./tmp.mjs";
 
 const lib = (p) => import(new URL(`../lib/${p}`, import.meta.url).href);
-const tmp = (tag) => fs.mkdtempSync(path.join(os.tmpdir(), `tl_hon_${tag}_`));
+const tmp = (tag) => mkTmp(`tl_hon_${tag}_`);
 
 async function gate(args, steps, ctx) {
   const { execute } = await lib("commands/check.mjs");

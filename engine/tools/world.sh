@@ -176,6 +176,7 @@ window_mode() {  # window_mode <mode> <args...>: as godot_mode, in a window; a w
     fi
     if grep -q '^\[view\] start' "$log" 2>/dev/null; then break; fi
     echo "[world] the window died before it started (exit $code); attempt $attempt of 3" >&2
+    [ "$attempt" -lt 6 ] && rm -f "$log"   # the next attempt has its own tag: this log would be left behind
   done
   if [ -n "$TL_RAW" ]; then cat "$log"; rm -f "$log"; win_unlock; return $code; fi
   tr -d '\r' < "$log" | grep -E '^(\{"schema":"tl\.(world|view|visitor)/1"|\[view\] [^s]|SCRIPT ERROR|ERROR|WARNING|   at:)'

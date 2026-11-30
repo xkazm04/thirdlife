@@ -8,6 +8,7 @@ import { TOLERANCE, appendLine, compareRows, compareScenario, formatCompare, for
 import { judge } from "../lib/perf/quiet.mjs";
 import { bestOf, parseStats, parseTour, parseWorld } from "../lib/perf/scenarios.mjs";
 import { parseRunArgs, pick } from "../lib/commands/perf.mjs";
+import { mkTmp } from "./tmp.mjs";
 
 const row = (ts, quiet, sc, extra = {}) => ({ schema: SCHEMA, ts, commit: "abc", machine: "m", quiet, scenarios: sc, ...extra });
 
@@ -37,7 +38,7 @@ test("lastQuiet never returns a busy run and honours the machine", () => {
 });
 
 test("ledger: append, read back, a torn line is skipped", () => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "tl_perf_test_"));
+  const dir = mkTmp("tl_perf_test_");
   try {
     const f = path.join(dir, "perf", "ledger.jsonl");
     appendLine(f, row("t1", true, { a: { load_ms: 1 } }));

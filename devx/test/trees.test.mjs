@@ -11,11 +11,12 @@ import { spawnSync } from "node:child_process";
 import * as ctx from "../lib/ctx.mjs";
 import { execute } from "../lib/commands/trees.mjs";
 import { listWorktrees, processesIn, scanTree, unlinkOnly } from "../lib/trees/core.mjs";
+import { mkTmp } from "./tmp.mjs";
 
 const WIN = process.platform === "win32";
 
 function sandbox() {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), "tl_trees_"));
+  const root = mkTmp("tl_trees_");
   const cfg = path.join(root, "gitconfig"); fs.writeFileSync(cfg, "");
   const env = { ...process.env, GIT_DIR: undefined, GIT_WORK_TREE: undefined, GIT_INDEX_FILE: undefined, GIT_CONFIG_GLOBAL: cfg, GIT_CONFIG_NOSYSTEM: "1",
     GIT_AUTHOR_NAME: "t", GIT_AUTHOR_EMAIL: "t@example.invalid", GIT_COMMITTER_NAME: "t", GIT_COMMITTER_EMAIL: "t@example.invalid" };

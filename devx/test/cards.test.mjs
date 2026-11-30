@@ -10,7 +10,7 @@ import { cardBrief } from "../lib/commands/cards.mjs";
 
 const COPY = ["engine/cards", "engine/seeds/seed_paddle", "engine/kernel/api", "engine/kits", "assets/manifest.json", "contracts/pack.schema.json"];
 function fixture() {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), "tl-cards-"));
+  const root = mkTmp("tl-cards-");
   for (const rel of COPY) fs.cpSync(path.join(REPO, rel), path.join(root, rel), { recursive: true });
   for (const f of fs.readdirSync(path.join(root, "engine/cards"))) if (f !== "two_sides_ball.json") fs.rmSync(path.join(root, "engine/cards", f));
   return root;
@@ -204,6 +204,7 @@ test("house pack: the brief starts from engine/packs/<pack>/ and names it a hous
 // ---- lane C2 (18 Nov): `hands`, what a person's hand must find; `tl cards hands` runs it on a pack.
 import { handRows, overlayPack, readHandRun, parseHandArgs } from "../lib/cards/handrun.mjs";
 import { judgeHand, wilson } from "../lib/cards/hands.mjs";
+import { mkTmp } from "./tmp.mjs";
 
 test("hands: every committed card's block is valid; shape errors are named", () => {
   for (const { card } of loadCards(REPO).cards) if (card.hands) assert.deepEqual(validateCard(card), [], card.id);
@@ -246,7 +247,7 @@ test("hands: judge and runner core: holds, a bound missed, a run not finished, a
 
 test("hands: --tests lays bot_hand files over a temporary copy and lists them; the pack itself is untouched", () => {
   const before = fs.readFileSync(path.join(REPO, "engine/seeds/seed_wall/pack.json"), "utf8");
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "tl-hand-tests-"));
+  const dir = mkTmp("tl-hand-tests-");
   try {
     fs.writeFileSync(path.join(dir, "bot_probe.gd.txt"), "extends Node\n");
     fs.writeFileSync(path.join(dir, "bot_hand_idle.gd"), 'extends "bot_probe.gd"\n');

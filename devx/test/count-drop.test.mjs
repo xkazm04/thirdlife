@@ -8,13 +8,14 @@ import path from "node:path";
 import { execute } from "../lib/commands/check.mjs";
 import { HOOK_SCRIPT } from "../lib/commands/hook.mjs";
 import * as ctx from "../lib/ctx.mjs";
+import { mkTmp } from "./tmp.mjs";
 
 const fake = (id, run) => ({ id, tiers: ["fast", "full"], paths: [`${id}/**`], run });
 const counted = (id, n) => fake(id, async () => ({ ok: true, found: n, completed: n, detail: `${n} pass` }));
 const row = (steps, tier = "fast") => ({ ts: "2026-11-16T00:00:00.000Z", tier, load: 0, steps: steps.map((s) => ({ ms: 1, retried: false, ...s })) });
 
 function tmpHistory(rows) {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "tl-drop-"));
+  const dir = mkTmp("tl-drop-");
   const file = path.join(dir, "gate-history.jsonl");
   if (rows) fs.writeFileSync(file, rows.map((r) => JSON.stringify(r)).join("\n") + "\n");
   return file;

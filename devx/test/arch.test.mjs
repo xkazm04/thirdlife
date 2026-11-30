@@ -13,10 +13,11 @@ import { parseGdArrayDict } from "../lib/arch/contracts.mjs";
 import { stripGd } from "../lib/arch/util.mjs";
 import { run as archCmd } from "../lib/commands/arch.mjs";
 import { REPO } from "../lib/ctx.mjs";
+import { mkTmp } from "./tmp.mjs";
 
 const rules = loadRules();
 function fixture(files) {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), "tl-arch-"));
+  const root = mkTmp("tl-arch-");
   for (const [f, text] of Object.entries(files)) { fs.mkdirSync(path.dirname(path.join(root, f)), { recursive: true }); fs.writeFileSync(path.join(root, f), text); }
   return root;
 }
@@ -271,7 +272,7 @@ test("9 api-v1: the description is deterministic and lists signals, properties, 
   assert.deepEqual(c.classes.TLA, { file: "engine/kernel/api/tl_a.gd", extends: "RefCounted", consts: ["K"], signals: ["done(n: int)"], props: ["var speed: float"], funcs: ["static func go(x: int) -> int"] });
   const real = runRules({ root: REPO, only: [] }).io;
   assert.equal(fs.readFileSync(path.join(REPO, API_FILE), "utf8").replace(/\r\n/g, "\n"), generateApi(real), "the checked-in API description is what the sources say");
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "tl-api-broken-"));
+  const dir = mkTmp("tl-api-broken-");
   makeBrokenTree(real, REPO, dir);
   const r = one(dir, "api-v1");
   assert.equal(r.ok, false); assert.match(msgs(r), /method TLBall\.shoot changed: it was `func shoot\(impulse: Vector3\) -> void`, it is `func shoot\(\) -> void`/);

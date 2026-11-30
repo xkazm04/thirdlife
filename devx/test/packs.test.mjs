@@ -4,9 +4,10 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { findPacks, unitsOf, verifyLine, gatePacks, run } from "../lib/gate/steps/packs.mjs";
+import { mkTmp } from "./tmp.mjs";
 
 function root(packs) {
-  const r = fs.mkdtempSync(path.join(os.tmpdir(), "tl_packs_test_"));
+  const r = mkTmp("tl_packs_test_");
   for (const [name, manifest] of Object.entries(packs)) {
     fs.mkdirSync(path.join(r, name), { recursive: true });
     if (manifest !== undefined) fs.writeFileSync(path.join(r, name, "pack.json"), typeof manifest === "string" ? manifest : JSON.stringify(manifest));

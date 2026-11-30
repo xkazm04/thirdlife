@@ -12,10 +12,11 @@ import { makeIo } from "../lib/arch/util.mjs";
 import { generateReports, REPORTS_FILE } from "../lib/arch/reportsindex.mjs";
 import { run as archCmd } from "../lib/commands/arch.mjs";
 import { REPO } from "../lib/ctx.mjs";
+import { mkTmp } from "./tmp.mjs";
 
 const rules = loadRules();
 function fixture(files) {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), "tl-reports-"));
+  const root = mkTmp("tl-reports-");
   for (const [f, text] of Object.entries(files)) { fs.mkdirSync(path.dirname(path.join(root, f)), { recursive: true }); fs.writeFileSync(path.join(root, f), text); }
   return root;
 }

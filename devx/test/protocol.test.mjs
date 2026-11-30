@@ -8,11 +8,12 @@ import os from "node:os";
 import path from "node:path";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { mkTmp } from "./tmp.mjs";
 
 const DEVX = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const TL = path.join(DEVX, "bin", "tl.mjs");
 const COMMANDS = path.join(DEVX, "lib", "commands");
-const tmp = (p) => fs.mkdtempSync(path.join(os.tmpdir(), p));
+const tmp = (p) => mkTmp(p);
 
 function tl(args, env = {}) {
   const r = spawnSync(process.execPath, [TL, ...args], { encoding: "utf8", env: { ...process.env, ...env }, timeout: 60000 });

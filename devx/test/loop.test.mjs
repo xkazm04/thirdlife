@@ -8,6 +8,7 @@ import { createDetector, diffScans, scanFiles } from "../lib/loop/detect.mjs";
 import { parseReport, findings, formatFinding } from "../lib/loop/findings.mjs";
 import { runCycle, orderVerbs } from "../lib/loop/cycle.mjs";
 import { scaffoldPack, scaffoldBot, kitpartRecipe } from "../lib/commands/new.mjs";
+import { mkTmp } from "./tmp.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const fixture = (n) => fs.readFileSync(path.join(here, "fixtures", n), "utf8");
@@ -42,7 +43,7 @@ test("detector: several files collapse into one trigger", () => {
 });
 
 test("scanFiles sees a real edit by mtime", () => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "tlscan-"));
+  const dir = mkTmp("tlscan-");
   const f = path.join(dir, "a.gd");
   fs.writeFileSync(f, "x"); fs.writeFileSync(path.join(dir, "skip.txt"), "x");
   const s1 = scanFiles([dir], [".gd", ".json"]);
@@ -93,7 +94,7 @@ test("cycle: exit 2 without a report is a labelled FAIL; cancellation aborts", a
 });
 
 test("scaffold: pack files, substitution, id valid, bot registered", () => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "tlnew-"));
+  const dir = mkTmp("tlnew-");
   const files = scaffoldPack("my_game", path.join(dir, "p"));
   assert.ok(files.includes("tests/bot_my_game.gd") && files.includes("pack.json"));
   const m = JSON.parse(fs.readFileSync(path.join(dir, "p", "pack.json"), "utf8"));

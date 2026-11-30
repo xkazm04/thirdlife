@@ -4,9 +4,10 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { execute, findCells, readRun, interval, parseArgs } from "../lib/commands/ladder.mjs";
+import { mkTmp } from "./tmp.mjs";
 
 function fakePack(tests) {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "tl_ladder_test_"));
+  const dir = mkTmp("tl_ladder_test_");
   fs.writeFileSync(path.join(dir, "pack.json"), JSON.stringify({ tests }));
   return dir;
 }

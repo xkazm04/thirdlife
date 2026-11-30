@@ -11,12 +11,13 @@ import { runRules, loadRules, computeBaseline } from "../lib/arch/core.mjs";
 import { generateScopeMap, MARK_BEGIN, MARK_END, OWNERSHIP_FILE } from "../lib/arch/contextmap.mjs";
 import { run as archCmd } from "../lib/commands/arch.mjs";
 import { REPO } from "../lib/ctx.mjs";
+import { mkTmp } from "./tmp.mjs";
 
 const rules = loadRules();
 const one = (root, id) => runRules({ root, rules, only: [id] }).results[0];
 const msgs = (r) => r.findings.map((f) => f.message).join("\n");
 function fixture(files) {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), "tl-cmap-"));
+  const root = mkTmp("tl-cmap-");
   for (const [f, text] of Object.entries(files)) { fs.mkdirSync(path.dirname(path.join(root, f)), { recursive: true }); fs.writeFileSync(path.join(root, f), text); }
   return root;
 }

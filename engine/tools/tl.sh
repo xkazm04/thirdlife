@@ -44,7 +44,7 @@ fix_arg() {
 }
 
 run_verb() {
-  local args=() has_report=0
+  local args=() has_report=0 own_report="" code
   for a in "$@"; do
     args+=("$(fix_arg "$a")")
     case "$a" in --report=*) has_report=1;; esac
@@ -52,9 +52,14 @@ run_verb() {
   if [ $has_report -eq 0 ]; then
     local tmp="${TMPDIR:-${TEMP:-/tmp}}"
     command -v cygpath >/dev/null 2>&1 && tmp="$(cygpath -m "$tmp")"
-    args+=("--report=$tmp/tl_report_$$.json")
+    own_report="$tmp/tl_report_$$.json"
+    args+=("--report=$own_report")
   fi
   MSYS_NO_PATHCONV=1 MSYS2_ARG_CONV_EXCL='*' "$G" --headless --path "$E" res://kernel/host/host.tscn -- "${args[@]}"
+  code=$?
+  # the default report is a throwaway (the verdict is on stdout): remove it and any leftovers of this run
+  if [ -n "$own_report" ]; then rm -f "$own_report" "$own_report".tmp*.log "$own_report".tmp*.alive "$own_report".tmp*.result.json 2>/dev/null; fi
+  return $code
 }
 
 case "$1" in
