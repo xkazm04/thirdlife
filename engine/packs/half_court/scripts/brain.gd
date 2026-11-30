@@ -96,7 +96,7 @@ func _carry(p, m: Dictionary, lv: Dictionary) -> void:
 	# a mate who hears the person call gives it to him when the lane is clear (NBA Jam's partner): before the clear too,
 	# when the person stands past the arc; otherwise a mate plays his own ball (neither carrying nor ignoring the person)
 	var you = sim.p_of("you")
-	var called: bool = p.team == you.team and p.id != "you" and you.data.has("called") and sim.frame - int(you.data["called"]) < 45 and _lane_to(p, you) > 0.8
+	var called: bool = p.team == you.team and p.id != "you" and you.data.has("called") and sim.frame - int(you.data["called"]) < 45 and _lane_to(p, you) > 0.8 and _pressure(you) > float(lv["shot_open"])
 	if not sim.cleared:
 		m["plan"] = "clear"
 		if called and sim.hoop_dist(you.pos) > float(tune["court"]["arc"]):
@@ -108,8 +108,15 @@ func _carry(p, m: Dictionary, lv: Dictionary) -> void:
 		return
 	var clock: int = sim.shot_clock
 	var hold := int(m["hold"])
-	# a mate called (the human): give it to him when the lane to him is clear
-	if called:
+	# a pass must be able to pay (NBA Jam's CPU partner): a bot who has just caught it with an open look (no hand within
+	# its level's shot_open) and a shot worth its level's shot_q takes it at once
+	if p.data.has("caught") and sim.frame - int(p.data["caught"]) < 45 and _pressure(p) > float(lv["shot_open"]) and sim.shot_odds(p, "good") >= float(lv["shot_q"]):
+		p.data.erase("caught")
+		_shoot(p, m, lv)
+		return
+	# a mate called (the human): give it to him when the lane to him is clear, unless the mate stands open with a shot
+	# worth taking himself (then the open look comes first, as above)
+	if called and (_pressure(p) <= float(lv["shot_open"]) or sim.shot_odds(p, "good") < float(lv["shot_q"])):
 		_pass_to(p, m, you, lv)
 		return
 	if clock < 150:
