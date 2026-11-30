@@ -313,3 +313,107 @@ RL, boost management is the first skill [estimate: RL's coaching consensus]; unl
 fell from 34 to 11 by design: the 23 ladder and ablation cells left the manifest (the gate would play 23 more whole
 matches); they run through `tools/run.sh`. `tl check --tier fast`: arch 12/12, assets 4/4, cards 3/3, devx 230/230,
 foreman typecheck PASS.
+
+## Step 5 (after step 4 landed, c166bf7f)
+### 5e. The first 30 seconds: the newcomer's first touch at rookie (01:10)
+Three changes:
+- **The bots' kickoff on every kickoff.** The brain left its kickoff when `live_f > 240`, but `live_f` counts the whole
+  match, so only the match's first kickoff was played as one; every later kickoff the bots took the attack path (a
+  shot lined up from the spot). Now `main.gd` keeps `kick_f` (live frames since this kickoff's GO).
+- **The rookie taker is late and does not boost** (`data/bots.json` rookie `kick_late_f` 24, `kick_boost` false; pro and
+  allstar boost in). Clumsiness, not absence: the rookie still drives in.
+- **One plan for every hand** in the pilot (before, sharp and perfect left the ball to a nearer mate).
+After, `rookie_newcomer` over 4 seeds: first touch 157 / 193 / 157 / 195 frames after GO, **median 2.9 s** (was 33 s;
+target <= 10 s: met). Wins 2 of 4, goals 3.00 : 1.50.
+
+### 5f. The matrix again: why boost "won alone", and what the old pro rival really was
+After those changes the drive-only hand beat the pro rival 6 of 6 (was 1 of 8). A probe (`.tl/kart/probe_kick.gd`,
+every kickoff of a 1 v 1, seed 1, the step-4 code) showed why: the old pro touched first at 153 frames on **every**
+kickoff and scored within about 4.5 s of GO (7 goals from 9 kickoffs): its "kickoff" after the first was a lined-up
+shot from the spot against a hand that had no boost to arrive in time. The step-4 matrix measured the kickoff race, not
+the verbs. With every kickoff a real 50/50 (RL's), the pro rival in open play was weaker than a regular hand.
+The bots also never boosted past the throttle's top speed (22 m/s, the `sp < 22.0` cap), so supersonic and demolitions
+were the player's alone: now `boost_top` per level (rookie 22, pro 35, allstar 36 m/s) and the reach estimate uses the
+car's own speed when it is faster than the throttle's.
+
+**The matrix against an allstar rival** (01:50; 1 v 1, the regular hand, 6 seeds; the pro rival no longer told the verbs
+apart: drive only beat it 2 of 2 on the new kickoff and boost):
+
+| cell | wins of 6 | goals for : against | p1 touches |
+|---|---|---|---|
+| full (boost, jump, flip) | 4 | 3.50 : 3.00 | 43.8 |
+| drive only | 2 | 1.83 : 2.83 | 53.3 |
+| only boost | 4 | 4.00 : 3.50 | 61.0 |
+| no flip | 4 | 2.83 : 2.33 | 44.2 |
+
+The plain drive contests the ball (2 of 6, more touches than the full hand) and boost no longer wins alone (only boost
+= full, 4 of 6). **Open: the flip shows no effect** (no flip = full, 4 of 6; at 6 seeds a difference under about 3 wins
+is not seen). The other four cells (no boost, no jump, only flip, only jump) were not re-run at the allstar rival.
+The boost itself is RL's ration already (100 a tank burns in 3 s; small pads 12 every 4 s, big 100 every 10 s).
+
+**Tried and thrown (02:13-02:29):** rotation for every hand (the pilot leaves the ball to a nearer mate, going back
+round it): allstar newcomer 6 of 8 then 3 of 8, allstar perfect 1 of 8 with 2.4 own goals a match. Back on the chase
+plan. Note for every figure here: a bot decision draws from the game's one generator, so any change reshuffles every
+later frame; differences under 3 wins of 8 are within what a re-shuffle moves.
+
+**Seeds cut to 6** (Director, 02:40): the governor gave this lane about one run per 3 minutes from 02:30; the ladder
+re-run is 6 seeds a cell, in the order allstar, rookie, pro.
+
+### 5g. Idle came back up, and the kickoff that fixed it (03:00-03:35)
+On the 02:30 code (every kickoff a real kickoff, taken at the ball's centre) the 6-seed ladder had **idle winning 3 of 6
+at rookie and at pro** (step 4: 0 of 8 and 1 of 8). Isolation, rookie idle, 6 seeds: the kickoff counter reverted
+(later kickoffs back on the attack path) -> 0 of 5; so it was the kickoff. A taker that drives at the ball's centre from
+a diagonal spot sends it to the side boards; the attack path lines the ball up on the rival goal. An aimed point 1.5 m
+behind the ball did not do it (pro idle 4 of 6, rookie 2 of 5).
+Now `_kickoff` **is the attack's own line on a full boost** (behind the ball on the line to the rival goal, the flip
+into it as the level flips; a rookie still sees GO 24 frames late and drives in without boost). An uncontested kickoff
+is a shot, a contested one a 50/50. (`kick_dodge` in data/bots.json is no longer read: the attack's own flip decides.)
+Idle on it, 6 seeds: **allstar 0 of 6 (2.17 : 4.67), pro 1 of 6 (1.33 : 4.83), rookie 2 of 6 (1.50 : 2.83)**.
+Rookie newcomer on it: 5 of 6 (3.50 : 1.17), **first touch median 2.6 s** (6 of 6 touched; target <= 10 s: met).
+
+### 5h. The playtester round, re-filmed on the landing code (04:24, `clips/s5_round4_60s.mp4`, 75 s, `stills/s5_round4_sheet.jpg`)
+`tests/bot_round_film.gd` in the window (a one-minute 3 v 3 round, p1 the regular hand at pro): 0-0 at 0:00, the clip
+ends as OVERTIME starts (the frame budget, 4500). (A first film at 03:48 was on the aimed kickoff of 5g, thrown back,
+and deleted.) The worst three, as a player would say them (none fixed tonight):
+1. "The camera goes behind the boards and I can't see my kart": at 0:39, 0:22 and 0:06 the lens stands behind the rail
+   (5c's TV-camera rule) and the board fills the lower half of the picture; at 0:06 the kart is gone behind it.
+2. "BOOST 0 all the time": the tank reads 0 in 9 of 12 frames of the sheet. The pads (amber discs, 12 each) read as
+   floor marks; nothing leads a player to them except the empty-tank message.
+3. "Which ones are mine?": mates and rivals are the same striped figure; the team shows only in the hat (red / mint).
+   And a ball near the lens covers a quarter of the picture (0:33).
+
+### 5i. The aimed kickoff thrown back (04:17): it made a goal machine
+The whole 6-seed ladder on the aimed kickoff (5g) and two matrix cells told the rest: an allstar or pro taker aimed,
+boosted and flipped into the ball scores straight from the kickoff against a hand that arrives late.
+
+| level \ hand (wins of 6, for : against) | idle | newcomer | regular | sharp | perfect |
+|---|---|---|---|---|---|
+| rookie | 2 (1.50 : 2.83) | 5 (3.50 : 1.17) | 5 (2.83 : 1.00) | 5 (4.33 : 1.33) | 6 (4.33 : 0.33) |
+| pro | 1 (1.33 : 4.83) | 1 (1.50 : 4.33) | 0 (1.83 : 6.17) | 2 (3.50 : 3.33) | 6 (5.50 : 2.33) |
+| allstar | 0 (2.17 : 4.67) | 0 (1.83 : 6.50) | 0 (1.50 : 6.67) | 5 (3.50 : 3.00) | 4 (3.67 : 2.50) |
+
+1 v 1 against the allstar rival: drive only 0 of 4 (1.75 : **27.25**), no flip 0 of 5 (3.20 : 17.40). The newcomer's
+and regular hand's first touch at pro / allstar fell to 25-57 s (the taker always first). Idle is low, but because every
+hand under sharp is crushed: worse to play than main. **Thrown back** to the 02:30 code (the kickoff at the ball's
+centre: a 50/50 that sends the ball wide), the state this step lands with.
+
+### 5j. The ladder that lands (6 seeds a cell, the 02:30 code; `.tl/kart/lad5b`, Director's cut to 6 seeds)
+
+| level \ hand (wins of 6, for : against) | idle | newcomer | regular | sharp | perfect |
+|---|---|---|---|---|---|
+| rookie | 3 (2.50 : 2.50) | 6 (4.33 : 1.50) | 3 (2.33 : 1.00) | 6 (7.17 : 1.00) | 6 (5.33 : 0.67) |
+| pro | 3 (2.50 : 2.50) | 2 (1.83 : 2.17) | 4 (2.50 : 1.67) | 4 (2.67 : 1.33) | 6 (4.00 : 2.00) |
+| allstar | 1 (2.17 : 3.17) | 1 (2.00 : 2.83) | 3 (2.50 : 2.50) | 3 (2.83 : 2.17) | 4 (2.67 : 2.50) |
+
+First touch after GO (median of 6): rookie newcomer 2.6 s, regular 2.5, sharp 2.3, perfect 2.2; pro newcomer 49.8 s,
+regular 8.8; allstar newcomer 7.4, regular 13.8. Met: a newcomer wins at rookie (6 of 6), perfect >= sharp at every
+level, the newcomer's first touch at rookie 2.6 s. **Open: idle wins 3 of 6 at rookie and pro** (two mates at the
+level hold three rivals; step 4 had 0 of 8 and 1 of 8 because the rivals scored off the kickoff), and at allstar idle =
+newcomer (1 of 6). What would close it, not done: a kickoff taker that aims without a guaranteed goal (aim at a post or
+a corner, as RL kickoffs mostly do [estimate]), or the idle kart's two mates at a level's ordinary rotation (the third
+rival as goalie adds little: two mates against three win half).
+
+### 5k. Step 5 gates (04:20, the landing code, through `slot.sh 1 kart`)
+`TL_GATE_PACKS_DIR=.tl/kart/gateroot tl check --tier full --only packs`: `PASS packs [1/1] found 1, completed 1; verb
+runs 11 of 11` (lint, smoke, the 8 manifest bots incl. bot_first_match, bot_bots, bot_camera, invariants).
+`tl check --tier fast` (03:48): arch 12/12, assets 4/4, cards 3/3, devx 230/230, foreman typecheck PASS.

@@ -87,7 +87,7 @@ func _intercept(s: Dictionary) -> Dictionary:
 		var bp: Vector3 = traj[i]
 		var t: float = (i - shift + 1) * 2.0 / 60.0
 		var d: float = Vector2(bp.x - k.pos.x, bp.z - k.pos.z).length()
-		var v: float = clampf(sp + 5.0, 12.0, 23.0 if k.boost > 10.0 else 14.0)
+		var v: float = clampf(sp + 5.0, 12.0, maxf(23.0 if k.boost > 10.0 else 14.0, sp))   # a supersonic car reaches at its speed
 		if d / v <= t and bp.y < reach_h:
 			return {"pos": bp, "t": t}
 		best = bp
@@ -126,7 +126,7 @@ func _roles(s: Dictionary) -> String:
 func _decide(s: Dictionary, frame: int) -> Dictionary:
 	var ball: Vector3 = s["ball"]
 	if kick_live:
-		if (g.ball["vel"] as Vector3).length() > 1.0 or g.live_f > 240:
+		if (g.ball["vel"] as Vector3).length() > 1.0 or g.kick_f > 240:
 			kick_live = false
 	role = _roles(s)
 	var og: Vector3 = _own_goal()
@@ -201,8 +201,12 @@ func _demo_hunt(s: Dictionary) -> Dictionary:
 
 func _kickoff(ball: Vector3) -> Dictionary:
 	var d: float = Vector2(ball.x - k.pos.x, ball.z - k.pos.z).length()
+	# a rookie taker sees GO late (data/bots.json kick_late_f), then drives in on the throttle alone
+	if g.kick_f < int(p.get("kick_late_f", 0)):
+		return {"throttle": 0.0, "steer": 0.0, "boost": false, "jump": false}
 	var out: Dictionary = _drive(ball, 0.0, true)
-	out["boost"] = true
+	# RL's kickoff is a race on boost; a rookie drives in on the throttle alone (clumsiness: the newcomer can contest it)
+	out["boost"] = bool(p.get("kick_boost", true))
 	if bool(p["kick_dodge"]) and d < 11.0 and k.on_ground and jump_cool == 0:
 		_flip(1.0)
 	return out
@@ -301,7 +305,9 @@ func _drive(target: Vector3, want_speed: float, may_boost: bool) -> Dictionary:
 			th = -0.4
 		elif dist < 2.0:
 			th = 0.0
-	var boost: bool = may_boost and absf(ang) < float(p["boost_angle"]) and dist > float(p["boost_min_dist"]) and k.on_ground and sp < 22.0
+	# boost up to the level's top speed (data/bots.json boost_top, m/s): a rookie stops at the throttle's 22.6 (1410 uu/s), a
+	# pro and an allstar go on to supersonic (2200 uu/s = 35.2) as RL players do; the tank (3 s) and the pads ration it
+	var boost: bool = may_boost and absf(ang) < float(p["boost_angle"]) and dist > float(p["boost_min_dist"]) and k.on_ground and sp < float(p.get("boost_top", 22.0))
 	# arrived where it wanted to wait: turn to face the ball, creeping, never parked dead
 	if want_speed > 0.0 and dist < 4.0:
 		var bl: Vector3 = (g.ball["pos"] as Vector3) - k.pos

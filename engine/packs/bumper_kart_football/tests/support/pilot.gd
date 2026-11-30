@@ -1,7 +1,7 @@
 extends Node
 ## The player's seat for the ladder and the match tests: one plan (what a person who knows the game wants: get behind
-## the ball and drive it at their goal, boost when lined up and far, jump at a high ball, flip into a low one, go home
-## when beaten) pressed through a TLHand of a person's limits. Reads only what the screen shows (pack_state: where the
+## the ball and drive it at their goal, boost when lined up and far, jump at a high ball, flip into a low one; the same plan
+## for every hand) pressed through a TLHand of a person's limits. Reads only what the screen shows (pack_state: where the
 ## karts and the ball are). The hand is the variable; `idle` presses nothing at all.
 ##   rung: the bots' level (rookie, pro, allstar); hand_profile: idle, newcomer, regular, sharp, perfect.
 ##   ablate: abilities switched off for this run (t_no_<ability>); only: the one verb kept on (the rest off).
@@ -105,29 +105,18 @@ func _play(s: Dictionary, frame: int) -> void:
 	var bv := Vector3(b["vx"], b["vy"], b["vz"])
 	var flat := Vector3(bp.x, 0, bp.z)
 	var goal := Vector3(0, 0, -hz)
-	var home := Vector3(0, 0, hz)
 	# where I can meet the ball: its flight read forward (gravity and the deck), the first point I reach in time
 	var aim: Vector3 = _meet(p, Vector3(me["vx"], 0, me["vz"]).length(), bp, bv, float(a["ball_r"]))
 	aim.x = clampf(aim.x, -60.0, 60.0)
 	aim.z = clampf(aim.z, -80.0, 80.0)
-	# a person who knows the game leaves the ball to a mate who is nearer and goes back between it and our goal;
-	# newcomers and regulars chase the ball (RL's newcomer, by every account)
-	var mine: float = p.distance_to(flat)
-	var mate_nearer: bool = false
-	for c: Dictionary in (s["cars"] if hand_profile in ["sharp", "perfect"] else []):
-		if c["team"] == "red" and c["id"] != "p1" and int(c["demo_f"]) <= 0:
-			if Vector2(c["x"], c["z"]).distance_to(Vector2(bp.x, bp.z)) < mine - 8.0 and float(c["z"]) > bp.z - 5.0:
-				mate_nearer = true
-	var target: Vector3
+	# one plan for every hand (the hand is the variable): go for the ball. (Until 30 Nov 01:00 the sharp and perfect plans
+	# left it to a nearer mate; with mates at the level, deferring to a rookie cost the better hands their touches.)
 	var line: Vector3 = (aim - goal).normalized()
-	if mate_nearer and mine > 20.0:
-		target = home.lerp(flat, 0.45)
-	else:
-		target = aim + line * 1.2
-		if (p - aim).dot(-line) > 1.5:
-			var perp := Vector3(-line.z, 0, line.x)
-			var sg: float = signf((p - aim).dot(perp))
-			target = aim + perp * (sg if sg != 0.0 else 1.0) * 7.0 + line * 7.0
+	var target: Vector3 = aim + line * 1.2
+	if (p - aim).dot(-line) > 1.5:
+		var perp := Vector3(-line.z, 0, line.x)
+		var sg: float = signf((p - aim).dot(perp))
+		target = aim + perp * (sg if sg != 0.0 else 1.0) * 7.0 + line * 7.0
 	var to: Vector3 = target - p
 	var ang: float = atan2(to.dot(r), to.dot(f))
 	var dist: float = to.length()
