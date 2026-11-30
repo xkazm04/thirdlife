@@ -13,7 +13,7 @@
   "skid_damage": 6, "skid_again_f": 30, "floor": 2.5, "ceiling": 105, "ring_soft": 132, "fall_f": 150, "fall_spin_dps": 540},
  "round": {"seconds": 90, "wins": 2, "intro_f": 90, "over_f": 180, "alt": 45, "first_gap": 70, "merge_gap": 220},
  "levels": [
-  {"name": "ROOKIE", "think_f": 22, "aim_err_deg": 7, "stick": 0.75, "lead": 0.5, "fire_cone_deg": 14, "fire_range": 85, "burst_f": 45, "rest_f": 45, "roll_chance": 0.10, "loop_chance": 0.0, "boost": false, "brake": false, "defend_range": 45, "react_tail_f": 45, "defend_max_f": 150, "reverse_f": 120},
+  {"name": "ROOKIE", "think_f": 22, "aim_err_deg": 7, "stick": 0.75, "lead": 0.5, "fire_cone_deg": 25, "fire_range": 85, "burst_f": 45, "rest_f": 45, "roll_chance": 0.10, "loop_chance": 0.0, "boost": false, "brake": false, "defend_range": 45, "react_tail_f": 45, "defend_max_f": 150, "reverse_f": 120},
   {"name": "PRO", "think_f": 14, "aim_err_deg": 4.5, "stick": 0.8, "lead": 0.8, "fire_cone_deg": 6, "fire_range": 100, "burst_f": 70, "rest_f": 35, "roll_chance": 0.3, "loop_chance": 0.12, "boost": true, "brake": false, "defend_range": 55, "track": true, "react_tail_f": 25, "defend_max_f": 200, "reverse_f": 90},
   {"name": "ACE", "think_f": 10, "aim_err_deg": 3.4, "stick": 1.0, "lead": 1.0, "fire_cone_deg": 4.5, "fire_range": 110, "burst_f": 90, "rest_f": 20, "roll_chance": 0.4, "loop_chance": 0.2, "boost": true, "brake": true, "defend_range": 60, "track": true, "react_tail_f": 14, "defend_max_f": 240, "reverse_f": 60}
  ],

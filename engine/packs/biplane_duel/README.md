@@ -34,14 +34,15 @@ turns red and names the verb.
 ## The rival
 
 `scripts/pilot.gd`. One mind for every level; a level is easy by clumsiness, never by absence: she always flies, chases,
-shoots back and defends. ROOKIE / PRO / ACE: decides every 22 / 14 / 10 frames; aims within 7 / 4.5 / 3.4 degrees with
+shoots back and defends. ROOKIE / PRO / ACE: decides every 22 / 14 / 10 frames; aims within 7 / 4.5 / 3.4 degrees (fires inside 25 / 6 / 4.5) with
 50 / 80 / 100 % of the lead (the rookie keeps her last look between decisions); pulls 75 / 80 / 100 % of the stick;
 notices you on her tail after 45 / 25 / 14 frames, breaks toward you for at most 150 / 200 / 240 frames, then reverses
 into you; rolls and loops off your guns 10-0 / 30-12 / 40-20 % of the looks; boosts from PRO, brakes at ACE.
 
-Through a person's hand (TLHand, 6 seeds each, wins of a best-of-three): ROOKIE idle 0, newcomer 6, regular 6,
-sharp 6, perfect 6; PRO idle 0, newcomer 4, regular 6, sharp 6, perfect 6; ACE idle 0, newcomer 0, regular 1, sharp 3,
-perfect 5.
+Through a person's hand (TLHand, 6 seeds each, wins of a best-of-three; lane ladder H and I): ROOKIE idle 0, newcomer 6,
+regular 6, sharp 6, perfect 6; PRO idle 0, newcomer 3, regular 6, sharp 6, perfect 5; ACE idle 0, newcomer 0, regular 1,
+sharp 2, perfect 4. ROOKIE sprays from a 25 degree cone (she shoots back, mostly misses); inside 15 m and closing any
+pilot pulls up and away; the brake is a defender's verb.
 
 ## Tests (tests/, the gate runs the manifest's)
 
@@ -50,6 +51,7 @@ perfect 5.
 | `bot_gym.gd` | 1 gym | every key answers in 1-3 frames; speed, boost, brake, turn, stall, roll, loop against the tempo rows; buffered presses; per-frame visual checks (nothing under the ground, rigid frame, no pop, no camera jump) |
 | `bot_shot.gd` | 2 object | the shot: flight time, range, lead vs no lead, the roll's dodge window |
 | `bot_contact.gd` | 3 contact | frame timelines of a hit, a shot down, a ram and a ground skid |
+| `bot_verbs.gd` | 5 verbs | the ACE 25 m on your tail: roll, brake and loop each cut her hits against no answer (34 -> 14 / 21 / 5 in 5 s) |
 | `bot_ladder_<level>_<hand>.gd`, `bot_ladder_prono<verb>_regular.gd`, `bot_ladder_proonly<verb>_regular.gd` | 4 bots, 5 ablation | one match through TLHand (idle, newcomer, regular, sharp, perfect) at each level; NOT in the manifest: run them with `tl ladder` on a copy whose manifest names them (lane tool `tools/ladder.sh`) |
 
 Drills (actions without a key, for tests): `drill_gym`, `drill_ahead`, `drill_far`, `drill_cross`, `drill_tail`,

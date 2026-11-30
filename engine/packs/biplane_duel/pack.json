@@ -6,6 +6,6 @@
   "capabilities": ["physics", "input", "ui", "audio", "vfx", "camera", "kit", "style"],
   "entry": "scripts/main.gd",
   "assets": ["gen/planes.gd", "gen/harvest.gd"],
-  "tests": ["tests/bot_gym.gd", "tests/bot_shot.gd", "tests/bot_contact.gd"],
+  "tests": ["tests/bot_gym.gd", "tests/bot_shot.gd", "tests/bot_contact.gd", "tests/bot_verbs.gd"],
   "cameras": ["chase"]
 }

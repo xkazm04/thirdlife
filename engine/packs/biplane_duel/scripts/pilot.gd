@@ -53,7 +53,7 @@ func think(me, foe, f: int) -> Dictionary:
 	var dist: float = rel.length()
 	var fwd: Vector3 = me.forward()
 	# is the foe on my tail (behind me, nose on me)?
-	var tailed: bool = dist < float(lv["defend_range"]) and fwd.dot(rel) < 0.0 and foe.forward().angle_to(-rel) < deg_to_rad(20.0)
+	var tailed: bool = dist < float(lv["defend_range"]) and fwd.dot(rel) < 0.0 and foe.forward().angle_to(-rel) < deg_to_rad(float(lv.get("tail_cone_deg", 20.0)))
 	tailed_f = tailed_f + 1 if tailed else 0
 	plan_f += 1
 	if f >= next_think:
@@ -93,6 +93,9 @@ func think(me, foe, f: int) -> Dictionary:
 	if plan == "defend":
 		# break turn: hard across the chaser's line
 		target = me.pos + (me.right() * break_dir + fwd * 0.3) * 50.0
+	# never fly into him: inside 15 m, closing, she pulls up and away (the ram slid them along together for seconds)
+	if dist < 15.0 and (foe.velocity() - me.velocity()).dot(rel) < 0.0:
+		target = me.pos - rel.normalized() * 30.0 + Vector3.UP * 12.0
 	# keep off the ground and inside the ring
 	var floor_y: float = world.top_at(me.pos.x, me.pos.z) + 14.0
 	var flat := Vector2(me.pos.x, me.pos.z)
@@ -127,7 +130,8 @@ func think(me, foe, f: int) -> Dictionary:
 	# throttle: boost to close a long gap, brake not to overshoot a close one
 	var ahead: bool = fwd.dot(rel) > 0.0
 	want["boost"] = bool(lv["boost"]) and ((ahead and dist > 80.0) or (plan == "defend" and dist > 25.0)) and me.energy > 30.0
-	want["brake"] = bool(lv["brake"]) and ((ahead and dist < 30.0 and me.speed > foe.speed + 2.0) or (plan == "defend" and dist < 30.0))
+	# the brake is a defender's verb (a chaser who brakes to match never overshoots, and nothing would beat it)
+	want["brake"] = bool(lv["brake"]) and plan == "defend" and dist < 30.0
 	if want["brake"]:
 		want["boost"] = false
 	return want

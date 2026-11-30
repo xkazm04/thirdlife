@@ -238,3 +238,101 @@ PRO from ladder C (its numbers and the mind's code did not change after it), ROO
 - Round length (cell runs, seed 1, before ladder D): ROOKIE x newcomer rounds 83 and 90 s (both to the clock on hull);
   PRO x regular 90 and 59 s. From the ladders' match lengths (frames less intros and endings, per round played):
   ROOKIE x sharp ~25 s, PRO x perfect ~32 s, ACE x sharp ~60 s.
+
+**Ablation at ACE x sharp, before** (`ablation6_G_ace_before.txt`, 6 seeds, base ACE x sharp 3/6): all but guns 0/6, all
+but boost 1/6, all but brake 1/6, all but roll 3/6, all but loop 3/6; steer + guns only 0/6, + boost only 0/6, + brake
+only 0/6, + roll only 0/6, + loop only 0/6. Guns alone do not win at ACE. But no-roll and no-loop gave the base's very
+frames (11828): the hand never rolled or looped, so those two verbs were unmeasured, not worthless.
+
+**Making the defensive verbs pay** (the Director, 02:55): `tests/bot_verbs.gd` (now in the manifest). The ACE sits 25 m
+on your tail with her mind on; you answer with one verb for 5 s. Her hits on you:
+
+| answer | her hits in 5 s | places swapped (she ahead, nose off you) |
+|---|---|---|
+| none | 34 | never |
+| Q roll each time her guns are hot (6 rolls) | **14** | never |
+| CTRL brake 3 s | **21** | never |
+| E loop at once | **5** | never |
+
+Each defensive verb pays in hull. None of them swaps the places against the ACE: she does not fly into a braking or
+looping plane. Found on the way and fixed: a chaser at the ram distance was slid along beside its target for 2 s (the
+ram resolution held them at 7.5 m while she kept aiming at him): now any pilot inside 15 m and closing pulls up and away.
+The ACE's brake was a chaser's brake (it matched a braking target, so no brake could ever make her overshoot): now
+she brakes only when defending. The players' hands defend more (roll 60 %, loop 30 % of the looks when tailed inside a
+30 deg cone), so every hand ladder was re-read (ladder H, below).
+
+## Ladder H: the final reading (all 15 cells and the ACE ablation, 6 seeds, --par 2; `ladder6_H_final.txt`)
+
+After the rival's 15 m break-away, the defender's brake, and the hands' defence (above). Every figure through the
+named TLHand profile; wins of a best-of-three (rounds for : against).
+
+| level | idle | newcomer | regular | sharp | perfect |
+|---|---|---|---|---|---|
+| ROOKIE | 0/6 (0:2) | **6/6** (2.00:0.00) | 6/6 (2.00:0.00) | 6/6 (2.00:0.00) | 6/6 (2.00:0.00) |
+| PRO | 0/6 (0:2) | 3/6 (1.50:1.17) | 6/6 (2.00:0.17) | 6/6 (2.00:0.17) | 5/6 (1.83:0.33) |
+| ACE | 0/6 (0:2) | 0/6 (0.00:2.00) | 1/6 (1.00:1.67) | **2/6** (1.17:1.50) | 4/6 (1.50:1.33) |
+
+- Idle 0 everywhere; the newcomer wins ROOKIE 6/6; ACE: sharp 2/6 (the Director's 2-4), perfect 4/6 above it.
+- **Not met at PRO: perfect 5/6 < sharp 6/6** (one seed; the intervals overlap, 54..100 against 100..100). The perfect
+  hand presses every defensive want at once (roll 60 % of the looks when tailed), and a roll halves the turn.
+- ROOKIE spreads by match length only: newcomer 11752 frames a match, regular 7422, sharp 5377 (no hand loses a round).
+
+**The mechanic matrix at ACE x sharp** (base 2/6):
+
+| the hand's verbs | wins | rounds for : against | what the verb is worth |
+|---|---|---|---|
+| all | 2/6 | 1.17 : 1.50 | |
+| all but guns | 0/6 | 0.17 : 2.00 | guns: the win itself |
+| all but loop | 0/6 | 0.67 : 2.00 | loop: -2 wins, -0.5 rounds |
+| all but boost | 1/6 | 1.00 : 1.67 | boost: -1 win |
+| all but roll | 2/6 | 1.33 : 1.50 | roll: 0 wins (it pays in hull in bot_verbs, not in wins here) |
+| all but brake | 3/6 | 1.50 : 1.17 | brake: +1 win without it (the brake costs this hand) |
+| steer + guns only | 1/6 | 0.67 : 1.83 | guns alone win 1 of 6 (half the base) |
+| steer + loop / roll / boost / brake only | 0/6 each | 0.33 / 0.17 / 0.00 / 0.00 : 2 | |
+
+Read: guns, loop and boost each carry wins; guns alone win 1/6 against the full hand's 2/6, so **"guns alone must
+not win" is not met** (1 of 6, not 0); roll pays in hull, not in wins; the brake does not pay this hand (its mind brakes
+when tailed inside 30 m, and the ACE does not overshoot: it only slows the escape).
+
+## Step 5: the match
+
+**Rules and the win a newcomer can reach.** Best of three rounds. A round ends when a plane is shot down, or at 90 s,
+when the plane with more hull takes it (an equal hull is a drawn round). Keys 1 2 3 choose the level; R or SPACE after
+the match starts a new one. Through the newcomer hand: ROOKIE 6/6 matches, PRO 3/6 (ladder H).
+
+**The HUD.** Top: YOU n, the clock, n VESPER, and "ROUND r - LEVEL - FIRST TO 2". Bottom left: HULL, ENERGY (its costs
+named), SPEED in km/h, "STALL: NOSE DOWN". Top right: Vesper's hull. Centre: the gun cross at 80 m; a box on Vesper
+with her distance; the lead ring (red when the cross is on it); an edge arrow with her name and distance when she is
+out of the picture; "HIT", "SHOT DOWN!", "YOU ARE HIT!", "ON YOUR TAIL! Q roll E loop or turn hard", "EDGE OF THE
+VALLEY: TURNING YOU BACK", "ROLL QUEUED", "NOT ENOUGH ENERGY FOR LOOP". Bottom: every key, always.
+
+**The first 30 seconds.** Round 1 opens with Vesper 70 m ahead and 4 m above, both at cruise: "ROUND 1 / Vesper is
+ahead: put the cross on her and hold SPACE" for 1.5 s, the guns live from then. The regular hand's first hit lands at
+2.5 s (the window run below); the newcomer's at ROOKIE lands inside the first round in every ladder match (it wins
+them all) [the exact second not read for the newcomer].
+
+**The 60 s clip** `clips/step5_full_round_rookie_regular_60s.mp4` (960 px, from 13 s into the round to its end), sheet
+`stills/step5_full_round_sheet.jpg` (one frame each 2 s of the 75 s film): the regular hand at ROOKIE in a window, the
+real renderer and HUD, `tools/winbot.sh`. Round 1 lasted 68 s of fighting: you hit 23 of 69 (33 %), she rolled once,
+you looped once; SHOT DOWN at 0:25 on the clock, the corkscrew, "YOU TAKE THE ROUND", ROUND 2 opens head on.
+Your plane in the picture 93 % of the fight.
+
+**The playtester's worst three** (the window films of the newcomer and regular hands at ROOKIE, and the ladders):
+1. **At ROOKIE Vesper hardly fights back**: 6 rounds fired in 68 s, 0 hits (the regular film); no hand lost a ROOKIE
+   round in 30 matches. Easy is right for ROOKIE, but a rival who does not shoot teaches nothing about defence (the
+   Q / E / CTRL verbs never come up). Fix in flight: ROOKIE sprays from a 25 deg cone (wide and late, mostly misses),
+   ladder re-read below.
+2. **Your own plane is big and often seen side-on in a hard turn**, and in a close fight it covers Vesper for a moment
+   (sheet 0:53): the camera's pull toward her (up to half the way) swings the view off your tail. Small: the edge arrow
+   and her box keep her found; she is in the picture most of the time.
+3. **Fights are tight scrums** (10-30 m apart, both circling), so the lead ring sits close to her box and the duel
+   reads as a knot more than as passes. Small: it is where hits happen; a bigger valley or a faster plane would open
+   it, and that is a tempo change I did not make tonight.
+ROOKIE x sharp rounds of about 25 s: fine for ROOKIE (a sharp player should finish a rookie fast; the newcomer's
+rounds at ROOKIE run 60-90 s, which is the case ROOKIE is for).
+
+**After fix 1 (ROOKIE sprays from 25 deg; `ladder6_I_rookie.txt`, 6 seeds):** ROOKIE idle 0/6, newcomer 6/6, regular
+6/6, sharp 6/6, perfect 6/6 (sharp and perfect matches frame-identical to ladder H: she never got her nose that near
+them). Cell runs, seed 1: against the regular hand she fired 12 rounds and hit 6 (was 6 fired, 0 hits); against the
+newcomer 27 fired, 8 hit; rounds 68 / 52 s (regular) and 66 / 90 s (newcomer). Better, still timid: worst thing 1 is
+smaller, not gone.
