@@ -595,3 +595,4 @@ on the frame and the figure and Fable on surfaces and nature, looping for 10 hou
 - 01:12: landed G-kart step 4 (fd42e9cb: mates at the level; newcomer 5/8 rookie, all-star idle = newcomer not met; boost wins alone in the 1 v 1 ablation: step 5 fixes it) and G-plane steps 0-3 (8c8299e9: flight law rebuilt in the pack; biplane duel ships as a dungeon). All six games now ship in the menu as house games.
 - 01:29 standup: six games in the menu; arsenal time-boxed to 03:00; court's k=3 ladder starved 50 min (split into k=1 jobs); CPU mean 43 %, one 82 % sample.
 - 02:29 standup: CPU mean 47 % max 62 %; arsenal step 4 in Director re-check; shield step 4 near landable (parry is a trap in its ablation); plane ace too steep.
+- 02:34: landed G-arsenal step 4: newcomer 6/6 rookie, 2/6 pro (= idle), 0/6 all-star (< idle 2/6, open); Director re-ran lint, smoke, invariants, 16/16 bots, fast 5/5 through slot.sh.
