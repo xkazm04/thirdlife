@@ -600,3 +600,4 @@ on the frame and the figure and Fable on surfaces and nature, looping for 10 hou
 - 03:10: landed G-shield step 4: level 0 0/3/4/5/6, levels 1-3 spread idle 0 -> perfect 6 (level 2 easier than 1, sharp < regular: open); the parry 'trap' is the test pilot pressing late (also likely in the duel's pilot).
 - 03:13: landed G-court step 5: ALL-STAR block lock fixed (25/27 blocked -> about 2 a match; perfect 17 %); ablation: shoot carries, pass/call cost the regular hand, dunk never fires for him; playtester worst three small; 60 s clip. Lane done.
 - 03:29 standup: every game's step 4 on main, robot and court step 5; CPU spikes from non-Godot work (ffmpeg -threads 2 from now); arsenal fixing its shot and poke bugs.
+- 04:05: landed G-plane step 5 (lane done): defences cut her hits, ladder spreads (ACE 0/0/1/2/4), guns alone 1/6 at ACE and no reversal open; 60 s clip.
