@@ -1,0 +1,41 @@
+# .ai/manifest.yaml - the agent-facing contract for this repo (ai-manifest spec; unknown or
+# missing fields are ignored by readers). Written by the ai-registry onboarding of 2026-11-30.
+schema: ai-manifest
+schemaVersion: 0.1.0
+generatedAt: "2026-11-30"
+
+repo:
+  name: third-life
+  purpose: "A Godot sandbox whose games are built by LLM builders from a composable deterministic kernel"
+
+# The organization's AI registry - knowledge bundles this repo consumes. Unknown fields MUST
+# be ignored by a reader.
+registry:
+  remote: github:xkazm04/ai-registry
+  local: ../ai-registry
+knowledge:
+  domains: [game-production, software-engineering]
+
+# Scope - what this project does and deliberately does not do. Read by the registry's
+# scripts/build-fleet-map.mjs to classify subjects this project has NO context for. DRAFT
+# written by the registry on 2026-11-30 from CLAUDE.md and contracts/README.md - the owner
+# edits this block, the registry only reads it.
+scope:
+  does:
+    - a deterministic game kernel that many small games (packs) are composed on, alone or in one world
+    - LLM builders that produce game packs from recipe cards under a landing contract and a critic
+    - a parametric mesh kit, reusable rigs and a single style authority instead of imported art
+    - a developer gate that measures difficulty through bot hands of graded skill
+    - player-made content, later, under a sharing contract
+  does_not:
+    - hand-authored AAA content production
+    - a hosted multiplayer service
+    - VR or TV-remote play
+  out_of_scope_categories:
+    - game-production/couch-and-tv-play
+    - game-production/racing-vehicles
+    - game-production/narrative-and-dialogue/story-structure
+  out_of_scope_subjects:
+    - game-production/racing-career-economy
+    - game-production/visual-script-to-code-transpilation
+  directions_ledger: .ai/directions/ledger.jsonl
