@@ -15,10 +15,10 @@ def cell(name,body):
     cells.append(n)
 cell("full","")
 for v in verbs:
-    cell("no-"+v, '\tverbs["%s"] = false\n' % v)
+    cell("no"+v, '\tverbs["%s"] = false\n' % v)
 for v in ["shoot","pass","steal","shove","jump","dunk"]:
     body="".join('\tverbs["%s"] = %s\n' % (k, "true" if k==v or (v in ("shove","dunk") and k=="turbo") else "false") for k in verbs)
-    cell("only-"+v, body)
+    cell("only"+v, body)
 p=json.load(open("pack.json")); p["tests"]=cells; json.dump(p,open("pack.json","w"),indent=2)
 PY
 cd $W && node devx/bin/tl.mjs ladder --pack $M --seeds $seeds --par ${3:-3}

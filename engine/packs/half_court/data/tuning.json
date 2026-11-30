@@ -12,7 +12,7 @@
   "layup": {"range": 2.4, "air_f": 30, "release_f": 14, "rise": 0.55, "odds": 0.78, "speed": 3.5},
   "dunk": {"range": 4.2, "min": 0.9, "gather_f": 8, "fly_f": 30, "hang_f": 12, "rise": 1.25, "odds": 0.97, "need_turbo": true, "lane": 1.0},
   "jump": {"crouch_f": 4, "rise": 0.72, "land_f": 8},
-  "block": {"window_f": 14, "reach_h": 0.55, "under": 0.0, "reach_xz": 0.95, "ball_speed": 7.0, "ball_up": 2.5, "stop_f": 5},
+  "block": {"window_f": 14, "reach_h": 0.55, "under": 0.0, "reach_xz": 0.95, "sure_m": 1.1, "none_m": 1.6, "ball_speed": 7.0, "ball_up": 2.5, "stop_f": 5},
   "rebound": {"reach_xz": 0.95, "reach_h": 0.6, "floor_h": 1.25, "pick_xz": 0.7, "bounce": 0.72, "roll_decel": 2.0, "rim_up": [2.2, 3.8], "rim_out": [1.6, 3.6], "rim_side": 70},
   "pass": {"windup_f": 5, "recover_f": 6, "speed": 11.0, "lead": 0.8, "pick_r": 0.7, "steal_r": 0.45, "tip_r": 0.75, "tip_chance": 0.5, "cone": 75, "call_f": 18},
   "steal": {"windup_f": 4, "active_f": 7, "recover_f": 14, "whiff_f": 22, "reach": 1.25, "cone": 70, "chance": 0.34, "still_mult": 1.5, "shield_mult": 0.35, "cooldown_f": 36, "stop_f": 3},
