@@ -18,7 +18,7 @@ node devx/bin/tl.mjs play shield_wall      # or: bash engine/tools/tl.sh play --
 | W A S D | walk; you face your lock (the raider marked ▼ in gold): W closes in, S backs off, A / D circle |
 | LMB or J | light: 30-frame wind-up; press again as it ends for a chain of 3 (24-frame wind-ups) |
 | RMB or K | heavy: 46 frames, armoured from frame 18. HOLD it past frame 28: the red unblockable (72) |
-| SPACE or L | hold: shield up (your front 120 degrees). TAP it as a blow lands: PARRY |
+| SPACE or L | hold: shield up (your front 120 degrees). TAP it as a blow lands (a fresh guard's frames 2-16): PARRY: he is open, loses stamina (20, a heavy 30) and posture (three parried lights or two heavies break him). A tap that meets nothing leaves you open 20 frames |
 | E | shield bash: breaks a raised guard, splats a raider on the wall; any blow already swinging beats it |
 | SHIFT | roll (with W / S or no direction: away) or dodge (with A / D) |
 | TAB | your lock to the next raider (held 2 s); without it the lock turns you to a raider who swings at you |

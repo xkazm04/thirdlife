@@ -249,6 +249,7 @@ func _parry(att, def) -> void:
 	def.stun("PARRY_OK", int(r["defender"]))
 	g.feel.parried(att, def, heavy, {"stop": int(r["hitstop"]), "attacker_frames": frames, "frames": int(r["defender"]), "recoil": float(r["recoil"])}, c["poses"]["PARRIED"])
 	var broke: bool = att.lose_posture(float(m["parried_posture"]))
+	att.spend_stamina(float(r.get("stamina", 0.0)))      # step 5: a parry drains the attacker (For Honor), contacts.json
 	def.stamina = minf(float(g.tune["stamina"]["max"]), def.stamina + float(def.moves["parry"]["good_stamina"]))
 	def._count("parries")
 	att._count("parried")
