@@ -19,7 +19,7 @@ import { PKG_ROOT, REPO_ROOT, stripBom, toPosix } from "./paths.js";
 import { CARRIED_FIELDS, MANIFEST_FILE, PACK_VERSION, kernelApiFor, acceptedCarriedFields, engineKnowsBase, carriedOf, composeManifest, depClosure, dependants, manifestText, mergeCarried, type Carried } from "./manifest.js";
 import { builderFeelSection, servesLine } from "./roomtext.js"; // JOB.md 2026-11-21: builders read the design
 import { briefText, critic, render, replanPackages, type GenerateCall, type PackageLine, type PlannerInput, type ReplanInput } from "./designer.js";
-import { NEW_PACKAGE, grow, ownerOrNew, wireWaits, type GrowHost } from "./grow.js";
+import { NEW_PACKAGE, grow, ownerOrNew, wireWaits, type GrowHost } from "./grow.js"; import { botsBriefText, botsEvents, botsPlanOf, type BotsPlan } from "./botsdefault.js"; // S1-bots A
 import { FINAL_NOTE, changedFiles, fastFinal, fastMerge, fastPromotion, mergeNote, removedInRound, roundAcceptance, whatChangedNote } from "./fastchange.js"; // E4b: a data-only change // E4 (24-25 Nov): a change may add a package
 import { removedSince } from "./removal.js"; import { promotionErrors } from "./promogate.js"; import { answeredThisChange, askedAgain, plainQuestion } from "./asktwice.js"; import { longerMatch, tofuGate } from "./tofugate.js"; import { withGrants } from "./scopegrant.js"; import { afterMerge, coreHintOf, foldable } from "./halfmade.js"; import { rivalSplit } from "./rivals.js"; import { finalLandNotes, landGate, movesRun } from "./landcheck.js"; import { blockedByOwner, ownerWaits, waitsWhy } from "./ownerfix.js"; import { ownTestAnswer } from "./owntest.js"; import { fairChecks, fairText } from "./fairseeds.js"; // D27 items 1 and 4; D27b items 23, 24, 26, 32 // H1 (E5e): what a change removed, named; H1d: promotion pictures with script errors refuse
 import { criticRubric, inReach, phaseLine, phaseStep, replanPhases, stuckText, waitsForVerdict } from "./phases.js"; // JOB.md 2026-11-20: phases
@@ -28,7 +28,7 @@ import { botFinish, botMoments, planShots } from "./shots.js";
 import { coreRouteOf, templateOf } from "./templates.js";
 import { CARTRIDGE_INVALID, startFromBase } from "./coreroute.js"; // E3 of 24 Nov: a game on a core starts from the base
 import { cartridgeChange, coreDataGate, diffRound, jobCore, phaseCheck } from "./coregate.js";
-import { changeCandidates, coreChangeOwner, skinSplit } from "./coreowner.js"; import { skinPartText } from "./skintext.js"; import { lastHandRows, retryEvents } from "./resumefix.js"; // E3f: on a core, a change never goes to the base
+import { changeCandidates, coreChangeOwner, skinSplit } from "./coreowner.js"; import { juiceNoteFor, juicePart } from "./juicepass.js"; /* S2-juice */ import { skinPartText } from "./skintext.js"; import { lastHandRows, retryEvents } from "./resumefix.js"; // E3f: on a core, a change never goes to the base
 import { decideLook, filmLook, hudArgs, hudOn, sendBack, stripsOn, verdictOfLook } from "./quality.js"; // JOB.md 2026-11-21: the quality loop
 import { QUALITY_PAUSE, qualityNext } from "./quality_state.js"; // L2b: each milestone filmed with its newest packages' own bots
 import { isFakeRunner, verbsFor, type RunnerVerbs } from "./verbs.js";
@@ -163,7 +163,7 @@ export class Foreman {
   }
 
   /** P10: the Planner's answer to "which package owns this change request", by the request's seq (this run only). */
-  private readonly askedOwners = new Map<number, { owner: string; how: string }>();
+  private readonly askedOwners = new Map<number, { owner: string; how: string; bots?: BotsPlan }>();
 
   /**
    * True when a pending change request could be applied now: its package (named, or already chosen by the Planner)
@@ -1290,10 +1290,10 @@ export class Foreman {
         let known = this.askedOwners.get(c.seq);
         if (known === undefined) {
           const model = this.o.plannerModel ?? this.o.model;
-          const res = await ownerOrNew(this.o.builder, { sentence: this.s.sentence ?? "", title: this.s.title ?? "", text: c.text, packages: changeCandidates(this.packageLines(), this.s.plan, jobCore(this.gateHost)) }, model ? { model } : {});
-          this.logGenerateCalls(res.calls, model);
+          const cands = changeCandidates(this.packageLines(), this.s.plan, jobCore(this.gateHost)); const res = await ownerOrNew(this.o.builder, { sentence: this.s.sentence ?? "", title: this.s.title ?? "", text: c.text, packages: cands }, model ? { model } : {}); this.logGenerateCalls(res.calls, model);
+          const bots = res.ok ? botsPlanOf(res.value, cands) : undefined; // S1-bots A: a new move tells the bots by default
           known = res.ok
-            ? { owner: res.value.package, how: res.value.package === NEW_PACKAGE ? clip(res.value.reason, 200) : `the Planner names the package: ${clip(res.value.reason, 200)}` }
+            ? { owner: res.value.package, how: res.value.package === NEW_PACKAGE ? clip(res.value.reason, 200) : `the Planner names the package: ${clip(res.value.reason, 200)}`, ...(bots ? { bots } : {}) }
             : { owner: this.rootId(), how: `the Planner gave no usable answer (${clip(res.reason, 160)}), so the root package takes it` };
           this.askedOwners.set(c.seq, known);
         }
@@ -1318,8 +1318,8 @@ export class Foreman {
       }
       const sk = c.text.startsWith(FOREMAN_NOTE) ? undefined : skinSplit(this.s.plan, owner, c.text); // H1h: the game's text (title, tagline, names, commentary) goes to the skin's owner
       const text = sk === undefined ? c.text : sk.rest === "" ? ([owner, how] = [sk.to, `${how}; ${sk.why}`], c.text) : (this.append({ type: "change_requested", package: sk.to, text: skinPartText(c.seq, sk.why, sk.skinText) }), (how = `${how}; ${sk.why}`), sk.rest);
-      const ps = textSplit(this.s.plan, (f) => readOr(this.dir("pack", ...f.split("/"))), owner, c.seq, text) ?? playSplit(this.s.plan, jobCore(this.gateHost), owner, c.seq, text); if (ps !== undefined && !this.changeReady({ ...c, package: ps.owner }, running)) continue; if (ps !== undefined) ([owner, how] = [ps.owner, `${how}; ${ps.why}`], ps.draw !== undefined && this.append({ type: "change_requested", package: ps.draw.package, text: ps.draw.text })); if (!c.text.startsWith(FOREMAN_NOTE)) for (const r of rivalSplit(this.s.plan, (x) => this.s.packages[x]?.mergedFiles, owner, c.seq, text)) (this.append({ type: "change_requested", package: r.package, text: r.text }), (how = `${how}; ${r.why}`)); // D27 item 1: the rivals' words reach every package that drives a bot; D27 T3 items 37, 45: on a core the play goes to the cartridge first, and quoted words to the package whose file holds them
-      this.reopen(owner, `${changeReason(c.seq)}; ${how}: ${clip(text, 300)}`, `${CHANGE_ROUND}: ${text}`);
+      const ps = textSplit(this.s.plan, (f) => readOr(this.dir("pack", ...f.split("/"))), owner, c.seq, text) ?? playSplit(this.s.plan, jobCore(this.gateHost), owner, c.seq, text); if (ps !== undefined && !this.changeReady({ ...c, package: ps.owner }, running)) continue; if (ps !== undefined) ([owner, how] = [ps.owner, `${how}; ${ps.why}`], ps.draw !== undefined && this.append({ type: "change_requested", package: ps.draw.package, text: ps.draw.text })); const rv = new Set<string>(); if (!c.text.startsWith(FOREMAN_NOTE)) for (const r of rivalSplit(this.s.plan, (x) => this.s.packages[x]?.mergedFiles, owner, c.seq, text)) (this.append({ type: "change_requested", package: r.package, text: r.text }), rv.add(r.package), (how = `${how}; ${r.why}`)); // D27 item 1: the rivals' words reach every package that drives a bot; D27 T3 items 37, 45: on a core the play goes to the cartridge first, and quoted words to the package whose file holds them
+      this.reopen(owner, `${changeReason(c.seq)}; ${how}: ${clip(text, 300)}`, `${CHANGE_ROUND}: ${text}`); const bp = c.package === undefined ? this.askedOwners.get(c.seq)?.bots : undefined; if (bp !== undefined) { const ev = botsEvents(bp, owner, c.seq, text); if (ev.note !== undefined) this.append({ type: "note", package: owner, round: this.pkg(owner).round, text: ev.note }); for (const w of ev.wires) if (bp.mode !== "said" || !rv.has(w.package)) this.append({ type: "change_requested", package: w.package, text: w.text }); } const juiced = juiceNoteFor(text, owner); if (juiced !== undefined) this.append({ type: "note", package: owner, round: this.pkg(owner).round, text: juiced }); // S1-bots A (botsdefault.ts); words that name the bots already reached a package as its rivals' part (D27 item 1) get no second wire; S2-juice: the pass goes with it, or (arm B) is offered
       await cartridgeChange(this.gateHost, owner, this.pkg(owner).round, text); // E3b: on a core, a cartridge diff first (coregate.ts)
       applied += 1;
     }
@@ -1603,7 +1603,7 @@ export class Foreman {
         `This package was finished and merged. The player now asks for a change, and this package owns the files that must change:\n${change}\n` +
           "Your files are in the working directory as they were merged; the other packages' files are as the pack holds them now. Make the change inside your scope and keep everything else working: your acceptance runs again, and then the acceptance of every package that depends on yours. " +
           "Where the change request and your contract disagree, the change request wins; say what you changed under DEVIATIONS, because the builders of dependent packages read that.",
-      );
+      ); const juice = juicePart(change); if (juice !== undefined) parts.push(juice); // S2-juice: the standard juice pass, when this change runs it
     }
     const depChanged = queuedAs("dep_changed");
     if (depChanged !== undefined) {
@@ -1722,7 +1722,7 @@ export class Foreman {
       roundLimit: String(Math.max(round, this.cap(id))),
       changes:
         (this.pkg(id).changes ?? []).length > 0
-          ? `\n## Change requests from the player (made after this package was first finished; they are part of your brief, newest last, and win over the contract where the two disagree)\n${(this.pkg(id).changes ?? []).map((c, i) => `${i + 1}. ${c}`).join("\n")}\n${this.presentValues(id, spec)}`
+          ? `\n## Change requests from the player (made after this package was first finished; they are part of your brief, newest last, and win over the contract where the two disagree)\n${(this.pkg(id).changes ?? []).map((c, i) => `${i + 1}. ${c}`).join("\n")}\n${botsBriefText(this.s.notes, id)}${this.presentValues(id, spec)}`
           : "",
       depNotes: this.depNotesText(id),
       timeLimit: `${Math.max(1, Math.round(this.o.builderTimeoutMs / 60_000))} minutes`,
