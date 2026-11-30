@@ -604,3 +604,4 @@ on the frame and the figure and Fable on surfaces and nature, looping for 10 hou
 - 04:06: G-court round 6 held (not landed by the rule: pass and dunk better, call worse, sharp -1); kept on branch d29-court-r6 (2bbd1337, pushed), with a real sim fix inside (late Q on offence was a 33-frame steal lockout). G-plane done.
 - 04:08: landed G-arsenal step 5 (dead keys fixed in the game; bot_first30 passes; pro newcomer 0/6 below idle 2/6, open). Director re-ran lint, smoke, invariants, 17/17 bots, fast 5/5.
 - 04:27: landed G-shield step 5 (lane done): parry pays (taking it away now costs a win), pilot double-timing fixed, key line readable; ladder not re-run with the fixed pilot; camera blocked by a raider and range unclear: open.
+- 04:29 standup: five lanes done; kart step 5 in re-check; verdict list starts after it.
