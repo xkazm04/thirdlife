@@ -1,0 +1,107 @@
+extends RefCounted
+## A pilot's mind: what it wants from the stick this frame. The rival flies with it; a test bot reads the same wants and
+## presses them through a person's hand (TLHand). A level is easy by clumsiness, never by absence: a rookie decides less
+## often (think_f), aims looser (aim_err_deg) and with less lead, pulls the stick less hard, sprays from a wider cone and
+## dodges less. Every level uses every verb it is given (steer, guns, boost, brake, roll, loop).
+
+var lv: Dictionary
+var tune: Dictionary
+var world
+var rng: RandomNumberGenerator
+var next_think := 0
+var err := Vector3.ZERO
+var aim_at := Vector3.ZERO
+var burst_left := 0
+var rest_left := 0
+var plan := "chase"        # chase | defend | climb | home
+var want := {"turn": 0.0, "pitch": 0.0, "fire": false, "boost": false, "brake": false, "roll": false, "loop": false}
+var why := ""
+
+
+func setup(level: Dictionary, t: Dictionary, w, r: RandomNumberGenerator) -> void:
+	lv = level
+	tune = t
+	world = w
+	rng = r
+	next_think = 0
+
+
+## The point to shoot at: the foe's place after the bullets' flight, times the level's lead.
+func lead_point(me, foe) -> Vector3:
+	var g: Dictionary = tune["guns"]
+	var d: float = (foe.pos - me.pos).length()
+	var t: float = d / (float(g["speed"]) + me.speed)
+	var p: Vector3 = foe.pos + foe.velocity() * t
+	t = (p - me.pos).length() / (float(g["speed"]) + me.speed)
+	return foe.pos + foe.velocity() * t * float(lv["lead"])
+
+
+func think(me, foe, f: int) -> Dictionary:
+	want["roll"] = false
+	want["loop"] = false
+	if not me.flying() or not foe.flying():
+		want["fire"] = false
+		want["turn"] = 0.0
+		want["pitch"] = 0.0
+		want["boost"] = false
+		want["brake"] = false
+		return want
+	var rel: Vector3 = foe.pos - me.pos
+	var dist: float = rel.length()
+	var fwd: Vector3 = me.forward()
+	# is the foe on my tail (behind me, nose on me)?
+	var tailed: bool = dist < float(lv["defend_range"]) and fwd.dot(rel) < 0.0 and foe.forward().angle_to(-rel) < deg_to_rad(20.0)
+	if f >= next_think:
+		next_think = f + int(lv["think_f"])
+		var e: float = deg_to_rad(float(lv["aim_err_deg"]))
+		err = Vector3(rng.randf_range(-e, e), rng.randf_range(-e, e), 0.0)
+		aim_at = lead_point(me, foe)
+		# defend: the dodge is decided as a person would, once a look
+		if tailed and me.state == "fly":
+			var r: float = rng.randf()
+			if r < float(lv["loop_chance"]) and dist < 40.0 and me.speed > 22.0:
+				want["loop"] = true
+				why = "loop off the tail"
+			elif r < float(lv["loop_chance"]) + float(lv["roll_chance"]) and foe.gun_cool > 0:
+				want["roll"] = true
+				why = "roll under fire"
+		plan = "defend" if tailed else "chase"
+	var target: Vector3 = aim_at
+	if plan == "defend":
+		# break turn: hard across the chaser's line
+		target = me.pos + (me.right() * (1.0 if (f / 120) % 2 == 0 else -1.0) + fwd * 0.3) * 50.0
+	# keep off the ground and inside the ring
+	var floor_y: float = world.top_at(me.pos.x, me.pos.z) + 14.0
+	var flat := Vector2(me.pos.x, me.pos.z)
+	if flat.length() > float(world.radius) - 25.0 and Vector2(fwd.x, fwd.z).dot(flat) > 0.0:
+		target = Vector3(0.0, maxf(me.pos.y, 40.0), 0.0)
+		plan = "home"
+	if me.pos.y < floor_y and target.y < floor_y + 10.0:
+		target.y = floor_y + 30.0
+	var to: Vector3 = (target - me.pos)
+	var b: Basis = Basis.from_euler(Vector3(me.pitch, me.yaw, 0.0))
+	var local: Vector3 = b.inverse() * to.normalized()
+	var yaw_err: float = atan2(-local.x, -local.z) + err.x
+	var pitch_err: float = atan2(local.y, Vector2(local.x, local.z).length()) + err.y
+	var stick: float = float(lv["stick"])
+	want["turn"] = clampf(-yaw_err * 3.0, -1.0, 1.0) * stick
+	want["pitch"] = clampf(pitch_err * 3.0, -1.0, 1.0) * stick
+	if me.stall:
+		want["pitch"] = -1.0
+	# guns: a burst while the nose is near the lead, then a rest
+	var off: float = rad_to_deg(fwd.angle_to(aim_at - me.pos))
+	var on_target: bool = off < float(lv["fire_cone_deg"]) and dist < float(lv["fire_range"]) and plan != "home"
+	if burst_left > 0:
+		burst_left -= 1
+		if burst_left == 0:
+			rest_left = int(lv["rest_f"])
+	elif rest_left > 0:
+		rest_left -= 1
+	elif on_target:
+		burst_left = int(lv["burst_f"])
+	want["fire"] = burst_left > 0 and off < float(lv["fire_cone_deg"]) * 2.0
+	# throttle: boost to close a long gap, brake not to overshoot a close one
+	var ahead: bool = fwd.dot(rel) > 0.0
+	want["boost"] = bool(lv["boost"]) and ((ahead and dist > 80.0) or (plan == "defend" and dist > 25.0)) and me.energy > 30.0
+	want["brake"] = bool(lv["brake"]) and ahead and dist < 30.0 and me.speed > foe.speed + 2.0
+	return want

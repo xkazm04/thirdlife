@@ -1,0 +1,16 @@
+{
+ "radius": 150, "ceiling": 80,
+ "river": {"z": 0, "width": 10}, "bridge_x": 30,
+ "hills": [{"c": [-90, -40], "r": 40, "h": 12}, {"c": [85, 50], "r": 35, "h": 9}, {"c": [-30, 105], "r": 30, "h": 7}, {"c": [70, -90], "r": 32, "h": 10}],
+ "obstacles": [
+  {"id": "orchard_a", "kind": "orchard", "center": [-40, -55], "half": [18, 8], "top": 5},
+  {"id": "orchard_b", "kind": "orchard", "center": [25, -70], "half": [20, 8], "top": 5},
+  {"id": "vine_a", "kind": "vine", "center": [-50, 60], "half": [14, 6], "top": 2},
+  {"id": "vine_b", "kind": "vine", "center": [0, 80], "half": [14, 6], "top": 2},
+  {"id": "vine_c", "kind": "vine", "center": [55, 55], "half": [14, 6], "top": 2},
+  {"id": "house_a", "kind": "house", "center": [-75, 15], "half": [5, 4], "top": 7},
+  {"id": "house_b", "kind": "house", "center": [65, -25], "half": [5, 4], "top": 7},
+  {"id": "bridge", "kind": "bridge", "center": [30, 0], "half": [3, 13], "top": 5}
+ ],
+ "air_spots": [[-50, 60], [0, 80], [55, 55]]
+}

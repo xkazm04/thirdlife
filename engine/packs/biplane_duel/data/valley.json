@@ -1,0 +1,21 @@
+{
+ "schema": "tl.layout/1",
+ "name": "harvest_valley",
+ "seed": 7,
+ "terrain": {"base_y": -4, "pads": [{"c": [0, 0], "r": 158, "blend": 30, "h": -0.05}]},
+ "forest": {"density": 0.4, "clear": [[-165, 165, -165, 165]]},
+ "props": [
+  {"id": "floor", "kind": "ground_patch", "p": [0, 0, 0], "params": {"size_x": 300, "size_z": 300, "thickness": 0.3, "surface": "grass"}},
+  {"id": "bridge", "kind": "bridge", "p": [30, 0.2, 0], "yaw": 90, "params": {"length": 26, "width": 4.6, "spans": 3, "rise": 4.2}}
+ ],
+ "walls": [
+  {"id": "ring_n", "p": [0, -150], "yaw": 0, "blocks": 24},
+  {"id": "ring_s", "p": [0, 150], "yaw": 0, "blocks": 24},
+  {"id": "ring_w", "p": [-150, 0], "yaw": 90, "blocks": 24},
+  {"id": "ring_e", "p": [150, 0], "yaw": 90, "blocks": 24},
+  {"id": "ring_ne", "p": [106, -106], "yaw": 45, "blocks": 24},
+  {"id": "ring_nw", "p": [-106, -106], "yaw": -45, "blocks": 24},
+  {"id": "ring_se", "p": [106, 106], "yaw": -45, "blocks": 24},
+  {"id": "ring_sw", "p": [-106, 106], "yaw": 45, "blocks": 24}
+ ]
+}
