@@ -60,4 +60,4 @@ is fixed (the duel's rung-2 tier): a level is harder by the raiders' skill, neve
 | `tests/bot_contact_*.gd`, `bot_timeline_*.gd` | step 3: every contact both-change, and their frame timelines |
 | `tests/bot_first30.gd` | step 5: a newcomer's first 30 seconds: the keys on screen, a blow landed, one stopped by the shield, a cue, no pop |
 | `tests/bot_ladder_ablno<verb>_regular.gd`, `bot_ladder_ablonly<verb>_regular.gd` | step 5: the mechanic matrix (level 1, regular hand without one verb, or with only one) |
-| `tests/bot_ladder_l<level>_<hand>.gd` | step 4: a match through a TLHand (`tl ladder --pack engine/packs/shield_wall`) |
+| `tests/bot_ladder_l<level>_<hand>.gd` | step 4: a match through a TLHand (`tl ladder --pack engine/packs/shield_wall`: the cells are not in the manifest; tl ladder finds them on disk, stages a copy at `.tl/ladder/shield_wall/` and prints the ablation cells apart from the l0..l3 grid; `--against last` gives before -> after) |
