@@ -9,6 +9,15 @@ The code is the rink template's (`engine/templates/rink_game`, = hokej's), byte 
 named below. The game is its data: `data/arsenal.cartridge.json` is thirdjam's
 `Game/Content/Cartridges/modes/hockey.mode.arsenal.cartridge.json`, verbatim.
 
+## Lineage (held by the gate, not by this page)
+
+The "byte for byte" above is held by `engine/packs/lineage.json`: arsenal_hockey is in the family of `engine/templates/rink_game` with hokej and
+robot_soccer. Every shared file (`scripts/**`, `gen/**`, `assets/**`, the tests both have) equals the template's, or is a
+declared fork with a why and the template file's sha256 at review (today `scripts/main.gd`, `scripts/match_view.gd`,
+`scripts/rink_toys.gd`). `tl check --tier fast --only lineage` fails on any other difference, on a fork the template moved
+under (review and re-pin), and on a stale fork; its report (every fork's +/- lines) is `.tl/last/lineage.json`.
+`pack.json` declares `"base": "rink_game"`, so lint counts only this pack's own game lines, not the template's.
+
 ## How to play
 
 | Key | Does |

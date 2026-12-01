@@ -38,3 +38,10 @@ lists `res://cores/rink/rink_core.gdextension`). The level of the bots: `data/ma
 ## hokej and the rink game base
 
 `engine/templates/rink_game` (lane E1) is this pack's generic part: the same `scripts/**`, `gen/**`, `assets/**`, skin, banks and carried tests, byte for byte (selftest `rink.template`), without the thirdjam parity proofs (the gym and replay rule tests, `data/tj_trace_regular_pro.json`, `data/hand_gym.json`, the HUD rules recording, the cut cores test). hokej = the base + thirdjam's skin (the base's default) + those proofs. A fix to the shared code goes into both.
+
+## Lineage (held by the gate, not by this page)
+
+The base has three copies now: hokej, `arsenal_hockey` and `robot_soccer`, one family in `engine/packs/lineage.json`. hokej declares no fork:
+every shared file equals the template's. A fix to a shared file goes into the template and every pack of the family; a fix
+that lands in one copy is a declared fork with a why, and its +/- lines are listed by `tl check --tier fast --only lineage`
+(report `.tl/last/lineage.json`), which also fails when the template moves under a fork until the fork is reviewed and re-pinned.

@@ -16,3 +16,14 @@ How to play it, what it is and how it is tested: `hockey/README.md`.
 [Bumper-kart football](bumper_kart_football/README.md) (`game.bumper_kart_football`): Rocket League's Soccar (3 v 3, five minutes) in bumper karts on the pier, on RL's own car, ball and arena numbers (lane G-kart, 29-30 Nov). Play with `tl play bumper_kart_football`.
 
 [Shield wall](shield_wall/README.md) (`game.shield_wall`): two against two with shields in a walled ring (For Honor's Brawl), on the house duel's melee core; hand-built on the night of 29-30 Nov (lane G-shield). Play with `tl play shield_wall`.
+
+## Copies and their sources (lineage)
+
+The pack fence forbids a pack from loading another pack's scripts, so a house game reuses a base by copying it. `engine/packs/lineage.json`
+(`tl.lineage/1`) names each family: a source (`engine/templates/rink_game`: hokej, arsenal_hockey, robot_soccer;
+`engine/packs/duel`: shield_wall) and, per pack, its forks (a shared file it changed: a why and the source file's sha256,
+CRLF read as LF, when the fork was reviewed) and absences. The fast-tier gate step `lineage` (`devx/lib/gate/steps/lineage.mjs`,
+no Godot) fails when a shared file (`scripts/**`, `gen/**`, `assets/**`, the tests both have) differs undeclared, a fork
+equals its source (stale) or its source moved (review and re-pin), a pack declares `"base"` outside its family, or a pack
+dir not in the ledger carries half or more of a source's `.gd` files equal (an undeclared copy). Starting a house game by
+copying one: add it to the ledger. Every fork's +/- lines: `.tl/last/lineage.json` after a run.

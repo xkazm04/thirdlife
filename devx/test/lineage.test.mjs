@@ -136,4 +136,6 @@ test("the real tree: four packs in two families, all held, arsenal_hockey and ro
   assert.deepEqual(res.packs.map((p) => `${p.source} -> ${p.pack}`).sort(), ["engine/packs/duel -> engine/packs/shield_wall",
     "engine/templates/rink_game -> engine/packs/arsenal_hockey", "engine/templates/rink_game -> engine/packs/hokej", "engine/templates/rink_game -> engine/packs/robot_soccer"]);
   assert.equal(res.packs.find((p) => p.pack.endsWith("/hokej")).forks.length, 0, "hokej is the template plus its proofs: no fork");
+  for (const p of ["arsenal_hockey", "robot_soccer"])
+    assert.equal(JSON.parse(fs.readFileSync(path.join(root, "engine/packs", p, "pack.json"), "utf8")).base, "rink_game", `${p} declares base rink_game (lint counts its own lines)`);
 });

@@ -22,6 +22,14 @@ Play it with `tl play robot_soccer` (the core must be built: `bash engine/tools/
 The match: 3:00 on the clock (Rocket League plays 5:00), the leader wins at the horn, a tie goes to a golden goal.
 The header says GOLDEN GOAL while it plays; the end card says YOU WIN or YOU LOSE with the score and his numbers.
 
+## Lineage (held by the gate, not by this page)
+
+"Unchanged" in the files table below is held by `engine/packs/lineage.json`: robot_soccer is in the family of `engine/templates/rink_game` (with
+hokej and arsenal_hockey, as its `"base": "rink_game"` says). Every shared file (`scripts/**`, `gen/**`, `assets/**`, the
+tests both have) equals the template's (CRLF read as LF), or is a declared fork with a why and the template file's sha256
+at review: `scripts/main.gd` (the robot switch) and the HUD's robot words in `scripts/hud/*`. `tl check --tier fast --only
+lineage` fails on any other difference; its report (every fork's +/- lines) is `.tl/last/lineage.json`.
+
 | File | What |
 |---|---|
 | `data/robot.soccer.cartridge.json` | the game: `tj.cartridge/1` (made from hockey.regular by `docs/shifts/2026-11-29-night/lanes/G-robot/tools/make_cart.py` and the tuned rows file beside it) |
