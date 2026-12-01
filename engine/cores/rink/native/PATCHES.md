@@ -58,3 +58,20 @@ Unreal actor. `native/thirdjam/Private/JamPawns.cpp` and `Public/JamPawns.h` are
 `native/tools/extract_pawn_helpers.py` copies those helpers' bodies out of it at build time, unchanged, with their line numbers,
 into the test build; `shim/pawn/JamPawns.h` declares them (declarations copied from JamPawns.h with line numbers) with no actor
 in it. Result: 36 of 36 contact tests and 2 of 2 stick tests PASS. The game build does not compile any of it.
+
+## One build recipe for the core and the lab (`tools/jam_build.py`)
+
+The GDExtension (`SConstruct`, what the game ships) and the lab (`../lab/SConstruct`, what the measured check, the balance
+harness and every Create verdict read) compile thirdjam by one recipe, `tools/jam_build.py`:
+
+- the JamCore source list and its dirs are written once there (`python -I tools/jam_build.py --sources thirdjam`);
+- the thirdlife tree is made once there: `native/thirdjam` copied to `.tl/rink-thirdlife-core/thirdjam` and every
+  `patches-thirdlife/*.patch` (or `TL_RINK_PATCHES`) applied in name order; a patch that does not apply fails both builds, naming it,
+  and nothing is built from a half-patched tree (`tools/thirdlife_tree.py` is that step as a command);
+- the lab compiles the game's own rules reader (`glue/rink_rules.cpp`, unchanged), so a sidecar the game refuses is refused by
+  the lab in the same words;
+- `engine/tools/rink.sh` builds the lab before every use (check-cartridge, lab, balance) under one build lock
+  (`.tl/rink-build.lock`), and calls scons only when the stamp of what the lab compiles differs from the last build's
+  (`.tl/rink-lab-obj*/build.stamp`; every real build adds a line to `.tl/rink-lab-build.log`).
+
+Selftest block `engine/tools/selftest.d/804-rink-recipe.sh` holds these to account.
