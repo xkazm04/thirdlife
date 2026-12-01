@@ -1,0 +1,91 @@
+{"about": "challenge-2026-12-01 ui-A: one corpus of small job logs and the end of each person's change in them (contracts/JOB.md events). The Foreman's changeOutcomes (foreman/src/changeend.ts; test change_endings.test.ts) and the UI's job_changes.gd (create_ending_checks.gd case 'corpus') must both read each log to its `expect` rows {seq, outcome, version when made}. A Foreman ending that changes breaks the Foreman test until this corpus, and with it the UI, follows.",
+ "cases": [
+  {"name": "asktwice", "about": "asktwice.ts:56 then foreman.ts:1850: the package is promoted again with a 'NOT made' detail and the job ends done with no new promotion",
+   "events": [
+    {"v":1,"seq":1,"ts":"2026-12-01T10:00:01.000Z","job":"j-endings","type":"promoted","packId":"game.penguin_push","version":"0.1.0","dest":"promoted/game.penguin_push"},
+    {"v":1,"seq":2,"ts":"2026-12-01T10:00:02.000Z","job":"j-endings","type":"job_state","state":"done","reason":"promoted 0.1.0"},
+    {"v":1,"seq":10,"ts":"2026-12-01T10:00:10.000Z","job":"j-endings","type":"change_requested","text":"make the penguins faster"},
+    {"v":1,"seq":11,"ts":"2026-12-01T10:00:11.000Z","job":"j-endings","type":"job_state","state":"running","reason":"change request"},
+    {"v":1,"seq":12,"ts":"2026-12-01T10:00:12.000Z","job":"j-endings","type":"reopened","package":"penguin_moves","reason":"change request (event 10)"},
+    {"v":1,"seq":13,"ts":"2026-12-01T10:00:13.000Z","job":"j-endings","type":"package_state","package":"penguin_moves","state":"queued","round":3,"detail":"CHANGE REQUEST: make the penguins faster"},
+    {"v":1,"seq":14,"ts":"2026-12-01T10:00:14.000Z","job":"j-endings","type":"note","package":"penguin_moves","round":3,"text":"[foreman] asked again after your answer: penguin_moves cannot make this change: x. It is not asked a third time: the change was NOT made, and the files penguin_moves merged before stay. Say it again in other words, or name what matters most."},
+    {"v":1,"seq":15,"ts":"2026-12-01T10:00:15.000Z","job":"j-endings","type":"package_state","package":"penguin_moves","state":"promoted","round":3,"detail":"re-opened, but it asked again after an answer: the change was NOT made; the files merged before stay in pack/"},
+    {"v":1,"seq":16,"ts":"2026-12-01T10:00:16.000Z","job":"j-endings","type":"job_state","state":"done","reason":"all packages promoted; no merge since the last promotion (a change that was asked for was not made: see the package's detail)"}
+   ],
+   "expect": [{"seq":10,"outcome":"not made"}]},
+  {"name": "final-unmade", "about": "foreman.ts:1888: the final verification is spent; the job ends done on the earlier promotion, no 'change not finished' note",
+   "events": [
+    {"v":1,"seq":1,"ts":"2026-12-01T10:00:01.000Z","job":"j-endings","type":"promoted","packId":"game.penguin_push","version":"0.1.0","dest":"promoted/game.penguin_push"},
+    {"v":1,"seq":2,"ts":"2026-12-01T10:00:02.000Z","job":"j-endings","type":"job_state","state":"done","reason":"promoted 0.1.0"},
+    {"v":1,"seq":10,"ts":"2026-12-01T10:00:10.000Z","job":"j-endings","type":"change_requested","text":"make the penguins faster"},
+    {"v":1,"seq":11,"ts":"2026-12-01T10:00:11.000Z","job":"j-endings","type":"job_state","state":"running","reason":"change request"},
+    {"v":1,"seq":12,"ts":"2026-12-01T10:00:12.000Z","job":"j-endings","type":"job_state","state":"done","reason":"the change was NOT made: the final verification still fails at bot (V4) after 2 round(s) that it sent back to a package (limit 2); the job ends on the earlier promotion game.penguin_push 0.1.0 (promoted/game.penguin_push), which is untouched and still the pack to play. Last failure: tests/bot_tofu.gd: not done within 36000 frames"}
+   ],
+   "expect": [{"seq":10,"outcome":"not made"}]},
+  {"name": "unmade-then-made", "about": "changeend.ts: a job ending without a promotion closes the change in flight; the next change is made on its own",
+   "events": [
+    {"v":1,"seq":1,"ts":"2026-12-01T10:00:01.000Z","job":"j-endings","type":"promoted","packId":"game.penguin_push","version":"0.1.0","dest":"promoted/game.penguin_push"},
+    {"v":1,"seq":2,"ts":"2026-12-01T10:00:02.000Z","job":"j-endings","type":"job_state","state":"done","reason":"promoted 0.1.0"},
+    {"v":1,"seq":3,"ts":"2026-12-01T10:00:03.000Z","job":"j-endings","type":"promoted","packId":"game.penguin_push","version":"0.1.1","dest":"promoted/game.penguin_push@0.1.1"},
+    {"v":1,"seq":4,"ts":"2026-12-01T10:00:04.000Z","job":"j-endings","type":"job_state","state":"done","reason":"promoted 0.1.1"},
+    {"v":1,"seq":10,"ts":"2026-12-01T10:00:10.000Z","job":"j-endings","type":"change_requested","text":"make the penguins faster"},
+    {"v":1,"seq":11,"ts":"2026-12-01T10:00:11.000Z","job":"j-endings","type":"job_state","state":"running","reason":"change request"},
+    {"v":1,"seq":12,"ts":"2026-12-01T10:00:12.000Z","job":"j-endings","type":"job_state","state":"done","reason":"all packages promoted; no merge since the last promotion (a change that was asked for was not made: see the package's detail)"},
+    {"v":1,"seq":20,"ts":"2026-12-01T10:00:20.000Z","job":"j-endings","type":"change_requested","text":"give the gulls a dash"},
+    {"v":1,"seq":21,"ts":"2026-12-01T10:00:21.000Z","job":"j-endings","type":"job_state","state":"running","reason":"change request"},
+    {"v":1,"seq":22,"ts":"2026-12-01T10:00:22.000Z","job":"j-endings","type":"promoted","packId":"game.penguin_push","version":"0.1.2","dest":"promoted/game.penguin_push@0.1.2"},
+    {"v":1,"seq":23,"ts":"2026-12-01T10:00:23.000Z","job":"j-endings","type":"job_state","state":"done","reason":"promoted 0.1.2"}
+   ],
+   "expect": [{"seq":10,"outcome":"not made"},{"seq":20,"outcome":"made","version":"0.1.2"}]},
+  {"name": "two-in-one-run", "about": "two person changes before one promotion: both are in that version (boundlift.ts askedChange reads every ask since the boundary)",
+   "events": [
+    {"v":1,"seq":1,"ts":"2026-12-01T10:00:01.000Z","job":"j-endings","type":"promoted","packId":"game.penguin_push","version":"0.1.0","dest":"promoted/game.penguin_push"},
+    {"v":1,"seq":2,"ts":"2026-12-01T10:00:02.000Z","job":"j-endings","type":"job_state","state":"done","reason":"promoted 0.1.0"},
+    {"v":1,"seq":10,"ts":"2026-12-01T10:00:10.000Z","job":"j-endings","type":"change_requested","text":"make the penguins faster"},
+    {"v":1,"seq":11,"ts":"2026-12-01T10:00:11.000Z","job":"j-endings","type":"job_state","state":"running","reason":"change request"},
+    {"v":1,"seq":14,"ts":"2026-12-01T10:00:14.000Z","job":"j-endings","type":"change_requested","text":"give the gulls a dash"},
+    {"v":1,"seq":16,"ts":"2026-12-01T10:00:16.000Z","job":"j-endings","type":"package_state","package":"penguin_moves","state":"promoted","round":3},
+    {"v":1,"seq":30,"ts":"2026-12-01T10:00:30.000Z","job":"j-endings","type":"promoted","packId":"game.penguin_push","version":"0.1.1","dest":"promoted/game.penguin_push@0.1.1"},
+    {"v":1,"seq":31,"ts":"2026-12-01T10:00:31.000Z","job":"j-endings","type":"job_state","state":"done","reason":"promoted 0.1.1"}
+   ],
+   "expect": [{"seq":10,"outcome":"made","version":"0.1.1"},{"seq":14,"outcome":"made","version":"0.1.1"}]},
+  {"name": "handoff", "about": "D27b item 32: the Foreman's own hand-off is not the person's change and does not close it",
+   "events": [
+    {"v":1,"seq":1,"ts":"2026-12-01T10:00:01.000Z","job":"j-endings","type":"promoted","packId":"game.penguin_push","version":"0.1.0","dest":"promoted/game.penguin_push"},
+    {"v":1,"seq":2,"ts":"2026-12-01T10:00:02.000Z","job":"j-endings","type":"job_state","state":"done","reason":"promoted 0.1.0"},
+    {"v":1,"seq":10,"ts":"2026-12-01T10:00:10.000Z","job":"j-endings","type":"change_requested","text":"make the penguins faster"},
+    {"v":1,"seq":11,"ts":"2026-12-01T10:00:11.000Z","job":"j-endings","type":"job_state","state":"running","reason":"change request"},
+    {"v":1,"seq":12,"ts":"2026-12-01T10:00:12.000Z","job":"j-endings","type":"change_requested","package":"penguin_moves","text":"[foreman] wire in x (added for change request event 10; new: x): call it"},
+    {"v":1,"seq":20,"ts":"2026-12-01T10:00:20.000Z","job":"j-endings","type":"promoted","packId":"game.penguin_push","version":"0.1.1","dest":"promoted/game.penguin_push@0.1.1"},
+    {"v":1,"seq":21,"ts":"2026-12-01T10:00:21.000Z","job":"j-endings","type":"job_state","state":"done","reason":"promoted 0.1.1"}
+   ],
+   "expect": [{"seq":10,"outcome":"made","version":"0.1.1"}]},
+  {"name": "failed", "about": "a hand check fails the job after a hand-off (foreman.ts endJob: ' The change was NOT made.')",
+   "events": [
+    {"v":1,"seq":1,"ts":"2026-12-01T10:00:01.000Z","job":"j-endings","type":"promoted","packId":"game.penguin_push","version":"0.1.0","dest":"promoted/game.penguin_push"},
+    {"v":1,"seq":2,"ts":"2026-12-01T10:00:02.000Z","job":"j-endings","type":"job_state","state":"done","reason":"promoted 0.1.0"},
+    {"v":1,"seq":10,"ts":"2026-12-01T10:00:10.000Z","job":"j-endings","type":"change_requested","text":"make the penguins faster"},
+    {"v":1,"seq":11,"ts":"2026-12-01T10:00:11.000Z","job":"j-endings","type":"job_state","state":"running","reason":"change request"},
+    {"v":1,"seq":12,"ts":"2026-12-01T10:00:12.000Z","job":"j-endings","type":"change_requested","package":"rivals_ai","text":"[foreman] the rest of your change, which penguin_moves did not make (\"x\"): y"},
+    {"v":1,"seq":13,"ts":"2026-12-01T10:00:13.000Z","job":"j-endings","type":"job_state","state":"failed","reason":"hand check of card.x failed, nothing promoted: newcomer: 9 of 20 won; the card asks at least 13 The change was NOT made. pack/ was put back to the last promotion"}
+   ],
+   "expect": [{"seq":10,"outcome":"failed"}]},
+  {"name": "cancelled", "about": "the person cancels the job while the change is made",
+   "events": [
+    {"v":1,"seq":1,"ts":"2026-12-01T10:00:01.000Z","job":"j-endings","type":"promoted","packId":"game.penguin_push","version":"0.1.0","dest":"promoted/game.penguin_push"},
+    {"v":1,"seq":2,"ts":"2026-12-01T10:00:02.000Z","job":"j-endings","type":"job_state","state":"done","reason":"promoted 0.1.0"},
+    {"v":1,"seq":10,"ts":"2026-12-01T10:00:10.000Z","job":"j-endings","type":"change_requested","text":"make the penguins faster"},
+    {"v":1,"seq":11,"ts":"2026-12-01T10:00:11.000Z","job":"j-endings","type":"job_state","state":"running","reason":"change request"},
+    {"v":1,"seq":12,"ts":"2026-12-01T10:00:12.000Z","job":"j-endings","type":"job_state","state":"cancelled","reason":"cancelled by the person"}
+   ],
+   "expect": [{"seq":10,"outcome":"cancelled"}]},
+  {"name": "running", "about": "no ending yet: the change is in flight (a pause is not an ending)",
+   "events": [
+    {"v":1,"seq":1,"ts":"2026-12-01T10:00:01.000Z","job":"j-endings","type":"promoted","packId":"game.penguin_push","version":"0.1.0","dest":"promoted/game.penguin_push"},
+    {"v":1,"seq":2,"ts":"2026-12-01T10:00:02.000Z","job":"j-endings","type":"job_state","state":"done","reason":"promoted 0.1.0"},
+    {"v":1,"seq":10,"ts":"2026-12-01T10:00:10.000Z","job":"j-endings","type":"change_requested","text":"make the penguins faster"},
+    {"v":1,"seq":11,"ts":"2026-12-01T10:00:11.000Z","job":"j-endings","type":"job_state","state":"running","reason":"change request"},
+    {"v":1,"seq":12,"ts":"2026-12-01T10:00:12.000Z","job":"j-endings","type":"job_state","state":"paused","reason":"waiting for an answer"}
+   ],
+   "expect": [{"seq":10,"outcome":"in flight"}]}
+ ]}
