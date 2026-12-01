@@ -1,27 +1,41 @@
 #!/usr/bin/env python
 # Third Life rink core, LAB (lane K4 "reference", 23-24 Nov 2026): the measurement runner rinklab.exe.
 #
-# Compiles thirdjam's JamCore exactly as ../native/SConstruct does (the same 40 verbatim files of ../native/thirdjam, the
-# same shim, the same defines, /std:c++20 /fp:precise /O2 /MT as UBT and godot-cpp's template build), plus the lab's own
-# files in this folder. Nothing under ../native/ is written or patched: the lab only ADDS code around thirdjam's classes
-# (an input filter on the human's slot, read-only observers, scripted gym scenes). godot-cpp is not needed.
+# Compiles thirdjam's JamCore exactly as ../native/SConstruct does (the sources, source dirs and patched tree of
+# ../native/tools/jam_build.py, the same shim, the same defines, /std:c++20 /fp:precise /O2 /MT as UBT and godot-cpp's template
+# build), plus the lab's own files in this folder and the game's rules reader (../native/glue/rink_rules.cpp, unchanged). Nothing
+# under ../native/ is written or patched: the lab only ADDS code around thirdjam's classes (an input filter on the human's slot,
+# read-only observers, scripted gym scenes). godot-cpp is not needed.
 #
 #   scons -C engine/cores/rink/lab -j6        (engine/tools/rink.sh lab-build does this)
 # Output: engine/cores/rink/lab/bin/rinklab.exe (gitignored; objects under <repo>/.tl/rink-lab-obj).
-import os
+import os, sys
 
 here = Dir(".").abspath
 native = os.path.normpath(os.path.join(here, "..", "native"))
 repo = os.path.normpath(os.path.join(here, "..", "..", "..", ".."))
-# lane K8: variant=thirdlife compiles the patched copy of thirdjam (.tl/rink-thirdlife/src/thirdjam, made by lab/thirdlife-tree.sh from native/thirdjam +
-# native/patches-thirdlife/*.patch) into bin/rinklab-thirdlife.exe, with RINK_THIRDLIFE defined for the lab's own files (the rules sidecar reader).
+sys.path.insert(0, os.path.join(native, "tools"))
+import jam_build
+# lane K8: variant=thirdlife compiles the thirdlife core's own patched tree (jam_build.py: native/thirdjam + native/patches-thirdlife/*.patch,
+# or patches=<dir>, in .tl/rink-thirdlife-core, the tree rink.sh build thirdlife compiles) into bin/rinklab-thirdlife.exe, with RINK_THIRDLIFE
+# defined for the lab's own files and the rules reader.
 variant = ARGUMENTS.get("variant", "")
-tj = os.path.join(native, "thirdjam") if not variant else os.path.join(repo, ".tl", "rink-" + variant, "src", "thirdjam")
+if variant == "thirdlife":
+    rc, line = jam_build.make_thirdlife_tree(os.path.join(native, "thirdjam"), ARGUMENTS.get("patches", jam_build.PATCHES), jam_build.thirdlife_out(repo))
+    print(line)
+    if rc != 0:
+        Exit(rc)
+    tj = os.path.join(jam_build.thirdlife_out(repo), "thirdjam")
+elif variant:
+    print("FAIL  rinklab: unknown variant=%s (thirdlife)" % variant)
+    Exit(2)
+else:
+    tj = os.path.join(native, "thirdjam")
 objdir = os.path.join(repo, ".tl", "rink-lab-obj" + ("-" + variant if variant else ""))
 
 env = Environment(TARGET_ARCH="x86_64", ENV=os.environ)
-jam_dirs = [os.path.join(tj, d) for d in ("Public", "Private", "AI", "Rules", "Effects")]
-env.Append(CPPPATH=[os.path.join(native, "shim"), os.path.join(native, "shim", "generated")] + jam_dirs + [here])
+jam_dirs = [os.path.join(tj, d) for d in jam_build.SOURCE_DIRS]
+env.Append(CPPPATH=[os.path.join(native, "shim"), os.path.join(native, "shim", "generated")] + jam_dirs + [os.path.join(native, "glue"), here])
 env.Append(CPPDEFINES=["JAMCORE_API=", "WITH_DEV_AUTOMATION_TESTS=0", "WITH_EDITOR=0", "UNICODE", "_UNICODE", "_CRT_SECURE_NO_WARNINGS",
                        ("RINK_SOURCE_TREE", '\\"thirdjam\\"')])
 if variant:
@@ -30,17 +44,10 @@ env.Append(CCFLAGS=["/O2", "/MT", "/nologo"])
 env.Append(CXXFLAGS=["/std:c++20", "/fp:precise", "/EHsc", "/bigobj", "/utf-8", "/wd4005", "/wd4244", "/wd4267", "/wd4996"])
 env.Append(LINKFLAGS=["/SUBSYSTEM:CONSOLE", "/nologo"])
 
-jam_sources = [
-    "Private/JamSim.cpp", "Private/JamCartridge.cpp", "Private/JamJson.cpp", "Private/JamEventBus.cpp",
-    "Rules/JamZones.cpp", "Rules/JamRuleSystem.cpp", "Effects/JamEffectSystem.cpp", "Effects/JamEffectTypes.cpp",
-    "AI/JamSimAdapter.cpp", "AI/JamBotMatch.cpp", "AI/JamPlaytester.cpp", "AI/JamAICore.cpp", "AI/DifficultyProfile.cpp",
-    "AI/DifficultyResolve.cpp", "AI/JamBotRefSim.cpp", "AI/JamTournamentCommandlet.cpp",
-]
-if os.path.exists(os.path.join(tj, "Private", "JamPassFate.cpp")):
-    jam_sources.append("Private/JamPassFate.cpp")
-
-objs = [env.Object(os.path.join(objdir, s.replace("/", "_").replace(".cpp", "")), os.path.join(tj, s)) for s in jam_sources]
+objs = [env.Object(os.path.join(objdir, s.replace("/", "_").replace(".cpp", "")), os.path.join(tj, s)) for s in jam_build.sources(tj)]
 objs.append(env.Object(os.path.join(objdir, "shim"), os.path.join(native, "shim", "shim.cpp")))
+# the game's reader of the rules sidecar (RinkGlue::LoadRules): lab_rules.cpp hands it the file, so the lab and the game refuse the same files
+objs.append(env.Object(os.path.join(objdir, "g_rink_rules"), os.path.join(native, "glue", "rink_rules.cpp")))
 for s in ("lab_filter.cpp", "lab_gym.cpp", "lab_plan.cpp", "lab_rules.cpp", "rinklab.cpp"):
     objs.append(env.Object(os.path.join(objdir, "lab_" + s.replace(".cpp", "")), os.path.join(here, s)))
 # out=<path without .exe> links the runner elsewhere (a second copy while bin/rinklab.exe is busy in a long run).

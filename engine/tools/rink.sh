@@ -26,6 +26,55 @@ TJ_RUN="${TL_THIRDJAM_RUN:-C:/Users/kazda/kiro/third-life/.claude/worktrees/n23-
 . "$ROOT/engine/tools/lib/driver.sh"
 godot_exe() { tl_godot || true; }   # TL_GODOT, .tl/local.json, the fallback, PATH (lib/driver.sh, as tl doctor finds it)
 
+JAM_BUILD="$NATIVE/tools/jam_build.py"   # the one build recipe: JamCore's sources and the thirdlife tree, for the DLL and the lab alike
+PATCHES="${TL_RINK_PATCHES:-$NATIVE/patches-thirdlife}"
+winp() { cygpath -m "$1" 2>/dev/null || echo "$1"; }
+
+# The build lock (cores-A, 1 Dec): every lab build and every thirdlife DLL build holds it, so concurrent checks (the Foreman's) never run
+# scons in one objdir at once or remake the patched tree under a compile. A directory under .tl (mkdir is atomic, as world.sh's window
+# lock); a holder that is gone is taken over.
+RINK_LOCK="$TL/rink-build.lock"
+rink_lock() {
+  local waited=0 holder
+  mkdir -p "$TL"
+  while ! mkdir "$RINK_LOCK" 2>/dev/null; do
+    holder="$(cat "$RINK_LOCK/pid" 2>/dev/null || true)"
+    if [ -n "$holder" ] && ! tl_lock_alive "$holder"; then rm -rf "$RINK_LOCK"; continue; fi
+    if [ "$waited" -ge 1800 ]; then echo "NOT RUN  rink $cmd: the build lock is held by process ${holder:-?} ($RINK_LOCK)"; return 2; fi
+    sleep 2; waited=$((waited + 2))
+  done
+  echo $$ > "$RINK_LOCK/pid"; RINK_LOCK_HELD=1
+  trap rink_unlock EXIT
+}
+rink_unlock() { [ -z "${RINK_LOCK_HELD:-}" ] || rm -rf "$RINK_LOCK"; RINK_LOCK_HELD=""; return 0; }
+# the thirdlife tree (.tl/rink-thirdlife-core/thirdjam: native/thirdjam + $PATCHES), the one both builds compile; prints its line
+thirdlife_tree() { python -I "$JAM_BUILD" --tree "$(winp "$PATCHES")" | tr -d '\r'; }
+# lab_build [thirdlife]: rinklab.exe, or rinklab-thirdlife.exe from the thirdlife tree, under the lock. No scons call when the stamp of what
+# the lab compiles (jam_build.py --lab-stamp: thirdjam, the shim, the rules reader, the lab's files, the patches) and the exe are the last
+# build's. A real build adds a line to .tl/rink-lab-build.log. Sets LAB_WAS and LAB_NOW (the exe's sha1 before and after).
+lab_build() {
+  local v="${1:-}" exe objdir want args=()
+  exe="$ROOT/engine/cores/rink/lab/bin/rinklab${v:+-$v}.exe"; objdir="$TL/rink-lab-obj${v:+-$v}"
+  command -v scons >/dev/null 2>&1 || { echo "NOT RUN  rink lab-build${v:+-$v}: scons not found (pip install scons)"; return 2; }
+  rink_lock || return $?
+  LAB_WAS="$(sha1sum "$exe" 2>/dev/null | cut -c1-40)"; LAB_NOW="$LAB_WAS"
+  if [ -n "$v" ]; then
+    thirdlife_tree || { want=$?; rink_unlock; return $want; }
+    args=(variant="$v" patches="$(winp "$PATCHES")")
+  fi
+  want="$(python -I "$JAM_BUILD" --lab-stamp "${v:--}" "$(winp "$PATCHES")" | tr -d '\r')" || { rink_unlock; echo "FAIL  rink lab-build${v:+-$v}: no stamp"; return 1; }
+  if [ -n "$LAB_WAS" ] && [ "$want $LAB_WAS" = "$(cat "$objdir/build.stamp" 2>/dev/null)" ]; then
+    rink_unlock; echo "PASS  rink lab-build${v:+-$v}: engine/cores/rink/lab/bin/rinklab${v:+-$v}.exe is up to date"; return 0
+  fi
+  rm -f "$objdir/build.stamp"
+  scons -C "$ROOT/engine/cores/rink/lab" "${args[@]}" -j"$(nproc)" -Q >/dev/null || { rink_unlock; echo "FAIL  rink lab-build${v:+-$v}"; return 1; }
+  LAB_NOW="$(sha1sum "$exe" | cut -c1-40)"
+  mkdir -p "$objdir"; echo "$want $LAB_NOW" > "$objdir/build.stamp"
+  echo "built ${v:-reference} $want" >> "$TL/rink-lab-build.log"
+  rink_unlock
+  echo "PASS  rink lab-build${v:+-$v}: engine/cores/rink/lab/bin/rinklab${v:+-$v}.exe"
+}
+
 content_for() {   # the cartridges the tree was written against
   if [ -n "${TL_THIRDJAM_CONTENT:-}" ]; then echo "$TL_THIRDJAM_CONTENT"; return; fi
   if [ "$1" = "thirdjam-t5" ]; then echo "$NATIVE/content-t5"; else echo "$NATIVE/content"; fi
@@ -46,6 +95,10 @@ case "$cmd" in
       exit 0
     fi
     mkdir -p "$TL"
+    if [ "$tree" = thirdlife ]; then   # the patched tree first, under the lock: a patch that does not apply fails here, before anything is fetched
+      rink_lock || exit $?
+      thirdlife_tree || exit $?
+    fi
     if [ ! -d "$TL/godot-cpp/.git" ]; then
       git clone --quiet https://github.com/godotengine/godot-cpp "$TL/godot-cpp" || { echo "NOT RUN  rink build: godot-cpp could not be fetched"; exit 2; }
     fi
@@ -148,34 +201,28 @@ windows.debug.x86_64 = "res://bin/rink_core_t5.windows.template_debug.x86_64.dll
   #   engine/tools/rink.sh balance [--update]        the ladder, five ablations and the tempo probes against lab/balance.baseline.json
   #   engine/tools/rink.sh lab <match|gym> <args>    rinklab.exe with the content dir filled in (e.g. lab match -seeds=1-10 -difficulty=pro -player=good -remove=pass)
   lab-build)
-    command -v scons >/dev/null 2>&1 || { echo "NOT RUN  rink lab-build: scons not found (pip install scons)"; exit 2; }
-    lab_was="$(sha1sum "$ROOT/engine/cores/rink/lab/bin/rinklab.exe" 2>/dev/null | cut -c1-40)"
-    scons -C "$ROOT/engine/cores/rink/lab" -j"$(nproc)" -Q >/dev/null || { echo "FAIL  rink lab-build"; exit 1; }
-    echo "PASS  rink lab-build: engine/cores/rink/lab/bin/rinklab.exe"
+    lab_build || exit $?
     # H1b: a new lab measures the house and base cartridges once now, so a job's first check reads the cache (check-warm)
-    [ "${TL_RINK_WARM:-1}" = 0 ] || [ "$lab_was" = "$(sha1sum "$ROOT/engine/cores/rink/lab/bin/rinklab.exe" | cut -c1-40)" ] || "$0" check-warm
+    [ "${TL_RINK_WARM:-1}" = 0 ] || [ "$LAB_WAS" = "$LAB_NOW" ] || "$0" check-warm
     ;;
-  lab)
-    [ -f "$ROOT/engine/cores/rink/lab/bin/rinklab.exe" ] || "$0" lab-build >/dev/null || { echo "NOT RUN  rink lab: rinklab.exe could not be built"; exit 2; }
+  lab)   # the lab is built first, always (lab_build: a no-op when nothing it compiles changed), so it never measures stale code
+    lab_build >/dev/null || { echo "NOT RUN  rink lab: rinklab.exe could not be built"; exit 2; }
     mode="${1:-match}"; shift || true
     "$ROOT/engine/cores/rink/lab/bin/rinklab.exe" "$mode" "$(cygpath -m "$NATIVE/content" 2>/dev/null || echo "$NATIVE/content")" "$@" | grep -E '^({|TRACE )'
     ;;
   balance)
-    [ -f "$ROOT/engine/cores/rink/lab/bin/rinklab.exe" ] || "$0" lab-build || { echo "NOT RUN  rink balance: rinklab.exe could not be built"; exit 2; }
+    lab_build || { echo "NOT RUN  rink balance: rinklab.exe could not be built"; exit 2; }
     node "$ROOT/engine/cores/rink/lab/balance.mjs" "$@"
     ;;
   # ---- lane K8 (balance): the thirdlife variant of the lab (native/thirdjam + native/patches-thirdlife, built from a copy; measurement only) ----
-  #   engine/tools/rink.sh lab-build-thirdlife            rinklab-thirdlife.exe: the patched copy of thirdjam (lab/thirdlife-tree.sh) + the lab
+  #   engine/tools/rink.sh lab-build-thirdlife            rinklab-thirdlife.exe: the thirdlife core's own patched tree (native/tools/jam_build.py,
+  #                                                       TL_RINK_PATCHES as rink.sh build thirdlife) + the lab
   #   engine/tools/rink.sh lab-thirdlife <match|gym> ...  rinklab-thirdlife.exe with the content dir filled in (-cartridge=hockey.thirdlife -plan=regular ...)
   #   engine/tools/rink.sh balance-thirdlife --parity     hockey.regular on the patched tree against the REFERENCE baseline: every switch off = thirdjam, hash for hash
   #   engine/tools/rink.sh balance-thirdlife [--update]   hockey.thirdlife against lab/balance.thirdlife.baseline.json (its own change detector)
   lab-build-thirdlife)
-    command -v scons >/dev/null 2>&1 || { echo "NOT RUN  rink lab-build-thirdlife: scons not found (pip install scons)"; exit 2; }
-    bash "$ROOT/engine/cores/rink/lab/thirdlife-tree.sh" || exit $?
-    lab_was="$(sha1sum "$ROOT/engine/cores/rink/lab/bin/rinklab-thirdlife.exe" 2>/dev/null | cut -c1-40)"
-    scons -C "$ROOT/engine/cores/rink/lab" variant=thirdlife -j"$(nproc)" -Q >/dev/null || { echo "FAIL  rink lab-build-thirdlife"; exit 1; }
-    echo "PASS  rink lab-build-thirdlife: engine/cores/rink/lab/bin/rinklab-thirdlife.exe"
-    [ "${TL_RINK_WARM:-1}" = 0 ] || [ "$lab_was" = "$(sha1sum "$ROOT/engine/cores/rink/lab/bin/rinklab-thirdlife.exe" | cut -c1-40)" ] || "$0" check-warm
+    lab_build thirdlife || exit $?
+    [ "${TL_RINK_WARM:-1}" = 0 ] || [ "$LAB_WAS" = "$LAB_NOW" ] || "$0" check-warm
     ;;
   lab-thirdlife)
     "$0" lab-build-thirdlife >/dev/null || { echo "NOT RUN  rink lab-thirdlife: rinklab-thirdlife.exe could not be built"; exit 2; }
@@ -196,11 +243,12 @@ windows.debug.x86_64 = "res://bin/rink_core_t5.windows.template_debug.x86_64.dll
   #   thirdjam's validator, then the lab plays it headless (thirdjam's regular playtester with sprint, N seeds a level, and the planning
   #   hand, M seeds a level, at rookie / pro / all_star) and says what a person will meet; a tl.rink.check/1 JSON line last
   check-cartridge)
+    # the lab is built first, always (a no-op when nothing it compiles changed): a patch or lab change is never measured by an older exe
     if [ -n "${TL_RINKLAB_EXE:-}" ]; then :   # a stand-in lab (the Foreman's tests): nothing to build
     elif [[ " $* " == *" --rules "* ]]; then
-      [ -f "$ROOT/engine/cores/rink/lab/bin/rinklab-thirdlife.exe" ] || "$0" lab-build-thirdlife >/dev/null || { echo "NOT RUN  rink check-cartridge: rinklab-thirdlife.exe could not be built"; exit 2; }
+      cc_b="$(lab_build thirdlife)" || { echo "NOT RUN  rink check-cartridge: rinklab-thirdlife.exe could not be built ($(echo "$cc_b" | grep -m1 'FAIL\|NOT' | cut -c1-200))"; exit 2; }
     else
-      [ -f "$ROOT/engine/cores/rink/lab/bin/rinklab.exe" ] || "$0" lab-build >/dev/null || { echo "NOT RUN  rink check-cartridge: rinklab.exe could not be built"; exit 2; }
+      cc_b="$(lab_build)" || { echo "NOT RUN  rink check-cartridge: rinklab.exe could not be built ($(echo "$cc_b" | grep -m1 'FAIL\|NOT' | cut -c1-200))"; exit 2; }
     fi
     node "$ROOT/engine/cores/rink/lab/check_cartridge.mjs" "$@"
     ;;
