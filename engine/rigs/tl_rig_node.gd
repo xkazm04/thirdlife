@@ -34,6 +34,7 @@ var _grounded: bool = true
 var _loco_on: bool = false
 var _upper_w: float = 0.0             # G-shield (opt-in, param upper_blend): the weight of the legs' handover to locomotion
 var _phase: float = 0.0              # locomotion stride phase, in cycles
+var _refused: Dictionary = {}        # param name -> true: set_param refused it once (its error is pushed once per rig)
 
 
 ## A Skeleton3D only schedules its skin update while it is inside the tree, and a pose set outside the tree leaves
@@ -113,9 +114,19 @@ func _locomotion_changes(_velocity_local: Vector3, _grounded_now: bool) -> void:
 	pass
 
 
+## Checked against the family's param table (TLRigs._param_errors): an unknown name, a build-only one (scale, backpack, ...)
+## or a value of the wrong type or outside its enum is refused, params unchanged, with one error per rig and name.
 func set_param(pname: StringName, value: Variant) -> void:
-	params[String(pname)] = value
-	_param_changed(String(pname), value)
+	var n: String = String(pname)
+	if TLRigs.FAMILIES.has(String(family)):
+		var errs: PackedStringArray = TLRigs._param_errors(String(family), n, value)
+		if not errs.is_empty():
+			if not _refused.has(n):
+				_refused[n] = true
+				push_error("TLRig.set_param: " + "; ".join(errs))
+			return
+	params[n] = value
+	_param_changed(n, value)
 
 
 func _param_changed(_pname: String, _value: Variant) -> void:

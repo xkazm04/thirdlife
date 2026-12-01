@@ -26,19 +26,20 @@ func _initialize() -> void:
 		var s2: Dictionary = TLRigs.spec(family)
 		var r: Node3D = TLRigs.build(family, {})
 		var m: Dictionary = r.call("metrics")
-		rigs += "\n## `%s`\n%s\n\nMetrics at scale 1: `%s`\n\nClips: %s\n\nBuild params (also the initial values of the runtime params of the same name):\n" % [family, s2["doc"], JSON.stringify(m), ", ".join(r.call("clips"))]
-		rigs += _params(s2["params"])
-		for rk: String in (s2["runtime"] as Dictionary):
-			rigs += "\nRuntime only: `%s`: %s\n" % [rk, s2["runtime"][rk]]
+		rigs += "\n## `%s`\n%s\n\nMetrics at scale 1: `%s`\n\nClips: %s\n\nBuild params (`TLRigs.build`). When: build = build time only, `set_param` refuses it; both = `set_param` changes it later:\n" % [family, s2["doc"], JSON.stringify(m), ", ".join(r.call("clips"))]
+		rigs += _params(s2["params"], true)
+		if not (s2["runtime"] as Dictionary).is_empty():
+			rigs += "\nRuntime params (`set_param`, or given to `TLRigs.build` as the initial value; absent = off). `set_param` refuses an unknown name, a build-only one, a wrong type or a value outside the enum; a number outside the range is stored as given (the rig clamps what it must):\n"
+			rigs += _params(s2["runtime"])
 		r.free()
 	_splice("res://rigs/RIGS.md", rigs)
 	quit()
 
 
-func _params(params: Dictionary) -> String:
+func _params(params: Dictionary, when: bool = false) -> String:
 	if params.is_empty():
 		return "No params.\n"
-	var t: String = "| Param | Type | Default | Range / values | Meaning |\n|---|---|---|---|---|\n"
+	var t: String = "| Param | Type | Default | Range / values | Meaning |%s\n|---|---|---|---|---|%s\n" % [" When |" if when else "", "---|" if when else ""]
 	for pn: String in params:
 		var d: Dictionary = params[pn]
 		var rng: String = ""
@@ -54,7 +55,10 @@ func _params(params: Dictionary) -> String:
 			rng = "at least %s" % str(d["min"])
 		elif d["type"] == "key":
 			rng = "a palette key"
-		t += "| `%s` | %s | `%s` | %s | %s |\n" % [pn, d["type"], JSON.stringify(d["default"]), rng, d.get("doc", "")]
+		elif d["type"] == "point":
+			rng = "Vector3 (world), or null to clear"
+		var dv: String = ("`%s`" % JSON.stringify(d["default"])) if d.has("default") else "absent"
+		t += "| `%s` | %s | %s | %s | %s |%s\n" % [pn, d["type"], dv, rng, d.get("doc", ""), (" %s |" % d.get("when", "")) if when else ""]
 	return t
 
 
