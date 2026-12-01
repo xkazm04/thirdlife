@@ -1,0 +1,30 @@
+# challenge-2026-12-01 packs-B (the critic's GUARD): `tl ladder` runs a cell the house manifest leaves out in a copy staged
+# at .tl/ladder/<pack>/<pack> (devx/lib/ladder/cells.mjs). ladder.stage_same_hash: one in-manifest hockey cell on seed 1,
+# run in place and once forced through the staging (--stage): the same state_hash, wins and goals, so a staged figure is
+# the house game's figure. Two whole hockey matches, one Godot at a time (--par 1); rewrites .tl/ladder/hockey/last.json.
+if [ -z "$FILTER" ] || [[ "ladder.stage_same_hash" == *"$FILTER"* ]]; then
+  lad_repo="$(cd "$HERE/../.." && pwd)"
+  lad_run() { (cd "$lad_repo" && node devx/bin/tl.mjs ladder --pack engine/packs/hockey --cells rookie_idle --seeds 1 --par 1 "$@" 2>/dev/null | tail -1); }
+  lad_in="$(lad_run)"; lad_st="$(lad_run --stage)"
+  lad_out="$(node -e '
+    const [a, b] = process.argv.slice(1).map((s) => { try { return JSON.parse(s); } catch { return null; } });
+    const why = [];
+    if (!a || a.exit !== 0) why.push("in place: no passing tl ladder verdict");
+    if (!b || b.exit !== 0) why.push("staged: no passing tl ladder verdict");
+    if (!why.length) {
+      const x = a.cells?.[0], y = b.cells?.[0];
+      if (a.staged) why.push("the in-place run was staged");
+      if (!b.staged || !/^\.tl\/ladder\/hockey\//.test(b.staged)) why.push("the --stage run did not run under .tl/ladder/hockey");
+      if (!x || !y || x.completed !== 1 || y.completed !== 1) why.push("a run did not complete");
+      else {
+        if (!x.hashes?.[0] || x.hashes[0] !== y.hashes?.[0]) why.push(`state_hash ${x.hashes?.[0]} in place, ${y.hashes?.[0]} staged`);
+        if (x.wins !== y.wins || x.gf !== y.gf || x.ga !== y.ga) why.push(`won/goals ${x.wins} ${x.gf}:${x.ga} in place, ${y.wins} ${y.gf}:${y.ga} staged`);
+      }
+    }
+    console.log(why.length ? "FAIL " + why.join("; ") : `OK hash ${a.cells[0].hashes[0]}, ${a.cells[0].gf}:${a.cells[0].ga}`);
+  ' "$lad_in" "$lad_st")"
+  case "$lad_out" in
+    OK*) verdict ladder.stage_same_hash "" "${lad_out#OK }";;
+    *) verdict ladder.stage_same_hash "${lad_out#FAIL }";;
+  esac
+fi
