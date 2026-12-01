@@ -1,0 +1,149 @@
+{
+  "schema": "tl.lineage/1",
+  "about": "Each family: a source dir and the house packs copied from it (the pack fence forbids loading another pack's scripts, so a house game reuses a base by copying it). Shared = the source's scripts/**, gen/**, assets/** and every tests/**/*.gd both sides have; each must equal the source's (CRLF read as LF) unless it is a fork here (why + the source file's sha256, CRLF read as LF, when the fork was reviewed) or an absence (why). Checked by `tl check --only lineage` (devx/lib/gate/steps/lineage.mjs); the report of every fork's +/- lines is .tl/last/lineage.json. A fix to a shared file goes into the source and every pack of its family; a fix to a fork names the fork's other copies in its commit.",
+  "families": [
+    {
+      "source": "engine/templates/rink_game",
+      "packs": [
+        {
+          "pack": "engine/packs/hokej"
+        },
+        {
+          "pack": "engine/packs/arsenal_hockey",
+          "forks": [
+            {
+              "file": "scripts/main.gd",
+              "why": "lane G-arsenal: the staged scenes of its stair tests (data/scenes.json, proof only, no key), the gym's own cartridge, the poke buffer and shot-release wait (_assist), a refused shot said in the hint slot, the snapshot and drawn figures kept as root meta for its tests; base fix candidates: _assist and _shot_answer are play changes the base does not have",
+              "source_sha256": "b17706121ed8d26417915ae4d5e2eadb75c57376ccd7b9e6f1d796fdbde97dc3"
+            },
+            {
+              "file": "scripts/match_view.gd",
+              "why": "lane G-arsenal (29 Nov): a poke at open ice plays the clean poke take (thirdjam shows nothing when no carrier is in reach: a key that does not answer); a base fix candidate, hokej and robot_soccer do not have it",
+              "source_sha256": "32070723e6b3895e5b7cb376d584b72fe3f38e1885adedda76cad177e441c380"
+            },
+            {
+              "file": "scripts/rink_toys.gd",
+              "why": "lane G-arsenal step 5 (30 Nov): the boost beacons lower and smaller (0.8/0.5/0.6 m, thirdjam's 1.25/0.8/1.0) so a boost does not stand in front of the low follow camera; presentation only",
+              "source_sha256": "4c40d744ca9b0af922748413200495aa87995c2ce6a48cbaca9dac10ee72ab1a"
+            }
+          ]
+        },
+        {
+          "pack": "engine/packs/robot_soccer",
+          "forks": [
+            {
+              "file": "scripts/main.gd",
+              "why": "lane G-robot: the robot switch (data/view.json robots): no hockey hall, gen/pitch.gd's pitch, RobotView and gen/robot_build.gd for the figures, the key-less contact gym action",
+              "source_sha256": "b17706121ed8d26417915ae4d5e2eadb75c57376ccd7b9e6f1d796fdbde97dc3"
+            },
+            {
+              "file": "scripts/hud/skin.gd",
+              "why": "lane G-robot: the skin's \"words\" (puck -> ball) and GameSkin.say, which puts a bank line in the game's own words",
+              "source_sha256": "d65a5e19b09d4dc2a00f31187add078355f5b1db969a2eae574aa2e65e8b6755"
+            },
+            {
+              "file": "scripts/hud/captions.gd",
+              "why": "lane G-robot: captions pass through GameSkin.say (the skin's words)",
+              "source_sha256": "4eb2cd7ce76df6007fb8909ceedb9ba6266fc8adbd8441659595592ab16e266b"
+            },
+            {
+              "file": "scripts/hud/cards.gd",
+              "why": "lane G-robot step 5: a match on the clock is one round (the take read ROUND 2.. after each goal and put the MATCH card back up); ROUND / KICKOFF words. The clock fix is a base fix candidate for any rink game on a timer",
+              "source_sha256": "71538e87845a6f9e6db98709176618df36259275f7b988786aebafc5bf8e9ad1"
+            },
+            {
+              "file": "scripts/hud/flow.gd",
+              "why": "robot soccer's words: WITH THE BALL",
+              "source_sha256": "b40e5f82d39dbbc749c4df467730e29bd08d40ea922b4089f1d62cb951799157"
+            },
+            {
+              "file": "scripts/hud/front.gd",
+              "why": "robot soccer's words on the front card: KICK, PASS, SHOVE, BUMP",
+              "source_sha256": "bb50cd5511bea679710a4b9d4bae93d799d00d8d964ca90fe9e2b6eb1fe4577e"
+            },
+            {
+              "file": "scripts/hud/hud.gd",
+              "why": "lane G-robot step 5: a tie at the horn reads GOLDEN GOAL and plays on to the next goal",
+              "source_sha256": "14f4668335a751c0c98d39cbb212c496f9c43aa3026ecb225486c03e29e3e697"
+            },
+            {
+              "file": "scripts/hud/panel.gd",
+              "why": "robot soccer's words: WITH / WITHOUT THE BALL",
+              "source_sha256": "66a53e8c115fd4c58d966e2b37009f53a27fa4ef675cc01419e785e6388277a0"
+            },
+            {
+              "file": "scripts/hud/pausecard.gd",
+              "why": "robot soccer's words on the pause card: ROUND, KICK, SHOVE, BUMP",
+              "source_sha256": "7c5ff659ca7234450dda246901dfca7d4d1cbfdee4c67b38d4b7b531173a7481"
+            },
+            {
+              "file": "scripts/hud/rules.gd",
+              "why": "robot soccer's words: ROUND, kick at the drop, the verb labels (KICK, SHOVE, BUMP, TACKLE, FEINT, BOOST, DRIVE, LOB)",
+              "source_sha256": "bb36d65fec29d63be31470bc56a1aba4b80310d41aa4f89c6d904a8fb8149765"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "source": "engine/packs/duel",
+      "packs": [
+        {
+          "pack": "engine/packs/shield_wall",
+          "forks": [
+            {
+              "file": "scripts/main.gd",
+              "why": "lane G-shield: the game itself, 2 v 2 (For Honor's Brawl) instead of the duel's ladder of rivals: locks, the crew and the raiders, rounds won when both foes are down",
+              "source_sha256": "8fece653eca3ccd0a020703d951436682667e75502977c7bcd254be1d010105c"
+            },
+            {
+              "file": "scripts/brain.gd",
+              "why": "lane G-shield: a mind whose lock moves to another foe forgets what it saw of the old one",
+              "source_sha256": "6fa00229d35cfb5f038d21baec33c6820254c8cbb4d60102cab3d7e61b3b4ef5"
+            },
+            {
+              "file": "scripts/contact.gd",
+              "why": "lane G-shield: contacts between every pair of foes, the locked pairs first; a pair held by a hit-stop waits",
+              "source_sha256": "f698639dc0415778deb0305e103150cbd845a07598a997e480df82cfb00090ca"
+            },
+            {
+              "file": "scripts/feel.gd",
+              "why": "lane G-shield: the delayed blow (a timeline held at its coil) moved here from fighter.gd",
+              "source_sha256": "01fe3236777b5e5086dcda20b8c979c225a8dc4c4cdf724fd11f8efc5cd48e8a"
+            },
+            {
+              "file": "scripts/fighter.gd",
+              "why": "lane G-shield: a contact's geometry is toward the fighter met (any of four), not the lock; the delayed blow moved to feel.gd",
+              "source_sha256": "5ddfa7fcd1945ab880d628beb3258b283a4b4590261f91a5b3daac88bac8f9f4"
+            },
+            {
+              "file": "scripts/show.gd",
+              "why": "lane G-shield: names and health strips over every head, your lock in gold, the off-screen cue for a raider winding up at you",
+              "source_sha256": "1ba357e65cff393a98109aef8990de5d7b1594ce188f125c903bcf7ec9646ce4"
+            },
+            {
+              "file": "tests/support/drill_bot.gd",
+              "why": "lane G-shield: a drill's optional by/on name who struck and who was struck",
+              "source_sha256": "31cabe8f9947ae387a115eb848947b874ec0c02d3489f158a63d3d89c49eed2b"
+            },
+            {
+              "file": "tests/support/pilot.gd",
+              "why": "lane G-shield: the duel's pilot as your hand in a 2 v 2, retimed to the pack's speeds, pressing once per reaction; the duel's pilot still presses twice (docs/shifts/2026-11-29-night/VERDICT.md:145): a fix that reached this copy only",
+              "source_sha256": "5216bd59562ea57182011074135ae2cf88d68bfb0d5d72a0514333ae6d6e9407"
+            }
+          ],
+          "absent": [
+            {
+              "file": "scripts/arena.gd",
+              "why": "the duel's per-rival arenas (dress, music) belong to its ladder of rivals; shield_wall fights in one walled ring"
+            },
+            {
+              "file": "scripts/lessons.gd",
+              "why": "the duel's sparring lessons are not ported (shield_wall/scripts/main.gd:18)"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
