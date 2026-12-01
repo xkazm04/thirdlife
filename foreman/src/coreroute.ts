@@ -19,7 +19,7 @@ import type { PackageSpec, Phase, Registers } from "./events.js";
 import { copyDir, globToRegExp, listFiles, matchesAny } from "./scope.js";
 import { REPO_ROOT, stripBom, toPosix } from "./paths.js";
 import { validateCartridgeText, validateRulesText } from "./cartridge.js"; // lane E2: the core's own verdicts
-import { grossDefects, toyLines, type RinkCheckFacts } from "./rinkjudge.js"; // E3d: what acts on a check
+import { grossDefects, toyLines, type PairedFacts, type RinkCheckFacts } from "./rinkjudge.js"; // E3d: what acts on a check
 import { playedCartridges } from "./played.js"; // H1c: the cartridge the game plays
 
 /** The package kind the Foreman executes itself. */
@@ -404,7 +404,6 @@ export const coreDataFiles = (files: string[]): string[] => files.filter((f) => 
 
 /** The start of the Foreman's note (after FOREMAN_NOTE) when a round's cartridge edit did not validate. */
 export const CARTRIDGE_INVALID = "cartridge edit not valid";
-
 // ---------- the measured check (lane E2's lab: `rink.sh check-cartridge`, a tl.rink.check/1 line last) ----------
 
 export interface CoreCheckRun {
@@ -418,6 +417,7 @@ export interface CoreCheckRun {
   defects?: string[];
   /** H1c: the toys a person should hear about (rinkjudge.ts toyLines): words, never a failure. */
   toys?: string[];
+  /** cores-B: the check against the cartridge before a change (--against), paired by seed: rinkjudge.ts pairedWords says it. */ paired?: PairedFacts;
 }
 
 interface RinkCheckLine extends RinkCheckFacts {
@@ -467,17 +467,17 @@ export function rinkCheckRun(code: number, stdout: string, asked?: string): Core
   for (const [k, cell] of Object.entries(line.defects ?? {})) if (cell !== undefined) figures[`${k}_wins_of_${cell.matches}`] = cell.wins;
   // E3d: a measured cartridge with a gross defect fails (code 1), with the defects first; the rest stays words.
   const judged = c === 0 ? grossDefects(line, asked) : { defects: [], notes: [] };
-  const toys = toyLines(line.toys);
-  if (judged.defects.length > 0) return { code: 1, figures, defects: judged.defects, ...(toys.length > 0 ? { toys } : {}), summary: `GROSS DEFECTS: ${judged.defects.join("; ")}${judged.notes.length > 0 ? `; ${judged.notes.join("; ")}` : ""}`.slice(0, 1200) };
-  return { code: c, figures, ...(toys.length > 0 ? { toys } : {}), summary: [said, ...judged.notes].join("; ").slice(0, 900) };
+  const toys = toyLines(line.toys), more = { ...(toys.length > 0 ? { toys } : {}), ...(c !== 2 && line.against?.levels !== undefined ? { paired: line.against } : {}) }; // cores-B: paired
+  if (judged.defects.length > 0) return { code: 1, figures, defects: judged.defects, ...more, summary: `GROSS DEFECTS: ${judged.defects.join("; ")}${judged.notes.length > 0 ? `; ${judged.notes.join("; ")}` : ""}`.slice(0, 1200) };
+  return { code: c, figures, ...more, summary: [said, ...judged.notes].join("; ").slice(0, 900) };
 }
 
-/** Lane E2's check, run: `bash <engine>/tools/rink.sh check-cartridge <file> [--rules <sidecar>] --json-only` (10 minutes at most). */
-export function runRinkCheck(engineDir: string, file: string, asked?: string, timeoutMs = 10 * 60_000): Promise<CoreCheckRun> {
+/** Lane E2's check, run: `bash <engine>/tools/rink.sh check-cartridge <file> [--rules <sidecar>] [--against <before>] --json-only` (10 minutes at most). */
+export function runRinkCheck(engineDir: string, file: string, asked?: string, { against, timeoutMs = 10 * 60_000 }: { against?: string; timeoutMs?: number } = {}): Promise<CoreCheckRun> {
   const script = path.join(engineDir, "tools", "rink.sh");
   if (!fs.existsSync(script)) return Promise.resolve({ code: 2, figures: {}, summary: `could not run: ${toPosix(script)} is not there` });
   const rules = file.replace(/\.cartridge\.json$/, ".rules.json");
-  const args = [toPosix(script), "check-cartridge", toPosix(file), ...(rules !== file && fs.existsSync(rules) ? ["--rules", toPosix(rules)] : []), "--defects", "--toys", "--json-only"]; // H1c: --toys, what each toy is worth
+  const args = [toPosix(script), "check-cartridge", toPosix(file), ...(rules !== file && fs.existsSync(rules) ? ["--rules", toPosix(rules)] : []), "--defects", "--toys", ...(against !== undefined ? ["--against", toPosix(against)] : []), "--json-only"]; // H1c: --toys; cores-B: --against, paired
   return new Promise((resolve) => {
     execFile("bash", args, { timeout: timeoutMs, windowsHide: true, maxBuffer: 8 * 1024 * 1024 }, (err, stdout) => {
       const code = err === null ? 0 : typeof (err as { code?: unknown }).code === "number" ? ((err as { code: number }).code) : 2;

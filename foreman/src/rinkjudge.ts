@@ -15,6 +15,8 @@ export interface RinkCheckFacts {
   warnings?: string[];
   /** H1c: each toy's worth (check_cartridge.mjs --toys): the hand with and without it, paired by seed. */
   toys?: ToyFigure[];
+  /** cores-B: the check against the cartridge before a change (check_cartridge.mjs --against), paired by seed. */
+  against?: PairedFacts;
 }
 
 export interface ToyFigure {
@@ -29,7 +31,7 @@ export interface ToyFigure {
   /** H1e: the paired matches won only with the toy, and only without it. */
   won_only_with?: number;
   won_only_without?: number;
-  /** H1e: what the paired matches say (check_cartridge.mjs toyClear, the same rule as toyClear below). */
+  /** H1e: what the paired matches say (engine/cores/rink/lab/paired.mjs toyClear, the same rule as toyClear below). */
   clear?: "nothing" | "little" | "helps" | "costs" | "not_clear";
   why?: string;
 }
@@ -80,6 +82,52 @@ export function toyLines(toys: ToyFigure[] | undefined): string[] {
     else if (clear === "not_clear") out.push(`${up(t.toy)}: not clear yet (${pair})`);
   }
   return out;
+}
+
+/** cores-B: one level of a check against the cartridge before a change (check_cartridge.mjs --against, lab/paired.mjs pair). */
+export interface PairedLevel {
+  matches: number;
+  /** [before, after] */
+  wins: [number, number];
+  only_before: number;
+  only_after: number;
+  changed: number;
+  points: number;
+  clear?: NonNullable<ToyFigure["clear"]>;
+  goals_a_match?: [number, number];
+  minutes?: [number, number];
+}
+
+/** cores-B: the `against` block of a tl.rink.check/1 line: the playtester's matches of two cartridges paired by seed. */
+export interface PairedFacts {
+  file?: string;
+  rules?: string;
+  hand?: string;
+  matches: number;
+  changed: number;
+  levels: Record<string, PairedLevel>;
+}
+
+const CLEAR_WORDS: Record<NonNullable<ToyFigure["clear"]>, string> = { nothing: "plays no match differently", little: "changes little", helps: "helps", costs: "costs", not_clear: "not clear yet" };
+
+/**
+ * cores-B: what a change did, from the check against the cartridge before it, in a person's words: "pro wins 8 -> 3 of 10
+ * (lost 5 it won, won 0 it lost: costs), 4.1 -> 2.9 goals a match (thirdjam's regular playtester)". The word is the toys'
+ * sign test (toyClear above, the change as the toy), never a confident word from noise. Undefined without a pairing.
+ */
+export function pairedWords(p: PairedFacts | undefined): string | undefined {
+  if (p === undefined || Object.keys(p.levels ?? {}).length === 0) return undefined;
+  if (p.changed === 0) return `the change plays no match differently (0 of ${p.matches}, thirdjam's regular playtester)`;
+  const parts: string[] = [];
+  for (const lv of ["pro", "rookie", "all_star"]) {
+    const l = p.levels[lv];
+    if (l === undefined) continue;
+    const won = `won ${l.only_after} it lost`;
+    const lost = `lost ${l.only_before} it won`;
+    const said = l.changed === 0 ? "no match plays differently" : `${l.only_after >= l.only_before ? `${won}, ${lost}` : `${lost}, ${won}`}: ${CLEAR_WORDS[toyClear(l.matches, l.changed, l.only_after, l.only_before, l.points)]}`;
+    parts.push(`${lv} wins ${l.wins[0]} -> ${l.wins[1]} of ${l.matches} (${said})${lv === "pro" && l.goals_a_match !== undefined ? `, ${l.goals_a_match[0]} -> ${l.goals_a_match[1]} goals a match` : ""}`);
+  }
+  return `${parts.join("; ")} (thirdjam's regular playtester)`;
 }
 
 /** The goals-a-match band, derived from thirdjam's own cartridges (foreman/scripts/rink-goal-band.mjs). */
