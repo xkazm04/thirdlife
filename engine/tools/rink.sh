@@ -11,7 +11,7 @@
 #   engine/tools/rink.sh compare <a.txt> <b.txt>     PASS when equal line for line; else the first differing line (frame) and the count
 #
 # Args are thirdjam's: -cartridge=hockey.regular -seeds=1-10 -mode=playerbot -difficulty=pro [-player=regular -playersprint] -trace=1
-# Env: TL_GODOT (Godot console exe; else .tl/local.json via tl doctor), TL_UE (UnrealEditor-Cmd.exe), TL_THIRDJAM_RUN (the runnable
+# Env: TL_GODOT (Godot console exe; else .tl/local.json, as tl doctor), TL_UE (UnrealEditor-Cmd.exe), TL_THIRDJAM_RUN (the runnable
 # Unreal project dir), TL_THIRDJAM_CONTENT (Content dir holding Cartridges/ for the native runs).
 set -euo pipefail
 
@@ -23,10 +23,8 @@ GODOT_CPP_COMMIT="7fd5c4bc3efda6487fd6e6486c50016faa622f92"   # godot-cpp master
 UE="${TL_UE:-C:/Program Files/Epic Games/UE_5.9/Engine/Binaries/Win64/UnrealEditor-Cmd.exe}"
 TJ_RUN="${TL_THIRDJAM_RUN:-C:/Users/kazda/kiro/third-life/.claude/worktrees/n23-teardown/.tl/tj-run/Game}"
 
-godot_exe() {
-  if [ -n "${TL_GODOT:-}" ]; then echo "$TL_GODOT"; return; fi
-  { node "$ROOT/devx/bin/tl.mjs" doctor 2>/dev/null || true; } | sed -n 's/^PASS  godot .*ms  //p' | head -1 || true
-}
+. "$ROOT/engine/tools/lib/driver.sh"
+godot_exe() { tl_godot || true; }   # TL_GODOT, .tl/local.json, the fallback, PATH (lib/driver.sh, as tl doctor finds it)
 
 content_for() {   # the cartridges the tree was written against
   if [ -n "${TL_THIRDJAM_CONTENT:-}" ]; then echo "$TL_THIRDJAM_CONTENT"; return; fi

@@ -20,68 +20,15 @@
 #      TL_VIEW_TIMEOUT (seconds, default 420; then this run's own processes are stopped), TL_VIEW_REALTIME=1.
 # What it is and what was measured: kernel/world/draw/DRAW.md.
 HERE="$(cd "$(dirname "$0")" && pwd)"
-G="${TL_GODOT:-C:/Users/kazda/kiro/gtai-spike/tools/godot/Godot_v4.7.2-stable_win64_console.exe}"
+. "$HERE"/lib/driver.sh; tl_find_godot
 E="${TL_ENGINE_DIR:-$(cd "$HERE/.." && pwd)}"
 if command -v cygpath >/dev/null 2>&1; then
   E="$(cygpath -m "$E")"
-  G="$(cygpath -m "$G")"
 fi
 
-# P11: one test window at a time on this machine. Two windows on the same spot of the screen throttle each other to
-# about 270 ms a frame (P5, P6 re-runs), so a windowed run waits for a lock under the system's temporary folder that
-# holds the holder's process id; the lock of a holder that is gone is taken over. TL_WINDOW_LOCK=off skips it.
-# P14: the one lock of every test window (world.sh, view.sh, tl perf's windowed scenarios: devx/lib/perf/scenarios.mjs
-# withWindowLock). Its `pid` holds a Git Bash process id, or `win:<id>` when a node process holds it.
-lock_alive() {
-  case "$1" in
-    win:*) tasklist //FI "PID eq ${1#win:}" //NH 2>/dev/null | grep -q " ${1#win:} ";;
-    *) kill -0 "$1" 2>/dev/null;;
-  esac
-}
-win_lock() {
-  [ "${TL_WINDOW_LOCK:-on}" = off ] && return 0
-  local d="${TEMP:-${TMP:-/tmp}}" waited=0 holder
-  command -v cygpath >/dev/null 2>&1 && d="$(cygpath -u "$d")"
-  TL_LOCK_DIR="$d/thirdlife_window.lock"
-  while ! mkdir "$TL_LOCK_DIR" 2>/dev/null; do
-    holder="$(cat "$TL_LOCK_DIR/pid" 2>/dev/null)"
-    if [ -n "$holder" ] && ! lock_alive "$holder"; then
-      echo "[lock] the holder ($holder) is gone: the window lock is taken over" >&2
-      rm -rf "$TL_LOCK_DIR"; continue
-    fi
-    [ $waited -eq 0 ] && echo "[lock] another test window is open (process ${holder:-?}): waiting for it" >&2
-    sleep 2; waited=$((waited + 2))
-  done
-  echo "$TL_LOCK_PID" > "$TL_LOCK_DIR/pid"; TL_LOCK_HELD=1
-  echo "[lock] window lock taken by $TL_LOCK_PID after ${waited}s" >&2
-  trap win_unlock EXIT
-}
-win_unlock() { [ -n "$TL_LOCK_HELD" ] && rm -rf "$TL_LOCK_DIR"; TL_LOCK_HELD=""; return 0; }
-TL_LOCK_PID=$$
+# P11/P14: the window lock (tl_window_lock) and the pack lookup (tl_pack) are lib/driver.sh's.
 
-resolve_pack() {
-  local v="$1"
-  case "$v" in res://*) echo "$v"; return;; esac
-  if [ ! -d "$v" ]; then
-    for base in seeds kernel/examples kernel/world/packs packs; do
-      if [ -d "$E/$base/$v" ]; then echo "$E/$base/$v"; return; fi
-    done
-  fi
-  if command -v cygpath >/dev/null 2>&1; then
-    case "$v" in /*|[A-Za-z]:*) cygpath -m "$v";; *) cygpath -m "$PWD/$v";; esac
-  else
-    echo "$v"
-  fi
-}
-
-abs_path() {
-  local v="$1"
-  if command -v cygpath >/dev/null 2>&1; then
-    case "$v" in /*|[A-Za-z]:*) cygpath -m "$v";; *) cygpath -m "$PWD/$v";; esac
-  else
-    echo "$v"
-  fi
-}
+abs_path() { tl_win_path "$1"; }
 
 fix_arg() {
   local a="$1"
@@ -89,7 +36,7 @@ fix_arg() {
     --packs=*)
       local v="${a#*=}" out="" item
       IFS=',' read -ra items <<< "$v"
-      for item in "${items[@]}"; do out="${out:+$out,}$(resolve_pack "$item")"; done
+      for item in "${items[@]}"; do out="${out:+$out,}$(tl_pack "$item")"; done
       echo "--packs=$out";;
     --out=*)
       echo "--out=$(abs_path "${a#*=}")";;
@@ -113,7 +60,7 @@ view_run() {   # the tl.view/1 and tl.world/1 lines on stdout; a window that die
   for a in "$@"; do args+=("$(fix_arg "$a")"); done
   tmp="${TMPDIR:-${TEMP:-/tmp}}"; command -v cygpath >/dev/null 2>&1 && tmp="$(cygpath -m "$tmp")"
   # N7: the viewer is the host mode `world-view` (kernel/host/host.gd), which builds the class cache like every verb
-  win_lock          # P11: one test window at a time on this machine; the window is silent (Dummy sound driver)
+  tl_window_lock    # P11: one test window at a time on this machine; the window is silent (Dummy sound driver)
   for attempt in 1 2 3; do
     tag="tlview_$$_${RANDOM}"
     log="$tmp/$tag.log"
@@ -133,16 +80,17 @@ view_run() {   # the tl.view/1 and tl.world/1 lines on stdout; a window that die
     if grep -q '^\[view\] start' "$log" 2>/dev/null; then break; fi
     echo "[view] the window died before it started (exit $code); attempt $attempt of 3" >&2
   done
-  if [ -n "$TL_RAW" ]; then cat "$log"; rm -f "$log"; win_unlock; return $code; fi
+  if [ -n "$TL_RAW" ]; then cat "$log"; rm -f "$log"; tl_window_unlock; return $code; fi
   [ -n "$TL_VIEW_TAIL" ] && tail -n 20 "$log" 2>/dev/null | tr -d '\r' > "$TL_VIEW_TAIL"   # P14c: check's loud failure
   tr -d '\r' < "$log" | grep -E '^(\{"schema":"tl\.(world|view)/1"|\[view\]|SCRIPT ERROR|ERROR|   at:)' | grep -v '^\[view\] start'
   rm -f "$log"
-  win_unlock
+  tl_window_unlock
   return $code
 }
 
 hashes_of() { grep '"kind":"pack"' | sed -E 's/.*"index":([0-9]+).*"frames":([0-9]+).*"state_hash":"([0-9a-f]{16}).*/\1 \3 \2/'; }
 
+case "$1" in shot|check) tl_need_godot view.sh;; esac
 case "$1" in
   shot)
     shift; view_run "$@"; exit $?;;
