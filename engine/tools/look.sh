@@ -32,6 +32,7 @@ ENGINE="$(cd "$HERE/.." && pwd)"
 SEEDS="$ENGINE/seeds"
 CONCEPT="$ENGINE/../spike/lab/ref/B_toon_ink.png"
 RES="${RES:-1920x1080}"
+. "$HERE/lib/driver.sh"
 w() { if command -v cygpath >/dev/null 2>&1; then cygpath -m "$1"; else echo "$1"; fi; }
 
 # pack : bot : play camera : captures as cam:frame ...
@@ -98,7 +99,7 @@ case "$1" in
   [ -z "$out" ] && { echo "usage: look.sh clip <paddle|drive|wall|tour|hockey|rig:...> <out.mp4> [frames]"; exit 2; }
   mkdir -p "$(dirname "$out")"; out="$(w "$(cd "$(dirname "$out")" && pwd)")/$(basename "$out")"
   base="${out%.mp4}"; avi="$base.avi"; rm -f "$avi"
-  G="${TL_GODOT:-C:/Users/kazda/kiro/gtai-spike/tools/godot/Godot_v4.7.2-stable_win64_console.exe}"; G="$(w "$G")"
+  tl_need_godot look.sh; tl_window_lock
   CR="${CLIP_RES:-1280x720}"; GP="${GPOS:-0,1440}"; E="$(w "$ENGINE")"
   common=(--position "$GP" --resolution "$CR" --rendering-driver d3d12 --fixed-fps 60 --write-movie "$avi" --path "$E")
   case "$what" in
@@ -144,7 +145,7 @@ case "$1" in
   rm -f "$avi"; echo "clip $out ($n frames) strip ${base}_strip.png";;
 
  slip)
-  G="${TL_GODOT:-C:/Users/kazda/kiro/gtai-spike/tools/godot/Godot_v4.7.2-stable_win64_console.exe}"; G="$(w "$G")"
+  tl_need_godot look.sh
   MSYS_NO_PATHCONV=1 MSYS2_ARG_CONV_EXCL='*' "$G" --headless --fixed-fps 60 --path "$(w "$ENGINE")" res://rigs/review/review.tscn --quit-after 420 -- --what=biped "--mode=${3:-walk}" "--speed=$2" --frames=400 --slip=1 ${SLIP_K:+--k=$SLIP_K} ${SLIP_A:+--a=$SLIP_A} ${RIG_ARGS:-} 2>&1 | grep -a "\[review\]\|SCRIPT ERROR";;
 
  boil)

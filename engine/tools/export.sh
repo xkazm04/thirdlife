@@ -48,11 +48,11 @@
 #      TL_EXPORT_TIMEOUT (seconds for one Godot run, default 600).
 
 MARK="Third Life build (made by engine/tools/export.sh)"
-G="${TL_GODOT:-C:/Users/kazda/kiro/gtai-spike/tools/godot/Godot_v4.7.2-stable_win64_console.exe}"
+. "$(dirname "$0")/lib/driver.sh"; tl_find_godot
 E="${TL_ENGINE_DIR:-$(cd "$(dirname "$0")/.." && pwd)}"
 REPO="$(cd "$E/.." && pwd)"
 win() { if command -v cygpath >/dev/null 2>&1; then cygpath -m "$1"; else echo "$1"; fi; }
-E="$(win "$E")"; G="$(win "$G")"; REPO="$(win "$REPO")"
+E="$(win "$E")"; REPO="$(win "$REPO")"
 LIMIT="${TL_EXPORT_TIMEOUT:-600}"
 POS="${TL_WINDOW_POS:-0,1440}"
 
@@ -68,7 +68,7 @@ running_from() {   # pids of processes whose executable is under the folder $1 (
 }
 is_ours() { [ -f "$1/BUILD.txt" ] && [ "$(head -1 "$1/BUILD.txt" | tr -d '\r')" = "$MARK" ]; }
 need_tools() {
-  [ -f "$G" ] || die 2 "the Godot console executable was not found: $G (set TL_GODOT)"
+  tl_need_godot export.sh; [ -f "$G" ] || die 2 "the Godot console executable was not found: $G (set TL_GODOT)"
   command -v node >/dev/null 2>&1 || die 2 "node was not found on PATH (it reads the games list and compares the hashes)"
   [ -f "$E/export_presets.cfg" ] || die 2 "engine/export_presets.cfg is missing"
   [ -f "$E/boot/boot.tscn" ] || die 2 "engine/boot/boot.tscn is missing"
