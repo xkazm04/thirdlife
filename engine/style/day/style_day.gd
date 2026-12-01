@@ -50,23 +50,11 @@ static func apply_day(anchor: Node, lk: Dictionary) -> int:
 		return 0
 	var rig: Node = anchor.get_tree().root.find_child(TLStyle.RIG_NODE, true, false)
 	return 0 if rig == null else apply(rig, TLStyle.data, lk)
-## the keys a phase may name, by section; each is a colour ("#rrggbb") or a number
-const KEYS: Dictionary = {
-	"sun": ["color", "energy", "elev", "azim"],
-	"toon": ["shade", "shade_k", "shade_ground", "amb_sky", "amb_ground", "amb_energy", "bounce", "bounce_k", "rim2", "rim2_k"],
-	"fog": ["color", "density", "height_density"],
-	"sky": ["zenith", "upper", "mid", "horizon", "ground", "glow", "glow_k", "disc", "disc_r", "cloud", "cloud_shade", "cloud_ink", "sun_draw_elev",
-		"sun_draw_yaw", "stars", "moon"],
-	"water": ["deep", "shallow", "sky", "stripe", "foam"],
-	"grade": ["shadows", "highlights", "sat", "split", "contrast", "lift", "plum_density", "olive_fill"],
-	"env": ["exposure"],
-}
-## where a key's noon value comes from when the style leaves it out (the same defaults TLStyle._register_globals uses)
-const FALLBACK: Dictionary = {"toon.shade_ground": "toon.shade", "toon.rim2": "#000000", "toon.rim2_k": 0.0,
-	"toon.bounce": "#000000", "toon.bounce_k": 0.0, "fog.height_density": 0.0, "grade.sat": 1.0,
-	"grade.contrast": 1.0}
-const RANGE: Dictionary = {"sun.energy": [0.0, 2.0], "sun.elev": [4.0, 80.0], "sun.azim": [-360.0, 720.0], "lamps": [0.0, 3.0],
-	"toon.amb_energy": [0.0, 1.2], "toon.shade_k": [0.2, 0.95], "fog.density": [0.0, 0.004], "env.exposure": [0.6, 1.6]}
+## The keys a phase may name, by section (each a colour "#rrggbb" or a number), where a key's noon value comes from when
+## the style leaves it out (the defaults TLStyle._register_globals uses) and the clamp a phase's value gets: all rows of
+## the style's key table (style/schema/keys.json: `day`, `default`, `day_range`), one row per key for both scopes.
+const _Keys: GDScript = preload("res://style/schema/style_keys.gd")
+static var KEYS: Dictionary = _Keys.day_keys()
 const BLUE_DAWN := 0.225
 const BLUE_DUSK := 0.775
 ## the colour timeline: [t, phase]; "blue_dawn" / "blue_dusk" are made (the night and the day half and half, flat light)
@@ -120,14 +108,7 @@ static func noon(d: Dictionary) -> Dictionary:
 
 
 static func _noon_value(d: Dictionary, sec: String, k: String) -> Variant:
-	var s: Dictionary = d.get(sec, {}) if d.get(sec, {}) is Dictionary else {}
-	var v: Variant = s.get(k)
-	if v == null:
-		var fb: Variant = FALLBACK.get(sec + "." + k)
-		if fb is String and String(fb).contains("."):
-			v = (d.get(String(fb).get_slice(".", 0), {}) as Dictionary).get(String(fb).get_slice(".", 1))
-		else:
-			v = fb
+	var v: Variant = _Keys.value(d, sec, k)
 	if v is String:
 		return Color(String(v))
 	return float(v) if (v is float or v is int) else 0.0
@@ -155,9 +136,8 @@ static func phase(d: Dictionary, ph: String) -> Dictionary:
 
 
 static func _clamp(key: String, v: float) -> float:
-	if RANGE.has(key):
-		return clampf(v, float(RANGE[key][0]), float(RANGE[key][1]))
-	return v
+	var r: Array = _Keys.day_range(key)
+	return clampf(v, float(r[0]), float(r[1])) if r.size() == 2 else v
 
 
 ## a and b mixed by w (0 = a, exactly; 1 = b, exactly). Angles of azimuth take the short way round.

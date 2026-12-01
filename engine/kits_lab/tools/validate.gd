@@ -1,6 +1,6 @@
 extends SceneTree
 ## Validator (tools/k.sh validate): style files and tl.layout/1 files. Headless.
-##   no args            both style files + every kits_lab/layouts/*.json whose name does not start with `broken`
+##   no args            the four shipped style files + every kits_lab/layouts/*.json whose name does not start with `broken`
 ##   <file.json> ...    the given files (a style file is recognised by its `palette` key); paths relative to the project
 ## Prints one `[validate] OK <file>` line per good file, or the errors (one per line) and `[validate] FAIL <file>`.
 ## Exit code 1 when any file fails.
@@ -11,8 +11,8 @@ func _initialize() -> void:
 	for a: String in OS.get_cmdline_user_args():
 		files.append(a)
 	if files.is_empty():
-		files.append("res://style/style.json")
-		files.append("res://style/style_overcast.json")
+		for sf: String in ["style.json", "style_crisp.json", "style_diorama.json", "style_overcast.json"]:
+			files.append("res://style/" + sf)
 		var dir: DirAccess = DirAccess.open("res://kits_lab/layouts")
 		var names: PackedStringArray = dir.get_files() if dir != null else PackedStringArray()
 		names.sort()

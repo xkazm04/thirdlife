@@ -42,7 +42,10 @@ const CROWD_KEYS: Dictionary = {"tint": TYPE_COLOR, "sat": TYPE_FLOAT, "fill_k":
 const BULB_KEYS: Dictionary = {"colour": TYPE_COLOR, "glow": TYPE_FLOAT, "edge_k": TYPE_FLOAT}
 const _RENAME: Dictionary = {"dark": "wood_dark", "light": "wood_light", "colour": "bulb_colour"}
 
-## What `post` may set: uniforms of the installed style's grade and ink passes (shaders/grade.gdshader, ink_post.gdshader).
+## What `post` may set: the keys of the grade and ink sections marked `hall` in the style's key table
+## (style/schema/keys.json; uniforms of shaders/grade.gdshader and ink_post.gdshader). The two lists below keep their
+## kernel API v1 names as a mirror of those rows (selftest style.keys.ranges fails when they differ).
+const _Keys: GDScript = preload("res://style/schema/style_keys.gd")
 const POST_GRADE: PackedStringArray = ["plum_density", "olive_fill", "edge_contrast", "split", "sat", "contrast", "vignette", "lift", "gamma"]
 const POST_INK: PackedStringArray = ["fade_near", "fade_far", "outer_fade_far", "inner_near", "inner_far", "thin_near", "thin_far", "thin_tone", "inner_alpha"]
 
@@ -164,30 +167,22 @@ static func post_file() -> Dictionary:
 ## ink dots). Values only, no shader change: `TLStyleHall.clear` (TLStyle.install again) gives the style's own back.
 ## Like TLStyleHall it acts on the whole process: meant for a game alone. Headless: nothing.
 static func post(anchor: Node, opt: Dictionary) -> bool:
-	var over: Dictionary = opt
-	for k: String in over:
-		if k != "grade" and k != "ink":
-			push_error("TLStyleArena.post: unknown section '%s' (known: grade, ink)" % k)
-			return false
-	var vals_all: Dictionary = post_file()
-	for sec: String in over:
-		var merged: Dictionary = (vals_all.get(sec, {}) as Dictionary).duplicate()
-		merged.merge(over[sec] as Dictionary, true)
-		vals_all[sec] = merged
+	var errs: PackedStringArray = _post_errors(opt)
+	for e: String in errs:
+		push_error(e)
+	if not errs.is_empty():
+		return false
+	var vals_all: Dictionary = _post_values(opt)
 	if TLStyle.headless() or anchor == null or not anchor.is_inside_tree():
 		return false
 	var rig: Node = anchor.get_tree().root.find_child(TLStyle.RIG_NODE, true, false)
 	if rig == null:
 		push_error("TLStyleArena.post: no installed style rig (TLStyle.install)")
 		return false
-	for sec: Array in [["grade", "Grade/Rect", POST_GRADE], ["ink", "InkPost", POST_INK]]:
+	for sec: Array in [["grade", "Grade/Rect"], ["ink", "InkPost"]]:
 		var vals: Dictionary = vals_all.get(sec[0], {})
 		if vals.is_empty():
 			continue
-		for k: String in vals:
-			if not (sec[2] as PackedStringArray).has(k):
-				push_error("TLStyleArena.post: unknown %s key '%s' (known: %s)" % [sec[0], k, ", ".join(sec[2] as PackedStringArray)])
-				return false
 		var node: Node = rig.get_node_or_null(NodePath(str(sec[1])))
 		var m: ShaderMaterial = null
 		if node is CanvasItem:
@@ -201,6 +196,34 @@ static func post(anchor: Node, opt: Dictionary) -> bool:
 		for k: String in vals:
 			m.set_shader_parameter(k, vals[k])
 	return true
+
+
+## What `post(anchor, opt)` refuses, checked before any headless or tree return (a headless run sees a typo too): a
+## section other than grade and ink, or a key of the hall file or of `opt` that is not a hall key of the key table.
+static func _post_errors(opt: Dictionary) -> PackedStringArray:
+	var out := PackedStringArray()
+	for k: String in opt:
+		if k != "grade" and k != "ink":
+			out.append("TLStyleArena.post: unknown section '%s' (known: grade, ink)" % k)
+	if not out.is_empty():
+		return out
+	var vals_all: Dictionary = _post_values(opt)
+	for sec: String in ["grade", "ink"]:
+		var known: PackedStringArray = _Keys.hall_keys(sec)
+		for k: String in vals_all.get(sec, {}):
+			if not known.has(k):
+				out.append("TLStyleArena.post: unknown %s key '%s' (known: %s)" % [sec, k, ", ".join(known)])
+	return out
+
+
+## The hall file's values with `opt` on top.
+static func _post_values(opt: Dictionary) -> Dictionary:
+	var vals_all: Dictionary = post_file()
+	for sec: String in opt:
+		var merged: Dictionary = (vals_all.get(sec, {}) as Dictionary).duplicate()
+		merged.merge(opt[sec] as Dictionary, true)
+		vals_all[sec] = merged
+	return vals_all
 
 
 static func surface(p: Dictionary = {}) -> Material:
