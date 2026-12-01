@@ -19,29 +19,14 @@
 # Every verb takes --report=<file.json>; without it the report goes to a temporary file. The JSON report is the last
 # line of stdout and the exit code is 0 passed, 1 failed, 2 could not run, 3 watchdog.
 # Env: TL_GODOT (Godot console exe), TL_ENGINE_DIR (this engine/ directory), TL_QUIET=1 (print only the report line).
-G="${TL_GODOT:-C:/Users/kazda/kiro/gtai-spike/tools/godot/Godot_v4.7.2-stable_win64_console.exe}"
+. "$(dirname "$0")/lib/driver.sh"; tl_find_godot
 E="${TL_ENGINE_DIR:-$(cd "$(dirname "$0")/.." && pwd)}"
 if command -v cygpath >/dev/null 2>&1; then
   E="$(cygpath -m "$E")"
-  G="$(cygpath -m "$G")"
 fi
 
 # --name=/c/path -> --name=C:/path (res:// and plain values are left alone)
-fix_arg() {
-  local a="$1"
-  case "$a" in
-    --pack=*|--report=*|--out=*|--input=*|--record=*|--devices=*|--result=*)
-      local k="${a%%=*}" v="${a#*=}"
-      case "$v" in
-        res://*) ;;
-        *) if command -v cygpath >/dev/null 2>&1; then
-             case "$v" in /*|[A-Za-z]:*) v="$(cygpath -m "$v")";; *) v="$(cygpath -m "$PWD/$v")";; esac
-           fi;;
-      esac
-      echo "$k=$v";;
-    *) echo "$a";;
-  esac
-}
+fix_arg() { tl_path_arg "$1" --pack --report --out --input --record --devices --result; }
 
 run_verb() {
   local args=() has_report=0 own_report="" code
@@ -62,6 +47,7 @@ run_verb() {
   return $code
 }
 
+case "$1" in ""|help|-h|--help|selftest|seeds) ;; *) tl_need_godot tl.sh;; esac
 case "$1" in
   ""|help|-h|--help)
     sed -n '2,22p' "$0"; exit 2;;
