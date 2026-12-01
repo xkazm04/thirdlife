@@ -1,11 +1,16 @@
 # challenge-2026-12-01 packs-B (the critic's GUARD): `tl ladder` runs a cell the house manifest leaves out in a copy staged
 # at .tl/ladder/<pack>/<pack> (devx/lib/ladder/cells.mjs). ladder.stage_same_hash: one in-manifest hockey cell on seed 1,
 # run in place and once forced through the staging (--stage): the same state_hash, wins and goals, so a staged figure is
-# the house game's figure. Two whole hockey matches, one Godot at a time (--par 1); rewrites .tl/ladder/hockey/last.json.
+# the house game's figure. Two whole hockey matches, one Godot at a time (--par 1). Each tl ladder run writes
+# .tl/ladder/hockey/last.json (the base of --against last): the block copies it aside first and puts it back byte for byte
+# afterwards (or deletes it when there was none), whatever the runs did, so a selftest never replaces a real ladder record.
 if [ -z "$FILTER" ] || [[ "ladder.stage_same_hash" == *"$FILTER"* ]]; then
   lad_repo="$(cd "$HERE/../.." && pwd)"
   lad_run() { (cd "$lad_repo" && node devx/bin/tl.mjs ladder --pack engine/packs/hockey --cells rookie_idle --seeds 1 --par 1 "$@" 2>/dev/null | tail -1); }
+  lad_last="$lad_repo/.tl/ladder/hockey/last.json"; lad_keep="$OUT/ladder_hockey_last.keep"; rm -f "$lad_keep"
+  [ -f "$lad_last" ] && cp -p "$lad_last" "$lad_keep"
   lad_in="$(lad_run)"; lad_st="$(lad_run --stage)"
+  if [ -f "$lad_keep" ]; then cp -p "$lad_keep" "$lad_last" && rm -f "$lad_keep"; else rm -f "$lad_last"; fi
   lad_out="$(node -e '
     const [a, b] = process.argv.slice(1).map((s) => { try { return JSON.parse(s); } catch { return null; } });
     const why = [];
