@@ -67,3 +67,12 @@ The dungeons of the main menu: `{"schema": "tl.dungeons/1", "dungeons": [{"pack"
 
 Unknown keys are errors; an absent value is an absent key (never `null`). Reader: `engine/kernel/dungeon/dungeons.gd`.
 `--dungeon=<pack dir>` on the command line opens any pack as a dungeon (docs/EXE.md).
+
+### Added 2026-12-01: `tl.lineage/1` (`engine/packs/lineage.json`)
+The ledger of copied house packs: `{"schema": "tl.lineage/1", "about"?, "families": [{"source", "packs": [{"pack", "forks"?: [{"file", "why", "source_sha256"}], "absent"?: [{"file", "why"}]}]}]}`.
+- `source`, `pack`: repo-relative dirs holding a `pack.json` (a source is a dir of `engine/templates/` or a house pack).
+- `forks`: a shared file the pack changed, with a why and the sha256 of the source's file (CRLF read as LF) when the fork was
+  reviewed; `absent`: a source file the pack does not carry, with a why. Each omitted when none (never an empty list).
+
+Unknown keys are errors; an absent value is an absent key (never `null`). Reader: `devx/lib/gate/steps/lineage.mjs` (the fast-tier
+gate step `lineage`).
