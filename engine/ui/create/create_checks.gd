@@ -19,6 +19,7 @@ const Dungeons = preload("res://kernel/dungeon/dungeons.gd")
 const QualityChecks = preload("res://ui/quality_checks.gd")   # L1b: the 2026-11-21 readers (fixtures c13, c14)
 const IterateChecks = preload("res://ui/create/create_iterate_checks.gd")   # E4: the person's path through iterations
 const EndingChecks = preload("res://ui/create/create_ending_checks.gd")   # challenge-2026-12-01 ui-A: how a change ends
+const VersionsChecks = preload("res://ui/create/create_versions_checks.gd")   # challenge-2026-12-01 ui-B: the Versions screen
 
 const FIXTURES: String = "res://ui/fixtures/create"
 const STUB: String = "res://seeds/seed_wall"
@@ -47,7 +48,7 @@ static func events_of(name: String) -> Array:
 	return JobModel.read_events(dir_of(name))["events"]
 
 
-const CHECKS: int = 27 + IterateChecks.CHECKS + QualityChecks.CHECKS + EndingChecks.CHECKS
+const CHECKS: int = 27 + IterateChecks.CHECKS + QualityChecks.CHECKS + EndingChecks.CHECKS + VersionsChecks.CHECKS
 
 
 static func run(tree: SceneTree, check: Callable, tmp: String) -> bool:
@@ -61,6 +62,7 @@ static func run(tree: SceneTree, check: Callable, tmp: String) -> bool:
 	await _page(tree, counted, tmp)
 	await IterateChecks.run(tree, counted, tmp)          # E4 (24-25 Nov): change box, Add to menu, My games
 	await EndingChecks.run(tree, counted, tmp)           # ui-A: a change ends by the Foreman's boundary (ui/fixtures/changes)
+	await VersionsChecks.run(tree, counted, tmp)         # ui-B: every version of a game: read, play, keep in the menu
 	_site(counted)
 	QualityChecks.run(counted)
 	check.call("create.complete: all %d checks ran" % CHECKS, count[0] == CHECKS, "%d ran" % count[0])

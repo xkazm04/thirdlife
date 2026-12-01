@@ -3,6 +3,7 @@ extends "res://ui/create/create_design.gd"
 const Dungeons = preload("res://kernel/dungeon/dungeons.gd")
 var juicy: bool = false  # S2-juice arm B: the "make it juicy" card on the change row is picked
 const Juice = preload("res://ui/create/create_juice.gd")
+const Versions = preload("res://ui/create/create_versions.gd")   # ui-B: the Versions screen, and the menu row's pin
 ## L3 (night of 21 Nov 2026): the Create page, part 3 of 4: the screens of the build (the phase strip, phase done with
 ## Try it / Pass / Hold, done, failed, error) and what their buttons do.
 
@@ -442,13 +443,11 @@ func remove_from_menu() -> void:
 	_rebuild()
 
 
-## E4: a game in the menu plays its newest version: after a change is made, its row moves to the new promotion.
+## E4: a game in the menu plays its newest version (after a change is made, its row moves to the new promotion), unless
+## the person keeps an earlier one (ui-B: create_versions.gd follow_menu, the pin).
 func _follow_menu_row() -> void:
-	if screen != "done" or job_dir.is_empty():
-		return
-	var row: Dictionary = Dungeons.user_row(job_dir, menu_list)
-	if not row.is_empty() and str(row["pack"]) != Model.play_dir(job).replace("\\", "/").trim_suffix("/"):
-		Dungeons.add_user(Model.play_dir(job), str(row["title"]), job_dir, menu_list)
+	if screen == "done" and not job_dir.is_empty():
+		Versions.follow_menu(job, job_dir, menu_list)
 
 
 ## E4: a job whose Foreman is gone (the window was closed, it was reopened from My games) builds on with Continue.
