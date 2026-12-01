@@ -1,0 +1,9 @@
+{"ts":"2026-11-30T17:28:34.521Z","bundle":"game-production","context":"engine/kit","subjects":["machine-builder-kit"],"techniques":["constructed-entries-share-the-asset-manifest","procedural-part-vocabulary"],"deviations":1}
+{"ts":"2026-11-30T17:28:34.521Z","bundle":"game-production","context":"engine/rigs","subjects":["machine-builder-kit"],"techniques":["constructed-entries-share-the-asset-manifest"],"deviations":1}
+{"ts":"2026-11-30T17:28:34.521Z","bundle":"game-production","context":"engine/kernel","subjects":["machine-builder-kit","perf-regression-gating","deterministic-simulation-authority","runtime-observation-evidence"],"techniques":["counted-bypass-as-drift-figure","tenant-share-frame-budget","state-digest-scope-and-first-divergence","composed-simulations-hash-as-alone","processor-time-watchdog-blame"],"deviations":2}
+{"ts":"2026-11-30T17:28:34.521Z","bundle":"game-production","context":"engine/cores","subjects":["proxy-player-tuning-loop"],"techniques":["agent-salt-null-floor"],"deviations":0}
+{"ts":"2026-11-30T17:28:34.521Z","bundle":"game-production","context":"foreman/foreman","subjects":["unattended-build-loop"],"techniques":["no-gate-self-certifies"],"deviations":1}
+{"ts":"2026-11-30T17:28:34.521Z","bundle":"software-engineering","context":"foreman/foreman","subjects":["agent-cli-transport"],"techniques":["derived-bash-allowlist"],"deviations":0}
+{"ts":"2026-11-30T17:28:34.521Z","bundle":"game-production","context":"devx/devx","subjects":["proxy-player-tuning-loop"],"techniques":["human-hand-skill-brackets"],"deviations":1}
+{"ts":"2026-11-30T17:28:34.521Z","bundle":"software-engineering","context":"devx/devx","subjects":["metric-gates","quality-gates"],"techniques":["ratchet-design","gate-liveness"],"deviations":1}
+{"ts":"2026-11-30T17:28:34.521Z","bundle":"software-engineering","context":"docs/docs","subjects":["untrusted-extension-host"],"techniques":["two-tier-extension-format"],"deviations":0}
