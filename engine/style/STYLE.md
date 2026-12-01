@@ -15,7 +15,8 @@ TLStyle.set_headless(true)                  # normally detected from the display
 
 - `load_style` returns messages. A line starting with `clamped: ` is a note (a value was outside its looked-at range
   and was clamped: the file is applied). Any other line is an error and the file is **not** applied: the previous
-  style stays. Unknown sections and unknown `mat` keys are errors. `TLStyle.check(dict)` validates without applying.
+  style stays. Unknown sections and unknown keys of any section are errors (the key table, below). `TLStyle.check(dict)`
+  validates without applying; `tools/k.sh validate` checks the four shipped style files.
 - To swap the look at run time: `TLStyle.load_style(other)` then `TLStyle.install(host)` again. Meshes need no
   rebuild as long as both files have the same palette keys in the same order (the two shipped files do): a mesh
   stores the palette **column** of each face, and the colour is read from a lookup texture built from the file.
@@ -72,8 +73,18 @@ work as usual, so parts and layouts build identically.
 Sections: `name`, `sun`, `toon`, `env`, `fog`, `sky`, `ink`, `grade`, `holo`, `water`, `palette`, `mat`, `detail`,
 `lights`, `fx`. `palette` is `key -> "#rrggbb"`; a new material is a palette colour plus an optional `mat` entry:
 `mat.<key>` = `{class: none|wood|concrete|steel|tarmac|ground|rock|roof|fabric|masonry, dscale, dk, emit, metal,
-mottle, no_hatch, ice, dissolve, sway, shader: glass|water, base_a, fres_a}`. The clamp ranges are the `RANGES`
-table in `tl_style.gd`.
+mottle, no_hatch, ice, dissolve, sway, shader: glass|water, base_a, fres_a}`.
+
+**The key table** (`schema/keys.json`, read by `schema/style_keys.gd`; challenge-2026-12-01 style-A) declares every key
+of every other section once: its type, whether the file must have it, its clamp range, whether a `day` phase may name
+it and that phase's clamp (`day_range`: one row, both scopes), its default (what `_register_globals` and the day's noon
+use when the file leaves it out), and whether the hall post may set it. `sky`, `ink`, `grade`, `holo` and `water` are
+pushed onto their shaders key for key, so their keys are **derived**: every uniform of the section's shaders (read from
+the shader text, headless too) plus the few GDScript reads (`water.model`, `water.priority`, `holo.priority`). A new
+uniform needs no line in the table; a misspelt key in any section refuses the file. `fog.height_falloff` is marked
+`unread` (nothing reads it; style.json is sha256-pinned, so it stays). `devx/test/style-keys.test.mjs` checks the table
+against the shipped files and the shaders in the fast tier, without Godot; selftest block `615-style-keys.sh`
+(`style.keys.*`) checks the GDScript side.
 
 Rink markings are drawn by the toon shader on any surface whose material has `ice: 1` **and** whose UV carries the
 sheet's half length and half width (the `rink` part writes them): each rink draws its own markings in its own space,
@@ -363,7 +374,8 @@ Two entries a game played indoors asks for; neither changes a shader or a style 
   - `post(anchor, opt)`: the installed grade and ink passes as a hall wears them, read from the hall look's own
     file `style/hall_post.json` (`grade`: no plum wash, no split toning, thirdjam's saturation, contrast and vignette;
     `ink`: the contour gone by a given distance); `opt` sets values on top of the file ({} = as it is). `TLStyleHall.clear` restores
-    the style's own. `post_file()` returns the file's two sections.
+    the style's own. `post_file()` returns the file's two sections. The keys it may set are the key table's `hall`
+    rows; `_post_errors(opt)` is what it refuses, checked before its headless return.
   - `tone(colour, gain, gain_shadows)`: the same film curve in GDScript, for the light handed to the toon materials.
   - `set_glow(material, emit)`: a `surface` material's own light changed in place (lane K6 round 3: thirdjam's goal
     lamps flashing; any other material is left alone).
@@ -399,6 +411,7 @@ A style may carry a `day` section: how `dawn`, `dusk` and `night` differ from th
 density, height_density), `sky` (the painted sky's colours, glow, disc, clouds, sun_draw_elev, sun_draw_yaw, and two of the cel sky's own: `stars` 0..1, `moon` 0 = the disc is the sun, > 0 = a moon with a flat shadow on one side and three maria; both default 0 in sky_cel.gdshader, so a look that leaves them out draws as before), `water` (deep, shallow,
 sky, stripe, foam), `grade` (shadows, highlights, sat, split, contrast, lift, plum_density, olive_fill), `env`
 (exposure), and `lamps` (how strongly the kit's lamps burn; noon is 0). Unknown keys are errors; an absent key is noon's.
+The keys, their defaults and the day's clamps are rows of the key table (`schema/keys.json`: `day`, `default`, `day_range`).
 
 Not pack API (TLStyle's public surface is unchanged); the kernel's Home preloads `res://style/day/style_day.gd`:
 
