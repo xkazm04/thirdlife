@@ -1,7 +1,7 @@
 # Third Life: contracts
 
-The kernel API version is `KERNEL_API` in `engine/kernel/runner/manifest.gd` (1.5 on 2026-11-17); this page no longer
-carries a number of its own. The ownership table below is the Phase 0 history (`kitlab/` is frozen); live scope claims are
+The kernel API version is `KERNEL_API` in `engine/kernel/runner/manifest.gd`; this page carries no number of its own
+(a number written here went stale twice). The ownership table below is the Phase 0 history (`kitlab/` is frozen); live scope claims are
 `.claude/sessions.json` and `docs/OWNERSHIP.md`.
 
 Written by the Director on 2026-11-10 before the Phase 0 fan-out. **Builders read these; only the Director edits them.**
@@ -17,6 +17,7 @@ question, with your proposed wording, in your final report.
 | `ASSETS.md`, `assets.schema.json` | the asset manifest: what an asset is, its licence, its budget |
 | `CARDS.md` | recipe cards: one kind of game, the seed or house pack that shows it, the advice a Planner and a builder get |
 | `BUILD.md` | the Home sandbox: `tl.edit/1` operations (hand or LLM, one log) and the saved `tl.build/1` blocks |
+| `LAND.md` | `tl.land/1`: one chunk of a world's land (reader and writer `engine/kernel/world/land/land_record.gd`) |
 
 ## Ownership (disjoint; never write outside your own scope)
 
