@@ -163,3 +163,39 @@ test("disk floor: says under the floor, never stops; TL_DISK_FLOOR_GB overrides;
   assert.equal(exit, 0, "a low disk never fails or stops the gate");
   assert.ok(lines[0].includes("WARN")); assert.equal(JSON.parse(lines.at(-1)).disk_low, true);
 });
+
+// engine-tools-B (challenge-2026-12-01): selftest.sh prints [plan]/[block] lines; the verdict names the block and the re-run.
+const SELFTEST_TRAILER = /^selftest: (\d+) passed, (\d+) failed/m;
+const BLOCKED = "[plan] 175 blocks\n[block] 010-min.sh\nPASS x\n[block] 010-min.sh done: 1 passed, 0 failed\n[block] 760-e6-world-alone.sh\nPASS e6.a";
+
+test("kernel selftest: a timed-out run names the block it stopped inside and the command that re-runs only that block", async () => {
+  const { judgeScript } = await lib("gate/godot-step.mjs");
+  const v = judgeScript({ code: 1, timedOut: true, signal: "SIGTERM", stdout: BLOCKED, stderr: "" }, { label: "selftest", trailer: SELFTEST_TRAILER, timeoutMs: 1800000 });
+  assert.equal(v.ok, false);
+  assert.match(v.detail, /timed out after 1800 s/);
+  assert.ok(v.detail.includes("stopped inside block 760-e6-world-alone.sh (block 2 of 175)"), v.detail);
+  assert.ok(v.detail.includes("bash engine/tools/selftest.sh --block=760"), v.detail);
+});
+
+test("kernel selftest: a finished run with failures names the blocks they were in and the --failed re-run", async () => {
+  const { judgeScript } = await lib("gate/godot-step.mjs");
+  const stdout = "[plan] 3 blocks\n[block] 010-min.sh\nPASS x\n[block] 010-min.sh done: 1 passed, 0 failed\n" +
+    "[block] 797-home-where-bar.sh\nFAIL home.bar: off\n[block] 797-home-where-bar.sh done: 0 passed, 1 failed\n" +
+    "[block] 803-home-play-shows.sh\nPASS home.a\nFAIL home.play: dark\n[block] 803-home-play-shows.sh done: 1 passed, 1 failed\n" +
+    "selftest: 2 passed, 2 failed (reports in x)\n";
+  const v = judgeScript({ code: 1, stdout, stderr: "" }, { label: "selftest", trailer: SELFTEST_TRAILER, timeoutMs: 1800000 });
+  assert.equal(v.ok, false); assert.equal(v.found, 4); assert.equal(v.completed, 4);
+  assert.ok(v.detail.includes("failed in 797-home-where-bar.sh, 803-home-play-shows.sh"), v.detail);
+  assert.ok(v.detail.includes("rerun: bash engine/tools/selftest.sh --failed"), v.detail);
+});
+
+test("GUARD: [plan]/[block] lines change no count; output without them gives today's verdict text", async () => {
+  const { scriptCounts } = await lib("gate/counts.mjs");
+  const plain = (s) => s.split("\n").filter((l) => !/^\[(plan|block)\] /.test(l)).join("\n");
+  const whole = "[plan] 1 blocks\n[block] 010-a.sh\nPASS a\nFAIL b: x\n[block] 010-a.sh done: 1 passed, 1 failed\nselftest: 1 passed, 1 failed (reports in x)\n";
+  for (const s of [whole, BLOCKED]) assert.deepEqual(scriptCounts(s, SELFTEST_TRAILER), scriptCounts(plain(s), SELFTEST_TRAILER));
+  const { judgeScript } = await lib("gate/godot-step.mjs");
+  const v = judgeScript({ code: 1, timedOut: true, signal: "SIGTERM", stdout: plain(BLOCKED), stderr: "" }, { label: "selftest", trailer: SELFTEST_TRAILER, timeoutMs: 1800000 });
+  assert.doesNotMatch(v.detail, /block|rerun/);
+  assert.match(v.detail, /timed out after 1800 s and was killed/);
+});
