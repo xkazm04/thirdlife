@@ -10,6 +10,7 @@
 # See selftest.d/README.md for examples. Never edit selftest.sh to add tests.
 HERE="$(cd "$(dirname "$0")" && pwd)"
 TL="$HERE/tl.sh"
+. "$HERE/lib/driver.sh"; TL_GODOT="$(tl_godot)" && export TL_GODOT   # one Godot for every block (lib/driver.sh)
 EX="$HERE/../kernel/examples"
 OUT="${TL_SELFTEST_DIR:-${TMPDIR:-${TEMP:-/tmp}}/tl_selftest_$$}"
 mkdir -p "$OUT"
