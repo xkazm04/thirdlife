@@ -1,12 +1,18 @@
 # Kernel selftest blocks
 
-Run `bash engine/tools/selftest.sh [name-filter]` from the repo root. For example, `bash engine/tools/selftest.sh verbs.` runs the cases whose names contain the literal substring `verbs.`. An empty filter runs the suite. A filter that selects no case exits 2 (could not run), never 0.
+Run `bash engine/tools/selftest.sh [--block=NNN[,NNN]] [--failed] [name-filter]` from the repo root. For example, `bash engine/tools/selftest.sh verbs.` runs the cases whose names contain the literal substring `verbs.`. An empty filter runs the suite. A filter that selects no case exits 2 (could not run), never 0. A filter never starts with `--`.
+
+The run prints `[plan] N blocks` first, `[block] <file>` before each block and `[block] <file> done: P passed, F failed (S s, ...)` after it. The seconds are for a person reading where the time goes; nothing judges them. When the gate's `kernel.selftest` step stops or fails, its verdict names the block and the command that re-runs it.
+
+- `--block=130` (or `--block=130-p11.sh`, `--block=130,615`) sources only the named blocks, plus every block their `# needs:` lines name, in the usual order. A number that matches no block exits 2.
+- `--failed` sources the blocks that failed in the last run. A top-level run that runs any case updates a plain-text record (`.tl/selftest-last.txt`, or `TL_SELFTEST_LAST`): a whole run rewrites it, and a filtered or `--block` run updates only the blocks that ran a case. A run that was stopped before its trailer leaves the record as it was. Nested runs (blocks that call selftest.sh) never write it. With no failed block on record, `--failed` exits 2.
+- `TL_SELFTEST_BLOCKS` points the runner at another block directory; `devx/test/selftest-runner.test.mjs` uses it with fixture blocks.
 
 No case reads the wall clock. Measure simulation time in physics frames (60 Hz).
 
 Add a file named `NNN-<lane-or-topic>.sh` in this directory. Pick an unused three-digit number. The C locale's filename sort order determines execution order, so a number between two existing blocks inserts your cases between them. The runner skips names starting with `_` and files with other extensions. Never edit selftest.sh to add tests.
 
-Start with two to four comment lines describing the cases. The runner checks each block with `bash -n` before sourcing it. A syntax error produces a failing verdict and the run continues with the next file. Close every conditional, loop and function in the same file. Blocks share one shell and the same verdict counters. Keep block-specific helpers with their cases. If you use a variable, function or report from an earlier block, add a `# needs: ... from NNN-topic.sh` comment at the top.
+Start with two to four comment lines describing the cases. The runner checks each block with `bash -n` before sourcing it. A syntax error produces a failing verdict and the run continues with the next file. Close every conditional, loop and function in the same file. Blocks share one shell and the same verdict counters. Keep block-specific helpers with their cases. If you use a variable, function or report from an earlier block, add a `# needs: ... from NNN-topic.sh` comment at the top. The runner reads it: `--block` and `--failed` source every `NNN-topic.sh` a needs line names (and what those need) before your block, so a missing needs line breaks a one-block run.
 
 | Helper | Use |
 | --- | --- |
