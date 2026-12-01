@@ -28,24 +28,15 @@
 # `open` stays until Esc or the window is closed; TL_UI_QUIT_AFTER=<frames> makes any window close by itself.
 # Env: TL_GODOT (Godot console exe). TL_ENGINE_DIR is NOT read here: the panel runs from this engine copy; the
 # Foreman it starts reads TL_ENGINE_DIR and TL_GODOT from the environment as usual.
-G="${TL_GODOT:-C:/Users/kazda/kiro/gtai-spike/tools/godot/Godot_v4.7.2-stable_win64_console.exe}"
+. "$(dirname "$0")/lib/driver.sh"; tl_find_godot
 E="$(cd "$(dirname "$0")/.." && pwd)"
 REPO="$(cd "$E" && while [ ! -f foreman/dist/cli.js ] && [ "$PWD" != "/" ]; do cd ..; done; pwd)"
 if command -v cygpath >/dev/null 2>&1; then
-  E="$(cygpath -m "$E")"; G="$(cygpath -m "$G")"; REPO="$(cygpath -m "$REPO")"
+  E="$(cygpath -m "$E")"; REPO="$(cygpath -m "$REPO")"
 fi
 
 fix() {  # --name=/c/path -> --name=C:/path for the options that hold a path
-  local a="$1"
-  case "$a" in
-    --jobs=*|--out=*|--flags=*|--shots=*|--bg=*|--dir=*|--foreman=*|--ask=*|--answer=*)
-      local k="${a%%=*}" v="${a#*=}"
-      if [ "$v" != "none" ] && command -v cygpath >/dev/null 2>&1; then
-        case "$v" in /*|[A-Za-z]:*) v="$(cygpath -m "$v")";; *) v="$(cygpath -m "$PWD/$v")";; esac
-      fi
-      echo "$k=$v";;
-    *) echo "$a";;
-  esac
+  tl_path_arg "$1" --jobs --out --flags --shots --bg --dir --foreman --ask --answer
 }
 
 verb="$1"; shift
@@ -65,6 +56,7 @@ windowed() {  # like tools/tl.sh capture: a window below the desktop, Direct3D 1
     --rendering-driver d3d12 --path "$E" "$@"
 }
 
+case "$verb" in open|rank|selftest) tl_need_godot ui.sh;; shot|chips|home|place|editor|live|sheet) tl_need_godot ui.sh; tl_window_lock;; esac
 case "$verb" in
   ""|help|-h|--help) sed -n '2,28p' "$0"; exit 2;;
   open)   # E5: the village board is the home screen; --panel opens the designer panel as before

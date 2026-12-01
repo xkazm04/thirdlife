@@ -14,27 +14,15 @@
 #
 # Exit code: 0 done, 1 refused (the item is wrong), 2 could not run. Lines of the tool start with "[item]".
 # Env: TL_GODOT (Godot console exe), TL_ENGINE_DIR (this engine/ directory), TL_ITEM_SELFTEST_DIR (keep selftest files).
-G="${TL_GODOT:-C:/Users/kazda/kiro/gtai-spike/tools/godot/Godot_v4.7.2-stable_win64_console.exe}"
+. "$(dirname "$0")/lib/driver.sh"; tl_find_godot
 E="${TL_ENGINE_DIR:-$(cd "$(dirname "$0")/.." && pwd)}"
 HERE="$(cd "$(dirname "$0")" && pwd)"
 if command -v cygpath >/dev/null 2>&1; then
   E="$(cygpath -m "$E")"
-  G="$(cygpath -m "$G")"
 fi
 
 # /c/path or a relative path -> C:/path (res:// is left alone)
-fix_path() {
-  local v="$1"
-  case "$v" in
-    res://*) ;;
-    *) if command -v cygpath >/dev/null 2>&1; then
-         case "$v" in /*|[A-Za-z]:*) v="$(cygpath -m "$v")";; *) v="$(cygpath -m "$PWD/$v")";; esac
-       else
-         case "$v" in /*) ;; *) v="$PWD/$v";; esac
-       fi;;
-  esac
-  echo "$v"
-}
+fix_path() { tl_win_path "$1"; }
 
 run_tool() {
   local cmd="$1"; shift
@@ -56,9 +44,9 @@ case "$1" in
   ""|help|-h|--help)
     sed -n '2,18p' "$0"; exit 2;;
   card|pack|unpack|check|tier|forge|zipreader)
-    run_tool "$@"; exit $?;;
+    tl_need_godot item.sh; run_tool "$@"; exit $?;;
   selftest)
-    shift;;
+    tl_need_godot item.sh; shift;;
   *)
     echo "[item] ERROR unknown command '$1' (card, pack, unpack, check, tier, selftest)"; exit 2;;
 esac
