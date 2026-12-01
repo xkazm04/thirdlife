@@ -242,6 +242,9 @@ windows.debug.x86_64 = "res://bin/rink_core_t5.windows.template_debug.x86_64.dll
   #   engine/tools/rink.sh check-cartridge <file.cartridge.json> [--rules <file.rules.json>] [--seeds N] [--plan-seeds M] [--json-only]
   #   thirdjam's validator, then the lab plays it headless (thirdjam's regular playtester with sprint, N seeds a level, and the planning
   #   hand, M seeds a level, at rookie / pro / all_star) and says what a person will meet; a tl.rink.check/1 JSON line last
+  #   [--against <before.cartridge.json> [--against-rules <file>]] (cores-B): also plays the cartridge before a change through the same
+  #   lab and pairs the two seed by seed: per level what moved and whether it could be noise (`against` in the JSON line)
+  #   An option the check does not read is NOT RUN (exit 2), never ignored.
   check-cartridge)
     # the lab is built first, always (a no-op when nothing it compiles changed): a patch or lab change is never measured by an older exe
     if [ -n "${TL_RINKLAB_EXE:-}" ]; then :   # a stand-in lab (the Foreman's tests): nothing to build
