@@ -1,7 +1,7 @@
-// Third Life rink core, LAB (lane K8 "balance"): see lab_rules.h. Measurement only.
+// Third Life rink core, LAB (lane K8 "balance"): see lab_rules.h. Measurement only. The file's parse is the game's (RinkGlue::LoadRules).
 #include "lab_rules.h"
 
-#include "JamJson.h"
+#include "rink_rules.h"
 #include "DifficultyProfile.h"
 #include "Misc/FileHelper.h"
 #include "Misc/Paths.h"
@@ -14,7 +14,6 @@ namespace Lab
 {
 	namespace
 	{
-		std::string U8(const FString& S) { const FTCHARToUTF8 A(*S); return std::string(A.Get()); }
 		std::string SetOne(UJamCartridge& Cart, const std::string& Key, double Value, FRulesFile& Out)
 		{
 #if defined(RINK_THIRDLIFE)
@@ -40,38 +39,14 @@ namespace Lab
 		FString Text;
 		if (FPaths::FileExists(Path) && FFileHelper::LoadFileToString(Text, *Path))
 		{
+			// the game's reader (native/glue/rink_rules.cpp, RinkCore.load_rules): one parse of tl.rink.rules/1, so a file the game refuses
+			// (no schema, an unknown key, a switch this tree has not) is refused here in the same words
 			Out.bFound = true;
-			FString Err;
-			const TSharedPtr<FJamJson> Root = FJamJson::Parse(Text, Err);
-			if (!Root.IsValid() || !Root->IsObject()) return "rules file " + U8(Path) + ": " + U8(Err);
-			for (const auto& KV : Root->Object)
-			{
-				const std::string K = U8(KV.Key);
-				if (K == "schema") { if (!KV.Value->IsString() || U8(KV.Value->String) != "tl.rink.rules/1") return "rules file: schema must be \"tl.rink.rules/1\""; }
-				else if (K == "title" || K == "notes") { if (!KV.Value->IsString()) return "rules file: " + K + " must be a string"; }
-				else if (K == "rules")
-				{
-					if (!KV.Value->IsObject()) return "rules file: rules must be an object";
-					for (const auto& RV : KV.Value->Object)
-					{
-						if (!RV.Value->IsNumber() && !RV.Value->IsBool()) return "rules file: rule " + U8(RV.Key) + " must be a number or a bool";
-						const std::string E = SetOne(Cart, U8(RV.Key), RV.Value->IsBool() ? (RV.Value->Bool ? 1.0 : 0.0) : RV.Value->Number, Out);
-						if (!E.empty()) return E;
-					}
-				}
-				else if (K == "levels")
-				{
-					if (!KV.Value->IsObject()) return "rules file: levels must be an object";
-					for (const auto& LV : KV.Value->Object)
-					{
-						const std::string L = U8(LV.Key);
-						const int At = L == "rookie" ? 0 : L == "pro" ? 1 : L == "all_star" ? 2 : -1;
-						if (At < 0 || !LV.Value->IsString()) return "rules file: levels." + L + " must be rookie | pro | all_star with a tune string";
-						Out.LevelTune[At] = U8(LV.Value->String);
-					}
-				}
-				else return "rules file: unknown key \"" + K + "\"";
-			}
+			RinkGlue::FRules File;
+			const std::string E = RinkGlue::LoadRules(Cart, Text, File);
+			if (!E.empty()) return E;
+			for (int I = 0; I < 3; ++I) Out.LevelTune[I] = File.LevelTune[I];
+			Out.Applied = File.Applied;
 		}
 		// -tl=key=value,key=value
 		size_t At = 0;
