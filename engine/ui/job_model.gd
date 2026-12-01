@@ -4,6 +4,7 @@ extends RefCounted
 ## source of truth) and tolerates a torn last line; `state.json` is only used by the selftest as a cross-check.
 
 const V2 = preload("res://ui/job_v2.gd")
+const Changes = preload("res://ui/job_changes.gd")   # ui-A: how each change ends (the Foreman's boundary, changeend.ts)
 const LIVE_PHASES: PackedStringArray = ["designing", "planning", "running"]
 const TERMINAL: PackedStringArray = ["done", "failed", "cancelled"]
 
@@ -340,24 +341,8 @@ static func reduce(events: Array, now: float) -> Dictionary:
 			_:
 				if not (job["unknown_types"] as Array).has(t):
 					(job["unknown_types"] as Array).append(t)
-	# outcomes of change requests: the next promotion after the request closes it
-	var changes: Array = job["changes"]
-	for i: int in changes.size():
-		var c: Dictionary = changes[i]
-		var until: int = int((changes.slice(i + 1).filter(func(x: Dictionary) -> bool: return str(c["text"]).begins_with("[foreman] ") or not str(x["text"]).begins_with("[foreman] ")) + [{"seq": 1 << 30}])[0]["seq"])  # D27b item 32: a person's change is closed by the next PERSON change, never by the Foreman's hand-offs (T2-editor's court copy: its failure never reached it)
-		for e: Dictionary in events:
-			var seq: int = int(e.get("seq", 0))
-			if seq <= int(c["seq"]) or seq >= until:
-				continue
-			var t: String = str(e.get("type", ""))
-			if t == "package_state" and str(e.get("state", "")) == "promoted" and str(e.get("detail", "")).contains("not made"):
-				c["outcome"] = "not made"
-			elif t == "promoted":
-				c["version"] = str(e.get("version", ""))
-				if c["outcome"] == "in flight":
-					c["outcome"] = "made"
-			elif t == "job_state" and str(e.get("state", "")) in ["failed", "cancelled"]:
-				c["outcome"] = str(e.get("state", ""))
+	# outcomes of change requests: the Foreman's own boundary (ui/job_changes.gd, foreman/src/changeend.ts changeOutcomes)
+	Changes.close(job["changes"], events)
 	# figures
 	var done: int = 0
 	for id: String in job["order"]:

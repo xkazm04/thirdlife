@@ -246,7 +246,8 @@ static func screen_words(root: Node) -> Dictionary:
 # ---------------------------------------------------------------- E4 (24-25 Nov): iterations, my games
 
 ## The change requests the person made (the Foreman's own `[foreman] ` requests, such as a wire-in, left out), oldest first:
-## job_model.gd's change rows {seq, text, outcome: in flight | made | not made | failed | cancelled, version}.
+## job_model.gd's change rows {seq, text, outcome: in flight | made | not made | failed | cancelled, version, why when ended
+## unmade} (ui/job_changes.gd).
 static func person_changes(job: Dictionary) -> Array:
 	return (job.get("changes", []) as Array).filter(func(c: Dictionary) -> bool: return not str(c.get("text", "")).begins_with("[foreman] "))
 
@@ -271,14 +272,13 @@ static func change_note(job: Dictionary) -> String:
 	if mine.is_empty():
 		return ""
 	var c: Dictionary = mine.back()
-	# N27 T2: a job that ended done on the earlier version without promoting the change ("the change was NOT made") is
-	# not made either; the Foreman's "change not finished" note says why, in words
-	var ended: bool = str(c.get("outcome", "")) == "in flight" and str(job.get("phase", "")) == "done" and str(job.get("job_reason", "")).begins_with("the change was NOT made")
-	if ended or str(c.get("outcome", "")) in ["not made", "failed", "cancelled"]:
+	# ui-A: the row's outcome is the Foreman's boundary (ui/job_changes.gd): a job that ended without promoting the change
+	# ended it not made; the Foreman's "change not finished" note says why, in words, else the job's reason ("why")
+	if str(c.get("outcome", "")) in ["not made", "failed", "cancelled"]:
 		var why: String = Notes.not_finished(job, int(c.get("seq", 0)))
 		# D27b item 32: a job that failed on a final check says why in its reason ("hand check ... failed ... The change was NOT made")
-		if why.is_empty() and str(c.get("outcome", "")) == "failed" and str(job.get("job_reason", "")).contains("The change was NOT made"):
-			why = JobModel.one_line(str(job.get("job_reason", "")).get_slice(" The change was NOT made", 0), 220)
+		if why.is_empty():
+			why = JobModel.one_line(str(c.get("why", "")).trim_prefix("the change was NOT made: ").get_slice(" The change was NOT made", 0), 220)
 		return "Your last change could not be made: \u201c%s\u201d%s" % [JobModel.one_line(str(c["text"]), 60), ("\n" + why) if not why.is_empty() else ""]
 	var kept: String = Notes.measure_note(job, int(c.get("seq", 0)))
 	var lost: String = Notes.not_made_note(job, int(c.get("seq", 0)))   # D27 round 4, item 18
