@@ -20,6 +20,15 @@ TLStyle.set_headless(true)                  # normally detected from the display
 - To swap the look at run time: `TLStyle.load_style(other)` then `TLStyle.install(host)` again. Meshes need no
   rebuild as long as both files have the same palette keys in the same order (the two shipped files do): a mesh
   stores the palette **column** of each face, and the colour is read from a lookup texture built from the file.
+- **Live style** (`TL_STYLE_LIVE=1`, windowed runs only; `live/style_watch.gd`): `install` adds a `StyleWatch` child
+  to the rig. Every 30th physics frame it reads the loaded style file and compares a digest of its content (no file
+  time, no clock); on a change it calls `load_style` (the same strict reader: an unknown key or a bad value is refused
+  and the previous look stays; an out-of-range number is clamped with a note) and `install` again on the same host
+  with the same options, then puts back the hall a pack applied (`TLStyleHall.apply`, every value `TLStyleArena.post`
+  set; both forgotten at `TLStyleHall.clear`). The window shows `<file> applied`, `applied (N clamp notes)` or
+  `refused: <why>` for 240 frames. A file whose palette keys move column (reordered or removed; appending is fine) is
+  refused: restart to rebuild meshes. Limit: world pictures keyed by the land paints keep their old paints until a
+  restart. Without the variable nothing is added. Cases: `selftest.sh --block=616` (`style.live.*`).
 - `install(host, {"ink": false, "grade": false})` leaves the post-process passes out (for measurements).
 - Extras used by the kit: `TLStyle.color(key)`, `TLStyle.num(section, key, default)`, `TLStyle.has_key(key)`,
   `TLStyle.material_instance(key)` (a private copy of a special material), `TLStyle.push(section, material)`.

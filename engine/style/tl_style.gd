@@ -497,6 +497,8 @@ static func install(host: Node, opt: Dictionary = {}) -> void:
 	elif post != null:
 		post.free()
 	preload("res://style/cel/style_cel.gd").install_grade(rig,opt.get("grade",true),data.grade,_shaders)
+	if OS.get_environment("TL_STYLE_LIVE") == "1":   # live style: a saved style file is applied again (live/style_watch.gd)
+		load("res://style/live/style_watch.gd").attach(rig, host, opt)
 
 
 static func _screen_quad(node: MeshInstance3D, material: ShaderMaterial, priority: int) -> void:

@@ -54,6 +54,7 @@ static var _stub: ShaderMaterial = null
 static var _made: Array = []          # weak references to every material made, so a new rig or a cheer reaches them
 static var _crowds: Array = []
 static var _rig: Dictionary = {}
+static var _posted: Dictionary = {}   # every value `post` set, by section ({} after TLStyleHall.clear): a live style reload sets them again
 
 
 ## The rig the hall's materials are lit by. `lights`: at most 24 of {pos: Vector3 (m), dir: Vector3 (the way it looks),
@@ -175,9 +176,24 @@ static func post(anchor: Node, opt: Dictionary) -> bool:
 	var vals_all: Dictionary = _post_values(opt)
 	if TLStyle.headless() or anchor == null or not anchor.is_inside_tree():
 		return false
+	if not _set_post(anchor, vals_all):
+		push_error("TLStyleArena.post: no installed style rig (TLStyle.install)")
+		return false
+	for sec: String in vals_all:
+		var kept: Dictionary = (_posted.get(sec, {}) as Dictionary).duplicate()
+		kept.merge(vals_all[sec] as Dictionary, true)
+		_posted[sec] = kept
+	return true
+
+
+## Live style: after a reload installed the look again, every value `post` set since TLStyleHall.clear comes back.
+static func _repost(anchor: Node) -> bool:
+	return not _posted.is_empty() and not TLStyle.headless() and anchor != null and anchor.is_inside_tree() and _set_post(anchor, _posted)
+
+
+static func _set_post(anchor: Node, vals_all: Dictionary) -> bool:
 	var rig: Node = anchor.get_tree().root.find_child(TLStyle.RIG_NODE, true, false)
 	if rig == null:
-		push_error("TLStyleArena.post: no installed style rig (TLStyle.install)")
 		return false
 	for sec: Array in [["grade", "Grade/Rect"], ["ink", "InkPost"]]:
 		var vals: Dictionary = vals_all.get(sec[0], {})
