@@ -10,6 +10,8 @@ extends RefCounted
 ## Not written for a counted run (`frames` > 0: the gate's and the instruments' runs are not play), nor headless
 ## without TL_HOME_BUILD_DIR (a test's dungeon never writes a person's trophies). The folder is the Home's:
 ## TL_HOME_BUILD_DIR when it is an absolute path, else user://home. Written whole (temporary file, read back, rename).
+## A pack with no TLRules cannot name a winner: its wins stay 0 and `judges` is false, so the results card does not
+## count them (WP-08-02; how such a pack reports a result is the owner's decision 2 of the 08 week plan).
 
 const SCHEMA := "tl.trophies/1"
 const FILE := "trophies.json"
@@ -48,6 +50,11 @@ static func record(holder: Node, result: Dictionary, frames_target: int) -> Dict
 	var why := write(dir, packs)
 	print(JSON.stringify({"schema": "tl.view/1", "kind": "trophies", "pack": id, "entry": e, "dir": dir, "ok": why == "", "error": why}, "", false))
 	return e if why == "" else {}
+
+
+## True when the pack under `holder` has rules that can name a winner (a TLRules): only then are its wins counted.
+static func judges(holder: Node) -> bool:
+	return holder != null and _find_rules(holder) != null
 
 
 static func _find_rules(n: Node) -> Node:

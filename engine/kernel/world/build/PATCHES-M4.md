@@ -35,7 +35,13 @@ focus (`keys_taken`, the designer panel's rule); build mode's `_poll` does the s
 after Esc closes the bar the same TLInput reads it pressed; B and T did nothing. `visit.gd` is unchanged (260-k8 is not
 touched).
 
-## P3 (question): a schema string for `<home>/settings.json`
+## P3 (answered 2 Dec 2026, WP-08-01): a schema string for `<home>/settings.json`
+
+Answered: the day cycle (lane DN, 27 Nov) took the file as `tl.home-settings/1` with `day`, and each reader refused the
+other's key, so the bar never opened once the clock had saved (08 week plan F1). Both now read and write it through
+`engine/kernel/world/home/home_settings.gd`: one schema, keys `schema`, `day`, `llm_calls_per_day`, the cap-only form
+still read. Block 769 holds it. Its words for `contracts/BUILD.md` are the Director's (08 plan, decision 3).
+The question as it was asked:
 
 The cap's settings file is `{"llm_calls_per_day": n}` with no `schema` key, because `tl arch` `schema-versions` fails on
 any `tl.<name>/<n>` that no contract declares and contracts are the Director's. If the Home's settings get a schema

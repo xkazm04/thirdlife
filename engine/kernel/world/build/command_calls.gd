@@ -6,12 +6,15 @@ extends RefCounted
 ##    "accepted": "pending" | true | false, "model"?, "tokensIn"?, "tokensOut"?, "durationMs"?, "ops"?, "applied"?,
 ##    "refused"?, "error"?}
 ## A call is counted against the cap when it is asked (its "pending" line). The cap is `llm_calls_per_day` in
-## `<home>/settings.json` (`{"llm_calls_per_day": n}`, default 30; no schema string: none is declared for it; unknown keys are
-## errors and leave the default in force, with the reason shown). The calendar day is used here and only here: a
-## billing cap is the one place the contract allows it; the world's simulation still counts frames.
+## `<home>/settings.json`, the Home's one settings file (tl.home-settings/1, shared with the day cycle and read through
+## home/home_settings.gd, WP-08-01; the 26 Nov form `{"llm_calls_per_day": n}` with no schema still reads). Default 30;
+## a file that does not read (an unknown key, a bad value) leaves the default in force, with the reason shown. The
+## calendar day is used here and only here: a billing cap is the one place the contract allows it; the world's
+## simulation still counts frames.
 
+const Settings := preload("res://kernel/world/home/home_settings.gd")
 const LOG := "llm_calls.jsonl"
-const SETTINGS := "settings.json"
+const SETTINGS := Settings.FILE
 const DEFAULT_CAP := 30
 const ORDER := ["id", "ts", "day", "sentence", "accepted", "model", "tokensIn", "tokensOut", "durationMs", "ops", "applied", "refused", "error"]
 
@@ -34,22 +37,14 @@ func open(d: String) -> void:
 		_days[str(c.id)] = str(c.get("day", ""))
 	cap = DEFAULT_CAP
 	settings_error = ""
-	if d.is_empty() or not FileAccess.file_exists(d.path_join(SETTINGS)):
+	if d.is_empty():
 		return
-	var j: Variant = JSON.parse_string(FileAccess.get_file_as_string(d.path_join(SETTINGS)))
-	if typeof(j) != TYPE_DICTIONARY:
-		settings_error = "settings.json is not a JSON object"
+	var r: Dictionary = Settings.read(d)
+	if not bool(r.ok):
+		settings_error = "%s: %s" % [SETTINGS, r.reason]
 		return
-	for k: Variant in j:
-		if not (k in ["llm_calls_per_day"]):
-			settings_error = "settings.json: unknown key '%s'" % str(k)
-			return
-	if (j as Dictionary).has("llm_calls_per_day"):
-		var n: Variant = j.llm_calls_per_day
-		if (typeof(n) != TYPE_FLOAT and typeof(n) != TYPE_INT) or float(n) != floorf(float(n)) or float(n) < 0.0:
-			settings_error = "settings.json: llm_calls_per_day must be a whole number"
-			return
-		cap = int(n)
+	if (r.doc as Dictionary).has("llm_calls_per_day"):
+		cap = int(r.doc.llm_calls_per_day)
 
 
 func today() -> String:

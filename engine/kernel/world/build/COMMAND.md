@@ -85,8 +85,12 @@ roof) plus the "taller" adjust as clear and fill.
 `%APPDATA%\Godot\app_userdata\Third Life Engine\home`; `TL_HOME_BUILD_DIR` moves both). One line per event of a call;
 the LAST line of an id is the call: `{id, ts (UTC), day (local date), sentence, accepted: "pending" | true | false,
 model?, tokensIn?, tokensOut?, durationMs?, ops?, applied?, refused?, error?}`. A call counts against the cap when it
-is asked. The cap is `{"llm_calls_per_day": n}` in `<home>/settings.json` (default 30; an unknown key leaves the
-default and the bar names the problem). The calendar day is the one place a day is used (the contract's billing
+is asked. The cap is `llm_calls_per_day` in `<home>/settings.json`, the Home's one settings file
+(`tl.home-settings/1`, shared with the day cycle's `day`; both read it through `home/home_settings.gd`, WP-08-01):
+`{"schema": "tl.home-settings/1", "day"?: {...}, "llm_calls_per_day"?: n}`, n a whole number of 0 or more, default 30.
+The 26 Nov form `{"llm_calls_per_day": n}` with no schema still reads, and gains the schema when the clock next saves;
+the clock's saves keep the cap. A key neither reader knows, or a bad value, leaves the default in force, the bar names
+the problem, and the clock does not write over the file. The calendar day is the one place a day is used (the contract's billing
 exception). `tl ledger` lists the calls after the jobs (`--home <dir>` names the folder; `--json` adds `home` and
 `calls`). A replay never calls the model: the kept ops are in the journal like any other batch.
 
