@@ -19,7 +19,7 @@ async function quiet(fn) { const o = console.log, e = console.error; console.log
 
 test("parseArgs: --pack required, numbers checked, inline and spaced forms", () => {
   assert.throws(() => parseArgs([]), /--pack/);
-  assert.deepEqual(parseArgs(["--pack", "p", "--seeds=5", "--cells", "a_b,c_d"]), { pack: "p", seeds: 5, cells: ["a_b", "c_d"], par: 6 });
+  assert.deepEqual(parseArgs(["--pack", "p", "--seeds=5", "--cells", "a_b,c_d"]), { pack: "p", seeds: 5, from: 1, cells: ["a_b", "c_d"], par: 2 });   // WP-05-01: par 2 by default (was 6)
   assert.throws(() => parseArgs(["--pack", "p", "--seeds", "0"]), /seeds/);
 });
 
@@ -33,7 +33,7 @@ test("readRun and interval", () => {
   assert.equal(readRun("noise\n"), null);
   const r = readRun("x\n" + report(true, { won: true, goals: 3, against: 1, frames: 900, period_reached: 2, passes: 2, passes_reached: 1, down_frames: 9 }));
   assert.equal(r.done, true); assert.equal(r.won, true); assert.equal(r.gf, 3); assert.equal(r.period, 2);
-  assert.deepEqual(interval(10, 20), { pct: 50, lo: 28, hi: 72 });
+  assert.deepEqual(interval(10, 20), { pct: 50, lo: 30, hi: 70 });   // WP-05-01: Wilson (the normal approximation read 28..72)
 });
 
 test("all cells complete every seed: exit 0, found = completed, wins and interval in the JSON", async () => {
@@ -72,7 +72,7 @@ test("H9 columns: taps lost and his shots are summed per cell from the bot resul
   const cell = fakeCtx.last.extra.cells[0];
   assert.equal(cell.taps_lost, 6);
   assert.equal(cell.shots, 6);
-  assert.equal(cell.draws, 3);
+  assert.equal(cell.draws, 2);   // WP-05-01: seed 1 was won 1:1, not a draw (the old count took equal goals alone)
 });
 
 // hunt2 B8: the verifier's other checks decide too. A run whose bot finished but whose report fails a check other than
@@ -128,16 +128,15 @@ test("packs-B 1: cells on disk the manifest does not name are found and run", as
 test("packs-B 2: a staged run gets .tl/ladder/<pack>/ with house tests + cells; the house manifest is untouched", async () => {
   const { repo, dir } = housePack("gym", ["tests/bot_gym.gd"], ["bot_gym.gd", "bot_ladder_rookie_idle.gd", "bot_ladder_rookie_newcomer.gd"]);
   const before = fs.readFileSync(path.join(dir, "pack.json"));
-  const dirs = new Set();
-  const runBot = async (c, seed, packDir) => { dirs.add(packDir); return won(true); };
+  const dirs = new Set(); let man = null;
+  const runBot = async (c, seed, packDir) => { dirs.add(packDir); man = JSON.parse(fs.readFileSync(path.join(packDir, "pack.json"), "utf8")); assert.ok(fs.existsSync(path.join(packDir, "scripts", "main.gd"))); return won(true); };
   await quiet(() => execute(["--pack", dir, "--seeds", "1"], { ctx: fakeCtx(repo), runBot }));
   assert.equal(dirs.size, 1);
   const staged = [...dirs][0], root = path.join(repo, ".tl", "ladder", "gym") + path.sep;
   assert.ok(String(staged).startsWith(root), `${staged} is under ${root}`);
-  const man = JSON.parse(fs.readFileSync(path.join(staged, "pack.json"), "utf8"));
   assert.deepEqual(man.tests, ["tests/bot_gym.gd", "tests/bot_ladder_rookie_idle.gd", "tests/bot_ladder_rookie_newcomer.gd"]);
   assert.equal(man.entry, "scripts/main.gd");
-  assert.ok(fs.existsSync(path.join(staged, "scripts", "main.gd")));
+  assert.ok(!fs.existsSync(staged), "WP-05-01: the copy is removed after the run");
   assert.ok(fs.readFileSync(path.join(dir, "pack.json")).equals(before), "house pack.json byte-identical");
 });
 
@@ -205,4 +204,90 @@ test("packs-B 7 GUARD: a staged run keeps found/completed honesty; --against a m
   let ran = 0;
   code = await quiet(() => execute(["--pack", dir, "--seeds", "1", "--against", path.join(repo, "nope.json")], { ctx: fakeCtx(repo), runBot: async () => { ran++; return won(true); } }));
   assert.equal(code, 2); assert.equal(ran, 0);
+});
+
+// WP-05-01 (night of 2 Dec): every pack, counted honestly.
+test("WP-05-01 interval: Wilson 95 %, honest at the ends", () => {
+  assert.deepEqual(interval(10, 20), { pct: 50, lo: 30, hi: 70 });
+  assert.deepEqual(interval(20, 20), { pct: 100, lo: 84, hi: 100 });
+  assert.deepEqual(interval(0, 20), { pct: 0, lo: 0, hi: 16 });
+  assert.deepEqual(interval(0, 0), { pct: 0, lo: 0, hi: 0 });
+});
+
+test("WP-05-01 par: 2 by default, TL_LADDER_PAR sets it, never above 3; --from sets the first seed", () => {
+  assert.equal(parseArgs(["--pack", "p"], {}).par, 2);
+  assert.equal(parseArgs(["--pack", "p"], { TL_LADDER_PAR: "3" }).par, 3);
+  assert.throws(() => parseArgs(["--pack", "p", "--par", "4"], {}), /may not pass 3/);
+  assert.throws(() => parseArgs(["--pack", "p"], { TL_LADDER_PAR: "6" }), /may not pass 3/);
+  assert.throws(() => parseArgs(["--pack", "p", "--par", "0"], {}), /par/);
+  assert.equal(parseArgs(["--pack", "p", "--from", "21"], {}).from, 21);
+  assert.throws(() => parseArgs(["--pack", "p", "--from", "0"], {}), /from/);
+});
+
+test("WP-05-01 --par 4 is a usage error: exit 2, nothing runs", async () => {
+  const dir = fakePack(["tests/bot_ladder_pro_regular.gd"]);
+  let ran = 0;
+  const code = await quiet(() => execute(["--pack", dir, "--par", "4"], { ctx: fakeCtx(dir), runBot: async () => { ran++; return ""; }, env: {} }));
+  assert.equal(code, 2); assert.equal(ran, 0);
+});
+
+test("WP-05-01 --from: seeds from..from+n-1 run, and the JSON carries each run's seed, won, frames and hash", async () => {
+  const dir = fakePack(["tests/bot_ladder_pro_regular.gd"]);
+  const seen = [];
+  const code = await quiet(() => execute(["--pack", dir, "--seeds", "2", "--from", "21"], { ctx: fakeCtx(dir), runBot: async (c, seed) => { seen.push(seed); return report(true, { won: seed === 21, goals: 0, against: 0, frames: 700 + seed }); } }));
+  assert.equal(code, 0);
+  assert.deepEqual(seen.sort(), [21, 22]);
+  assert.deepEqual(fakeCtx.last.extra.cells[0].runs, [
+    { seed: 21, won: true, gf: 0, ga: 0, frames: 721, hash: "ab".repeat(8) },
+    { seed: 22, won: false, gf: 0, ga: 0, frames: 722, hash: "ab".repeat(8) }]);
+  assert.match(fakeCtx.last.steps[0].detail, /seeds 21\.\.22/);
+});
+
+test("WP-05-01 unread: a finished run without a boolean won fails its cell with the cards' sentence", async () => {
+  const dir = fakePack(["tests/bot_ladder_pro_regular.gd"]);
+  const code = await quiet(() => execute(["--pack", dir, "--seeds", "3"], { ctx: fakeCtx(dir), runBot: async (c, seed) => report(true, seed === 2 ? { goals: 1 } : seed === 3 ? { won: "yes" } : { won: true }) }));
+  assert.equal(code, 1);
+  const st = fakeCtx.last.steps[0];
+  assert.equal(st.ok, false);
+  assert.match(st.detail, /2 run\(s\) have no boolean "won" in their bot result/);
+  assert.equal(fakeCtx.last.extra.cells_completed, 0);
+  assert.equal(readRun(report(true, { goals: 2 })).won, null);
+});
+
+test("WP-05-01 draws: not won and (draw: true, or level with at least one goal); 0:0 is not a draw", () => {
+  assert.equal(readRun(report(true, { won: false, goals: 1, against: 1 })).draw, true);
+  assert.equal(readRun(report(true, { won: false, goals: 0, against: 0 })).draw, false);
+  assert.equal(readRun(report(true, { won: false, draw: true })).draw, true);
+  assert.equal(readRun(report(true, { won: true, goals: 2, against: 2 })).draw, false);
+});
+
+test("WP-05-01 the staged copy is gone after a run and after a thrown error; .godot is not copied", async () => {
+  const { repo, dir } = housePack("gym", ["tests/bot_gym.gd"], ["bot_gym.gd", "bot_ladder_rookie_idle.gd"]);
+  fs.mkdirSync(path.join(dir, ".godot")); fs.writeFileSync(path.join(dir, ".godot", "cache.bin"), "x");
+  let staged = null;
+  await quiet(() => execute(["--pack", dir, "--seeds", "1"], { ctx: fakeCtx(repo), runBot: async (c, s, d) => { staged = d; assert.ok(!fs.existsSync(path.join(d, ".godot"))); return won(true); } }));
+  assert.ok(staged && !fs.existsSync(staged), "removed after a run");
+  await assert.rejects(quiet(() => execute(["--pack", dir, "--seeds", "1"], { ctx: fakeCtx(repo), runBot: async (c, s, d) => { staged = d; throw new Error("boom"); } })), /boom/);
+  assert.ok(!fs.existsSync(staged), "removed after a thrown error");
+  assert.ok(fs.existsSync(path.join(dir, ".godot", "cache.bin")), "the house pack keeps its own .godot");
+});
+
+test("WP-05-01 order breaks: adjacent hands whose wins fall, with overlap or apart; never a FAIL", async () => {
+  const { repo, dir } = housePack("ob", [], ["idle", "newcomer", "regular", "sharp"].map((h) => `bot_ladder_pro_${h}.gd`));
+  const map = { pro_idle: 0, pro_newcomer: 12, pro_regular: 0, pro_sharp: 10 };
+  const r = await said(() => execute(["--pack", dir, "--seeds", "12"], { ctx: fakeCtx(repo), runBot: async (c, seed) => won(seed <= map[c.cell]) }));
+  assert.equal(r.code, 0);
+  assert.deepEqual(fakeCtx.last.extra.order_breaks, [{ level: "pro", weaker: "newcomer", stronger: "regular", weaker_wins: 12, weaker_n: 12, stronger_wins: 0, stronger_n: 12, intervals: "apart" }]);
+  assert.ok(r.lines.some((l) => /^ORDER pro: newcomer 12 of 12 .* -> regular 0 of 12 .*intervals apart/.test(l)), r.lines.join("\n"));
+  map.pro_regular = 10; map.pro_sharp = 9;
+  await quiet(() => execute(["--pack", dir, "--seeds", "12"], { ctx: fakeCtx(repo), runBot: async (c, seed) => won(seed <= map[c.cell]) }));
+  assert.deepEqual(fakeCtx.last.extra.order_breaks.map((b) => [b.weaker, b.stronger, b.intervals]), [["newcomer", "regular"], ["regular", "sharp"]].map((x) => [...x, "overlap"]));
+});
+
+test("WP-05-01 table: hockey's columns only when a cell reports one", async () => {
+  const dir = fakePack(["tests/bot_ladder_pro_regular.gd"]);
+  let r = await said(() => execute(["--pack", dir, "--seeds", "1"], { ctx: fakeCtx(dir), runBot: async () => won(true) }));
+  assert.ok(r.lines.some((l) => /^level .*s\/cell$/.test(l)) && !r.lines.some((l) => /period 2/.test(l)), r.lines.join("\n"));
+  r = await said(() => execute(["--pack", dir, "--seeds", "1"], { ctx: fakeCtx(dir), runBot: async () => report(true, { won: true, shots: 4 }) }));
+  assert.ok(r.lines.some((l) => /period 2 .*his shots/.test(l)));
 });
