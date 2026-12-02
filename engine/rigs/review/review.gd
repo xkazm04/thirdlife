@@ -11,6 +11,9 @@ extends Node3D
 ##   --view=behind (the visitor's camera: 8.5 m back, 3.6 m up, fov 60) | vclose (2.6 m back) | vfront
 ##   --freeze-at=frame (the pose stops there, the travel goes on: a crawl meter), --style=<file>, --no-ink, --no-grade, --no-shadow, --no-body,
 ##   --thin=1 (fences, scaffolds, a crane and trees beside the path: the ink contour on thin members under a pan)
+##   --auto-clip=<name> (challenge-2026-12-01 rigs-B): any clip of the rig by name, checked against rig.clips() ("no clip
+##   <name> (clips: ...)" and exit 1 otherwise), played at --clip-at with the clip plan's setup (clip_plan.gd: mode skate
+##   and the stick for the hockey clips, fall_<side> lying first for get_up_<side>); prints "[review] play <clip> at frame N"
 ## `res://rigs/review/review.tscn` is run by `look.sh clip rig:...`; it is not part of any pack.
 
 var args: Dictionary = {}
@@ -39,6 +42,8 @@ var c_frames: int = 0
 var c_none: int = 0
 var c_low: float = 0.0
 const GRAV: float = 24.0
+const ClipPlan := preload("res://rigs/review/clip_plan.gd")
+var plan: Dictionary = {}       # --auto-clip: the clip plan's row
 
 
 func _ready() -> void:
@@ -52,6 +57,8 @@ func _ready() -> void:
 	clip = String(args.get("clip", ""))
 	clip_at = int(args.get("clip-at", "90"))
 	dir_deg = float(args.get("dir", "0"))
+	if args.has("auto-clip") and not _auto_plan(String(args["auto-clip"])):
+		return
 	if args.has("style"):                      # another style file (an absolute path works): the look under test
 		for note: String in TLStyle.load_style(String(args["style"])):
 			print("[review] style: " + note)
@@ -59,7 +66,7 @@ func _ready() -> void:
 	if args.has("no-shadow"):                  # measurement only: is a crawl the sun's shadow map?
 		for n: Node in find_children("*", "DirectionalLight3D", true, false):
 			(n as DirectionalLight3D).shadow_enabled = false
-	var skate: bool = String(args.get("mode", "walk")) == "skate"
+	var skate: bool = String(args.get("mode", "walk")) == "skate" or String(plan.get("params", {}).get("mode", "")) == "skate"
 	var floor_surface: String = "ice" if skate else "asphalt" if what == "car" else "concrete"
 	var fl: Node3D = TLKit.build("ground_patch", {"size_x": 300.0, "size_z": 400.0, "surface": floor_surface, "thickness": 0.3})
 	fl.position = Vector3(120, 0, 0)
@@ -101,6 +108,8 @@ func _ready() -> void:
 			var p: Dictionary = {"mode": "skate" if skate else "walk", "backpack": not skate}
 			if args.has("backpack"):
 				p["backpack"] = int(args["backpack"]) != 0
+			if bool(plan.get("params", {}).get("stick", false)):
+				p["stick"] = true
 			if args.has("prop"):
 				p["prop"] = String(args["prop"])
 			if args.has("headgear"):
@@ -122,6 +131,33 @@ func _ready() -> void:
 	cam.make_current()
 	cam_pos = Vector3(0, 1.0, 0)
 	_place_cam(true)
+
+
+## --auto-clip: the plan's row of `n` from a probe of the family; false (and quit 1) when the rig has no such clip.
+func _auto_plan(n: String) -> bool:
+	var probe: Node3D = TLRigs.build("vehicle" if what == "car" else what if what == "bot" else "biped", {})
+	plan = ClipPlan.row(probe, n)
+	var names: PackedStringArray = probe.call("clips")
+	probe.free()
+	if plan.is_empty():
+		print("[review] no clip %s (clips: %s)" % [n, ", ".join(names)])
+		get_tree().quit(1)
+		return false
+	clip = ""
+	var at: int = clip_at + int(plan.get("lead_frames", 0))
+	print("[review] auto-clip %s: %s%s at %d, mode %s" % [n, ("%s at %d, then " % [plan["lead"], clip_at]) if plan.has("lead") else "", n, at,
+		String(plan.get("params", {}).get("mode", args.get("mode", "walk")))])
+	return true
+
+
+func _auto_tick() -> void:
+	var n: String = String(plan["name"])
+	if plan.has("lead") and frame == clip_at:
+		rig.call("play", StringName(String(plan["lead"])), 0.0)
+		print("[review] play %s at frame %d" % [plan["lead"], frame])
+	if frame == clip_at + int(plan.get("lead_frames", 0)):
+		rig.call("play", StringName(n), 0.0 if plan.has("lead") else 0.15)
+		print("[review] play %s at frame %d" % [n, frame])
 
 
 func _setup_fx() -> void:
@@ -151,6 +187,8 @@ func _physics_process(_dt: float) -> void:
 	frame += 1
 	if what == "fx":
 		_fx_tick()
+		return
+	if rig == null:
 		return
 	var dt: float = 1.0 / 60.0
 	var v: float = speed
@@ -207,6 +245,8 @@ func _physics_process(_dt: float) -> void:
 			rig.call("play", &"land")
 		if clip != "" and frame == clip_at:
 			rig.call("play", StringName(clip))
+		if not plan.is_empty():
+			_auto_tick()
 		if args.has("hold") and (rig.call("clips") as PackedStringArray).has(String(args["hold"])):
 			if frame == int(args.get("hold-at", "120")):
 				rig.call("play", StringName(String(args["hold"])))

@@ -2,13 +2,16 @@ extends Node3D
 ## Kit lab: test scenes for the kit, the rigs and the style layer. Not part of the deliverable (kits/, rigs/, style/
 ## never reference this directory). Driven by user args (after `--`), see tools/k.sh:
 ##   --sheet=parts --page=0|1        contact sheet of every kit part from defaults, labelled
-##   --sheet=biped_clips             every biped clip, 6 evenly spaced frames per row, side view
+##   --sheet=biped_clips             every biped clip (rig.clips(), through rigs/review/clip_plan.gd), 6 evenly spaced
+##                                   frames per row, side view, in four blocks; --list prints the rows and quits
 ##   --sheet=biped_chase             skate, shoot, pass from a chase camera (behind and above, 35 degrees)
 ##   --sheet=vehicle | bot | turntable
 ##   --layout=<name> --cam=<cam>     a layout from kits_lab/layouts/<name>.json through a named camera of the layout
 ##   --style=overcast                load res://style/style_overcast.json instead of the golden style
 ##   --out=<name>                    captures/<name>.png      --stats  print one JSON line (triangles, draw calls)
 ## The capture is taken after a fixed number of rendered frames, never after wall time.
+
+const ClipPlan := preload("res://rigs/review/clip_plan.gd")
 
 var args: Dictionary = {}
 var cam: Camera3D
@@ -22,6 +25,10 @@ func _ready() -> void:
 	for a: String in OS.get_cmdline_user_args():
 		var kv: PackedStringArray = a.trim_prefix("--").split("=", true, 1)
 		args[kv[0]] = kv[1] if kv.size() > 1 else "1"
+	if args.has("list") and String(args.get("sheet", "")) == "biped_clips":
+		print("[lab] biped_clips rows " + ",".join(PackedStringArray(_biped_clip_rows().map(func(r: Dictionary) -> String: return String(r["name"])))))
+		get_tree().quit()
+		return
 	if args.has("style"):
 		var errs: PackedStringArray = TLStyle.load_style("res://style/style_%s.json" % String(args["style"]))
 		for e: String in errs:
@@ -203,9 +210,26 @@ func _strip(family: String, clip_names: Array, blocks: int, col_w: float, row_h:
 	_frame(Vector3(0, h * 0.5 - 0.35, -w * 0.5 + col_w * 1.1), w + 0.6, h + 0.5, 0.0, 90.0)
 
 
+## The sheet's rows: the clip plan of a default biped (one per rig.clips() name; challenge-2026-12-01 rigs-B).
+static func _biped_clip_rows() -> Array:
+	var probe: Node3D = TLRigs.build("biped", {})
+	var rows: Array = ClipPlan.rows(probe)
+	probe.free()
+	return rows
+
+
 func _sheet_biped_clips() -> void:
-	var names: Array = ["idle", "walk", "run", "skate", "skate_stop", "shoot", "pass", "cheer", "fall", "carry", "work"]
-	_strip("biped", names, 2, 2.3, 2.75, _make_biped)
+	var by: Dictionary = {}
+	for r: Dictionary in _biped_clip_rows():
+		by[String(r["name"])] = r
+	var maker: Callable = func(clip: String, f: int) -> Node3D:
+		var row: Dictionary = by[clip]
+		if not row.has("lead"):
+			return _make_biped(clip, f)
+		var r: Node3D = _make_biped(clip, -1)     # get_up_*: the matching fall lies first (clip_plan.gd)
+		ClipPlan.pose(r, row, f + 1)
+		return r
+	_strip("biped", by.keys(), 4, 2.3, 2.75, maker)
 
 
 func _sheet_bot() -> void:
