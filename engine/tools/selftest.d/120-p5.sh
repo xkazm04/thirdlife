@@ -1,4 +1,5 @@
 # Check the world hashes after a pack reload and worker-queue preparation.
+# window: yes
 # Exercise the construction site's job log, lot transitions and collision geometry.
 
 # ---------------------------------------------------------------- P5: loading is not simulation

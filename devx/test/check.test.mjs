@@ -78,7 +78,7 @@ test("flaky: a second failure is a real FAIL; a non-clock failure is never retri
 test("clock classification reads the case reports; unknown means real", () => {
   const dir = mkTmp("tlt_");
   fs.writeFileSync(path.join(dir, "a.json"), '{"watchdog":{"reason":"tick_timeout"}}');
-  fs.writeFileSync(path.join(dir, "b.json"), '{"checks":[{"id":"invariants.frame_budget","ok":false}]}');
+  fs.writeFileSync(path.join(dir, "b.json"), '{"outcome":"failed","checks":[{"id":"invariants.frame_budget","ok":false}],"errors":[{"kind":"budget"}]}');   // WP-06-04: a real report's shape
   fs.writeFileSync(path.join(dir, "c.json"), '{"checks":[{"id":"smoke.no_script_errors","ok":false}]}');
   assert.equal(classify("PASS x\nFAIL a: exit code 3, expected 0\nFAIL b: x\n", dir).clockOnly, true);
   assert.equal(classify("FAIL a: x\nFAIL c: y\n", dir).clockOnly, false);

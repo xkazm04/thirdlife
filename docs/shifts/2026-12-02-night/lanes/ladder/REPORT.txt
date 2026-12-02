@@ -1,40 +1,57 @@
-Lane ladder, round 1: WP-05-01 + WP-05-02 (night of 2 Dec)
+Lane ladder, round 3: WP-06-03 (tests-reachable half, plus tl ladder --list) and WP-05-14 (night of 2-3 Dec, tree at 494eb184).
 
-Plan vs code: main had already moved past the plan. challenge-2026-12-01 packs-B (on main) finds cells on disk, stages a copy,
-and prints the grid, inversions and --against. findCells over the 10 house packs gives 183 cells, 37 listed (the plan's
-183, file read, no Godot). The plan's red-first step (half_court "found 0 cells") is not red on main any more. The code
-wins; I built the rest of WP-05-01 and all of WP-05-02 on top of it.
+WP-06-03 acceptance
+- node --test devx/test/ladder.test.mjs devx/test/arch.test.mjs: 54 pass, 0 fail (this run also included ladderfile).
+  New cases:
+  - tests-reachable green on a fixture that reaches files in each way: listed, extends, preload, load_script, a template's
+    byte-equal copy, a selftest block, a ladder cell.
+  - The same rule red on an orphan, a hand 'expert', a missing extends target and a template copy that drifted.
+  - --list starts no engine; 0 cells is a FAIL.
+- tl ladder --pack engine/packs/<name> --list printed:
+  arsenal_hockey 15, biplane_duel 35, bumper_kart_football 23, duel 16, half_court 15, hockey 15, parkour 6,
+  robot_soccer 28, shield_wall 30; hokej exit 1 "found 0 cells". These are exactly the plan's counts.
+- tl arch: PASS tests-reachable, with 0 findings and the note "183 ladder cells in 11 pack folders; 146 not listed in their
+  manifest".
+- Red first: not red any more. Packs-B (on main since 1 Dec) already finds cells on disk.
+- arch.test's rule count moved from 12 to 13, because the rule is new.
 
-WP-05-01 acceptance
-- node --test devx/test/ladder.test.mjs: 24 pass, 0 fail (with ladderfile: 30/30). New cases: Wilson interval(10,20)=30..70,
-  (20,20)=84..100, (0,20)=0..16; par 2 by default, TL_LADDER_PAR, cap 3 (--par 4 gives exit 2 and runs nothing); --from; unread
-  won fails the cell with the cards' sentence; the draw rule; the staged copy is removed after a run and after a thrown error,
-  and .godot is not copied; order_breaks; hockey columns only when reported; runs (seed, won, gf, ga, frames, hash) in JSON.
-  Cells found on disk, staged manifest lists them, and listed-only means no copy were already covered by packs-B 1-3 and still pass.
-- slot.sh 1 ladder -- tl ladder --pack engine/packs/half_court --seeds 1 --cells rookie_idle --par 1 (run with --save):
-  "PASS  ladder:rookie_idle 23509 ms [1/1] 0 of 1 won (0 %, Wilson 95 % 0..79) through the idle hand, seeds 1..1",
-  JSON "cells_found":1,"cells_completed":1, exit 0. That is 1 seed through the idle hand, rookie level.
-- Parity: tl ladder duel wall_perfect seed 1 has run hash 45dec3a4052f83b2. tl.sh bot gives state_hash 45dec3a4052f83b2a5620e5f...
-  The two are equal.
-WP-05-02 acceptance
-- node --test devx/test/ladderfile.test.mjs: 6/6 (round trip, --save refuses incomplete, unknown keys at every level, merge
-  refusals: tree, dirty, version, overlapping seeds, changed re-hash; compare on equal and different hashes).
-- Godot: --save .tl/lane/hc_save.json, then the same cell with --compare gives "rookie_idle 0 of 1 (0..79) -> 0 of 1 (0..79) +0 wins;
-  seeds in both 1, same hash 1, same result 1; unchanged frame for frame". --print exits 0.
-Gates: node devx/bin/tl.mjs check --tier fast gives exit 0, with PASS on arch 12/12, assets 4/4, cards 3/3, devx.test 291/291,
-foreman.typecheck and lineage 4/4.
+WP-05-14 acceptance
+- node --test devx/test/loop.test.mjs: 11/11. The new case covers: pilot plus one cell per pair; the manifest
+  byte-identical; refusing to overwrite (nothing written); a kept pilot; hands checked; levels checked; the input
+  capability required.
+- Godot (k=1): I ran the scaffold on a scratch copy of seed_paddle and ran two cells. Both gave smoke.loads,
+  no_script_errors, no_engine_errors and watchdog true. bot.completed was false, as expected: the skeleton has TODOs and
+  no end. The copy is deleted.
+- engine/packs/README.md: a new section "Ladders" covering where cells live, the one command, baselines as files, one plan
+  for every hand with tap_at, quoting hand/seeds/interval/commit, and hokej read in the rink lab. The old paragraph is now
+  a pointer, and the governor path is no longer dated.
+- `git grep -n "lanes/G-" -- engine/packs` still prints 10 lines: NOT MET as the plan words it. Every line cites a PROOF
+  file or a lane tool that exists on main (provenance, e.g. tuning.json `_about`, law.gd's source note, make_cart.py). The
+  dead `tools/ladder.sh` commands were already gone from the READMEs (packs-B). I did not delete true citations. Director:
+  say if you want them gone.
+- Not done: robot_soccer/tests/support/ladder_hand.gd:218 (`ok` = won). The robot lane holds that pack tonight; I left it
+  to them or to a later round.
 
-Changed: devx/lib/commands/ladder.mjs, devx/lib/ladder/cells.mjs (stagePack: run-<pid> copy, drop(), skips .godot),
-devx/lib/ladder/grid.mjs (orderBreaksOf, ORDER lines), devx/test/ladder.test.mjs; new devx/lib/ladderfile.mjs and
-devx/test/ladderfile.test.mjs.
-Behaviour changes, with the test expectations they moved:
-- --par default 6 -> 2, and the most it allows is 3.
-- The interval is now Wilson: 10 of 20 reads 30..70, where it read 28..72.
-- Draws: a won game with equal goals no longer counts as a draw (one H9 test moved from 3 to 2), and 0:0 is not a draw.
-- A run without a boolean won used to count as a loss. It now fails its cell.
-- The staged copy moved from .tl/ladder/<p>/<p> to .tl/ladder/<p>/run-<pid>/<p> and is deleted after the run (packs-B 2 now
-  checks the manifest during the run).
-- --against and last.json are unchanged.
-Questions: contracts/PACK.md:205 still says every cell is listed and the gate runs one seed of each (Director only).
-Three READMEs still point at dead commands (WP-05-14).
-Next: WP-05-03 TLHand tap_at/release_at + ex_timed + selftest 950; then WP-06-03 testsReachable; then WP-05-14 READMEs.
+Gates: node devx/bin/tl.mjs check --tier fast gives exit 0: arch 13/13, assets 4/4, cards 3/3, devx.test 302/302 (301 pass,
+1 skipped by the environment), foreman.typecheck, lineage 4/4.
+
+Changed:
+- devx/arch.rules.json (rule tests-reachable)
+- devx/lib/arch/checkers.mjs
+- new devx/lib/arch/tests.mjs
+- devx/lib/commands/ladder.mjs (--list)
+- devx/lib/commands/new.mjs (tl new ladder)
+- new devx/templates/bot/pilot.gd and devx/templates/bot/ladder_cell.gd
+- devx/test/{arch,ladder,loop}.test.mjs
+- engine/packs/README.md
+
+Behaviour change: tl arch has 13 rules. A bot file that nothing runs is now an error.
+
+Questions:
+(1) tl.ladder/1 (the ladder file) is declared in no contracts/ doc. Rule schema-versions only did not fire because the
+    schema is used in devx/ alone. Please declare it in a contract, so a README or a docs/ladders file can name it.
+(2) The lanes/G- citations, above.
+
+Next: WP-05-04a, the half_court pilot onto tap_at with one stream of draws. That is a pilot change, so it re-reads the band
+cells: about 15 cells x 20 seeds at k=1 is 2-3 hours, which does not fit before 06:30. I would build it now with a 1-seed
+smoke per cell, and leave the band re-read to the baselines (WP-05-05).

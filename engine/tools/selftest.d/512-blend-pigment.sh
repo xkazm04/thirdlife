@@ -1,4 +1,5 @@
 # A top-down view of level village grass isolates pigment from mesh normals and shadows.
+# window: yes
 # Measure long straight jumps in the rendered tone while requiring the broad painted tones to survive.
 if [ -z "$FILTER" ] || [[ "blend.pigment" == *"$FILTER"* ]]; then
   pigment_dir="$(mktemp -d "$OUT/pigment.XXXXXX")"

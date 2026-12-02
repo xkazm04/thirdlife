@@ -7,7 +7,7 @@ import { fileURLToPath } from "node:url";
 import { createDetector, diffScans, scanFiles } from "../lib/loop/detect.mjs";
 import { parseReport, findings, formatFinding } from "../lib/loop/findings.mjs";
 import { runCycle, orderVerbs } from "../lib/loop/cycle.mjs";
-import { scaffoldPack, scaffoldBot, kitpartRecipe } from "../lib/commands/new.mjs";
+import { scaffoldPack, scaffoldBot, scaffoldLadder, kitpartRecipe } from "../lib/commands/new.mjs";
 import { mkTmp } from "./tmp.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -112,4 +112,29 @@ test("kitpart recipe is read from KIT.md and edits nothing", () => {
   const r = kitpartRecipe("widget");
   assert.match(r, /\[ \] Add a row to `TLKit\.PARTS`/);
   assert.match(r, /widget/);
+});
+
+test("WP-05-14 tl new ladder: writes the pilot and one cell a pair, lists none, refuses to overwrite, checks hands and levels", () => {
+  const dir = mkTmp("tlnew-ladder-"), pack = path.join(dir, "gym");
+  fs.mkdirSync(pack);
+  fs.writeFileSync(path.join(pack, "pack.json"), JSON.stringify({ id: "game.gym", capabilities: ["input"], tests: ["tests/bot_gym.gd"] }));
+  const before = fs.readFileSync(path.join(pack, "pack.json"), "utf8");
+  const r = scaffoldLadder(pack, ["rookie", "pro"]);
+  assert.equal(r.pilot, "written");
+  assert.deepEqual(r.cells, ["idle", "newcomer", "regular", "sharp", "perfect"].map((h) => `tests/bot_ladder_rookie_${h}.gd`)
+    .concat(["idle", "newcomer", "regular", "sharp", "perfect"].map((h) => `tests/bot_ladder_pro_${h}.gd`)));
+  assert.equal(fs.readFileSync(path.join(pack, "pack.json"), "utf8"), before, "the manifest lists none");
+  const cell = fs.readFileSync(path.join(pack, "tests", "bot_ladder_pro_sharp.gd"), "utf8");
+  assert.match(cell, /^extends "support\/pilot\.gd"/);
+  assert.match(cell, /level = 1\n\tlevel_name = "pro"\n\thand_profile = "sharp"/);
+  const pilot = fs.readFileSync(path.join(pack, "tests", "support", "pilot.gd"), "utf8");
+  assert.ok(!pilot.includes("{{") && /tap_at/.test(pilot) && /"won": won, "goals"/.test(pilot) && /hash\("pilot\|%d\|%d" % \[int\(ctx\.seed\), level\]\)/.test(pilot));
+  assert.throws(() => scaffoldLadder(pack, ["pro"], ["regular"]), /bot_ladder_pro_regular\.gd already exists; nothing written/);
+  const r2 = scaffoldLadder(pack, ["ace"], ["regular"]);
+  assert.equal(r2.pilot, "kept");
+  assert.throws(() => scaffoldLadder(pack, ["x"], ["expert"]), /not idle or a TLHand profile/);
+  assert.throws(() => scaffoldLadder(pack, ["All Star"]), /must match/);
+  fs.writeFileSync(path.join(pack, "pack.json"), JSON.stringify({ id: "game.gym", tests: [] }));
+  assert.throws(() => scaffoldLadder(pack, ["y"], ["regular"]), /capability 'input'/);
+  assert.equal(scaffoldLadder(pack, ["z"], ["idle"]).cells.length, 1);
 });

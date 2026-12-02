@@ -94,6 +94,7 @@ tl_lock_alive() {
   esac
 }
 tl_window_lock() {
+  [ -z "${TL_WINDOW_LOG:-}" ] || echo "${TL_SELFTEST_BLOCK:-?}" >> "$TL_WINDOW_LOG"   # which selftest block opened a window (WP-06-01)
   [ "${TL_WINDOW_LOCK:-on}" = off ] && return 0
   [ -n "${TL_LOCK_HELD:-}" ] && return 0
   local d="${TEMP:-${TMP:-/tmp}}" waited=0 holder

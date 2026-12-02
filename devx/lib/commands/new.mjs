@@ -1,4 +1,4 @@
-export const summary = "scaffold: `tl new pack <name> [--out dir]`, `tl new bot <name> [--pack dir] [--hand <profile>]`, `tl new kitpart <kind>` (prints the recipe)";
+export const summary = "scaffold: `tl new pack <name> [--out dir]`, `tl new bot <name> [--pack dir] [--hand <profile>]`, `tl new ladder --pack dir --levels a,b,c [--hands ..]`, `tl new kitpart <kind>` (prints the recipe)";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -59,6 +59,31 @@ export function scaffoldBot(name, packDir, hand = null) {
   return relTest;
 }
 
+/** WP-05-14. A ladder from the house pilot's rules: tests/support/pilot.gd when absent (devx/templates/bot/pilot.gd) and one
+ *  cell tests/bot_ladder_<level>_<hand>.gd per level and hand (devx/templates/bot/ladder_cell.gd). Lists nothing in the
+ *  manifest (tl ladder finds cells on disk) and overwrites nothing: an existing cell refuses the whole call.
+ *  -> {pilot: "written"|"kept", cells: [rel]} */
+export const LADDER_HANDS = ["idle", "newcomer", "regular", "sharp", "perfect"];
+export function scaffoldLadder(packDir, levels, hands = LADDER_HANDS) {
+  if (!levels.length) throw new Error("--levels needs at least one level (easiest first)");
+  for (const l of levels) if (!NAME_RE.test(l)) throw new Error(`level '${l}' must match ${NAME_RE}`);
+  if (new Set(levels).size !== levels.length) throw new Error("a level is named twice");
+  const known = ["idle", ...handProfiles()];
+  for (const h of hands) if (!known.includes(h)) throw new Error(`hand '${h}' is not idle or a TLHand profile (known: ${known.join(", ")})`);
+  const manifest = JSON.parse(fs.readFileSync(path.join(packDir, "pack.json"), "utf8"));
+  if (hands.some((h) => h !== "idle") && !(manifest.capabilities ?? []).includes("input")) throw new Error(`a ladder through TLHand needs the capability 'input' in ${posix(path.join(packDir, "pack.json"))}`);
+  const cells = levels.flatMap((level, index) => hands.map((hand) => ({ level, index, hand, rel: `tests/bot_ladder_${level}_${hand}.gd` })));
+  const there = cells.filter((c) => fs.existsSync(path.join(packDir, c.rel)));
+  if (there.length) throw new Error(`${there.map((c) => c.rel).join(", ")} already exist${there.length > 1 ? "" : "s"}; nothing written`);
+  const name = path.basename(packDir), pilot = path.join(packDir, "tests", "support", "pilot.gd");
+  fs.mkdirSync(path.dirname(pilot), { recursive: true });
+  const kept = fs.existsSync(pilot);
+  if (!kept) fs.writeFileSync(pilot, fill(fs.readFileSync(path.join(TEMPLATES, "bot", "pilot.gd"), "utf8"), { name }));
+  const cellText = fs.readFileSync(path.join(TEMPLATES, "bot", "ladder_cell.gd"), "utf8");
+  for (const c of cells) fs.writeFileSync(path.join(packDir, c.rel), fill(cellText, { name, level: c.level, hand: c.hand, index: String(c.index) }));
+  return { pilot: kept ? "kept" : "written", cells: cells.map((c) => c.rel) };
+}
+
 /** The recipe of engine/kits/KIT.md "Adding a part", as a checklist. Reads the numbered steps from the file so it cannot drift. */
 export function kitpartRecipe(kind) {
   const kit = path.join(ENGINE, "kits", "KIT.md");
@@ -75,16 +100,32 @@ export function kitpartRecipe(kind) {
 
 export async function run(args) {
   const rest = [];
-  let out = null, packOpt = null, hand = null;
+  let out = null, packOpt = null, hand = null, levels = null, hands = null;
   for (let i = 0; i < args.length; i++) {
     const a = args[i];
     if (a === "--out") out = args[++i]; else if (a.startsWith("--out=")) out = a.slice(6);
     else if (a === "--pack") packOpt = args[++i]; else if (a.startsWith("--pack=")) packOpt = a.slice(7);
+    else if (a === "--levels") levels = args[++i] ?? ""; else if (a.startsWith("--levels=")) levels = a.slice(9);
+    else if (a === "--hands") hands = args[++i] ?? ""; else if (a.startsWith("--hands=")) hands = a.slice(8);
     else if (a === "--hand") hand = args[++i] ?? ""; else if (a.startsWith("--hand=")) hand = a.slice(7);
     else rest.push(a);
   }
   const [kind, name] = rest;
-  const usage = "usage: tl new pack <name> [--out <dir>] | tl new bot <name> [--pack <dir>] [--hand <profile>] | tl new kitpart <kind>";
+  const usage = "usage: tl new pack <name> [--out <dir>] | tl new bot <name> [--pack <dir>] [--hand <profile>] | tl new ladder --pack <dir> --levels a,b,c [--hands idle,newcomer,regular,sharp,perfect] | tl new kitpart <kind>";
+  if (kind === "ladder") {
+    if (rest.length > 1 || levels === null) { console.error(`tl new ladder: --pack and --levels are required, no name. ${usage}`); return 2; }
+    const packDir = path.resolve(packOpt ?? ".");
+    if (!fs.existsSync(path.join(packDir, "pack.json"))) { console.error(`tl new ladder: no pack.json in ${posix(packDir)}; pass --pack <dir>`); return 2; }
+    try {
+      const r = scaffoldLadder(packDir, levels.split(",").filter(Boolean), hands === null ? LADDER_HANDS : hands.split(",").filter(Boolean));
+      console.log(`${r.pilot === "written" ? "created" : "kept the existing"} tests/support/pilot.gd; created ${r.cells.length} cells (not listed in pack.json: tl ladder finds them on disk):
+  ${r.cells.join("\n  ")}
+next: fill the TODOs of tests/support/pilot.gd, then
+  node devx/bin/tl.mjs ladder --pack ${posix(path.relative(process.cwd(), packDir)) || "."} --list
+  bash <governor> 1 <who> -- node devx/bin/tl.mjs ladder --pack ${posix(path.relative(process.cwd(), packDir)) || "."} --seeds 20 --par 1`);
+      return 0;
+    } catch (e) { console.error(`tl new ladder: ${e.message}`); return 2; }
+  }
   if (!kind || !name) { console.error(usage); return 2; }
   if (hand !== null && kind !== "bot") { console.error(`tl new: --hand is for 'tl new bot' only. ${usage}`); return 2; }
   if (!NAME_RE.test(name)) { console.error(`tl new: '${name}' must match ${NAME_RE} (lower snake case)`); return 2; }

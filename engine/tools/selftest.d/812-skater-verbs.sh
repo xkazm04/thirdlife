@@ -1,4 +1,5 @@
 # Hockey campaign, lane K2 rounds 3 and 4 (23 Nov 2026): the puck verbs and the contact of thirdjam's figure driver and the game mode's part
+# window: yes
 # around the pawns, on a match segment of the real rink core (engine/cores/rink/view/verb_gym.gd, headless: five a side
 # with the bots playing, the human from the recorded raw hand cores/rink/view/verbs.stream.json, every skater a pawn
 # and a figure). rig.skater.verbs: every frame of the segment runs, and the human's figure breaks no defect band on

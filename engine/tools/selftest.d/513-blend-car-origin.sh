@@ -1,4 +1,5 @@
 # Keep the camera on the same car pad while the visitor walks from the live plot to its distant picture.
+# window: yes
 # N3 round 6 (23 Nov, the Director's decision): the distant picture now drops a slab that reaches into its plot as the live
 # draw does (the origin cut), so the course is village grass near AND far. The expectation moved from "distant asphalt
 # >= 90 %" to "distant grass >= 90 %": the owner's complaint was the near/far mismatch (grass near, a dark square far).
