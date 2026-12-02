@@ -3,7 +3,9 @@ extends CanvasLayer
 ## No class_name; boot/hub.gd loads it by path. In the menu's crisp look (look_ui.gd): the sky, one card.
 ##
 ## Its data is the dungeon's `result.trophies` (dungeon.gd `close`, from what kernel/world/build/trophies.gd `record`
-## just wrote to `<home>/trophies.json`): {title, plays, wins, best?, won?, unlocked?}. `unlocked` lists what THIS end
+## just wrote to `<home>/trophies.json`): {title, plays, wins, best?, won?, unlocked?, judged?}. `judged` is present
+## (false) only for a pack that cannot name a winner (no TLRules, trophies.gd `judges`): its card counts plays and never
+## says "won 0" (WP-08-02). `unlocked` lists what THIS end
 ## newly unlocked for building ("parts:light_mast", "mats:12": the rules of unlocks.json met after the record and not
 ## before), so a second identical end shows no "Unlocked" line. No `trophies` (a counted run, a test's dungeon, a load
 ## that was refused or stopped: nothing was recorded): no card (`wanted`).
@@ -36,8 +38,11 @@ static func wanted(result: Dictionary) -> bool:
 
 ## dungeon.gd `close`: the card's data from the entry `record` wrote, the locks before it and after it
 ## (unlocks.gd `locks()`: {"kind:id": condition}) and the pack's trophies before it (unlocks.gd `of`).
-static func of_play(title: String, entry: Dictionary, before: Dictionary, after: Dictionary, was: Dictionary) -> Dictionary:
+static func of_play(title: String, entry: Dictionary, before: Dictionary, after: Dictionary, was: Dictionary,
+		judged := true) -> Dictionary:
 	var out := {"title": title, "plays": int(entry.get("plays", 0)), "wins": int(entry.get("wins", 0))}
+	if not judged:
+		out["judged"] = false
 	if entry.has("best"):
 		out["best"] = int(entry.best)
 	if int(entry.get("wins", 0)) > int(was.get("wins", 0)):
@@ -68,8 +73,9 @@ static func name_of(key: String) -> String:
 
 ## The card's lines: {title, head, counts, unlocked ("" when nothing new), keys}.
 static func text_of(t: Dictionary) -> Dictionary:
-	var counts := PackedStringArray(["played %d %s" % [int(t.plays), "time" if int(t.plays) == 1 else "times"],
-		"won %d" % int(t.wins)])
+	var counts := PackedStringArray(["played %d %s" % [int(t.plays), "time" if int(t.plays) == 1 else "times"]])
+	if t.get("judged", true) != false:
+		counts.append("won %d" % int(t.wins))
 	if t.has("best"):
 		counts.append("best %d" % int(t.best))
 	var names := PackedStringArray()

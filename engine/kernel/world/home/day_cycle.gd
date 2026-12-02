@@ -8,8 +8,10 @@ extends Node
 ##                                          H  hold the clock / let it run again
 ##   Settings: `settings.json` (schema tl.home-settings/1) in the folder the Home's build is saved in (user://home, or
 ##   TL_HOME_BUILD_DIR), never in build.json: {"schema": "tl.home-settings/1", "day": {"frame": 0..86399, "cycle":
-##   "run"|"hold"}}. Unknown keys are errors; a file that cannot be read is never written over. Saved on N and H, every
-##   SAVE_EVERY frames while the clock runs, and when the Home goes.
+##   "run"|"hold"}, "llm_calls_per_day"?}. The file is shared with the command bar's cap and read and written through
+##   home/home_settings.gd (WP-08-01): `day` is the clock's key, the cap is kept as it is. Unknown keys are errors; a
+##   file that cannot be read is never written over. Saved on N and H, every SAVE_EVERY frames while the clock runs,
+##   and when the Home goes.
 ## The cycle is OFF until a folder is opened (`open`: build mode opened one, so a person walks the Home; or a case):
 ## then no value is written, the clock stands at noon and the lamps are out, so a scripted or headless run draws the
 ## style's own look. Headless (TLStyle.headless) the clock, the keys, the settings and the lamps' choice all run and
@@ -18,10 +20,11 @@ extends Node
 ## style's own values are written back (TLStyle.load_style of the same file).
 
 const Day := preload("res://style/day/style_day.gd")
+const Settings := preload("res://kernel/world/home/home_settings.gd")
 const DAY_FRAMES := 86400
 const PHASES := [["night", 0], ["dawn", 21600], ["noon", 43200], ["dusk", 64800]]
-const SCHEMA := "tl.home-settings/1"
-const FILE := "settings.json"
+const SCHEMA := Settings.SCHEMA
+const FILE := Settings.FILE
 const SAVE_EVERY := 3600
 const LOOK_EVERY := 2                   # physics frames between writes of the look while the clock runs
 const EASE := 60
@@ -104,30 +107,14 @@ func read_settings(text: String) -> String:
 	var why := settings_error(doc)
 	if why != "":
 		return why
-	frame_of_day = int(doc.day.frame)
-	running = str(doc.day.cycle) == "run"
+	if (doc as Dictionary).has("day"):           # absent (a file holding only the cap): noon, running
+		frame_of_day = int(doc.day.frame)
+		running = str(doc.day.cycle) == "run"
 	return ""
 
 
 static func settings_error(doc: Variant) -> String:
-	if not (doc is Dictionary):
-		return "not a JSON object"
-	for k: String in doc:
-		if k != "schema" and k != "day":
-			return "unknown key '%s'" % k
-	if str(doc.get("schema", "")) != SCHEMA:
-		return "schema is not %s" % SCHEMA
-	if not (doc.get("day") is Dictionary):
-		return "day is missing"
-	for k: String in doc.day:
-		if k != "frame" and k != "cycle":
-			return "unknown key 'day.%s'" % k
-	var f: Variant = doc.day.get("frame")
-	if not (f is float or f is int) or float(f) != floorf(float(f)) or float(f) < 0.0 or float(f) >= DAY_FRAMES:
-		return "day.frame must be a whole number 0..%d" % (DAY_FRAMES - 1)
-	if not ["run", "hold"].has(str(doc.day.get("cycle", ""))):
-		return "day.cycle must be \"run\" or \"hold\""
-	return ""
+	return Settings.error_of(doc)
 
 
 func settings() -> Dictionary:
@@ -140,13 +127,10 @@ func save(why: String) -> String:
 		return ""
 	if not blocked.is_empty():
 		return blocked
-	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(dir) if dir.begins_with("user://") else dir)
-	var f := FileAccess.open(dir.path_join(FILE), FileAccess.WRITE)
-	if f == null:
-		push_error("[day] the Home's settings were not saved: error %d" % FileAccess.get_open_error())
-		return "error %d" % FileAccess.get_open_error()
-	f.store_string(JSON.stringify(settings(), " ", false) + "\n")
-	f.close()
+	var err := Settings.write(dir, {"day": settings().day})
+	if err != "":
+		push_error("[day] the Home's settings were not saved: " + err)
+		return err
 	print(JSON.stringify({"schema": "tl.view/1", "kind": "home_day_save", "why": why, "frame": frame_of_day,
 		"cycle": "run" if running else "hold"}, "", false))
 	return ""
