@@ -28,7 +28,7 @@ import { existingText, isEmptyReference, prepareReference, referenceOf } from ".
 import { schemaErrors } from "./builder/json.js";
 import { killAllChildren, type SpawnFn } from "./proc.js";
 import { LEDGER_FILE, ledgerSpawn, reapOrphans } from "./orphans.js";
-import { FAKE_RUNNER, PKG_ROOT, REPO_ROOT, toPosix } from "./paths.js";
+import { FAKE_RUNNER, PKG_ROOT, REPO_ROOT, toPosix } from "./paths.js"; import { buildLine, printProbe, staleGate } from "./buildstamp.js"; // WP-09-06
 import { VerbsError, verbsFor, type RunnerVerbs } from "./verbs.js";
 import { RequestError, lockHolder, requestAnswer, requestChange } from "./requests.js";
 export { lockHolder };
@@ -232,18 +232,6 @@ function designerEngineDir(a: Args, jobDir?: string): string {
   return jobDir !== undefined ? engineDirFor(a, jobDir) : resolveRunner(process.env, str(a, "engine-dir") ? { engineDir: str(a, "engine-dir") as string } : {}).engineDir;
 }
 
-function printProbe(p: ProbeResult, out: (s: string) => void): void {
-  out(`adapter     ${p.adapter}`);
-  out(`available   ${p.ok ? "yes" : "no"}`);
-  out(`installed   ${p.installed ? "yes" : "no"}${p.executable ? `  (${toPosix(p.executable)})` : ""}`);
-  out(`version     ${p.version ?? "unknown"}`);
-  out(`auth        ${p.auth}`);
-  out(`billing     ${p.billing.mode}`);
-  out(`evidence    ${p.billing.evidence}`);
-  out(`probe cost  ${p.zeroCost ? "0 tokens" : "spends tokens"}`);
-  for (const n of p.notes) out(`note        ${n}`);
-}
-
 function slugify(sentence: string): string {
   const words = sentence
     .toLowerCase()
@@ -305,6 +293,7 @@ function parseBudget(v: string | undefined): BudgetPolicy | undefined {
 async function runJob(a: Args, out: (s: string) => void): Promise<number> {
     const jobDir = jobDirOf(a);
     const quiet = a.flags["quiet"] === true;
+    if (!quiet) out(`foreman  build ${buildLine()}`);
     // Children of a Foreman that was killed hard may still be running in this job's workspaces: end them first.
     // (Only when no other Foreman holds the job: JobLog.open refuses that case a moment later anyway.)
     const ledger = path.join(jobDir, LEDGER_FILE);
@@ -442,6 +431,7 @@ export async function main(argv: string[], out: (s: string) => void = (s) => pro
     out(HELP);
     return 0;
   }
+  const stale = staleGate(a.cmd); if (stale !== undefined) return stale; // WP-09-06: a stale build cannot start a job
   switch (a.cmd) {
     case "probe": {
       const names = str(a, "adapter") ? [str(a, "adapter") as string] : ["claude-cli", "messages-api"];
