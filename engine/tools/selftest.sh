@@ -194,7 +194,7 @@ if [ -z "$FILTER" ] && [ "${#selftest_run[@]}" -gt 0 ]; then
   touch "$selftest_cases" "$selftest_btsv"
   selftest_again="bash engine/tools/selftest.sh${selftest_shard:+ --shard=$selftest_shard}${selftest_pick:+ --block=$selftest_pick} --write-manifest"
   if [ "$selftest_write" -eq 1 ]; then
-    selftest_plan write "$(selftest_w "$selftest_manifest")" "$(selftest_w "$selftest_weights")" "$(selftest_w "$selftest_outabs")" | tr -d '\r'
+    selftest_plan write "$(selftest_w "$selftest_manifest")" "$(selftest_w "$selftest_weights")" "$(selftest_w "$selftest_outabs")" "$(selftest_w "$selftest_dir")" | tr -d '\r'
   fi
   selftest_law="$(selftest_plan law "$(selftest_w "$selftest_dir")" "$(selftest_w "$selftest_manifest")" "$(selftest_w "$selftest_outabs")" "$selftest_again" | tr -d '\r')"
   [ -n "$selftest_law" ] || selftest_law="selftest.manifest"$'\x1f'"node could not judge the case list (selftest.plan.mjs law printed nothing)"

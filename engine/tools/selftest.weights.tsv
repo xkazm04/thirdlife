@@ -125,11 +125,13 @@
 766-walker-steps.sh	2
 767-results-card.sh	14
 768-home-look2.sh	6
+769-home-settings.sh	1
 770-n3-world-look.sh	5
 773-home-rules-seam.sh	3
 774-home-rules-play.sh	5
 775-home-rules-tool.sh	4
 776-home-daynight.sh	8
+777-home-trophies.sh	2
 780-create-go.sh	2
 781-create-iterate.sh	26
 782-create-pauses.sh	30
@@ -179,3 +181,4 @@
 870-ladder-stage.sh	50
 910-kart.sh	8
 930-shield-wall.sh	7
+950-hand-timed.sh	22

@@ -637,6 +637,10 @@
 768-home-look2.sh	home.look2.growth
 768-home-look2.sh	home.look2.stone
 768-home-look2.sh	home.look2.shore
+769-home-settings.sh	home.settings.both
+769-home-settings.sh	home.settings.cap
+769-home-settings.sh	home.settings.legacy
+769-home-settings.sh	home.settings.bad
 770-n3-world-look.sh	n3.sight
 770-n3-world-look.sh	n3.tufts
 770-n3-world-look.sh	n3.far_ground
@@ -676,6 +680,9 @@
 776-home-daynight.sh	home.daynight.dusk
 776-home-daynight.sh	home.daynight.lift
 776-home-daynight.sh	home.daynight.cost
+777-home-trophies.sh	home.trophies.judged
+777-home-trophies.sh	home.trophies.unjudged
+777-home-trophies.sh	home.trophies.census
 780-create-go.sh	create.go.door
 780-create-go.sh	create.go.started
 780-create-go.sh	create.go.pitch
@@ -872,3 +879,16 @@
 910-kart.sh	kart.contact
 930-shield-wall.sh	rig.optin.gym
 930-shield-wall.sh	shield.timeline.light_parried
+950-hand-timed.sh	hand_timed.run_perfect
+950-hand-timed.sh	hand_timed.perfect
+950-hand-timed.sh	hand_timed.run_sharp
+950-hand-timed.sh	hand_timed.run_regular
+950-hand-timed.sh	hand_timed.run_newcomer
+950-hand-timed.sh	hand_timed.spread
+950-hand-timed.sh	hand_timed.run_late
+950-hand-timed.sh	hand_timed.late
+950-hand-timed.sh	hand_timed.run_plain
+950-hand-timed.sh	hand_timed.plain
+950-hand-timed.sh	hand_timed.run_old_pointer
+950-hand-timed.sh	hand_timed.run_old_paddle
+950-hand-timed.sh	hand_timed.old_hashes
