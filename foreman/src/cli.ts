@@ -1,45 +1,44 @@
 #!/usr/bin/env node
 // foreman: probe | rebase | new | react | redesign | approve | plan | prompts | run | resume | phase | change | follow | status | explain | verify | answer | comment | cancel | init-fixture
+// WP-09-02: the helpers are in cli_common.ts, the job config in jobconfig.ts, run in cli_run.ts, follow in follow.ts,
+// and plan, prompts and verify in cli_plan.ts, cli_prompts.ts and cli_verify.ts.
 import fs from "node:fs";
-import os from "node:os";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
-import { ADAPTERS, BUDGET_KINDS, EventError, VERBS, type AdapterName, type BudgetPolicy, type JobEvent, type Milestone, type Verb } from "./events.js";
-import { JobLog, LogError, foldEvents, readLog, rebuildState, type JobState } from "./joblog.js";
+import { EventError, type Milestone } from "./events.js";
+import { JobLog, LogError, foldEvents, readLog, rebuildState } from "./joblog.js";
 import { explain, explainText } from "./explain.js";
-import type { Builder, ProbeResult } from "./builder/types.js";
+import { type ProbeResult } from "./builder/types.js";
 import { FakeBuilder } from "./builder/fake.js";
-import { ClaudeCliBuilder } from "./builder/claude-cli.js";
-import { MessagesApiBuilder } from "./builder/messages-api.js";
-import { Verifier, resolveRunner } from "./verifier.js";
-import { Foreman, ForemanError, restsOnAClock } from "./foreman.js";
-import { clipLimit, planCheck, planPackages, renderDesignerPrompt, renderPlannerPrompt, type GenerateCall, type PlanAnswer } from "./designer.js";
-import { normalizeCorePlan, planCore } from "./coreplan.js";
+import { Foreman, ForemanError } from "./foreman.js";
 import { NEW_HELP, PHASE_HELP, creativityFlag, designCommand, designerInput, nextAfterBrief } from "./cli_design.js";
-import { writeGenerateCalls as writeCalls } from "./transcript.js";
 import { CRITIQUE_HELP, critiqueCommand } from "./cli_critique.js";
 import { FILMCHECK_HELP, filmcheckCommand } from "./cli_filmcheck.js";
 import { QUALITY_HELP, qualityCommand } from "./cli_quality.js";
-import { REBASE_HELP, rebaseCommand } from "./cli_rebase.js"; // H2 of 25 Nov: a finished game moves to the newest base
-import { cardLimits, cardsPlannerText } from "./cards.js";
+import { REBASE_HELP, rebaseCommand } from "./cli_rebase.js";
 import { cardLines, cardView } from "./handview.js";
 import { KernelApiError } from "./manifest.js";
-import { existingText, isEmptyReference, prepareReference, referenceOf } from "./reference.js";
-import { schemaErrors } from "./builder/json.js";
-import { killAllChildren, type SpawnFn } from "./proc.js";
-import { LEDGER_FILE, ledgerSpawn, reapOrphans } from "./orphans.js";
-import { FAKE_RUNNER, PKG_ROOT, REPO_ROOT, toPosix } from "./paths.js"; import { buildLine, printProbe, staleGate } from "./buildstamp.js"; import { printSources } from "./promptsrc.js"; // WP-09-06, WP-09-04
-import { VerbsError, verbsFor, type RunnerVerbs } from "./verbs.js";
-import { RequestError, lockHolder, requestAnswer, requestChange } from "./requests.js";
-export { lockHolder };
-import { eventLine, statusTable } from "./status.js";
+import { killAllChildren } from "./proc.js";
+import { toPosix } from "./paths.js";
+import { printProbe, staleGate } from "./buildstamp.js";
+import { VerbsError } from "./verbs.js";
+import { lockHolder, requestAnswer, requestChange } from "./requests.js";
+import { statusTable } from "./status.js";
 import { appendRoom, designRoom } from "./room.js";
-import { takenFor } from "./concepts.js"; // L1b: crazy reads the standard concepts of the same sentence
-export { statusTable };
-
-import { placeCommand } from "./place.js"; import { worldEditCommand } from "./world_edit.js";
-import { UsageError, editorFlag, num, parseArgs, placeCallsFlag, str, type Args } from "./cli_args.js";
-export { UsageError, parseArgs };
+import { takenFor } from "./concepts.js";
+import { placeCommand } from "./place.js";
+import { worldEditCommand } from "./world_edit.js";
+import { UsageError, editorFlag, num, parseArgs, placeCallsFlag, str } from "./cli_args.js";
+import { siteDir, jobDirOf, makeBuilder, asUsage, makeVerifier, designerEngineDir, writeGenerateCalls, ensureBilling } from "./cli_common.js";
+import { JOB_CONFIG_FILE, readJobConfig, copyFixture } from "./jobconfig.js";
+import { runJob } from "./cli_run.js";
+import { followLog } from "./follow.js";
+import { planCommand } from "./cli_plan.js";
+import { promptsCommand } from "./cli_prompts.js";
+import { verifyCommand } from "./cli_verify.js";
+export { lockHolder, statusTable, UsageError, parseArgs };
+export { followLog } from "./follow.js";
+export { JOB_CONFIG_FILE, copyFixture, readJobConfig, type JobConfig } from "./jobconfig.js";
 
 const HELP = `foreman <command>
 
@@ -126,112 +125,6 @@ change and prompts stop with an error when that file is missing.
 Environment: TL_GODOT (runner executable; a .js file is run with node), TL_ENGINE_DIR, TL_CLAUDE_BIN,
 TL_PLAYING_FILE (only_while_playing: the player is in the world while this file exists).`;
 
-function siteDir(a: Args): string {
-  return path.resolve(str(a, "site") ?? path.join(REPO_ROOT, "site"));
-}
-
-function jobDirOf(a: Args, idx = 0): string {
-  const j = a.pos[idx];
-  if (!j) throw new UsageError("missing <job>");
-  const direct = path.resolve(j);
-  if (fs.existsSync(path.join(direct, "job.jsonl"))) return direct;
-  const inSite = path.join(siteDir(a), j);
-  if (fs.existsSync(path.join(inSite, "job.jsonl"))) return inSite;
-  throw new UsageError(`no job.jsonl in ${direct} or ${inSite}`);
-}
-
-function makeBuilder(a: Args, jobDir?: string, fallback: AdapterName = "claude-cli", spawn?: SpawnFn): Builder {
-  const name = (str(a, "adapter") ?? fallback) as AdapterName;
-  if (!(ADAPTERS as readonly string[]).includes(name)) throw new UsageError(`unknown adapter "${name}" (${ADAPTERS.join(", ")})`);
-  if (name === "fake") {
-    const script = str(a, "fake-script") ?? (jobDir ? path.join(jobDir, "fake-builder.json") : undefined);
-    if (!script || !fs.existsSync(script)) throw new UsageError(`the fake adapter needs a script: --fake-script FILE (looked for ${script ?? "nothing"})`);
-    return FakeBuilder.fromFile(script);
-  }
-  if (name === "messages-api") {
-    const keyVar = str(a, "api-key-var");
-    return new MessagesApiBuilder(keyVar !== undefined ? { keyVar } : {});
-  }
-  return new ClaudeCliBuilder({
-    allowEdit: a.flags["allow-edit"] === true,
-    billing: a.flags["force-subscription"] === true ? "subscription" : "inherit",
-    hideEnv: (str(a, "hide-env") ?? process.env["TL_HIDE_ENV"] ?? "").split(",").map((s) => s.trim()).filter(Boolean),
-    ...(spawn ? { spawn } : {}),
-  });
-}
-
-/** A request the job cannot take (requests.ts) is a usage error of the command line. */
-function asUsage<T>(fn: () => T): T {
-  try {
-    return fn();
-  } catch (e) {
-    if (e instanceof RequestError) throw new UsageError(e.message);
-    throw e;
-  }
-}
-
-/** Optional per-job settings in <job>/foreman.config.json. Unknown keys are errors. */
-export interface JobConfig {
-  /** Runner executable for this job; "@fake" is the bundled fake runner. Beats TL_GODOT, loses to --runner. */
-  godot?: string;
-  /** Engine directory for this job (relative to the job directory). Beats TL_ENGINE_DIR, loses to --engine-dir. */
-  engineDir?: string;
-}
-export const JOB_CONFIG_FILE = "foreman.config.json";
-
-export function readJobConfig(jobDir: string): JobConfig {
-  const file = path.join(jobDir, JOB_CONFIG_FILE);
-  if (!fs.existsSync(file)) return {};
-  const raw = JSON.parse(fs.readFileSync(file, "utf8")) as Record<string, unknown>;
-  const errs = schemaErrors(
-    { type: "object", additionalProperties: false, properties: { godot: { type: "string", minLength: 1 }, engineDir: { type: "string", minLength: 1 } } },
-    raw,
-  );
-  if (errs.length > 0) throw new UsageError(`${file}: ${errs.join("; ")}`);
-  const cfg: JobConfig = {};
-  if (typeof raw["godot"] === "string") cfg.godot = raw["godot"] === "@fake" ? FAKE_RUNNER : path.resolve(jobDir, raw["godot"]);
-  if (typeof raw["engineDir"] === "string") cfg.engineDir = path.resolve(jobDir, raw["engineDir"]);
-  return cfg;
-}
-
-/** Runner choice, strongest first: command-line flags, the job's own config file, the environment, the defaults. */
-function makeVerifier(a: Args, spawn?: SpawnFn, cfg: JobConfig = {}): Verifier {
-  const flagEngine = str(a, "engine-dir");
-  const env: NodeJS.ProcessEnv = { ...process.env };
-  if (cfg.godot) env["TL_GODOT"] = cfg.godot;
-  if (cfg.engineDir) env["TL_ENGINE_DIR"] = cfg.engineDir;
-  const r = resolveRunner(env, { fake: str(a, "runner") === "fake", ...(flagEngine ? { engineDir: flagEngine } : {}) });
-  const t = num(a, "verify-timeout-ms");
-  return new Verifier({ godot: r.godot, engineDir: r.engineDir, ...(t !== undefined ? { timeoutMs: t } : {}), ...(spawn ? { spawn } : {}) });
-}
-
-/** The runner's verbs for a job-level command (plan, prompts): from the runner this job would be verified with. */
-function verbsOf(a: Args, jobDir: string): RunnerVerbs {
-  return verbsFor(makeVerifier(a, undefined, readJobConfig(jobDir)).location);
-}
-
-/** The engine directory a job-level command (plan, prompts) reads its reference from: flag, job config, environment, default. */
-function engineDirFor(a: Args, jobDir: string): string {
-  const cfg = readJobConfig(jobDir);
-  const env: NodeJS.ProcessEnv = { ...process.env, ...(cfg.engineDir ? { TL_ENGINE_DIR: cfg.engineDir } : {}) };
-  const flagEngine = str(a, "engine-dir");
-  return resolveRunner(env, flagEngine ? { engineDir: flagEngine } : {}).engineDir;
-}
-
-/** What the Planner is told beyond the brief: the kernel API, what exists and the cards (from <job>/ref, prepared here if missing), the time limit. */
-function plannerContext(a: Args, jobDir: string): { kernelApi?: string; existing: string; cards: string; builderTimeoutMs?: number } {
-  const refDir = path.join(jobDir, "ref");
-  if (a.flags["no-reference"] !== true) prepareReference(refDir, referenceOf(engineDirFor(a, jobDir)));
-  const api = path.join(refDir, "API.md");
-  const t = num(a, "builder-timeout-ms");
-  return { ...(fs.existsSync(api) ? { kernelApi: fs.readFileSync(api, "utf8") } : {}), existing: existingText(refDir), cards: cardsPlannerText(refDir), ...(t !== undefined ? { builderTimeoutMs: t } : {}) };
-}
-
-/** The engine a Designer call reads (new, redesign, prompts --designer): --engine-dir, the job's config, TL_ENGINE_DIR, the default. */
-function designerEngineDir(a: Args, jobDir?: string): string {
-  return jobDir !== undefined ? engineDirFor(a, jobDir) : resolveRunner(process.env, str(a, "engine-dir") ? { engineDir: str(a, "engine-dir") as string } : {}).engineDir;
-}
-
 function slugify(sentence: string): string {
   const words = sentence
     .toLowerCase()
@@ -243,186 +136,6 @@ function slugify(sentence: string): string {
     .slice(0, 4);
   const slug = words.join("-").replace(/^[^a-z]+/, "");
   return slug.length > 0 ? slug.slice(0, 40) : "game";
-}
-
-function writeGenerateCalls(log: JobLog, builder: Builder, calls: GenerateCall[], model: string | undefined): void {
-  writeCalls({ jobDir: log.jobDir, adapter: builder.name, lastSeq: () => log.state.lastSeq, append: (b) => log.append(b) }, calls, model);
-}
-
-async function ensureBilling(log: JobLog, builder: Builder): Promise<ProbeResult> {
-  const probe = await builder.probe();
-  const b = log.state.billing;
-  if (!b || b.adapter !== probe.adapter || b.mode !== probe.billing.mode || b.evidence !== probe.billing.evidence) {
-    log.append({ type: "billing", adapter: probe.adapter, mode: probe.billing.mode, evidence: probe.billing.evidence });
-  }
-  return probe;
-}
-
-/**
- * Copies the three-package fixture job in its pristine form: the log up to plan_set, the fake builder's script and
- * the job config. Whatever a run left behind in fixtures/job-paddle (if someone ran it in place) is not copied.
- */
-export function copyFixture(dest: string, phases = false): void {
-  const src = path.join(PKG_ROOT, "fixtures", phases ? "job-phases" : "job-paddle"); // job-phases: JOB.md 2026-11-20, a crazy brief in three phases
-  fs.mkdirSync(dest, { recursive: true });
-  const head = fs.readFileSync(path.join(src, "job.jsonl"), "utf8").split("\n").filter((l) => l.length > 0).slice(0, phases ? 6 : 4);
-  fs.writeFileSync(path.join(dest, "job.jsonl"), head.map((l) => l + "\n").join(""));
-  for (const f of ["fake-builder.json", JOB_CONFIG_FILE]) fs.copyFileSync(path.join(src, f), path.join(dest, f));
-}
-
-function parseBudget(v: string | undefined): BudgetPolicy | undefined {
-  if (v === undefined) return undefined;
-  const i = v.indexOf(":");
-  const kind = (i === -1 ? v : v.slice(0, i)) as BudgetPolicy["kind"];
-  const rest = i === -1 ? undefined : v.slice(i + 1);
-  if (!(BUDGET_KINDS as readonly string[]).includes(kind)) throw new UsageError(`unknown budget kind "${kind}" (${BUDGET_KINDS.join(", ")})`);
-  if (kind === "tokens_per_hour") {
-    const n = Number(rest);
-    if (rest === undefined || !Number.isFinite(n) || n < 1) throw new UsageError("tokens_per_hour needs a limit: --budget tokens_per_hour:200000");
-    return { kind, limit: Math.floor(n) };
-  }
-  if (kind === "overnight") {
-    const window = rest ?? "22:00-07:00";
-    if (!/^\d{1,2}:\d{2}-\d{1,2}:\d{2}$/.test(window)) throw new UsageError("overnight needs a window: --budget overnight:22:00-07:00");
-    return { kind, limit: window };
-  }
-  return { kind };
-}
-
-/** `run` and `resume` (and the second half of `change`): runs the job in <job> to its end with the given options. */
-async function runJob(a: Args, out: (s: string) => void): Promise<number> {
-    const jobDir = jobDirOf(a);
-    const quiet = a.flags["quiet"] === true;
-    if (!quiet) out(`foreman  build ${buildLine()}`);
-    // Children of a Foreman that was killed hard may still be running in this job's workspaces: end them first.
-    // (Only when no other Foreman holds the job: JobLog.open refuses that case a moment later anyway.)
-    const ledger = path.join(jobDir, LEDGER_FILE);
-    if (!lockHolder(jobDir).alive) {
-      const reaped = reapOrphans(ledger);
-      if (!quiet && reaped.killed.length > 0) out(`orphans  killed ${reaped.killed.length} process(es) left by a previous Foreman: ${reaped.killed.join(", ")}`);
-    }
-    const spawnDoor = ledgerSpawn(ledger);
-    const builder = makeBuilder(a, jobDir, "fake", spawnDoor);
-    const verifier = makeVerifier(a, spawnDoor, readJobConfig(jobDir));
-    const budget = parseBudget(str(a, "budget"));
-    const playingFile = process.env["TL_PLAYING_FILE"];
-    if (!quiet) {
-      out(`runner   ${toPosix(verifier.location.exe)} ${verifier.location.preArgs.map(toPosix).join(" ")}`.trimEnd());
-      out(`engine   ${toPosix(verifier.location.engineDir)}`);
-      out(`adapter  ${builder.name}`);
-    }
-    const parallel = num(a, "parallel");
-    const roundLimit = num(a, "round-limit");
-    const timeoutMs = num(a, "timeout-ms");
-    const model = str(a, "model");
-    const maxReplans = num(a, "max-replans");
-    const maxPackages = num(a, "max-packages");
-    const plannerModel = str(a, "planner-model");
-    const plannerTimeoutMs = num(a, "planner-timeout-ms");
-    const criticModel = str(a, "critic-model");
-    const captureRes = str(a, "capture-res");
-    const promoteTo = str(a, "promote-to") ?? "job";
-    if (promoteTo !== "job" && promoteTo !== "engine") throw new UsageError(`--promote-to takes "job" (default: <job>/promoted/<pack id>/) or "engine" (<engine>/packs/<pack id>/), got "${promoteTo}"`);
-    const reference = a.flags["no-reference"] === true ? {} : referenceOf(verifier.location.engineDir);
-    const packTests = str(a, "pack-tests");
-    if (packTests !== undefined && !["after_change", "always", "never"].includes(packTests)) throw new UsageError(`--pack-tests takes after_change (default), always or never, got "${packTests}"`);
-    const foreman = new Foreman({
-      jobDir,
-      builder,
-      verifier,
-      ...(parallel !== undefined ? { parallel: Math.max(1, Math.floor(parallel)) } : {}),
-      ...(roundLimit !== undefined ? { roundLimit: Math.max(1, Math.floor(roundLimit)) } : {}),
-      ...(timeoutMs !== undefined ? { builderTimeoutMs: timeoutMs } : {}),
-      ...(model ? { model } : {}),
-      ...(budget ? { budget } : {}),
-      ...(maxReplans !== undefined ? { maxReplans: Math.max(0, Math.floor(maxReplans)) } : {}),
-      ...(maxPackages !== undefined ? { maxPackages: Math.max(1, Math.floor(maxPackages)) } : {}),
-      ...(plannerModel ? { plannerModel } : {}),
-      ...(plannerTimeoutMs !== undefined ? { plannerTimeoutMs } : {}),
-      ...(criticModel ? { criticModel } : {}),
-      ...(captureRes ? { captureRes } : {}),
-      ...(!isEmptyReference(reference) ? { reference } : {}),
-      critic: a.flags["no-critic"] !== true,
-      kitGate: a.flags["no-kit-gate"] !== true,
-      ...(num(a, "clock-retries") !== undefined ? { clockRetries: Math.max(0, Math.floor(num(a, "clock-retries") as number)) } : {}),
-      ...(num(a, "clock-pause-ms") !== undefined ? { clockPausesMs: [1, 2, 4].map((k) => Math.max(0, Math.floor(num(a, "clock-pause-ms") as number)) * k) } : {}),
-      ...(num(a, "reference-busy-tick-ms") !== undefined ? { referenceBusyTickMs: num(a, "reference-busy-tick-ms") as number } : {}),
-      ...(num(a, "reference-busy-p99-ms") !== undefined ? { referenceBusyP99Ms: num(a, "reference-busy-p99-ms") as number } : {}),
-      ...(str(a, "reference-pack") !== undefined ? { referencePack: path.resolve(str(a, "reference-pack") as string) } : {}),
-      ...(packTests !== undefined ? { packTests: packTests as "after_change" | "always" | "never" } : {}),
-      ...(num(a, "final-rounds") !== undefined ? { finalRounds: Math.max(0, Math.floor(num(a, "final-rounds") as number)) } : {}),
-      ...(num(a, "inbox-poll-ms") !== undefined ? { inboxPollMs: Math.max(20, Math.floor(num(a, "inbox-poll-ms") as number)) } : {}),
-      promote: a.flags["no-promote"] !== true,
-      promoteTo,
-      retryFailed: a.flags["retry-failed"] === true,
-      isPlaying: () => (playingFile ? fs.existsSync(playingFile) : false),
-      ...(quiet ? {} : { onEvent: (ev: JobEvent) => out(eventLine(ev)) }),
-    });
-    const state = await foreman.run();
-    if (!quiet) out("\n" + statusTable(state));
-    return state.jobState?.state === "done" ? 0 : state.jobState?.state === "paused" ? 3 : 1;
-}
-
-/**
- * `follow`: prints each event of a job log as one JSON line as it is appended, starting after `from`, and returns 0
- * when an event after `from` puts the job in a terminal state and nothing follows it. It never opens the log for
- * writing and holds no lock. Only complete lines are read: a torn last line (a write in progress, or one cut by a
- * kill and later removed by the writer) is waited for, never printed. Each seq is printed at most once.
- */
-export async function followLog(file: string, opts: { from?: number; pollMs?: number; idleMs?: number; out: (s: string) => void }): Promise<number> {
-  const pollMs = opts.pollMs ?? 150;
-  const from = opts.from ?? 0;
-  let offset = 0;
-  let printed = from;
-  let terminal = false;
-  let idleSince = Date.now();
-  for (;;) {
-    let size = 0;
-    try {
-      size = fs.statSync(file).size;
-    } catch {
-      size = 0;
-    }
-    // The writer cuts a torn tail off when it opens the log; we never read past a newline, so this only happens
-    // when the file was replaced. Start over: seq numbers keep every event from being printed twice.
-    if (size < offset) offset = 0;
-    if (size > offset) {
-      const fd = fs.openSync(file, "r");
-      let buf: Buffer;
-      try {
-        buf = Buffer.alloc(size - offset);
-        const n = fs.readSync(fd, buf, 0, buf.length, offset);
-        buf = buf.subarray(0, n);
-      } finally {
-        fs.closeSync(fd);
-      }
-      const lastNl = buf.lastIndexOf(0x0a);
-      if (lastNl >= 0) {
-        for (const raw of buf.subarray(0, lastNl).toString("utf8").split("\n")) {
-          const line = raw.endsWith("\r") ? raw.slice(0, -1) : raw;
-          if (line.length === 0) continue;
-          let ev: { seq?: unknown; type?: unknown; state?: unknown };
-          try {
-            ev = JSON.parse(line) as { seq?: unknown; type?: unknown; state?: unknown };
-          } catch {
-            process.stderr.write(`follow: a complete line of ${toPosix(file)} is not JSON; skipped\n`);
-            continue;
-          }
-          if (typeof ev.seq !== "number") continue;
-          terminal = ev.type === "job_state" && (ev.state === "done" || ev.state === "failed" || ev.state === "cancelled");
-          if (ev.seq > printed) {
-            opts.out(line);
-            printed = ev.seq;
-            idleSince = Date.now();
-          } else if (ev.seq <= from) terminal = false;
-        }
-        offset += lastNl + 1;
-      }
-    }
-    if (terminal && printed > from) return 0;
-    if (opts.idleMs !== undefined && Date.now() - idleSince > opts.idleMs) return 4;
-    await new Promise<void>((r) => setTimeout(r, pollMs));
-  }
 }
 
 export async function main(argv: string[], out: (s: string) => void = (s) => process.stdout.write(s + "\n")): Promise<number> {
@@ -534,115 +247,9 @@ export async function main(argv: string[], out: (s: string) => void = (s) => pro
     case "phase":
       return designCommand(a, out, { jobDirOf, makeBuilder: (x, j) => makeBuilder(x, j), ensureBilling, writeGenerateCalls, engineDir: designerEngineDir, runJob });
 
-    case "plan": {
-      const jobDir = jobDirOf(a);
-      const from = str(a, "from");
-      const log = JobLog.open(jobDir);
-      try {
-        const s = log.state;
-        if (!s.brief || !s.sentence || !s.packId || !s.title) throw new UsageError("this job has no brief yet");
-        if (!s.briefApprovedBy) throw new UsageError("the brief is not approved yet (foreman approve <job>)");
-        let answer: PlanAnswer;
-        const maxPackages = num(a, "max-packages");
-        // The runner's option list is read from the engine before anything else happens: no file, no plan. Then the
-        // reference copy (ref/) for both paths: a plan's `card` must be one of ref/cards/ (JOB.md 2026-11-17).
-        const limits = { ...(maxPackages !== undefined ? { maxPackages: Math.max(1, Math.floor(maxPackages)) } : {}), verbs: verbsOf(a, jobDir) };
-        const ctx = plannerContext(a, jobDir);
-        const known = { ...limits, ...cardLimits(path.join(jobDir, "ref")), ...clipLimit(s.brief) };
-        if (from !== undefined) {
-          const doc = normalizeCorePlan(JSON.parse(fs.readFileSync(path.resolve(from), "utf8")) as PlanAnswer, planCore(known)); // E3b: a core plan's base package fixed from the base
-          const errs = schemaErrors(JSON.parse(fs.readFileSync(path.join(PKG_ROOT, "prompts", "plan.schema.json"), "utf8")) as object, doc);
-          if (errs.length === 0) errs.push(...planCheck(doc.packages, known, doc.card, doc.phases));
-          if (errs.length > 0) {
-            out(`plan rejected:\n${errs.map((e) => `  - ${e}`).join("\n")}`);
-            return 1;
-          }
-          answer = doc;
-        } else {
-          const builder = makeBuilder(a, jobDir);
-          const probe = await ensureBilling(log, builder);
-          if (!probe.ok) {
-            out(`builder not available: ${probe.notes.join("; ")}`);
-            return 1;
-          }
-          const model = str(a, "model");
-          const input = { sentence: s.sentence, packId: s.packId, title: s.title, brief: s.brief, reactions: s.reactions, ...(s.creativity && { creativity: s.creativity }), ...ctx, ...(s.reviews.length > 0 && { review: (s.reviews.at(-1) as { notes: string }).notes }) };
-          const pt = num(a, "planner-timeout-ms") ?? num(a, "timeout-ms"); // N4: the Planner call's limit (default 20 min)
-          const res = await planPackages(builder, input, { ...(model ? { model } : {}), ...(pt !== undefined ? { timeoutMs: pt } : {}), ...known });
-          writeGenerateCalls(log, builder, res.calls, model);
-          if (!res.ok) {
-            out(`Planner failed: ${res.reason}`);
-            return 1;
-          }
-          answer = res.value;
-        }
-        const { packages, card, phases } = answer;
-        if (log.state.plan.length > 0) {
-          const old = new Set(log.state.order);
-          const next = new Set(packages.map((p) => p.id));
-          log.append({
-            type: "replan",
-            reason: from !== undefined ? `new hand-written plan from ${path.basename(from)}` : "new plan from the Planner",
-            added: [...next].filter((x) => !old.has(x)),
-            removed: [...old].filter((x) => !next.has(x)),
-            changed: [...next].filter((x) => old.has(x) && JSON.stringify(log.state.plan.find((p) => p.id === x)) !== JSON.stringify(packages.find((p) => p.id === x))),
-          });
-        }
-        log.append({ type: "plan_set", packages, ...(card !== undefined ? { card } : {}), ...(phases !== undefined ? { phases } : {}) });
-        for (const p of packages) if (!log.state.packages[p.id]?.announced) log.append({ type: "package_state", package: p.id, state: "queued", round: 1 });
-        out(`plan set${card !== undefined ? ` (card ${card})` : ""}: ${packages.map((p) => `${p.id}${p.deps.length ? `<-${p.deps.join("+")}` : ""}`).join(", ")}`);
-        for (const [i, ph] of (phases ?? []).entries()) out(`  phase ${i + 1} ${ph.id}: ${ph.packages.join(", ")}; try: ${ph.try}`);
-        return 0;
-      } finally {
-        log.close();
-      }
-    }
+    case "plan": return planCommand(a, out);
 
-    case "prompts": {
-      if (a.flags["sources"] === true) return printSources(out); // WP-09-04: every section a prompt pastes, found or MISSING (exit 1). Else a dry check: the prompts as sent, no model call.
-      const jobDir = jobDirOf(a);
-      const s = rebuildState(jobDir);
-      if (!s.brief || !s.sentence || !s.packId || !s.title) throw new UsageError("this job has no brief yet");
-      const maxPackages = num(a, "max-packages");
-      const timeoutMs = num(a, "timeout-ms") ?? num(a, "builder-timeout-ms");
-      const ctx = plannerContext(a, jobDir);
-      const bar = (title: string): string => `\n==================== ${title} ====================\n`;
-      if (a.flags["designer"] === true) {
-        out(bar(`DESIGNER PROMPT (job ${s.job}, as a redesign would send it now)`));
-        out(renderDesignerPrompt(designerInput(designerEngineDir(a, jobDir), s.sentence, s.creativity, { brief: s.brief, reactions: s.reactions })));
-        return 0;
-      }
-      if (a.flags["builder-only"] !== true) {
-        out(bar(`PLANNER PROMPT (job ${s.job}, engine ${toPosix(engineDirFor(a, jobDir))})`));
-        out(
-          renderPlannerPrompt(
-            { sentence: s.sentence, packId: s.packId, title: s.title, brief: s.brief, reactions: s.reactions, ...(s.creativity && { creativity: s.creativity }), ...ctx, ...(timeoutMs !== undefined ? { builderTimeoutMs: timeoutMs } : {}) },
-            { ...(maxPackages !== undefined ? { maxPackages: Math.max(1, Math.floor(maxPackages)) } : {}), verbs: verbsOf(a, jobDir) },
-          ),
-        );
-      }
-      if (a.flags["planner-only"] !== true) {
-        if (s.plan.length === 0) {
-          out(bar("BUILDER PROMPT: none, this job has no plan yet"));
-          return 0;
-        }
-        const verifier = makeVerifier(a, undefined, readJobConfig(jobDir));
-        const roundLimit = num(a, "round-limit");
-        const foreman = new Foreman({
-          jobDir,
-          builder: new FakeBuilder({ steps: [] }),
-          verifier,
-          ...(timeoutMs !== undefined ? { builderTimeoutMs: timeoutMs } : {}),
-          ...(roundLimit !== undefined ? { roundLimit: Math.max(1, Math.floor(roundLimit)) } : {}),
-          ...(a.flags["no-reference"] === true ? {} : { reference: referenceOf(verifier.location.engineDir) }),
-        });
-        for (const p of foreman.previewBuilderPrompts(str(a, "package"))) {
-          out(bar(`BUILDER PROMPT: package ${p.package}, round ${p.round}`));
-          out(p.prompt);
-        }
-      }
-      return 0;
-    }
+    case "prompts": return promptsCommand(a, out);
 
     case "change": {
       // N3 item 1: record the request, then continue the job exactly as `resume` would (unless --no-run).
@@ -706,62 +313,7 @@ export async function main(argv: string[], out: (s: string) => void = (s) => pro
       return 0;
     }
 
-    case "verify": {
-      const dir = a.pos[0];
-      if (!dir || !fs.existsSync(dir)) throw new UsageError("usage: foreman verify <pack dir>");
-      const verifier = makeVerifier(a);
-      const all = (str(a, "verbs") ?? "all") === "all";
-      const verbs = all ? [...VERBS] : (str(a, "verbs") as string).split(",").map((v) => v.trim());
-      for (const v of verbs) if (!(VERBS as readonly string[]).includes(v)) throw new UsageError(`unknown verb "${v}" (${VERBS.join(", ")})`);
-      const reports = path.resolve(str(a, "reports") ?? fs.mkdtempSync(path.join(os.tmpdir(), "tl-foreman-verify-")));
-      const packDir = path.resolve(dir);
-      out(`runner   ${toPosix(verifier.location.exe)} ${verifier.location.preArgs.map(toPosix).join(" ")}`.trimEnd());
-      out(`engine   ${toPosix(verifier.location.engineDir)}`);
-      out(`reports  ${toPosix(reports)}`);
-      // Without explicit arguments, bot runs every test of the manifest and capture renders every declared camera.
-      let tests: string[] = [];
-      let cameras: string[] = [];
-      try {
-        const m = JSON.parse(fs.readFileSync(path.join(packDir, "pack.json"), "utf8")) as { tests?: unknown; cameras?: unknown };
-        if (Array.isArray(m.tests)) tests = m.tests.filter((x): x is string => typeof x === "string");
-        if (Array.isArray(m.cameras)) cameras = m.cameras.filter((x): x is string => typeof x === "string");
-      } catch {
-        /* lint reports a missing or broken manifest */
-      }
-      const runs: { verb: Verb; args: string[]; name: string }[] = [];
-      for (const v of verbs as Verb[]) {
-        const given = str(a, `${v}-args`);
-        if (given !== undefined) runs.push({ verb: v, args: given.split(" ").filter(Boolean), name: v });
-        else if (v === "bot" && tests.length > 0) for (const t of tests) runs.push({ verb: v, args: [`--test=${t}`], name: `bot-${path.basename(t, ".gd")}` });
-        else if (v === "capture") {
-          if (cameras.length === 0 && all) out(`capture    -   skipped: the manifest declares no camera`);
-          else if (cameras.length === 0) runs.push({ verb: v, args: [], name: v });
-          for (const cam of cameras) {
-            runs.push({ verb: v, args: [`--cam=${cam}`, `--out=${toPosix(path.join(reports, `capture-${cam}.png`))}`, ...(tests[0] !== undefined ? [`--test=${tests[0]}`] : [])], name: `capture-${cam}` });
-          }
-        } else runs.push({ verb: v, args: [], name: v });
-      }
-      let allOk = true;
-      for (const run of runs) {
-        let r = await verifier.run({ verb: run.verb, args: run.args, packDir, reportFile: path.join(reports, `${run.name}.json`) });
-        let retried = "";
-        if (!r.ok && run.verb === "capture") {
-          // The capture window can die in the graphics driver under GPU load: one more try before it is a failure.
-          retried = "  (second attempt; the first failed)";
-          r = await verifier.run({ verb: run.verb, args: run.args, packDir, reportFile: path.join(reports, `${run.name}.json`) });
-        }
-        if (!r.ok && restsOnAClock(r)) {
-          // JOB.md: a verdict whose only failure is clock-based is run once more; both runs are shown, the second decides.
-          out(`${run.name.padEnd(10)} ${r.level}  FAILED  exit=${r.exitCode ?? "-"}  ${r.durationMs}ms  ${r.summary}  (clock-based: running it once more)  [${toPosix(r.reportFile)}]`);
-          retried = "  (second run of a clock-based verdict; this one decides)";
-          r = await verifier.run({ verb: run.verb, args: run.args, packDir, reportFile: path.join(reports, `${run.name}-again.json`) });
-        }
-        allOk &&= r.ok;
-        out(`${run.name.padEnd(10)} ${r.level}  ${r.ok ? "ok    " : "FAILED"}  exit=${r.exitCode ?? "-"}  ${r.durationMs}ms  ${r.flags.length ? `flags=${r.flags.join(",")}  ` : ""}${r.summary}${retried}  [${toPosix(r.reportFile)}]`);
-        if (!r.ok && !all) break;
-      }
-      return allOk ? 0 : 1;
-    }
+    case "verify": return verifyCommand(a, out);
 
     case "rebase": return rebaseCommand(a, makeVerifier(a, undefined, a.pos[0] !== undefined ? readJobConfig(jobDirOf(a)) : {}), a.pos[0] !== undefined ? jobDirOf(a) : undefined, out); // H2
 
