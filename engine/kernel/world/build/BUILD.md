@@ -6,6 +6,9 @@ Build mode (WP2) and the LLM command bar (M4) call the API below. The file forma
 (`tl.edit/1`, `tl.build/1`, since the seam `tl.build/2`, since the M5 seam `tl.build/3`, since the M6 seam
 `tl.build/4`). Selftest block 752 holds this code to both texts; 754 holds the seam (layers, tools, v1/v2/v3, preview,
 `read_region`, the M5 layer interface); 773 holds the M6 seam (rules and runs). Which lane owns which file is `LANES.md`.
+New in the week of 1 Dec (`docs/plans/week-2026-12-01/08-world-sandbox.md`): `../home/home_settings.gd` and
+`../home/settings_case.gd` (WP-08-01, the Home's one `settings.json`; block 769), `trophies_case.gd` (WP-08-02,
+`trophies.gd` `judges` and the card's `judged`; block 777). Each has its row at the end of the file table below.
 
 | File | What it is |
 |---|---|

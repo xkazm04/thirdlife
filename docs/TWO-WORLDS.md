@@ -1,7 +1,9 @@
 # Two worlds: the Home and the Dungeons
 
-> Status: design, 21 Nov 2026 (night shift `2026-11-21-night`, spark `designer-and-two-worlds`). Nothing in "The Home" is
-> built yet. "The Dungeons" v1 was built tonight (lane L4, main d0d0bd9). Owner decisions are marked **[owner]**; the Director's
+> Status: design, 21 Nov 2026 (night shift `2026-11-21-night`, spark `designer-and-two-worlds`); status lines brought up to
+> date 2 Dec 2026. "The Dungeons" v1 was built on 21 Nov (lane L4, main d0d0bd9). In "The Home", the sandbox's milestones
+> M1 to M6 are built (the table in "The sandbox"); the chunked terrain, residents and portals below are still design.
+> Owner decisions are marked **[owner]**; the Director's
 > proposals are marked **[proposal]** and wait for the owner. The open questions are at the end.
 
 ## The principle
@@ -90,7 +92,10 @@ fit the Home.
 - **Colliders.** Every pack's static colliders are copied into the visitor's space (sliced per arrival since P14).
 - **Tiers** (stage, sideline, backdrop, ledger) already give distance-based simulation. `ledger`, which unloads a pack and
   keeps its summary, exists but is off (`backdrop_m` 0).
-- **Saving.** `PlotFile.save` exists, but the exe never saves.
+- **Saving.** Since M1 (26 Nov) the exe saves what a person builds in the Home: build mode writes `build.json` and the
+  edit journal `edits.jsonl` to `user://home` (the exe: `%APPDATA%\ThirdLife\home`), beside `settings.json` (the clock
+  and the command bar's cap) and `trophies.json` (`engine/kernel/world/build/BUILD.md` "Loading and saving"). The
+  village's plots themselves are still rebuilt from `engine/boot/village.json` at every start.
 
 100x is about 43 km², roughly 6.5 × 6.5 km. Nothing about the single mesh survives that, so the land is chunked.
 
@@ -223,7 +228,11 @@ and build custom creations, players with connected LLM would access the highest 
 | M2 | land sculpt and paint: a sparse 3 m height + paint delta over the valley's drawn ground (not tl.land/1: that would lose the far hills) | built 26 Nov |
 | M3 | pieces (kit parts on cells) and stamps as items; unlocks from dungeon results | built 26 Nov |
 | M4 | the LLM command bar (Opus): a sentence at the cursor returns a `tl.edit/1` batch as a ghost | built 26 Nov |
-| M5 | water, paths and plants (layers 1, 2 and 4) | next |
+| M5 | water, paths and plants (layers 1, 2 and 4) | built 27 Nov (`5bf91b05` to `81468247`) |
+| M6 | rules and runs: zones and rules on the block grid, runs with a finish card and a best-run ghost, starters, share codes (`tl.stamp/2`), assemblies, day and night (`contracts/BUILD.md` "Milestone 6") | built 27 Nov |
+
+The visitor's body fits the block grid since 30 Nov (merge `8fd076fc`): doorways two blocks high and a one-block hop at
+a walk, for the Home's visitor only.
 
 ## Order of work [proposal]
 1. **Dungeons v1** (done 21 Nov, L4 d0d0bd9): the menu, the dungeon scene, `--dungeon`, hockey as the first one.
