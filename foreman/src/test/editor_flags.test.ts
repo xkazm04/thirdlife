@@ -2,7 +2,7 @@ import { after, test } from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
-import { spawnSync } from "node:child_process";
+import { spawn, spawnSync } from "node:child_process";
 import { main, UsageError } from "../cli.js";
 import { drainInbox, readInbox } from "../inbox.js";
 import { JobLog, readLog, rebuildState } from "../joblog.js";
@@ -73,6 +73,11 @@ test("change rejects invalid decisions without writing, and records valid ones d
   assert.deepEqual(rebuildState(dir, { write: false }).changes.at(-1)?.decision, decision);
 
   const holder = JobLog.open(dir);
+  // WP-09-09: the lock must name a process that looks like a Foreman (node with cli.js or foreman on its command line);
+  // this test process (node dist/test/...) is proven not to be one, and its lock would be taken over by the child.
+  const standIn = spawn(process.execPath, ["-e", "setTimeout(() => {}, 30000)", "foreman/dist/cli.js"], { stdio: "ignore", windowsHide: true });
+  await new Promise((r) => standIn.once("spawn", r));
+  fs.writeFileSync(path.join(dir, "foreman.lock"), String(standIn.pid));
   try {
     const cli = path.join(PKG_ROOT, "dist", "cli.js");
     const invalid = spawnSync(process.execPath, [cli, ...args, '{"key":"missing","to":"2"}'], { encoding: "utf8" });
@@ -90,5 +95,5 @@ test("change rejects invalid decisions without writing, and records valid ones d
     assert.equal(event.inbox, entry.id);
     assert.deepEqual(event.decision, decision);
     assert.deepEqual(drain().appended, []);
-  } finally { holder.close(); }
+  } finally { standIn.kill(); holder.close(); }
 });

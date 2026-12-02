@@ -12,6 +12,7 @@ import path from "node:path";
 import type { GateHost } from "./p10gate.js";
 import type { ConceptTemplate } from "./room_wire.js";
 import { templateOf } from "./templates.js";
+import { PKG_ROOT } from "./paths.js";
 import { tofuMetricsFor, type TofuMetric, type TofuResult } from "./tofu.js";
 import { resultMoments } from "./shots.js";
 import { snapshot } from "./scope.js";
@@ -241,4 +242,51 @@ export function houseCompare(built: TofuResult | undefined, base: HouseBaseline,
       : `house game engine/packs/${base.pack} (${base.test}${by}), yours vs the house game's: ${cells.join(", ")}${unmeasured.length > 0 ? `; the house game does not report ${unmeasured.join(", ")}${(base.skipped ?? []).length > 0 ? ` (it measures ${(base.skipped ?? []).join(", ")} another way)` : ""}` : ""}${shortIds.length > 0 ? `. SHORT of the house game on ${shortIds.join(", ")}: reach at least its figure (how engine/packs/${base.pack} does it shows the engine calls); it is a floor, not the bar: the bar is the reference game (docs/design/CASES.md)` : ". Not short of the house game on any figure it reports"}`;
   const said = outsideRows.length > 0 ? `${line}. The house game itself sits outside the template's bound on ${outsideRows.join(", ")}: judged against the house figure` : line;
   return { rows: out, line: filmOnly.length > 0 ? `${said}. The build's own film contradicts its ${filmOnly.join(", ")} (no house figure to compare): short until the film agrees` : said, short: shortIds };
+}
+
+// ---------- WP-09-04 (night of 2 Dec, plan 09 F9): where each house game stands with the owner, as data ----------
+// A dated verdict was pasted as a constant ("the owner called it slop (22 Nov)") into the Designer's, the Planner's,
+// the builders' and the critic's prompts, also where the facts had moved. foreman/data/houses.json (tl.foreman.houses/1)
+// holds one row per house game; the prompts read the sentence from houseStanding.
+
+/** foreman/data/houses.json. */
+export const HOUSES_FILE = path.join(PKG_ROOT, "data", "houses.json");
+export const HOUSES_SCHEMA = "tl.foreman.houses/1";
+export interface HouseStanding { pack: string; standing: "rejected" | "accepted" | "unplayed"; date: string; words: string }
+
+/** The rows of a houses file. Unknown keys, a wrong schema or a bad standing are errors (never a guess). */
+export function readHouses(file = HOUSES_FILE): HouseStanding[] {
+  const doc = JSON.parse(fs.readFileSync(file, "utf8")) as Record<string, unknown>;
+  const bad = (why: string): never => { throw new Error(`${file}: ${why}`); };
+  for (const k of Object.keys(doc)) if (!["schema", "note", "houses"].includes(k)) bad(`unknown key "${k}"`);
+  if (doc["schema"] !== HOUSES_SCHEMA) bad(`schema must be "${HOUSES_SCHEMA}"`);
+  if (!Array.isArray(doc["houses"])) bad("houses must be a list");
+  return (doc["houses"] as Record<string, unknown>[]).map((h, i) => {
+    for (const k of Object.keys(h)) if (!["pack", "standing", "date", "words"].includes(k)) bad(`houses[${i}]: unknown key "${k}"`);
+    if (typeof h["pack"] !== "string" || h["pack"] === "") bad(`houses[${i}]: pack must be a name`);
+    if (!["rejected", "accepted", "unplayed"].includes(h["standing"] as string)) bad(`houses[${i}]: standing must be rejected, accepted or unplayed`);
+    if (typeof h["date"] !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(h["date"])) bad(`houses[${i}]: date must be YYYY-MM-DD`);
+    if (typeof h["words"] !== "string") bad(`houses[${i}]: words must be text`);
+    return h as unknown as HouseStanding;
+  });
+}
+
+/** One house game's row, or undefined when the file does not name it. */
+export function houseOf(pack: string, file = HOUSES_FILE): HouseStanding | undefined {
+  return readHouses(file).find((h) => h.pack === pack);
+}
+
+/** The sentence a prompt says about a house game: the owner's verdict with its date, or that no person has played it. */
+export function houseStanding(pack: string, file = HOUSES_FILE): string {
+  const h = houseOf(pack, file);
+  if (h === undefined) return `no verdict on it is recorded (foreman/data/houses.json does not name ${pack})`;
+  if (h.standing === "rejected") return `a working base on this engine, not the quality bar: the owner played it and rejected it (${h.date})`;
+  if (h.standing === "accepted") return `the owner accepted how it plays (${h.date})`;
+  return "no person has played it yet: its figures are scripted hands'";
+}
+
+/** houseStanding of a concept template's house game (the Planner's {{houseStanding}}). */
+export function houseStandingOf(template: ConceptTemplate | undefined): string {
+  const pack = templateOf(template?.id)?.house?.pack;
+  return pack === undefined ? "this template has no house game" : houseStanding(pack);
 }

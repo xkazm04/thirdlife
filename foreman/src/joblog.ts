@@ -1,6 +1,6 @@
 // The job log: append-only writer, strict reader, and state derived from the log alone.
 import fs from "node:fs";
-import path from "node:path"; import { removeWaiting } from "./removewait.js"; import { ownWords } from "./skintext.js"; // H1g, H1h
+import path from "node:path"; import { removeWaiting } from "./removewait.js"; import { acquireLock } from "./lockid.js"; import { ownWords } from "./skintext.js"; // H1g, H1h
 import {
   validateEvent,
   EventError,
@@ -479,15 +479,6 @@ export interface JobLogOptions {
   noLock?: boolean;
 }
 
-function pidAlive(pid: number): boolean {
-  try {
-    process.kill(pid, 0);
-    return true;
-  } catch (e) {
-    return (e as NodeJS.ErrnoException).code === "EPERM";
-  }
-}
-
 /**
  * Append-only writer. One event = one line = one write call followed by fsync. Holds the derived state in step
  * with the file by running the same reducer the reader uses, so nothing about progress lives only in memory.
@@ -523,13 +514,8 @@ export class JobLog {
     const file = path.join(dir, LOG_FILE);
     const lock = path.join(dir, LOCK_FILE);
     if (!opts.noLock) {
-      if (fs.existsSync(lock)) {
-        const pid = Number(fs.readFileSync(lock, "utf8").trim());
-        if (Number.isInteger(pid) && pid !== process.pid && pidAlive(pid)) {
-          throw new LogError(`another Foreman (pid ${pid}) holds ${lock}`);
-        }
-      }
-      fs.writeFileSync(lock, String(process.pid));
+      const pid = acquireLock(lock); // WP-09-09: a stale lock (dead pid, or a process proven not a Foreman) is replaced
+      if (pid !== undefined) throw new LogError(`another Foreman (pid ${pid}) holds ${lock}`);
     }
     try {
       const read = readLog(dir);

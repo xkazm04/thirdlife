@@ -17,6 +17,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { REPO_ROOT, stripBom } from "./paths.js";
 import type { Concept, ConceptTemplate, DesignDoc, TemplateId } from "./room_wire.js";
+import { HOUSES_FILE, houseOf, houseStanding } from "./house.js"; // WP-09-04: the owner's verdict on a house game is data
 import { RINK_ROUTE, coreBriefProblems, coreExcerpt, type CoreRoute } from "./coreroute.js"; // E3 of 24 Nov: a game on a core
 
 /** One move of a template's frame table: the frames a verb that names it must carry (active absent = held, not checked). */
@@ -412,7 +413,7 @@ export function houseFrameDiff(t: Template, engine = HOUSE_ENGINE): string[] {
 }
 
 /** The house game's README sections and the files to read, for the design step and the Planner ("design") or a builder ("builder"). */
-export function houseExcerpt(t: Template, part: "design" | "builder", engine = HOUSE_ENGINE): string {
+export function houseExcerpt(t: Template, part: "design" | "builder", engine = HOUSE_ENGINE, houses = HOUSES_FILE): string {
   const h = t.house;
   if (h === undefined) return "";
   const dir = path.join(engine, "packs", h.pack);
@@ -422,19 +423,19 @@ export function houseExcerpt(t: Template, part: "design" | "builder", engine = H
   const numbers = (h.numbers ?? []).map((n) => [n, n.read(dir)] as const).filter(([, v]) => v !== undefined).map(([n, v]) => `- ${n.what}: ${v}`);
   const head = `# The house game: engine/packs/${h.pack} (${h.game}), a working base on this engine, NOT the quality bar
 It is a tracked game that runs this template on the kernel: read it for how the engine is driven (its files, calls,
-data layout, the frame table the Foreman checks). The owner played it and called it slop (22 Nov), and no person has
-accepted it since: its feel, timing, scale, camera and screen are a floor, not the bar. The bar is the reference below
+data layout, the frame table the Foreman checks). Where it stands: ${houseStanding(h.pack, houses)}. Its feel, timing,
+scale, camera and screen are a floor, not the bar. The bar is the reference below
 ("The bar"): where the reference's numbers and the house game's differ, the reference's win unless the design says why.${part === "builder" ? `
 Your reference copy holds it whole: ref/packs/${h.pack}/ (read the files below before you write yours).` : ""}`;
   const body = part === "design" ? researchSections(`engine/packs/${h.pack}/README.md`, h.readme, path.dirname(engine)) : "";
-  return [head, "", "The files that carry it:", ...files, ...(keeps.length > 0 ? ["", "What a design of this template keeps from it:", ...keeps] : []), ...(numbers.length > 0 ? ["", "The house game's numbers (read from the pack now; how it drives the engine, not the bar where the bar below differs):", ...numbers] : []), ...barLines(t), ...(body !== "" ? ["", body] : [])].join("\n") + "\n";
+  return [head, "", "The files that carry it:", ...files, ...(keeps.length > 0 ? ["", "What a design of this template keeps from it:", ...keeps] : []), ...(numbers.length > 0 ? ["", "The house game's numbers (read from the pack now; how it drives the engine, not the bar where the bar below differs):", ...numbers] : []), ...barLines(t, houses), ...(body !== "" ? ["", body] : [])].join("\n") + "\n";
 }
 
 /** N2 round 5: the template's quality bar as lines ([] without one): the reference numbers and the "do not copy" list. */
-export function barLines(t: Template | undefined): string[] {
+export function barLines(t: Template | undefined, houses = HOUSES_FILE): string[] {
   const b = t?.bar;
   if (b === undefined) return [];
-  return ["", `# The bar: the reference games, not the house game (docs/design/CASES.md; ${b.teardown})`, "Start from these numbers (tune them by hand on the greybox):", ...b.numbers.map((x) => `- ${x}`), "", "Do NOT copy these from the house game (the teardown's top ten, each a reason the owner called it slop):", ...b.dont.map((x) => `- ${x}`)];
+  return ["", `# The bar: the reference games, not the house game (docs/design/CASES.md; ${b.teardown})`, "Start from these numbers (tune them by hand on the greybox):", ...b.numbers.map((x) => `- ${x}`), "", `Do NOT copy these from the house game (the teardown's top ten${t?.house !== undefined && houseOf(t.house.pack, houses)?.standing === "rejected" ? ", each a reason the owner rejected it" : ""}):`, ...b.dont.map((x) => `- ${x}`)];
 }
 
 /** A brief's template problems: the design's copied moves, and what the house game keeps (in rules and controls). */
@@ -464,7 +465,10 @@ export function researchSections(file: string, headings: string[], root = REPO_R
   for (const h of headings) {
     const level = h.startsWith("### ") ? 3 : 2;
     const at = lines.findIndex((l) => l.startsWith(h)); // "## What changed from the playbook" heads "..., and why"
-    if (at < 0) continue;
+    if (at < 0) {
+      out.push(`(section "${h}" of ${file} was not found)`); // WP-09-04: said, never dropped without a word
+      continue;
+    }
     const stop = level === 3 ? /^#{2,3} / : /^## /;
     let end = lines.findIndex((l, i) => i > at && stop.test(l));
     if (end < 0) end = lines.length;

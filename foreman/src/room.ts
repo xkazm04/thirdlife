@@ -13,6 +13,7 @@ import { conceptTemplateProblems, templateExcerpt, templateForSentence, template
 import { BRIEF_LIMITS, CONCEPT_LIMITS, REVIEW_LIMITS } from "./repair.js";
 import { methodBlock, methodText } from "./method.js"; // N2 of 23 Nov: docs/design/METHOD.md
 import { REVIEW_THRESHOLD, conceptAnswerSchema, conceptText, qualityText, reviewAnswerSchema, slopIds, type ReviewAnswer } from "./roomtext.js";
+import { PROMPT_SECTIONS } from "./promptsrc.js";
 
 const prompt = (name: string): string => fs.readFileSync(path.join(PKG_ROOT, "prompts", name), "utf8");
 
@@ -41,7 +42,7 @@ export function conceptStep(builder: Parameters<typeof designBrief>[0], input: R
     builder,
     "concept",
     prompt("concept.md"),
-    { ...vars, method: methodText(["1", "4", "9", "14:Concept"]), quality: qualityText(["3", "4", "6", "8"]), templates: templatesMenuText(), redesign: redesignBlock(input), taken: takenText(input.creativity, input.taken) + earlierText(input.earlier) },
+    { ...vars, method: methodText(PROMPT_SECTIONS.concept.method), quality: qualityText(PROMPT_SECTIONS.concept.quality), templates: templatesMenuText(), redesign: redesignBlock(input), taken: takenText(input.creativity, input.taken) + earlierText(input.earlier) },
     conceptAnswerSchema,
     (v) => [...conceptProblems((v as { concept: Concept }).concept), ...conceptTemplateProblems((v as { concept: Concept }).concept, input.sentence), ...takenProblems((v as { concept: Concept }).concept, input.taken, input.sentence), ...earlierProblems((v as { concept: Concept }).concept, input.earlier, input.sentence), ...faithfulProblems((v as { concept: Concept }).concept, input.sentence, input.creativity, templateForSentence(input.sentence)?.id)], // E3c: a plain sentence at its word
     { ...opts, attempts: opts.attempts ?? 3, limits: CONCEPT_LIMITS }, // word limits: a repair call first (repair.ts), then the attempts
@@ -61,8 +62,8 @@ export async function reviewStep(builder: Parameters<typeof designBrief>[0], inp
       concept: conceptText(concept),
       design: JSON.stringify(brief, null, 1),
       method: methodBlock(brief) || "(the brief carries no method lines)",
-      methodRules: methodText(["3", "14:Reviewer"]),
-      quality: qualityText(["6", "3", "10"]),
+      methodRules: methodText(PROMPT_SECTIONS.reviewer.method),
+      quality: qualityText(PROMPT_SECTIONS.reviewer.quality),
       template: templateExcerpt(concept.template, "design"),
       threshold: String(REVIEW_THRESHOLD),
       round: String(round),

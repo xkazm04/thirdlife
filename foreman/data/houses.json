@@ -1,0 +1,15 @@
+{
+ "schema": "tl.foreman.houses/1",
+ "note": "WP-09-04 (plan 09, F9): where each house game stands with the owner, as data, so a prompt never quotes a verdict that moved. One row per house game (engine/packs/<pack>). standing: rejected | accepted | unplayed; date: when it was said; words: the owner's or the shift's words. Source: docs/shifts/STATE.md, Decisions and Now. Unknown keys are errors.",
+ "houses": [
+  { "pack": "duel", "standing": "rejected", "date": "2026-11-22", "words": "Keep duel as is, we will return there later" },
+  { "pack": "hockey", "standing": "rejected", "date": "2026-11-22", "words": "Hockey is unplayable garbage" },
+  { "pack": "hokej", "standing": "accepted", "date": "2026-11-24", "words": "the hockey feel like thirdjam" },
+  { "pack": "robot_soccer", "standing": "unplayed", "date": "2026-11-30", "words": "built by hand to step 5 of hockey's stair; scripted hands only" },
+  { "pack": "half_court", "standing": "unplayed", "date": "2026-11-30", "words": "built by hand to step 5 of hockey's stair; scripted hands only" },
+  { "pack": "bumper_kart_football", "standing": "unplayed", "date": "2026-11-30", "words": "built by hand to step 5 of hockey's stair; scripted hands only" },
+  { "pack": "shield_wall", "standing": "unplayed", "date": "2026-11-30", "words": "built by hand to step 5 of hockey's stair; scripted hands only" },
+  { "pack": "arsenal_hockey", "standing": "unplayed", "date": "2026-11-30", "words": "built by hand to step 5 of hockey's stair; scripted hands only" },
+  { "pack": "biplane_duel", "standing": "unplayed", "date": "2026-11-30", "words": "built by hand to step 5 of hockey's stair; scripted hands only" }
+ ]
+}

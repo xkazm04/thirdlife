@@ -7,6 +7,7 @@ import type { Brief, DesignDoc } from "./events.js";
 import { PKG_ROOT, REPO_ROOT, stripBom } from "./paths.js";
 import { conceptSchema, designProblems, designSchema, reviewScoresSchema, type Concept, type ConceptTemplate, type ReviewScore } from "./room_wire.js";
 import { coreRouteOf, templateExcerpt, templateLines } from "./templates.js";
+import { PROMPT_SECTIONS } from "./promptsrc.js";
 
 /** The handbook every room prompt cites. */
 export const QUALITY_DOC = path.join(REPO_ROOT, "docs", "GAME-QUALITY.md");
@@ -15,20 +16,26 @@ export const QUALITY_DOC = path.join(REPO_ROOT, "docs", "GAME-QUALITY.md");
  * Sections of docs/GAME-QUALITY.md by number ("2" is "## 2. Feel numbers at 60 Hz"; "7:Builder" is the Builder rules
  * of section 7). A missing handbook gives a one-line note, not an error.
  */
-export function qualityText(wanted: string[], file = QUALITY_DOC): string {
+export function qualityText(wanted: readonly string[], file = QUALITY_DOC): string {
   if (!fs.existsSync(file)) return "(docs/GAME-QUALITY.md was not found: design against the checklist above)";
   const lines = stripBom(fs.readFileSync(file, "utf8")).split(/\r?\n/);
   const out: string[] = [];
   for (const w of wanted) {
     const [num, role] = w.split(":");
     const at = lines.findIndex((l) => l.startsWith(`## ${num}. `));
-    if (at < 0) continue;
+    if (at < 0) {
+      out.push(notFound(w, file)); // WP-09-04: a section that moved is said, never dropped without a word
+      continue;
+    }
     let end = lines.findIndex((l, i) => i > at && /^## /.test(l));
     if (end < 0) end = lines.length;
     let body = lines.slice(at, end);
     if (role !== undefined) {
       const from = body.findIndex((l) => l.trim() === `${role}:`);
-      if (from < 0) continue;
+      if (from < 0) {
+        out.push(notFound(w, file));
+        continue;
+      }
       const to = body.findIndex((l, i) => i > from && /^[A-Z][a-z]+:$/.test(l.trim()));
       body = [`${lines[at]} (${role})`, ...body.slice(from + 1, to < 0 ? body.length : to)];
     }
@@ -37,18 +44,41 @@ export function qualityText(wanted: string[], file = QUALITY_DOC): string {
   return out.join("\n\n");
 }
 
+/** WP-09-04: the visible line a prompt carries where a wanted section was not found. */
+const notFound = (w: string, file: string): string => `(section ${w} of ${path.relative(REPO_ROOT, file).split(path.sep).join("/")} was not found)`;
+
+/**
+ * WP-09-04: the wanted sections a document does not have. A number ("2", "7:Builder") is a handbook-style "## <n>. "
+ * section (and its "<Role>:" block); anything starting with "#" is a heading prefix (researchSections). A missing file
+ * misses them all.
+ */
+export function missingSections(wanted: readonly string[], file: string): string[] {
+  if (!fs.existsSync(file)) return [...wanted];
+  const lines = stripBom(fs.readFileSync(file, "utf8")).split(/\r?\n/);
+  return wanted.filter((w) => {
+    if (w.startsWith("#")) return !lines.some((l) => l.startsWith(w));
+    const [num, role] = w.split(":");
+    const at = lines.findIndex((l) => l.startsWith(`## ${num}. `));
+    if (at < 0) return true;
+    if (role === undefined) return false;
+    let end = lines.findIndex((l, i) => i > at && /^## /.test(l));
+    if (end < 0) end = lines.length;
+    return !lines.slice(at, end).some((l) => l.trim() === `${role}:`);
+  });
+}
+
 /** N2 of 23 Nov: the game-design method every room prompt cites (docs/design/METHOD.md; method.ts reads its lines). */
 export const METHOD_DOC = path.join(REPO_ROOT, "docs", "design", "METHOD.md");
 
 /** Sections of docs/design/METHOD.md by number ("4" is "## 4. ..."; "14:Designer" the Designer rules of section 14). */
-export function methodText(wanted: string[], file = METHOD_DOC): string {
+export function methodText(wanted: readonly string[], file = METHOD_DOC): string {
   if (!fs.existsSync(file)) return "(docs/design/METHOD.md was not found: design for a person's hand, not for a bot figure)";
   return qualityText(wanted, file);
 }
 
 /** N4 of 22 Nov: the plays-twice checklist of the handbook (section 10), one row per item: number, criterion, verify. */
 export function checklistRows(file = QUALITY_DOC): { n: number; text: string; verify: string }[] {
-  return qualityText(["10"], file)
+  return qualityText(PROMPT_SECTIONS.checklist.quality, file)
     .split("\n")
     .map((l) => /^\| (\d+) \| (.+?) \| (.+?) \|/.exec(l))
     .filter((m): m is RegExpExecArray => m !== null)
@@ -85,7 +115,7 @@ export function criticChecklistText(): string {
 
 /** The slop ids of the handbook, in order (the lines "- **`<id>`** ..." of section 6). */
 export function slopIds(file = QUALITY_DOC): string[] {
-  return qualityText(["6"], file)
+  return qualityText(PROMPT_SECTIONS.slop.quality, file)
     .split("\n")
     .map((l) => /^- \*\*`([a-z_]+)`\*\*/.exec(l)?.[1])
     .filter((x): x is string => x !== undefined);
@@ -194,10 +224,10 @@ export function builderFeelSection(template?: ConceptTemplate): string {
   const excerpt = templateExcerpt(template, "builder");
   // E3 of 24 Nov: on a core the feel is the core's (thirdjam's sim); a builder of a core game changes data, so the
   // hand-built feel rules (hit-stop on both bodies, clips per verb) are not its work: the core route and the method are.
-  if (coreRouteOf(template) !== undefined) return `# Feel: this game is on a core, and the core carries the feel\n${excerpt}\n${methodText(["14:Builder"])}\n`;
+  if (coreRouteOf(template) !== undefined) return `# Feel: this game is on a core, and the core carries the feel\n${excerpt}\n${methodText(PROMPT_SECTIONS.builder.method)}\n`;
   return feelRules() + (excerpt !== "" ? `\n${excerpt}` : "");
 }
 
 function feelRules(): string {
-  return "# Feel (docs/GAME-QUALITY.md, docs/design/METHOD.md): a person plays this, so it must feel good in the hand\nThe test of this game is that a person who plays it wants another go; the bots are the floor under that, never the\nbar. The brief's rules begin with the method lines: FANTASY (what the player must feel), TEARDOWN (the reference\nmoment copied), 30 SECONDS (the first half minute as a newcomer meets it) and KILL IF (what a person would see that\nstops the game). Build so the 30 seconds happen as written and no kill line comes true.\nThe brief above carries the game design doc: the verbs with their frames, the feel sheet in numbers and the three clip\nmoments. For every verb, hit and miss your package owns, build what the sheet says, with these rules:\n- Hit-stop on attacker AND victim together, in the sheet's range, scaled by the hit's force (the pack holds both\n  actors still for N physics frames; the engine has no global time freeze).\n- Every hit calls `TLHit.react(victim, from_dir, strength)`; only a big hit calls `TLHit.down(victim, frames, from_dir)`.\n  `from_dir` points from the victim toward the blow. Never a hit without a body reaction, never every hit a floor.\n- Each verb plays its OWN clip: `strike`, `strike_heavy`, `block`, `roll`, `dodge`, `body_check`, `cross_check`,\n  `taunt` (check `rig.has_method(\"clips\") and (rig.call(\"clips\") as PackedStringArray).has(\"strike\")` first; until a\n  clip exists, hold the nearest pose of the right kind and say so under DEVIATIONS; never play `shoot` as a strike,\n  `slide` as a roll or `cheer` as a tell).\n- A whiff plays its recovery and its own sound, no burst, no shake. Shake only on meaningful hits, decaying.\n- Defensive verbs are invulnerable from frame 1 for their frames; rival attacks show a wind-up of at least the sheet's\n  telegraph frames in the body; visible feedback within 3 frames of the press, the full pose by 6.\n- Every contact changes BOTH bodies: a blocked heavy recoils the attacker, a parry stuns him, a clash rebounds both.\n- The camera is never behind scenery and keeps both fighters in frame; bodies never overlap (they push apart).\n- Aim at the clip moments your package serves (the contract names them): they are what the critic films first.\n" + qualityText(["2", "6", "7:Builder"]) + "\n" + methodText(["14:Builder"]) + "\n";
+  return "# Feel (docs/GAME-QUALITY.md, docs/design/METHOD.md): a person plays this, so it must feel good in the hand\nThe test of this game is that a person who plays it wants another go; the bots are the floor under that, never the\nbar. The brief's rules begin with the method lines: FANTASY (what the player must feel), TEARDOWN (the reference\nmoment copied), 30 SECONDS (the first half minute as a newcomer meets it) and KILL IF (what a person would see that\nstops the game). Build so the 30 seconds happen as written and no kill line comes true.\nThe brief above carries the game design doc: the verbs with their frames, the feel sheet in numbers and the three clip\nmoments. For every verb, hit and miss your package owns, build what the sheet says, with these rules:\n- Hit-stop on attacker AND victim together, in the sheet's range, scaled by the hit's force (the pack holds both\n  actors still for N physics frames; the engine has no global time freeze).\n- Every hit calls `TLHit.react(victim, from_dir, strength)`; only a big hit calls `TLHit.down(victim, frames, from_dir)`.\n  `from_dir` points from the victim toward the blow. Never a hit without a body reaction, never every hit a floor.\n- Each verb plays its OWN clip: `strike`, `strike_heavy`, `block`, `roll`, `dodge`, `body_check`, `cross_check`,\n  `taunt` (check `rig.has_method(\"clips\") and (rig.call(\"clips\") as PackedStringArray).has(\"strike\")` first; until a\n  clip exists, hold the nearest pose of the right kind and say so under DEVIATIONS; never play `shoot` as a strike,\n  `slide` as a roll or `cheer` as a tell).\n- A whiff plays its recovery and its own sound, no burst, no shake. Shake only on meaningful hits, decaying.\n- Defensive verbs are invulnerable from frame 1 for their frames; rival attacks show a wind-up of at least the sheet's\n  telegraph frames in the body; visible feedback within 3 frames of the press, the full pose by 6.\n- Every contact changes BOTH bodies: a blocked heavy recoils the attacker, a parry stuns him, a clash rebounds both.\n- The camera is never behind scenery and keeps both fighters in frame; bodies never overlap (they push apart).\n- Aim at the clip moments your package serves (the contract names them): they are what the critic films first.\n" + qualityText(PROMPT_SECTIONS.builder.quality) + "\n" + methodText(PROMPT_SECTIONS.builder.method) + "\n";
 }

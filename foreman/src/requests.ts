@@ -1,28 +1,25 @@
 // P10 item 4: the two commands that hand a request to a job, `foreman change` and `foreman answer`. A job has ONE
 // writer of its log. When no Foreman runs the job, the command is that writer for a moment (as before P10). When one
 // does, the command appends a line to <job>/inbox.jsonl and the running Foreman writes the event (inbox.ts).
-import fs from "node:fs";
 import path from "node:path";
 import type { EditorFields } from "./events.js";
 import { JobLog, LogError, rebuildState } from "./joblog.js";
+import { readLock } from "./lockid.js";
 import { INBOX_FILE, answerProblem, changeProblem, chipRequest, drainInbox, writeInbox } from "./inbox.js";
 
 /** A request that cannot be recorded (an unknown package, no open question): the CLI reports it as a usage error. */
 export class RequestError extends Error {}
 
-/** Who holds the job's single-writer lock, and whether that process still exists. */
+/**
+ * Who holds the job's single-writer lock, and whether a Foreman still holds it. WP-09-09: a live pid proven not to be a
+ * Foreman (lockid.ts) reads as not alive, so `change` and `answer` write the log themselves instead of an inbox nobody
+ * reads; a pid whose identity cannot be read still counts as held.
+ */
 export function lockHolder(jobDir: string): { pid?: number; alive: boolean } {
-  const lockFile = path.join(jobDir, "foreman.lock");
-  if (!fs.existsSync(lockFile)) return { alive: false };
-  const pid = Number(fs.readFileSync(lockFile, "utf8").trim());
-  if (!Number.isInteger(pid)) return { alive: false };
-  if (pid === process.pid) return { pid, alive: false };
-  try {
-    process.kill(pid, 0);
-    return { pid, alive: true };
-  } catch (e) {
-    return { pid, alive: (e as NodeJS.ErrnoException).code === "EPERM" };
-  }
+  const h = readLock(path.join(jobDir, "foreman.lock"));
+  if (h.pid === undefined) return { alive: false };
+  if (h.pid === process.pid) return { pid: h.pid, alive: false };
+  return { pid: h.pid, alive: !h.stale };
 }
 
 /**
