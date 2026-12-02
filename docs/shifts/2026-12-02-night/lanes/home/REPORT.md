@@ -55,3 +55,12 @@ Questions for the Director
 
 Next three: the manifest rows for 772 after your merge; then WP-08-05 (stamps you can trust, 778) if the time box
 allows; else a Q7-style second window walk of the Home's journey.
+
+Round 3b (tree 317b9acd, main merged in): block 772's rows in the committed case list.
+- bash engine/tools/selftest.sh --blocks=772-home-place.sh --write-manifest (slot.sh k=1): 4 PASS home.place.*, then
+  "wrote 898 rows to selftest.manifest.tsv (1 blocks rewritten) and their weights", PASS selftest.manifest (4 cases of
+  1 blocks as listed); 5 passed, 0 failed.
+- Diff: selftest.manifest.tsv +4 rows (772-home-place.sh home.place.keeps/floor/lump/replay), selftest.weights.tsv +1
+  row (772-home-place.sh 14). Nothing else changed.
+- bash engine/tools/selftest.sh home.place: 4 passed, 0 failed.
+- tl check --tier fast: exit 0, 6/6 steps (arch 13/13, devx.test 310/310: 309 pass, 0 fail, 1 skipped).

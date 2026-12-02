@@ -644,6 +644,10 @@
 770-n3-world-look.sh	n3.sight
 770-n3-world-look.sh	n3.tufts
 770-n3-world-look.sh	n3.far_ground
+772-home-place.sh	home.place.keeps
+772-home-place.sh	home.place.floor
+772-home-place.sh	home.place.lump
+772-home-place.sh	home.place.replay
 773-home-rules-seam.sh	home.rules-seam.ops
 773-home-rules-seam.sh	home.rules-seam.undo
 773-home-rules-seam.sh	home.rules-seam.files
