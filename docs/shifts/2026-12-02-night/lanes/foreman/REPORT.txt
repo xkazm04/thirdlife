@@ -1,94 +1,65 @@
-Lane foreman, night of 2 Dec, round 3: WP-09-09 + WP-09-04, on main 797590ae
-Rounds 1 (WP-09-01 + WP-09-06, merge 304002db) and 2 (WP-09-03 + WP-09-05, merge 797590ae) are landed.
-The two packages of this round touch disjoint files (listed below), so either one can land alone.
+Lane foreman, night of 2 Dec, round 4: WP-09-02 half 1 (cli.ts and coreroute.ts), on main 76f7694c
+Landed before this round: rounds 1 to 3 (WP-09-01, -06, -03, -05, -09, -04; last merge 76f7694c).
 
-WP-09-09 a dead Foreman's lock is recognized: MET
-- Red first, run against main's joblog.ts and requests.ts:
-  - the lock held by a live `node -e setTimeout(...)` gave
-    "LogError: another Foreman (pid 32260) holds ...foreman.lock" (1 fail);
-  - green now: lock_identity 3 pass, robust 7 pass, 0 fail.
-- New src/lockid.ts:
-  - holder(pid) returns {alive, foreman: true|false|unknown}. On Windows it makes one Get-CimInstance call (the form
-    orphans.ts uses). Not node.exe is false; a readable command line naming neither cli.js nor foreman is false;
-    anything unreadable is unknown; on other platforms it is always unknown.
-  - readLock: a lock is stale only when the pid is not alive or foreman is false.
-  - acquireLock: creates the lock with the wx flag; on EEXIST it asks the holder, removes a stale lock and tries once
-    more.
-- joblog.ts: 600 -> 586 lines (pidAlive and the lock lines moved out). The lock file still holds a pid.
-- requests.ts lockHolder uses readLock, so a stale lock reads as not alive and change/answer write the log
-  themselves.
-- Behaviour change that moved two test fixtures. Both used a live process that is not a Foreman as "the other
-  Foreman", which the new identity check now correctly calls stale:
-  - joblog.test.ts "a second Foreman ... is refused" used the test runner's parent (process.ppid);
-  - editor_flags.test.ts "records valid ones ... through the inbox" used the test process itself
-    (node dist/test/..., with no cli.js or foreman on its command line).
-  - Both now hold the lock with a spawned stand-in whose command line names foreman/dist/cli.js. What they assert is
-    unchanged.
-  - Finding: a Foreman run in-process from a host whose command line names neither cli.js nor foreman would be
-    called stale. Only tests do that today; the exe and Create always run `node .../foreman/dist/cli.js`.
-- Not done: engine/ui/foreman_door.gd:362-379 has the same blind spot (it checks the pid alone with tasklist). That
-  file is area 10's, as the plan notes.
-
-WP-09-04 prompt sources are checked, verdicts are data, the reference follows the engine: MET (step 3 in place, see below)
-- Red first, run against main's dist:
-  - (a) qualityText(["2","6"], a handbook without section 6) returned "## 2. Feel\nx": section 6 was dropped
-    without a word;
-  - (b) the duel house excerpt contains "called it slop" whatever the owner said;
-  - (c) prepareReference returned early when ref/ existed, so ref/API.md stayed as cut (read in the code).
-- Now: prompt_sources.test 4 pass, 0 fail.
-  - Case (d) runs the table against the live documents: all 55 sections are found, so there is no finding.
-- `node dist/cli.js prompts <copy of fixtures/job-phases> --sources` exits 0 with "55 section(s), every one found".
-- Step 1, new src/promptsrc.ts:
-  - PROMPT_SECTIONS holds the lists moved out of designer.ts (5 lists), room.ts (4) and roomtext.ts (4); which
-    sections each prompt pastes is unchanged;
-  - promptSources() also covers each template's design and builder headings and its house README headings;
-  - printSources() prints the table.
-- Step 2: missingSections in roomtext.ts. qualityText (and so methodText) and researchSections now write
-  "(section <n> of <file> was not found)" where they used to skip a section.
-- Step 3: `prompts --sources` is in cli.ts at net 0 lines (cli.ts held at 851).
-  - It needed "sources" added to BOOLEAN_FLAGS in cli_args.ts, a one-word change outside the claim.
-  - When WP-09-02 lands it moves with the prompts case to cli_prompts.ts.
-- Step 4: new data/houses.json (tl.foreman.houses/1; unknown keys are errors, checked by readHouses).
-  - Rows: duel and hockey rejected 2026-11-22, hokej accepted 2026-11-24, and the six games unplayed 2026-11-30.
-  - The words are verbatim from STATE.md. For the duel that is "Keep duel as is, we will return there later", in
-    place of the plan's paraphrase.
-- Step 5: houseStanding and houseStandingOf in house.ts.
-  - Used in templates.ts houseExcerpt (it now says "Where it stands: ...") and in barLines, which now says "each a
-    reason the owner rejected it" only when the house game is rejected.
-  - Used in quality.ts at both critic sites, and through {{houseStanding}} in prompts/planner.md.
-  - No existing prompt test needed to change.
-- Step 6: reference.ts refreshReference. When ref/ exists, prepareReference compares API.md, REFERENCE_DOCS and the
-  core route documents (only for a core the copy holds) with the engine's, copies the ones that differ, returns their
-  names and appends one line to ref/REFRESHED.txt. Cards, packs, seeds and the base are left as cut; no log event.
-- Plan vs code:
-  - Test (b) as written ("must not contain slop") cannot hold for the design part. The duel README body names a
-    slop-list id ("slop id `recoloured_rivals`"), which is not a verdict. The test checks /slop(?! id)/ for the design
-    part and no "slop" at all for the builder part.
-  - prepareReference now returns string[] instead of void; no caller changed.
+WP-09-02 half 1: MET for the cli.ts and coreroute.ts parts of the acceptance
+- wc -l: cli.ts 851 -> 403 (target at most 600); coreroute.ts 600 -> 487 (at most 520).
+  foreman.ts is still 2005; that is half 2.
+- node devx/bin/tl.mjs arch: every step PASS. size-ratchet reports "11 file(s) over 600 held at their baseline size",
+  one fewer than before, since cli.ts is now under 600.
+  - The baseline file is not edited: the plan says do not run --update-baseline, and a held file may shrink. Its
+    cli.ts row (851) is now unused; the Director may remove it.
+- npm test: 582 tests, 576 pass, 0 fail, 6 skipped. These are the same counts as before the move.
+- git diff --stat -- foreman/src/test: empty. No test file changed, not even an import: every name a test imports
+  from cli.js or coreroute.js is still exported there.
+- Behaviour proof: init-fixture, then `run --adapter fake --quiet --parallel 1`, with main's dist (main checkout,
+  build be0b9c2f3687) and with the branch's dist.
+  - The two job.jsonl files have 57 events each and are equal once ts and durationMs are removed.
+  - durationMs also differs between two runs of main itself.
+  - At the default --parallel 2, the interleaving of two packages already differs between runs (timing), so the
+    proof uses --parallel 1. Logs and the compare script are in .tl/proof02/ in my tree.
+- Moves. The text was moved unchanged by script, cut at markers; each new file's imports were computed from the names
+  it uses:
+  - cli_common.ts (new, not named in the plan): the shared helpers siteDir, jobDirOf, makeBuilder, asUsage,
+    makeVerifier, verbsOf, engineDirFor, plannerContext, designerEngineDir, writeGenerateCalls, ensureBilling and
+    parseBudget. They have to live somewhere the moved commands can import without a cycle through cli.ts.
+  - jobconfig.ts: JobConfig, JOB_CONFIG_FILE, readJobConfig, and copyFixture (which uses JOB_CONFIG_FILE).
+  - cli_run.ts: runJob. follow.ts: followLog.
+  - cli_plan.ts, cli_prompts.ts, cli_verify.ts: the three cases as planCommand, promptsCommand and verifyCommand.
+    main() now has `case "plan": return planCommand(a, out);` and the same for the other two.
+  - rinkcheck.ts: CoreCheckRun, rinkCheckLine, figuresOf, rinkCheckRun, runRinkCheck and fakeRinkCheck, re-exported
+    from coreroute.ts. coreroute.ts dropped its now unused execFile, crypto and rinkjudge imports.
+  - cli.ts re-exports lockHolder, statusTable, UsageError, parseArgs, followLog, JOB_CONFIG_FILE, copyFixture,
+    readJobConfig and the JobConfig type.
+- No logic changed. Nothing seen that needs a fix.
 
 GATES
-- npm test (foreman, slot.sh k=1):
-  - with WP-09-09 alone: 578 tests, 572 pass, 0 fail, 6 skipped;
-  - with WP-09-04 added: 582 tests, 576 pass, 0 fail, 6 skipped (round 2 was 575).
-- tl check --tier fast: PASS arch [12/12], assets, cards, devx.test [299/299] 298 pass 0 fail 1 skip, foreman.typecheck clean, lineage; exit 0.
+- npm test (slot.sh, k=1): 582 tests, 576 pass, 0 fail, 6 skipped.
+- tl arch: PASS on every step.
+- tl check --tier fast: PASS arch [13/13], assets, cards, devx.test [310/310] 309 pass 0 fail 1 skip (main moved: +1 rule, +11 tests), foreman.typecheck clean, lineage; exit 0.
 
 CHANGED FILES
-- WP-09-09: foreman/src/lockid.ts (new), joblog.ts, requests.ts, test/lock_identity.test.ts (new), test/joblog.test.ts,
-  test/editor_flags.test.ts.
-- WP-09-04: foreman/src/promptsrc.ts (new), roomtext.ts, templates.ts, quality.ts, house.ts, reference.ts,
-  designer.ts, room.ts, cli.ts (net 0 lines), cli_args.ts (one word), prompts/planner.md, data/houses.json (new),
-  test/prompt_sources.test.ts (new).
-- STANDUP.md, REPORT.txt.
+foreman/src/cli.ts, foreman/src/coreroute.ts; new: foreman/src/cli_common.ts, jobconfig.ts, cli_run.ts, follow.ts,
+cli_plan.ts, cli_prompts.ts, cli_verify.ts, rinkcheck.ts. STANDUP.md, REPORT.txt.
 
-QUESTIONS
-- houses.json standings are the plan's reading of STATE.md. The Director or the owner may word them differently: it
-  is one file.
-
-WP-09-02 ESTIMATE
-- About 4 hours for the whole package. Its targets: foreman.ts 2005 -> at most 1300, cli.ts 851 -> at most 600,
-  coreroute.ts -> at most 520, plus two seams and a behaviour proof.
-- Started at about 00:45, it would be landable around 05:00, inside 06:30, but with little margin: the risk is the
-  private state it hands through a host (busyThisRun, starvedByPackage) and the long test runs between moves.
-- It can be cut into two landable halves:
-  - (i) cli.ts moves plus the coreroute.ts move (about 1.5 h);
-  - (ii) the five foreman.ts moves, the host and the seams (about 2.5 h).
+HALF 2 PLAN (foreman.ts 2005 -> at most 1300; about 2.5 h, so landable about 04:00 if started 01:15)
+Line numbers are as of 76f7694c.
+1. src/host.ts: a ForemanHost interface that widens GateHost (p10gate.ts). It gives o, s, events, dir, rel, pkg,
+   append and reopen, plus ws(id), refDir(), the busyThisRun set, the starvedByPackage map and the clock. The Foreman
+   builds one host object in its constructor (the gateHost it builds today, widened) and keeps the private state;
+   moved functions reach the state only through the host.
+2. src/verifyloop.ts: verifyLogged (:928), starvedVerdict (:997), loadNow (:1021), referencePack (:1023),
+   measureMachine (:1031), verifyOnce (:1054), verifyTwice (:1071) and the starved counters (:1206). The Foreman
+   keeps one-line delegating methods where tests or GateHost call it by name.
+3. src/workspace.ts: wsMembers to removedSet (:627-810) and the carried manifest fields.
+4. src/kitgate.ts: packFigures, kitBefore, kitRegression (:1380-1440).
+5. src/changeroute.ts: the body of applyChangeRequests (:1281), one statement a line, the same events in the same
+   order.
+6. src/buildercall.ts: feedback, buildPrompt, presentValues, startFromBase, callBuilder (:1593-1845).
+7. The two seams:
+   - promohooks.ts afterPromotionPictures, awaited after promotionErrors in finish();
+   - budget.ts spendStop, called in schedule() before a package task starts and in runOpen() after schedule() and the
+     inbox (a defined answer appends job_state paused).
+8. After each move: tsc, then the moved area's test files; at the end, npm test (582/576/0/6 expected), tl arch, and
+   the --parallel 1 log proof against main.
+Risk: a move that changes the order of awaits changes the event order. The --parallel 1 proof and the
+kill-at-every-event resume test (robust.test.ts) are the instruments.
