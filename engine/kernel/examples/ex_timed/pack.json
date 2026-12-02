@@ -1,0 +1,11 @@
+{
+  "id": "example.timed",
+  "version": "0.1.0",
+  "kernelApi": "1.32",
+  "title": "Primitive example: a press timed to a moment through a person's hand (WP-05-03)",
+  "capabilities": ["input", "camera"],
+  "entry": "scripts/main.gd",
+  "assets": [],
+  "tests": ["tests/bot_timed.gd", "tests/bot_timed_sharp.gd", "tests/bot_timed_regular.gd", "tests/bot_timed_newcomer.gd", "tests/bot_timed_late.gd", "tests/bot_timed_plain.gd"],
+  "cameras": ["top"]
+}
