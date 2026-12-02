@@ -94,10 +94,11 @@ person wanting another go. Put every feel number your package uses in `data/tuni
   hidden rule** nobody asked for to move a measure: a probability, a damage or speed multiplier on one side, a comeback
   or rubber band, a handicap. If the change truly needs a rule the person did not ask for, write it under
   `DEVIATIONS:` on a line that starts with `RULE:` and say what a player sees of it; the Foreman lists it to the person.
-- **The measure is the Foreman's.** The bot your contract's `TOFU CHECK:` line names, and every test script it loads (a
-  pilot under `tests/support/`), is what the Foreman judges its bounds by: once merged, an edit you make to one is
-  undone before your round is verified. Change the game, never the
-  test that measures it.
+- **The measure is the Foreman's.** The bot your contract's `TOFU CHECK:` line names, the card's hand tests
+  (`tests/bot_hand_<hand>.gd`), every bot a `PLAYER CHECK:` line names, and every test script one of them loads (a
+  pilot under `tests/support/`) are what the Foreman judges by: once merged, an edit you make to one is undone before
+  your round is verified. A base's own tests (a game that starts from a base) are kept from the start. Change the
+  game, never the test that measures it.
 - **A new attack must land.** In a change round that adds a move meant to hit somebody (a charge, a slam, a dunk, a
   special shot), write one line `NEW MOVE: <id>` for each under `DEVIATIONS:` (the id your game publishes for it), and
   count it in a bot test your acceptance runs (never the tofu bot): that bot uses the move wherever it can land for the

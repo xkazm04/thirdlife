@@ -1,60 +1,76 @@
-Lane foreman, night of 2 Dec, round 1: WP-09-01 + WP-09-06
+Lane foreman, night of 2 Dec
+Round 1 (WP-09-01 + WP-09-06) LANDED on main 304002db. The round-1 report is in the merge.
+This file is round 2: WP-09-03 + WP-09-05, on main c815eb49.
 
-OUTCOME
-WP-09-01 the ledger tells the truth: MET
-- node --test devx/test/ledger.test.mjs: 15 pass, 0 fail with TL_SITE_DIR=<main>/site. Without it, 14 pass and 1 skipped:
-  the worktree's own site/ holds only the two marble jobs, so the colosseum case skips and says why.
-  New cases: runningMs red-first (47 min, while runMs is over 9 h), open span ends at the last event that is not a
-  comment or an answer, landed/firstLand/change medians/waste/revise/thrown, no cache figure gives null, end stages and
-  machine faults (cause + verdict flags), readCritic, a run with no token figure, real colosseum-1122-1.
-- tl ledger: last line {"schema":"tl.devx/1","cmd":"ledger","ok":true,"exit":0}. tl ledger --critic: same last line.
-- Main-site figures compared with the plan:
-  colosseum-20261122-1 runs 46m41s (plan: 46 to 47). Total running time 693m33s over 15 logs (14 real jobs + the 2 s
-  fixture; plan: 690). Builder spend 22.47M weighted in 95 package runs; job level 5.58M; never merged 3.82M (17 %);
-  revise 6.90M (31 %); thrown away 0.71M (3 %). Plan: 22.5/95/5.6/3.8 (17)/6.9 (31)/0.7 (3). Critic: 7 ok of 67 looks;
-  slop 25 of 28 under 0.6; house_game 16 of 17. Every figure is within 5 % of the plan.
-- Plan vs code: 4 builder runs carry no token figure (3 refused at 0 ms, 1 planner killed on timeout). They are left
-  out of the sums and counted as unmeasuredRuns, and the summary line says the sums are floors. They are not treated as
-  zero, and they do not null the whole job. That is what makes the plan's figures reproduce.
-- firstLandMs is read as job running time up to the first promotion, not the sum of builder durations (parallel runs
-  would count twice).
+Director's answers to round 1:
+- (1) contracts/JOB.md: the Director words it for the owner. Noted; not done here.
+- (2) cli.ts arch baseline: lowered from 861 to 851 in devx/arch.baseline.json (one line, by hand).
+  `tl arch` passes: size-ratchet "12 file(s) over 600 held at their baseline size".
 
-WP-09-06 a stale Foreman build cannot start a job: MET
-- npm run build && node dist/cli.js probe --adapter fake: "build       ad4c4cbef94e 2026-12-02T22:21:37.444Z (fresh)", exit 0.
-- node --test dist/test/buildstamp.test.js: 4 pass, 0 fail. This includes a copied dist next to a changed src,
-  started as a process: `run` exits 2 with the line, and `probe` warns and shows (STALE).
-- By hand: a blank line added to src/paths.ts, then `node dist/cli.js run fixtures/job-paddle --adapter fake` printed
-  foreman: this build is older than its source (built 2026-12-02T22:21:37.444Z, 1 source file(s) changed since): run "npm run build" in foreman/
-  and exited 2. The edit was undone. fixtures/job-paddle does not exist in the tree; the refusal comes before the job
-  is read.
-- Reading of the plan: the hash covers src/**/*.ts without src/test/**. prompts/ and data/ are excluded, read like
-  "do not hash node_modules or dist": they are read live and never built.
+WP-09-03 every measure the Foreman judges by is the Foreman's: MET
+- Red first: measures.test.ts run against main's handcheck.ts gave 0 pass, 3 fail. Case (a) is a whole job; (b) and
+  (c, d) are unit tests.
+- Now: node --test dist/test/measures.test.js dist/test/hands.test.js (plus tofu.test.js): 21 pass, 0 fail.
+- What measureTests(h) covers now:
+  - the tofu bot, the card's hand tests (tests/bot_hand_<hand>.gd), and every PLAYER CHECK bot;
+  - on a plan with a package of kind base, every file under ref/base/<base>/tests/;
+  - every test script any of these loads.
+- keepMeasures:
+  - puts a base test back from the base's bytes, from the start;
+  - leaves every other measure to the builder until its first merge into pack/, then keeps pack/'s version;
+  - keeps the "[foreman] measure kept" opening of the note.
+- Hand-check send-back text: "do not make the test lie about won" is now "the hand tests are kept as merged: change
+  the game, not the test".
+- Fake runner: new marker FAKE_HAND(<bot stem>,<n>). It is read from any pack file outside tests/ and wins over the
+  bot's FAKE_WON. fake-runner-core.ts is 599 lines (the cap is 600).
+- hands.test.ts cases 4 and 6: court's round 2 now fixes scripts/court.gd through FAKE_HAND. Case 4 now asserts that
+  the promoted hand test is the round-1 file (FAKE_WON(1)) and that the game carries FAKE_HAND(...,4).
+- prompts/builder.md "The measure is the Foreman's" now names the hand tests, PLAYER CHECK bots and a base's tests.
+- Test expectation moved, and why: tofu.test.ts N27 5. measureTests now also lists the card's two hand tests (the
+  team_possession card has hands), so the list went from 2 to 4 files. The not-merged hand test still stands
+  unchanged, and its assertion is kept, with new wording.
+- Code vs plan: the base route comes from coreRouteOf(brief.concept.template), as foreman.ts does for startFromBase.
+  .uid and .import files under the base's tests/ are not measures.
+
+WP-09-05 the fake engine is held to the live runner's verbs: MET
+- Red first: parity 1 run with the old fixture's verbs.json in engine-live fails on exactly
+  invariants --home, bot --record, capture --hud, capture --strip and verb replay. This is also kept as a standing
+  test, "parity 1 is a real check".
+- Now: node --test dist/test/fake_parity.test.js gives 4 pass, 0 fail.
+  1. The copy equals the live verbs.json. It skips with a reason when there is no engine/.
+  2. The paddle job runs to done with --path fixtures/engine-live. Apart from the extra strip captures, its verifies
+     and verdicts are the same as under the default fixture, and every strip passes.
+  3. A look under engine-live films motion strips, and every capture's argv has --hud=on.
+- What the fake cannot serve (by name):
+  - `replay` is accepted but not modelled (no record is read);
+  - bot --record writes no record file;
+  - invariants --home is accepted and ignored (no per-home frame budget).
+- The default fixture is unchanged.
 
 GATES
-- npm test (foreman, slot.sh k=1): 568 tests, 562 pass, 0 fail, 6 skipped. Baseline before edits: 564/558/0/6.
-- tl check --tier fast: PASS arch [12/12], assets, cards, devx.test [284/284] 283 pass 0 fail 1 skipped,
-  foreman.typecheck tsc --noEmit clean, lineage. ok:true, exit 0.
+- npm test (foreman, slot.sh k=1): 575 tests, 569 pass, 0 fail, 6 skipped. Round 1 was 568; +3 measures, +4 parity.
+- tl check --tier fast: PASS arch [12/12], assets, cards, devx.test [299/299] 298 pass 0 fail 1 skipped,
+  foreman.typecheck clean, lineage. Exit 0.
 
 CHANGED FILES
-devx/lib/commands/ledger.mjs, devx/test/ledger.test.mjs, foreman/package.json (build and pretest now stamp),
-foreman/src/cli.ts (861 -> 851 lines: printProbe moved out; one gate call; one runJob line),
-foreman/src/buildstamp.ts (new), foreman/scripts/write-build-stamp.mjs (new), foreman/src/test/buildstamp.test.ts (new).
-STANDUP.md, REPORT.txt.
+devx/arch.baseline.json, foreman/src/handcheck.ts, foreman/src/testing/fake-runner-core.ts, foreman/prompts/builder.md,
+foreman/src/test/hands.test.ts, foreman/src/test/tofu.test.ts (expectation, above), foreman/src/test/measures.test.ts
+(new), foreman/src/test/fake_parity.test.ts (new), foreman/fixtures/engine-live/kernel/runner/verbs.json (new).
+tofu.test.ts is outside WP-09-03's claim; it is the test that pinned the old behaviour.
 
 BEHAVIOUR CHANGES
-- tl ledger's default table now has these columns: job, outcome, end, run (running time), landed, 1st land, waste%,
-  revise%, weighted, model. The old columns moved to --wide, which also adds turns and the CLI version. --critic is
-  new. All old JSON keys are kept; new keys are only added; the schema stays tl.ledger/1. The --home output is unchanged.
-- Foreman: new, redesign, plan, run, resume, change, phase, rebase, place, world-edit and critique exit 2 on a stale or
-  unstamped build (TL_FOREMAN_STALE_OK=1 lets them through). Other commands warn on stderr. `run` prints
-  "foreman  build <12> <builtAt> (fresh)" first when not --quiet.
-- Area 08: the Home's command bar shows the stale line instead of running old code.
-- The main checkout's dist (unstamped, built 1 Dec) must be rebuilt with `npm run build` after landing. Until then the
-  old dist has no check at all.
+- A builder's edit is now undone with a "measure kept" note in these cases:
+  - a merged hand test, PLAYER CHECK bot, or a script one of them loads;
+  - any base test on a core route.
+- A real job whose person asks for a rule a kept test encodes ends "Not applied" (the plan's stated risk, decision 8).
+- Builder prompt text changed (one paragraph).
 
 QUESTIONS
-- contracts/JOB.md does not name dist/BUILD.json or the exit-2 refusal. Should the Director add them?
-- arch.baseline lists cli.ts at 861; it may be lowered to 851.
+- None blocking.
 
-NEXT
-WP-09-03 (measures kept), WP-09-05 (fake engine parity), then WP-09-07/09 after checking their WP-09-02 dependency.
+NEXT (WP-09-07 / WP-09-09)
+- WP-09-07 claims foreman.ts (the run method) and depends on WP-09-02 ("foreman.ts after WP-09-02"). foreman.ts is
+  held at 2005 lines and may not grow, so it needs WP-09-02's room. I will not start WP-09-02 tonight.
+- WP-09-09 (dead Foreman's lock) depends on nothing. Its claim is joblog.ts, requests.ts and a new lockid.ts.
+  joblog.ts is also a no-grow file, so the identity logic would go in lockid.ts. It is the one I can take next, if
+  the Director wants it.
