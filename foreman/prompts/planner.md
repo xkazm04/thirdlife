@@ -31,7 +31,7 @@ served by some package.
 
 **The genre template is the spec of the core loop; its house game is a working base, not the bar.** The concept names
 the proven design the core loop copies; its research excerpt, its house game (a tracked game of this engine that plays
-it; the owner called it slop, so it shows how the engine is driven, not how good the game must be) and the template's
+it; {{houseStanding}}; it shows how the engine is driven, not how good the game must be) and the template's
 bar (the reference game's numbers and the teardown's "do not copy" lines) are below. Where the bar's numbers differ
 from the house game's, the contract names the bar's. Every builder gets the template's implementable spec in its Feel section and the whole house game in its
 reference copy (`ref/packs/<pack>/`). So a contract **names, it does not retype**: "copy the light, heavy and bash rows

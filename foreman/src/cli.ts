@@ -28,7 +28,7 @@ import { existingText, isEmptyReference, prepareReference, referenceOf } from ".
 import { schemaErrors } from "./builder/json.js";
 import { killAllChildren, type SpawnFn } from "./proc.js";
 import { LEDGER_FILE, ledgerSpawn, reapOrphans } from "./orphans.js";
-import { FAKE_RUNNER, PKG_ROOT, REPO_ROOT, toPosix } from "./paths.js"; import { buildLine, printProbe, staleGate } from "./buildstamp.js"; // WP-09-06
+import { FAKE_RUNNER, PKG_ROOT, REPO_ROOT, toPosix } from "./paths.js"; import { buildLine, printProbe, staleGate } from "./buildstamp.js"; import { printSources } from "./promptsrc.js"; // WP-09-06, WP-09-04
 import { VerbsError, verbsFor, type RunnerVerbs } from "./verbs.js";
 import { RequestError, lockHolder, requestAnswer, requestChange } from "./requests.js";
 export { lockHolder };
@@ -56,7 +56,7 @@ ${NEW_HELP}
         run and resume take --planner-timeout-ms for a re-plan (their --timeout-ms is the builder's).
         --builder-timeout-ms is the time limit of one builder run that the Planner sizes packages for (give the
         same number as run's --timeout-ms; default 1800000). Prepares <job>/ref/ from the engine directory.
-  prompts <job> [--max-packages N] [--timeout-ms N] [--round-limit N] [--package ID] [--planner-only|--builder-only|--designer]
+  prompts <job> [--max-packages N] [--timeout-ms N] [--round-limit N] [--package ID] [--planner-only|--builder-only|--designer|--sources]
         dry check: the Planner prompt and every package's builder prompt (--designer: what a redesign sends); no model
   run <job> [--adapter fake|claude-cli] [--parallel N] [--runner fake] [--fake-script FILE] [--allow-edit]
             [--budget tokens_per_hour:N|only_while_playing|overnight:HH:MM-HH:MM] [--round-limit N]
@@ -599,7 +599,7 @@ export async function main(argv: string[], out: (s: string) => void = (s) => pro
     }
 
     case "prompts": {
-      // Dry check: prints the Planner prompt and the builder prompts exactly as they would be sent. No model call.
+      if (a.flags["sources"] === true) return printSources(out); // WP-09-04: every section a prompt pastes, found or MISSING (exit 1). Else a dry check: the prompts as sent, no model call.
       const jobDir = jobDirOf(a);
       const s = rebuildState(jobDir);
       if (!s.brief || !s.sentence || !s.packId || !s.title) throw new UsageError("this job has no brief yet");

@@ -15,7 +15,7 @@ import { PKG_ROOT, REPO_ROOT } from "./paths.js";
 import { ENTRY_SCRIPT, MANIFEST_FILE, depClosure } from "./manifest.js";
 import { acceptanceOptions, verbOptionsText, type RunnerVerbs } from "./verbs.js";
 import { planCardProblems, planHandProblems } from "./cards.js";
-import { briefDesignText, conceptText, criticChecklistText, designAnswerSchema, qualityText, roomDesignProblems, withHLine } from "./roomtext.js"; // JOB.md 2026-11-21: the design room
+import { briefDesignText, conceptText, criticChecklistText, designAnswerSchema, qualityText, roomDesignProblems, withHLine } from "./roomtext.js"; import { PROMPT_SECTIONS } from "./promptsrc.js"; import { houseStandingOf } from "./house.js"; // JOB.md 2026-11-21: the design room
 import { HOUSE_ENGINE, briefTemplateProblems, coreRouteOf, templateExcerpt } from "./templates.js"; // N4 of 22 Nov: genre templates
 import { corePlanCheck, corePlannerText, coreTofuText, normalizeCorePlan, overlapAllowed, packageLimitProblems, planCore } from "./coreplan.js"; // E3 of 24 Nov: a game on a core
 import { courtOf, tofuMetricsFor, tofuPlanProblems, tofuPlannerText } from "./tofu.js"; // N4 of 22 Nov: the tofu stage
@@ -142,8 +142,8 @@ function designerVars(input: DesignerInput): Record<string, string> {
     cards: input.cards ?? "(no recipe cards)",
     redesign,
     concept: input.concept ? conceptText(input.concept) : "(no concept step ran: design the boldest game that fits the words)",
-    quality: qualityText(["2", "6", "10"]),
-    method: methodText(["1", "7", "8", "11", "14:Designer"]),
+    quality: qualityText(PROMPT_SECTIONS.designer.quality),
+    method: methodText(PROMPT_SECTIONS.designer.method),
     template: templateExcerpt(input.concept?.template, "design") || "(the concept names no template with a research file: copy the core loop from the reference it names, with its numbers)",
     review: input.review ?? "",
     // H1i: the tofu checks an alternative may lift (`lifts`), by id
@@ -324,9 +324,10 @@ function plannerVars(input: PlannerInput, limits: PlanLimits, replan: string): R
     review: input.review !== undefined ? `
 The producer's last review of this design (its warnings: make each one true in a contract): ${input.review}
 ` : "",
-    quality: input.brief.design !== undefined ? qualityText(["2", "6", "7:Planner", "12"]) : "(the brief has no game design doc: build the brief as it is)",
+    quality: input.brief.design !== undefined ? qualityText(PROMPT_SECTIONS.planner.quality) : "(the brief has no game design doc: build the brief as it is)",
     template: templateExcerpt(input.brief.concept?.template, "planner"),
-    method: input.brief.design !== undefined ? methodText(["14:Planner"]) : "",
+    houseStanding: houseStandingOf(input.brief.concept?.template), // WP-09-04: the owner's verdict on the house game, as data
+    method: input.brief.design !== undefined ? methodText(PROMPT_SECTIONS.planner.method) : "",
     tofu: coreTofuText(input.brief.concept?.template) ?? (input.brief.design !== undefined ? tofuPlannerText(input.brief.concept?.template, input.brief.design.verbs.length, courtOf(input.brief)) : "(the brief has no game design doc: no tofu stage; the first phase is the smallest thing that plays)"),
     core: corePlannerText(input.brief),
   };
@@ -504,7 +505,7 @@ export async function critic(
       rubric: rubric.map((r) => `- ${r.id}: ${r.text}`).join("\n"),
       threshold: String(threshold),
       checklist: criticChecklistText(),
-      method: methodText(["14:Critic"]),
+      method: methodText(PROMPT_SECTIONS.critic.method),
     },
     critiqueSchema,
     (v) => {

@@ -1,5 +1,6 @@
 import { test, after } from "node:test";
 import assert from "node:assert/strict";
+import { spawn } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 import { validateEvent, EventError, EVENT_TYPES } from "../events.js";
@@ -105,11 +106,19 @@ test("writer: one line per event, validated before it is written, state.json fol
   assert.deepEqual(JSON.parse(fs.readFileSync(path.join(dir, STATE_FILE), "utf8")), onDisk);
 });
 
-test("writer: a second Foreman on the same job is refused while the first is alive", () => {
+test("writer: a second Foreman on the same job is refused while the first is alive", async () => {
   const dir = tempDir("lock");
   const log = JobLog.open(dir);
-  fs.writeFileSync(path.join(dir, "foreman.lock"), String(process.ppid));
-  assert.throws(() => JobLog.open(dir), /another Foreman/);
+  // WP-09-09: the holder must look like a Foreman (node with cli.js or foreman on its command line); the test runner's
+  // own parent, used here before, is a live process that is not one, and its lock is now taken over (lock_identity).
+  const other = spawn(process.execPath, ["-e", "setTimeout(() => {}, 30000)", "foreman/dist/cli.js"], { stdio: "ignore", windowsHide: true });
+  await new Promise((r) => other.once("spawn", r));
+  fs.writeFileSync(path.join(dir, "foreman.lock"), String(other.pid));
+  try {
+    assert.throws(() => JobLog.open(dir), /another Foreman/);
+  } finally {
+    other.kill();
+  }
   // A lock left by a dead process (pid that cannot exist) is taken over.
   fs.writeFileSync(path.join(dir, "foreman.lock"), "999999999");
   JobLog.open(dir).close();

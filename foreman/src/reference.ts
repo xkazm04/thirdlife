@@ -3,7 +3,7 @@
 // a smaller copy; nothing here fails because a file is absent.
 import fs from "node:fs";
 import path from "node:path";
-import { copyDir } from "./scope.js";
+import { copyDir, listFiles } from "./scope.js";
 import { toPosix } from "./paths.js";
 import { cardsIndexText, readCards } from "./cards.js";
 import { CORE_ROUTES, baseRefDir, copyCoreReference, coreReferenceLines, hasBase } from "./coreroute.js"; // E3 of 24 Nov: games on a core
@@ -73,9 +73,13 @@ function seedPacks(seedsDir: string): string[] {
     .sort();
 }
 
-/** Copies the reference into `refDir` (once: an existing directory is left alone). */
-export function prepareReference(refDir: string, ref: Reference | undefined): void {
-  if (!ref || isEmptyReference(ref) || fs.existsSync(refDir)) return;
+/**
+ * Copies the reference into `refDir`. Once cut, a copy is refreshed (WP-09-04): API.md and the documents that differ
+ * from the engine's are copied again (refreshReference); the names it copied are returned ([] on a first cut).
+ */
+export function prepareReference(refDir: string, ref: Reference | undefined): string[] {
+  if (!ref || isEmptyReference(ref)) return [];
+  if (fs.existsSync(refDir)) return refreshReference(refDir, ref);
   fs.mkdirSync(refDir, { recursive: true });
   if (ref.apiDoc && fs.existsSync(ref.apiDoc)) fs.copyFileSync(ref.apiDoc, path.join(refDir, "API.md"));
   for (const ex of ref.examples ?? []) {
@@ -111,6 +115,39 @@ export function prepareReference(refDir: string, ref: Reference | undefined): vo
   }
   for (const p of ref.housePacks ?? []) if (fs.existsSync(p)) copyDir(p, path.join(refDir, "packs", path.basename(p)));
   if (ref.coreEngine !== undefined) for (const r of CORE_ROUTES) copyCoreReference(ref.coreEngine, refDir, r);
+  return [];
+}
+
+/**
+ * WP-09-04 (plan 09 F9): a job's reference copy follows the engine for what a builder reads about the API. When ref/
+ * exists, API.md, the documents of REFERENCE_DOCS and each core route's documents (only for a core the copy holds) are
+ * compared with the engine's; the ones that differ are copied, their names returned and one line (time, names) appended
+ * to ref/REFRESHED.txt. Cards, house packs, seeds and the base stay as cut (`foreman rebase` is the door for the base).
+ */
+export function refreshReference(refDir: string, ref: Reference, now: Date = new Date()): string[] {
+  const done: string[] = [];
+  const same = (a: string, b: string): boolean => fs.existsSync(b) && fs.readFileSync(a).equals(fs.readFileSync(b));
+  const take = (src: string, dest: string, name: string): void => {
+    if (!fs.existsSync(src) || !fs.statSync(src).isFile() || same(src, dest)) return;
+    fs.mkdirSync(path.dirname(dest), { recursive: true });
+    fs.copyFileSync(src, dest);
+    done.push(name);
+  };
+  const takeTree = (src: string, dest: string, name: string): void => {
+    if (!fs.existsSync(src)) return;
+    if (fs.statSync(src).isFile()) return take(src, dest, name);
+    for (const f of listFiles(src)) take(path.join(src, f), path.join(dest, f), `${name}/${toPosix(f)}`); // the files copyDir copies
+  };
+  if (ref.apiDoc) take(ref.apiDoc, path.join(refDir, "API.md"), "API.md");
+  for (const d of ref.docs ?? []) take(d.src, path.join(refDir, ...d.dest.split("/")), d.dest);
+  if (ref.coreEngine !== undefined) {
+    for (const r of CORE_ROUTES) {
+      if (!fs.existsSync(path.join(refDir, "cores", r.core))) continue;
+      for (const d of r.docs) takeTree(path.join(ref.coreEngine, ...d.src.split("/")), path.join(refDir, ...d.dest.split("/")), d.dest);
+    }
+  }
+  if (done.length > 0) fs.appendFileSync(path.join(refDir, "REFRESHED.txt"), `${now.toISOString()} ${done.join(", ")}\n`);
+  return done;
 }
 
 /** What a reference copy holds, by name. */
