@@ -191,7 +191,9 @@ absolute path exactly as the runner loads a pack directory today.
 plots whose folder is missing (and their pad height), and writes the result to
 `%APPDATA%\ThirdLife\boot\village_<pid>.json` (P11: the exe has a user folder of its own, `%APPDATA%\ThirdLife`,
 by the feature `thirdlife_exe` in `project.godot`; the editor binary keeps `Godot\app_userdata\Third Life Engine`), which the world host reads; the
-file is removed when the process ends. `export.sh` builds into `dist/.ThirdLife.new.<pid>` and swaps at the end: a
+file is removed when the process ends. A person's walk starts where the last visit ended (`engine/boot/arrive.gd`,
+WP-08-04: `%APPDATA%\ThirdLife\home\place.json`; delete it to start on the road again); `TL_EXE_START` still wins, and
+a recorded or replayed walk starts where the walk file says. `export.sh` builds into `dist/.ThirdLife.new.<pid>` and swaps at the end: a
 failed export leaves the build before it untouched. It refuses to replace a folder whose `BUILD.txt` it did not write
 (exit 3) and a build whose exe is running. It never runs git: the commit is `--commit <text>`, the first line of
 `--commit-file <file>`, `$TL_COMMIT`, else "unknown". Exit codes: 0 done, 1 failed (the reason and the lines of the

@@ -61,6 +61,25 @@ func step(budget: int) -> int:
 	return done
 
 
+## WP-08-04: rebuilds now the dirty sections within `ring` sections of `cell`'s (sorted, as `step`), then refreshes
+## the bodies of their chunks: what stands round a visitor is solid before he is put there, without flushing a large
+## Home whole (home/home_place.gd). Returns how many sections it rebuilt.
+func step_near(cell: Vector3i, ring: int) -> int:
+	var c: Vector2i = store.section_of(cell)
+	var done := 0
+	var chunks := {}
+	for s: Vector2i in Blocks.sorted_ids(store.dirty):
+		if absi(s.x - c.x) > ring or absi(s.y - c.y) > ring:
+			continue
+		store.dirty.erase(s)
+		rebuild(s)
+		chunks[store.chunk_of_section(s)] = true
+		done += 1
+	for ch: Vector2i in Blocks.sorted_ids(chunks):
+		refresh_body(ch)
+	return done
+
+
 func pending() -> int:
 	return store.dirty.size()
 
