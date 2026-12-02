@@ -1,9 +1,9 @@
-# Third Life kernel API (kernelApi 1.31)
+# Third Life kernel API (kernelApi 1.32)
 
-**Version 1.31 (major 1 frozen by P7 on 2026-11-11; minors are additions).** The version is the `KERNEL_API` constant of
+**Version 1.32 (major 1 frozen by P7 on 2026-11-11; minors are additions).** The version is the `KERNEL_API` constant of
 `kernel/runner/manifest.gd`. Every class, method, signal, property and constant a pack may use is written down by a
-machine in `docs/generated/API-V1.json` and `tl arch` guards it: section 22. `"kernelApi": "1.31"` in `pack.json` (any
-`"1.x"` up to 1.31 runs; `"0.1"`, the name the 1.0 surface had before, still runs).
+machine in `docs/generated/API-V1.json` and `tl arch` guards it: section 22. `"kernelApi": "1.32"` in `pack.json` (any
+`"1.x"` up to 1.32 runs; `"0.1"`, the name the 1.0 surface had before, still runs).
 
 What a pack may use. A pack is a directory (`contracts/PACK.md`); the kernel loads it, runs it at a fixed 60 physics
 frames per second and verifies it (`contracts/RUNNER.md`). Everything a pack needs is a global class starting with
@@ -815,8 +815,10 @@ func _bot_tick(_frame: int) -> void:
 | `press(action, value = 1.0)`, `release(action)`, `tap(action, frames = 1)`, `set_axis(negative, positive, value)`, `release_all()` | intents, named as `ctx.input`'s injection |
 | `steer(left, right, up, down, direction: Vector2)` | a direction (x right, y down) on four keys: quantised to 8 ways, a turn lets go of the old key late |
 | `set_aim(action, point: Vector3)`, `clear_aim(action)` | **K4: the aim through a person's hand.** Where the bot wants to point an aim (a declared `ctx.input.declare_aim`); call it every tick it points (a moving target: every tick). `perfect`: straight to `ctx.input.set_aim` on the same tick (a ported bot keeps its hash: `ex_pointer`). A person's profile moves the game's aim as a cursor: a target that jumped more than `aim_jump` (1 m) is followed only `aim_lag` frames later (the cursor stays meanwhile); then the cursor travels at most `aim_speed` m/s on the ground and slows near its goal (it closes `aim_settle` of the rest each second); the goal is the target plus a miss drawn per target (up to `aim_miss` m, any side); a target moving on without jumping is tracked with no new reaction; during a lapse the cursor holds still. `clear_aim` takes the cursor away at the hand's next look. A mouse button needs nothing: it is a key of a declared action (`declare(&"shoot", [KEY_SPACE], [MOUSE_BUTTON_LEFT])`) and the hand presses the action |
+| `tap_at(action, at_frame, frames = 1) -> int` | **1.32: a press timed to a moment** (a parry as the blade lands, a shot let go at the top, the second tap of a flip). Call it once, when the bot decides. Returns the frame the key goes down, or -1 when a lapse swallowed it (`taps_lost`). `perfect`: exactly at `at_frame` (now, when that is past). A person's profile, with `mid` the rounded middle of its `reaction` range (sharp 6, regular 11, newcomer 19): warned at least `mid` frames ahead, the press lands at `at_frame + reaction - mid` (sharp -2..+1 frames around the moment, regular -3..+2, newcomer -5..+4); warned later, it is a plain reaction from now (`timed_late`). The press lasts at least the profile's `tap` |
+| `release_at(action, at_frame) -> int` | **1.32:** lets go of a held action at a moment, timed as `tap_at`. Returns the frame the key comes up, or -1 in a lapse (then it is an ordinary `release`, seen when the hand looks again). After `release_at`, do not press the action again until it is up |
 | `tick()` | the last line of `_bot_tick`: the hand sees this frame's intents (unless it is away) and presses or releases what is due |
-| `stats() -> Dictionary` | the proof that the hand ran, for `_bot_result()`: `decisions` (reactions), `mean_reaction_frames`, `stops` (feed-forward releases), `presses`, `releases`, `taps`, `lengthened` (a release postponed to a person's tap length), `sticks` (held through a change), `held_late_frames`, `overshoots`, `lapses`, `lapse_frames`, `intents`, `aims`, `profile`; K4: `taps_lost` (taps the bot asked for while the hand was away in a lapse: never pressed), `aim_targets` (new targets the cursor reacted to), `aim_lag_frames`, `mean_aim_lag_frames` |
+| `stats() -> Dictionary` | the proof that the hand ran, for `_bot_result()`: `decisions` (reactions), `mean_reaction_frames`, `stops` (feed-forward releases), `presses`, `releases`, `taps`, `lengthened` (a release postponed to a person's tap length), `sticks` (held through a change), `held_late_frames`, `overshoots`, `lapses`, `lapse_frames`, `intents`, `aims`, `profile`; K4: `taps_lost` (taps the bot asked for while the hand was away in a lapse: never pressed), `aim_targets` (new targets the cursor reacted to), `aim_lag_frames`, `mean_aim_lag_frames`; 1.32: `timed` (timed presses and releases), `timed_late` (those warned too late to time), `timed_error_frames`, `mean_timed_error_frames` (frames between the moment and the key's change) |
 
 What the hand does, per frame, under every profile but `perfect`:
 - **one decision, one reaction.** Everything the bot's intents changed since the hand last looked is one decision.
@@ -859,6 +861,16 @@ where a person stops pointing; up to 0.15, 0.3 or 0.6 m on the ice, about 3 to 1
 the shot; mean frames from a jump until the cursor is within 0.6 m): perfect 200 of 200 hits, 0.050 m, 2.0 frames;
 sharp 197 of 198, 0.261 m, 26.1; regular 124 of 194, 1.042 m, 47.2; newcomer 43 of 193, 3.445 m, 75.8 (the shots that
 are missing are taps lost to a lapse: 2, 6, 7).
+
+**A press timed to a moment (1.32).** `tap(action)` is a reaction: the key goes down `reaction` frames after the bot
+decides. A pilot that knows when something will happen (the blade arrives at frame F) and calls `tap` at F presses a
+whole reaction late; one that calls it early by its own guess of the reaction (the old shield_wall and half_court
+pilots) reacts twice or keeps a table of its own. `tap_at(action, F)` is the hand's answer: a person who saw it coming
+times it to the moment, with an error the size of the reaction's own spread; a cue that comes too late to time (less
+than `mid` frames ahead) is a plain reaction. A timed press cannot be taken back: a feint makes it whiff, as it does
+for a person. Measured on `engine/kernel/examples/ex_timed` (a crossing every 90 frames, announced 60 frames ahead,
+20 crossings, seed 1; selftest block `950-hand-timed.sh`): see `engine/JOURNAL.md` (WP-05-03) for the figures.
+A bot that never calls `tap_at` or `release_at` draws nothing more: every existing hash holds.
 
 Determinism: the hand draws from its own generator, seeded from `ctx.seed`, the profile and `stream`; it never draws
 from `ctx.rng`, so the game's own seeded choices are the same under every hand. Same pack, seed, frames and profile
@@ -1384,3 +1396,10 @@ core's part (`ctx.cores.part("rink", "audio")`, section 24).
   stands on one Home block (`kernel/world/terrain/walker_grid.gd`, `world_body.gd` `fits_grid`, off for every `TLBiped`;
   selftests 795, 796); and a results card follows a person's dungeon in the exe
   (`kernel/dungeon/results_card.gd`; selftest 767).
+
+## 30. A press timed to a moment: `TLHand.tap_at`, `release_at` (1.32)
+
+- Additions in 1.32 (night of 2 Dec, lane ladder, WP-05-03): `TLHand.tap_at(action, at_frame, frames = 1) -> int`,
+  `TLHand.release_at(action, at_frame) -> int` and four keys of `TLHand.stats()` (`timed`, `timed_late`,
+  `timed_error_frames`, `mean_timed_error_frames`); details in section 15, `TLHand`. No member changed what it draws
+  or does. Example `engine/kernel/examples/ex_timed`; selftest `950-hand-timed.sh`.

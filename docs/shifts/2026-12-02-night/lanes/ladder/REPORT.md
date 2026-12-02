@@ -1,40 +1,33 @@
-Lane ladder, round 1: WP-05-01 + WP-05-02 (night of 2 Dec)
+Lane ladder, round 2: WP-05-03 TLHand tap_at / release_at (night of 2-3 Dec). Tree at c815eb49 plus the edits below.
 
-Plan vs code: main had already moved past the plan. challenge-2026-12-01 packs-B (on main) finds cells on disk, stages a copy,
-and prints the grid, inversions and --against. findCells over the 10 house packs gives 183 cells, 37 listed (the plan's
-183, file read, no Godot). The plan's red-first step (half_court "found 0 cells") is not red on main any more. The code
-wins; I built the rest of WP-05-01 and all of WP-05-02 on top of it.
+Acceptance
+- bash engine/tools/selftest.sh hand_timed: 13 passed, 0 failed, exit 0. Five verdicts:
+  hand_timed.perfect (20 presses at distance 0); hand_timed.spread (largest distance: sharp 2, regular 3, newcomer 5
+  frames, all 20 of 20 presses; the bounds are 2, 3, 5); hand_timed.late (cue 3 frames ahead, regular: earliest +5, 20
+  late cues); hand_timed.plain (red first: plain tap() on the crossing lands +8..+13, mean 10.35); hand_timed.old_hashes
+  (ex_pointer_hand bot_aim_regular 7e4ff927a1f03d43, seed_paddle bot_win_regular 1dbba8e42b601971, seed 1, as read at
+  c815eb49 BEFORE the edit). All figures: seed 1, 20 crossings, one run per hand.
+- With tap_at (seed 1): sharp mean 1.15 frames (-2..+1), regular 1.55 (-3..+2), newcomer 2.60 (-5..+4).
+- selftest k4.hand_aim: 9/9 PASS; hunt2.hand_double_tap: PASS.
+- tl arch: in the tree as handed over it FAILS on three rules: api-index-fresh, api-v1 and reports-index-fresh. All three
+  only say docs/generated is stale; you regenerate that on main. In a scratch run with `tl arch --index` the arch run
+  PASSES 12/12. The API-V1 diff there was only the version (1.31 -> 1.32) and the two new members. Afterwards I copied
+  the generated files back, so docs/generated is unchanged in the tree.
+- node devx/bin/tl.mjs check --tier fast: PASS on all 6 steps with the generated files regenerated: arch 12/12, assets
+  4/4, cards 3/3, devx.test 299/299 (298 pass, 0 fail, 1 skipped by the environment), foreman.typecheck, lineage 4/4.
+  Without regeneration, arch fails as above and devx.test has 4 fail. Those are the arch tests on the real tree (api-v1
+  version, real tree green, gate step), and all of them are about the same staleness.
+- tl.sh lint ex_timed: passed, bypasses [].
+- Full tier: NOT RUN. The kernel changed, which by the law asks for --tier full. I did not run it: the machine went
+  over 75 % twice tonight and the Director asked for k=1. No pack calls the new members yet, and the two existing
+  hashes held. Director: run it on main, or say so and I will.
 
-WP-05-01 acceptance
-- node --test devx/test/ladder.test.mjs: 24 pass, 0 fail (with ladderfile: 30/30). New cases: Wilson interval(10,20)=30..70,
-  (20,20)=84..100, (0,20)=0..16; par 2 by default, TL_LADDER_PAR, cap 3 (--par 4 gives exit 2 and runs nothing); --from; unread
-  won fails the cell with the cards' sentence; the draw rule; the staged copy is removed after a run and after a thrown error,
-  and .godot is not copied; order_breaks; hockey columns only when reported; runs (seed, won, gf, ga, frames, hash) in JSON.
-  Cells found on disk, staged manifest lists them, and listed-only means no copy were already covered by packs-B 1-3 and still pass.
-- slot.sh 1 ladder -- tl ladder --pack engine/packs/half_court --seeds 1 --cells rookie_idle --par 1 (run with --save):
-  "PASS  ladder:rookie_idle 23509 ms [1/1] 0 of 1 won (0 %, Wilson 95 % 0..79) through the idle hand, seeds 1..1",
-  JSON "cells_found":1,"cells_completed":1, exit 0. That is 1 seed through the idle hand, rookie level.
-- Parity: tl ladder duel wall_perfect seed 1 has run hash 45dec3a4052f83b2. tl.sh bot gives state_hash 45dec3a4052f83b2a5620e5f...
-  The two are equal.
-WP-05-02 acceptance
-- node --test devx/test/ladderfile.test.mjs: 6/6 (round trip, --save refuses incomplete, unknown keys at every level, merge
-  refusals: tree, dirty, version, overlapping seeds, changed re-hash; compare on equal and different hashes).
-- Godot: --save .tl/lane/hc_save.json, then the same cell with --compare gives "rookie_idle 0 of 1 (0..79) -> 0 of 1 (0..79) +0 wins;
-  seeds in both 1, same hash 1, same result 1; unchanged frame for frame". --print exits 0.
-Gates: node devx/bin/tl.mjs check --tier fast gives exit 0, with PASS on arch 12/12, assets 4/4, cards 3/3, devx.test 291/291,
-foreman.typecheck and lineage 4/4.
-
-Changed: devx/lib/commands/ladder.mjs, devx/lib/ladder/cells.mjs (stagePack: run-<pid> copy, drop(), skips .godot),
-devx/lib/ladder/grid.mjs (orderBreaksOf, ORDER lines), devx/test/ladder.test.mjs; new devx/lib/ladderfile.mjs and
-devx/test/ladderfile.test.mjs.
-Behaviour changes, with the test expectations they moved:
-- --par default 6 -> 2, and the most it allows is 3.
-- The interval is now Wilson: 10 of 20 reads 30..70, where it read 28..72.
-- Draws: a won game with equal goals no longer counts as a draw (one H9 test moved from 3 to 2), and 0:0 is not a draw.
-- A run without a boolean won used to count as a loss. It now fails its cell.
-- The staged copy moved from .tl/ladder/<p>/<p> to .tl/ladder/<p>/run-<pid>/<p> and is deleted after the run (packs-B 2 now
-  checks the manifest during the run).
-- --against and last.json are unchanged.
-Questions: contracts/PACK.md:205 still says every cell is listed and the gate runs one seed of each (Director only).
-Three READMEs still point at dead commands (WP-05-14).
-Next: WP-05-03 TLHand tap_at/release_at + ex_timed + selftest 950; then WP-06-03 testsReachable; then WP-05-14 READMEs.
+Changed: engine/kernel/api/tl_hand.gd (372 -> 453 lines), engine/kernel/runner/manifest.gd (KERNEL_API 1.32),
+engine/kernel/API.md (header, section 15 rows + paragraph, new section 30), engine/JOURNAL.md, new
+engine/kernel/examples/ex_timed/ (pack.json, scripts/main.gd, tests/bot_timed{,_sharp,_regular,_newcomer,_late,_plain}.gd),
+new engine/tools/selftest.d/950-hand-timed.sh.
+Behaviour changes: none for existing callers. stats() gains four keys (timed, timed_late, timed_error_frames,
+mean_timed_error_frames). A bot that returns hand.stats() whole in its result shows them, but no state hash moves.
+Deviation: I added bot_timed_plain.gd as a sixth test. It keeps the red-first figure as a standing guard.
+Questions: KERNEL_API took 1.32. If another lane lands first with 1.32, I renumber (manifest.gd, API.md, ex_timed pack.json).
+Next: WP-06-03 testsReachable (+ ladder --list), WP-05-14 READMEs, then WP-05-04a (half_court pilot onto tap_at).

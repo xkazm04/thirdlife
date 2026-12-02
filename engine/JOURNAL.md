@@ -1061,3 +1061,23 @@ PASS, `selftest.sh world.` 15 passed 0 failed, `export.sh --commit p14c` built i
 - 14:55. In a live village visit the player entered the plot and finished through the stage input layer. Reviewing the finish image showed the kit kerbs start at their left end. Centred the stripes, aligned both chute cheeks from lip to foot, and moved finish detection to the stripe itself. The measured race is now 338 frames.
 - 15:33. The final course ran in 338 race frames on seeds 1 through 20. The kernel passed 181/181 cases, the house games passed 33/33 verbs, and the world matched 8/8 games. The 59 pre-existing bot scenarios kept their full hashes and frame counts against the original engine. Both performance scenarios passed. Five Git-dependent devx tests were outside this run, so there is no full-gate verdict.
 - 15:56 (Director). The stock `node devx/bin/tl.mjs check --tier full` ran in this worktree: exit 0, 14/14 steps, 945/945 units, world 8/8 with game.parkour hashing as alone; `--tier fast --changed` exit 0 (arch 12/12, cards 3/3). The gate's own git use (a read-only diff, a fixture repository in the system temp folder) is the gate's, not a builder's.
+
+## A press timed to a moment: `TLHand.tap_at`, `release_at` (WP-05-03, lane ladder, night of 2 Dec 2026)
+
+- Why: a pilot that knows when something happens (the blade lands at F) and calls `hand.tap` at F presses a whole
+  reaction late; the duel's and the kart's pilots do, shield_wall's and half_court's sent their presses early by a
+  guess of their own (docs/plans/week-2026-12-01/05-bot-ai.md, F4). One kernel answer: `tap_at(action, at_frame)`,
+  `release_at(action, at_frame)`; KERNEL_API 1.31 -> 1.32; API.md section 15 and section 30.
+- Rule: warned at least `mid` frames ahead (the rounded middle of the profile's reaction range: 6, 11, 19) the press
+  lands at `at_frame + reaction - mid`; warned later it is a plain reaction from now (`timed_late`); a lapse loses a
+  `tap_at` (`taps_lost`) and turns a `release_at` into an ordinary release. `perfect` lands exactly on the frame via a
+  small list flushed at the top of `tick()`. Nothing that `tap`, `press`, `release`, `steer`, `set_axis`, `set_aim` draw
+  or do changed.
+- Red first, measured on `kernel/examples/ex_timed` (20 crossings, each announced 60 frames ahead; distance of each
+  press to its crossing in frames; seed 1): the regular hand with a plain `tap()` on the crossing frame lands every press
+  late, mean 10.35, from +8 to +13 (`bot_timed_plain.gd`). With `tap_at`: perfect 20 of 20 at 0; sharp mean 1.15,
+  -2..+1; regular mean 1.55, -3..+2; newcomer mean 2.60, -5..+4; regular told only 3 frames ahead: mean 7.15, +5..+10,
+  20 late cues. No taps lost on seed 1.
+- Hashes held: ex_pointer_hand `bot_aim_regular` 7e4ff927a1f03d43 and seed_paddle `bot_win_regular` 1dbba8e42b601971,
+  seed 1, read at c815eb49 before the change and after it (selftest `950-hand-timed.sh`, `hand_timed.old_hashes`);
+  `k4.hand_aim` 9 of 9 and `hunt2.hand_double_tap` PASS.
