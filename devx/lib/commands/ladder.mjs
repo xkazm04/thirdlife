@@ -10,7 +10,7 @@
 // inversions and order breaks in it and, with --against, a before/after (devx/lib/ladder/grid.mjs); every run writes
 // .tl/ladder/<pack>/last.json for the next --against last. A ladder file (tl.ladder/1, devx/lib/ladderfile.mjs) is written
 // with --save, extended with --merge, read against with --compare and printed with --print (WP-05-01, WP-05-02).
-export const summary = "a pack's difficulty ladder: `tl ladder --pack <dir> [--seeds N] [--from N] [--cells a,b] [--par 1-3] [--against last|<file>] [--save|--merge|--compare <file>] [--stage]`, `tl ladder --print <file>` (bot_ladder_* tests over N seeds; wins with a Wilson 95 % interval, grid, order, before/after, ladder files)";
+export const summary = "a pack's difficulty ladder: `tl ladder --pack <dir> [--seeds N] [--from N] [--cells a,b] [--par 1-3] [--against last|<file>] [--save|--merge|--compare <file>] [--stage]`, `tl ladder --pack <dir> --list`, `tl ladder --print <file>` (bot_ladder_* tests over N seeds; wins with a Wilson 95 % interval, grid, order, before/after, ladder files)";
 import fs from "node:fs";
 import path from "node:path";
 import { spawn } from "node:child_process";
@@ -22,7 +22,7 @@ import { gridOf, inversionsOf, orderBreaksOf, readBefore, compareTo, printLadder
 import * as lf from "../ladderfile.mjs";
 export { findCells };
 
-const USAGE = "usage: tl ladder --pack <dir> [--seeds N] [--from N] [--cells <level_hand>[,..]] [--par 1-3] [--against last|<file>] [--save <file> | --merge <file> | --compare <file>] [--stage]\n       tl ladder --print <file>";
+const USAGE = "usage: tl ladder --pack <dir> [--seeds N] [--from N] [--cells <level_hand>[,..]] [--par 1-3] [--against last|<file>] [--save <file> | --merge <file> | --compare <file>] [--stage]\n       tl ladder --pack <dir> --list [--cells ..]\n       tl ladder --print <file>";
 export const PAR_MAX = 3;   // the owner's CPU rule: at most 3 Godot a command (docs/shifts/*/tools/slot.sh)
 
 export function parseArgs(args, env = process.env) {
@@ -39,6 +39,7 @@ export function parseArgs(args, env = process.env) {
     else if (k === "--against") o.against = v();
     else if (k === "--save" || k === "--merge" || k === "--compare" || k === "--print") o[k.slice(2)] = v();
     else if (k === "--stage" && inline === undefined) o.stage = true;   // run in a staged copy even when the manifest names every cell
+    else if (k === "--list" && inline === undefined) o.list = true;     // WP-06-03: the cells and their count; starts no engine
     else throw new Error(`unknown option ${a}`);
   }
   if (["save", "merge", "compare", "print"].filter((k) => o[k] !== undefined).length > 1) throw new Error("--save, --merge, --compare and --print go one at a time");
@@ -151,6 +152,13 @@ export async function execute(args, deps = {}) {
     try { old = lf.readFile(path.resolve(ctx.REPO, fileArg)); } catch (e) { return couldNotRun("ladder", `tl ladder: ${o.merge !== undefined ? "--merge" : "--compare"} ${fileArg}: ${e.code === "ENOENT" ? "no such file" : e.message}`); }
   }
   const cells = findCells(packDir, o.cells);
+  if (o.list) {   // WP-06-03: what tl ladder would run, from the files alone
+    for (const c of cells) console.log(`${c.cell.padEnd(28)} ${c.level.padEnd(14)} ${c.hand.padEnd(9)} ${c.listed ? "listed" : "on disk only"}${c.rung ? "" : "  (ablation cell)"}`);
+    const n = cells.length, listed = cells.filter((c) => c.listed).length;
+    return ctx.printVerdict("ladder", [{ id: "ladder:list", ok: n > 0, ms: 0, found: n, completed: n,
+      detail: n ? `found ${n} cells (${listed} listed in the manifest, ${n - listed} on disk only)` : `no bot_ladder_* test in ${path.join(o.pack, "pack.json")} or ${path.join(o.pack, "tests")}: found 0 cells` }],
+      { pack: o.pack, cells_found: n, list: cells.map((c) => ({ cell: c.cell, level: c.level, hand: c.hand, listed: c.listed, rung: c.rung })) });
+  }
   if (o.merge !== undefined) {
     const why = lf.mergeRefusal(old, { manifest, git });
     if (why) return fail("ladder", `tl ladder: --merge refused: ${why}`);

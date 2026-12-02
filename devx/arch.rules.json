@@ -26,6 +26,9 @@
     {"id": "ownership-fresh", "severity": "error", "checker": "ownershipFresh",
      "description": "the scope map between the generated:scope-map markers in docs/OWNERSHIP.md equals what `tl arch --index` generates from context-map.json, and every context names an owner and a change rule"},
     {"id": "reports-index-fresh", "severity": "error", "checker": "reportsIndexFresh",
-     "description": "docs/generated/REPORTS.md (the digest of docs/reports: pack-author bullets with stale marks, questions raised) equals what `node devx/bin/tl.mjs arch --index` generates; a new report fails until it is regenerated"}
+     "description": "docs/generated/REPORTS.md (the digest of docs/reports: pack-author bullets with stale marks, questions raised) equals what `node devx/bin/tl.mjs arch --index` generates; a new report fails until it is regenerated"},
+    {"id": "tests-reachable", "severity": "error", "checker": "testsReachable",
+     "params": {"roots": ["engine/packs/", "engine/templates/"], "templates": ["engine/templates/"]},
+     "description": "every top-level tests/*.gd of a pack or template folder is run by something: listed in its pack.json, a ladder cell by name (tl ladder finds it on disk), extended, preloaded or loaded by a file of the same folder, byte-equal to a template's file at the same path, or named in an engine/tools/selftest.d block; a ladder cell's hand is idle, newcomer, regular, sharp or perfect and its extends target exists"}
   ]
 }

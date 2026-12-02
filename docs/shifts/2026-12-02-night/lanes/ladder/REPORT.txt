@@ -1,33 +1,57 @@
-Lane ladder, round 2: WP-05-03 TLHand tap_at / release_at (night of 2-3 Dec). Tree at c815eb49 plus the edits below.
+Lane ladder, round 3: WP-06-03 (tests-reachable half, plus tl ladder --list) and WP-05-14 (night of 2-3 Dec, tree at 494eb184).
 
-Acceptance
-- bash engine/tools/selftest.sh hand_timed: 13 passed, 0 failed, exit 0. Five verdicts:
-  hand_timed.perfect (20 presses at distance 0); hand_timed.spread (largest distance: sharp 2, regular 3, newcomer 5
-  frames, all 20 of 20 presses; the bounds are 2, 3, 5); hand_timed.late (cue 3 frames ahead, regular: earliest +5, 20
-  late cues); hand_timed.plain (red first: plain tap() on the crossing lands +8..+13, mean 10.35); hand_timed.old_hashes
-  (ex_pointer_hand bot_aim_regular 7e4ff927a1f03d43, seed_paddle bot_win_regular 1dbba8e42b601971, seed 1, as read at
-  c815eb49 BEFORE the edit). All figures: seed 1, 20 crossings, one run per hand.
-- With tap_at (seed 1): sharp mean 1.15 frames (-2..+1), regular 1.55 (-3..+2), newcomer 2.60 (-5..+4).
-- selftest k4.hand_aim: 9/9 PASS; hunt2.hand_double_tap: PASS.
-- tl arch: in the tree as handed over it FAILS on three rules: api-index-fresh, api-v1 and reports-index-fresh. All three
-  only say docs/generated is stale; you regenerate that on main. In a scratch run with `tl arch --index` the arch run
-  PASSES 12/12. The API-V1 diff there was only the version (1.31 -> 1.32) and the two new members. Afterwards I copied
-  the generated files back, so docs/generated is unchanged in the tree.
-- node devx/bin/tl.mjs check --tier fast: PASS on all 6 steps with the generated files regenerated: arch 12/12, assets
-  4/4, cards 3/3, devx.test 299/299 (298 pass, 0 fail, 1 skipped by the environment), foreman.typecheck, lineage 4/4.
-  Without regeneration, arch fails as above and devx.test has 4 fail. Those are the arch tests on the real tree (api-v1
-  version, real tree green, gate step), and all of them are about the same staleness.
-- tl.sh lint ex_timed: passed, bypasses [].
-- Full tier: NOT RUN. The kernel changed, which by the law asks for --tier full. I did not run it: the machine went
-  over 75 % twice tonight and the Director asked for k=1. No pack calls the new members yet, and the two existing
-  hashes held. Director: run it on main, or say so and I will.
+WP-06-03 acceptance
+- node --test devx/test/ladder.test.mjs devx/test/arch.test.mjs: 54 pass, 0 fail (this run also included ladderfile).
+  New cases:
+  - tests-reachable green on a fixture that reaches files in each way: listed, extends, preload, load_script, a template's
+    byte-equal copy, a selftest block, a ladder cell.
+  - The same rule red on an orphan, a hand 'expert', a missing extends target and a template copy that drifted.
+  - --list starts no engine; 0 cells is a FAIL.
+- tl ladder --pack engine/packs/<name> --list printed:
+  arsenal_hockey 15, biplane_duel 35, bumper_kart_football 23, duel 16, half_court 15, hockey 15, parkour 6,
+  robot_soccer 28, shield_wall 30; hokej exit 1 "found 0 cells". These are exactly the plan's counts.
+- tl arch: PASS tests-reachable, with 0 findings and the note "183 ladder cells in 11 pack folders; 146 not listed in their
+  manifest".
+- Red first: not red any more. Packs-B (on main since 1 Dec) already finds cells on disk.
+- arch.test's rule count moved from 12 to 13, because the rule is new.
 
-Changed: engine/kernel/api/tl_hand.gd (372 -> 453 lines), engine/kernel/runner/manifest.gd (KERNEL_API 1.32),
-engine/kernel/API.md (header, section 15 rows + paragraph, new section 30), engine/JOURNAL.md, new
-engine/kernel/examples/ex_timed/ (pack.json, scripts/main.gd, tests/bot_timed{,_sharp,_regular,_newcomer,_late,_plain}.gd),
-new engine/tools/selftest.d/950-hand-timed.sh.
-Behaviour changes: none for existing callers. stats() gains four keys (timed, timed_late, timed_error_frames,
-mean_timed_error_frames). A bot that returns hand.stats() whole in its result shows them, but no state hash moves.
-Deviation: I added bot_timed_plain.gd as a sixth test. It keeps the red-first figure as a standing guard.
-Questions: KERNEL_API took 1.32. If another lane lands first with 1.32, I renumber (manifest.gd, API.md, ex_timed pack.json).
-Next: WP-06-03 testsReachable (+ ladder --list), WP-05-14 READMEs, then WP-05-04a (half_court pilot onto tap_at).
+WP-05-14 acceptance
+- node --test devx/test/loop.test.mjs: 11/11. The new case covers: pilot plus one cell per pair; the manifest
+  byte-identical; refusing to overwrite (nothing written); a kept pilot; hands checked; levels checked; the input
+  capability required.
+- Godot (k=1): I ran the scaffold on a scratch copy of seed_paddle and ran two cells. Both gave smoke.loads,
+  no_script_errors, no_engine_errors and watchdog true. bot.completed was false, as expected: the skeleton has TODOs and
+  no end. The copy is deleted.
+- engine/packs/README.md: a new section "Ladders" covering where cells live, the one command, baselines as files, one plan
+  for every hand with tap_at, quoting hand/seeds/interval/commit, and hokej read in the rink lab. The old paragraph is now
+  a pointer, and the governor path is no longer dated.
+- `git grep -n "lanes/G-" -- engine/packs` still prints 10 lines: NOT MET as the plan words it. Every line cites a PROOF
+  file or a lane tool that exists on main (provenance, e.g. tuning.json `_about`, law.gd's source note, make_cart.py). The
+  dead `tools/ladder.sh` commands were already gone from the READMEs (packs-B). I did not delete true citations. Director:
+  say if you want them gone.
+- Not done: robot_soccer/tests/support/ladder_hand.gd:218 (`ok` = won). The robot lane holds that pack tonight; I left it
+  to them or to a later round.
+
+Gates: node devx/bin/tl.mjs check --tier fast gives exit 0: arch 13/13, assets 4/4, cards 3/3, devx.test 302/302 (301 pass,
+1 skipped by the environment), foreman.typecheck, lineage 4/4.
+
+Changed:
+- devx/arch.rules.json (rule tests-reachable)
+- devx/lib/arch/checkers.mjs
+- new devx/lib/arch/tests.mjs
+- devx/lib/commands/ladder.mjs (--list)
+- devx/lib/commands/new.mjs (tl new ladder)
+- new devx/templates/bot/pilot.gd and devx/templates/bot/ladder_cell.gd
+- devx/test/{arch,ladder,loop}.test.mjs
+- engine/packs/README.md
+
+Behaviour change: tl arch has 13 rules. A bot file that nothing runs is now an error.
+
+Questions:
+(1) tl.ladder/1 (the ladder file) is declared in no contracts/ doc. Rule schema-versions only did not fire because the
+    schema is used in devx/ alone. Please declare it in a contract, so a README or a docs/ladders file can name it.
+(2) The lanes/G- citations, above.
+
+Next: WP-05-04a, the half_court pilot onto tap_at with one stream of draws. That is a pilot change, so it re-reads the band
+cells: about 15 cells x 20 seeds at k=1 is 2-3 hours, which does not fit before 06:30. I would build it now with a 1-seed
+smoke per cell, and leave the band re-read to the baselines (WP-05-05).
