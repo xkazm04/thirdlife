@@ -5,7 +5,7 @@
 #   bash slot.sh status                       who holds which slot
 # A command that starts n Godots at once (tl ladder --par n, a gate step) asks for k = n. Never more than 3 per lane.
 # Slots are directories under .tl/slots (mkdir is atomic); a slot whose holder process is gone is taken back.
-SLOTS=${SLOTS:-6}; CPU_MAX=${SLOT_CPU_MAX:-65}; ROOT=C:/Users/kazda/kiro/third-life/.tl/slots; mkdir -p $ROOT
+SLOTS=${SLOTS:-6}; CPU_MAX=${SLOT_CPU_MAX:-55}; ROOT=C:/Users/kazda/kiro/third-life/.tl/slots; mkdir -p $ROOT
 cpu() { powershell -NoProfile -c "(Get-CimInstance Win32_Processor | Measure-Object -Property LoadPercentage -Average).Average" | tr -dc 0-9; }
 alive() { local o; o=$(tasklist //FI "PID eq $1" 2>/dev/null); [ -z "$o" ] && return 0; ! echo "$o" | grep -q "^INFO: No tasks"; }   # dead only when tasklist says so (a slow or failed tasklist under load once reaped live claims)
 reap() { for s in $ROOT/s*; do [ -d "$s" ] || continue; p=$(cat $s/pid 2>/dev/null); [ -n "$p" ] && ! alive "$p" && rm -rf "$s"; done; }
