@@ -90,8 +90,8 @@ The clips only animate: the pack moves the body (a roll travels, a dodge steps a
   Hit lies in Anticipation..Active, that the key pose of `block`, `body_check` and `cross_check` holds 3 frames from the
   hit (round L2b: readable at game scale), and that `dodge_side` picks the side.
 - `dodge_side` (runtime param): `rig.set_param(&"dodge_side", -1 | 0 | 1)`. Read at the dodge's first tick.
-- See them: `engine/rigs/review/move_lab.tscn` (stills sheets at game scale and a clip of all of them; its header has
-  the command lines).
+- See them: `engine/rigs/review/move_lab.tscn` (`--set=fight`: stills sheets at game scale, six key frames a clip, and a
+  clip of all of them; its header has the command lines).
 
 ### `stick_yaw` (runtime param, radians; hockey)
 `rig.set_param(&"stick_yaw", a)`: + turns the stick to the left, - to the right; clamped to -1.2..+2.0 rad; 0 is the
@@ -188,7 +188,16 @@ the frame, light). Node tree: `Chassis` (Body mesh, Nitro, BrakeLights, sockets)
   (was 0.88 / 1.18 / 1.64). Clips played by name (`play(&"walk")`) keep their authored swing; clip durations and `metrics()` are unchanged.
 - The vehicle's drawn steering, body roll, throttle and brake pitch and nitro flame ease toward the controller's values (frame-counted).
 - Review a rig in motion: `bash engine/tools/look.sh clip rig:<walk|run|skate|shoot|pass|idle|work|car|bot|fx>:<speed>:<turn deg/s>:<side|three|front|high|close|face|top> <out.mp4>`
-  (`engine/rigs/review/review.gd`, a scene that is not part of any pack).
+  (`engine/rigs/review/review.gd`, a scene that is not part of any pack). Any other biped clip by name works too
+  (`rig:hit_left`, `rig:get_up_front`, `rig:block_stun`): review.gd `--auto-clip=<name>` checks it against `rig.clips()`
+  and plays it standing at frame 60 with the clip plan's setup (skate and stick for the hockey clips, the matching
+  fall lying first for a `get_up_*`). `LOOK_DRY=1` prints the Godot arguments and runs nothing.
+- Review every clip at once: `godot --path engine --resolution 1280x720 res://rigs/review/move_lab.tscn -- --mode=sheet
+  --set=all [--family=biped|bot|vehicle] --style=res://style/style_crisp.json --out=<sheet.png>`: one row per name of
+  `rig.clips()` (45 for the biped), tiles at the clip's marks (fight clips: anticipation, hit, control, end; reaction
+  clips: key frame and end; loops: 6 over one cycle; a hold clip's held pose 12 frames after its end). The plan is
+  `engine/rigs/review/clip_plan.gd` (selftest block 665, `rig.sheet.*`); the kit lab's `--sheet=biped_clips` reads it
+  too, so a clip added with `add_clip` shows on both sheets and in look.sh with no list to edit.
 
 ## The walking gait (walker-feel, 18 Nov 2026; `biped/tl_rig_biped_gait.gd`, moves in `biped/tl_rig_biped_moves.gd`: internal to the rig, not pack API)
 - **The feet are planted by construction.** The gait is foot paths and the legs are solved (two bones, exact). A foot that
@@ -333,25 +342,32 @@ Metrics at scale 1: `{"bones":29,"eye_height":1.765,"height":2.0,"radius":0.3,"t
 
 Clips: idle, walk, run, skate, skate_stop, shoot, pass, cheer, fall, carry, work, jump, land, slide, slope_slide, air, fly, hang, mantle, swing, strike, strike_heavy, block, roll, dodge, body_check, cross_check, taunt, hit_front, fall_front, get_up_front, hit_back, fall_back, get_up_back, hit_left, fall_left, get_up_left, hit_right, fall_right, get_up_right, block_stun, recoil, parried, guard_broken, wall_splat
 
-Build params (also the initial values of the runtime params of the same name):
+Build params (`TLRigs.build`). When: build = build time only, `set_param` refuses it; both = `set_param` changes it later:
+| Param | Type | Default | Range / values | Meaning | When |
+|---|---|---|---|---|---|
+| `seed` | int | `1` | 0..1000000 | reserved for variation (no effect in v0.1) | build |
+| `scale` | float | `1.0` | 0.5..2.0 | uniform scale (1 = 2.0 m tall with hair) | build |
+| `colors` | dict | `{}` | keys: skin, hair, top, trim, legs, boots, pack, strap, stick | palette key per part; absent parts keep the default look | both |
+| `mode` | string | `"walk"` | walk, skate | locomotion mode: walk = one planted gait from standing to a sprint, read from the speed and direction; skate = glide / stride by speed, skate blades shown | both |
+| `stick` | bool | `false` |  | show a hockey stick in hand_r; arms take the two-handed hold (same as prop = stick) | both |
+| `prop` | string | `"auto"` | auto, none, stick, hammer | what hand_r holds: auto = the stick in skate mode, nothing in walk mode; hammer goes with the work clip | both |
+| `headgear` | string | `"auto"` | auto, none, helmet | auto = a team helmet in the top colour and the hockey kit (white hem band, number patch) in skate mode, hair in walk mode | both |
+| `backpack` | bool | `true` |  | the lane-B backpack (build time only) | build |
+| `expression` | string | `"happy"` | happy, focus, blink | face | both |
+| `lean` | float | `0.0` | -1.0..1.0 | side lean of the locomotion pose, + = right | both |
+
+Runtime params (`set_param`, or given to `TLRigs.build` as the initial value; absent = off). `set_param` refuses an unknown name, a build-only one, a wrong type or a value outside the enum; a number outside the range is stored as given (the rig clamps what it must):
 | Param | Type | Default | Range / values | Meaning |
 |---|---|---|---|---|
-| `seed` | int | `1` | 0..1000000 | reserved for variation (no effect in v0.1) |
-| `scale` | float | `1.0` | 0.5..2.0 | uniform scale (1 = 2.0 m tall with hair) |
-| `colors` | dict | `{}` | keys: skin, hair, top, trim, legs, boots, pack, strap, stick | palette key per part; absent parts keep the default look |
-| `mode` | string | `"walk"` | walk, skate | locomotion mode: walk = one planted gait from standing to a sprint, read from the speed and direction; skate = glide / stride by speed, skate blades shown |
-| `stick` | bool | `false` |  | show a hockey stick in hand_r; arms take the two-handed hold (same as prop = stick) |
-| `prop` | string | `"auto"` | auto, none, stick, hammer | what hand_r holds: auto = the stick in skate mode, nothing in walk mode; hammer goes with the work clip |
-| `headgear` | string | `"auto"` | auto, none, helmet | auto = a team helmet in the top colour and the hockey kit (white hem band, number patch) in skate mode, hair in walk mode |
-| `backpack` | bool | `true` |  | the lane-B backpack (build time only) |
-| `expression` | string | `"happy"` | happy, focus, blink | face |
-| `lean` | float | `0.0` | -1.0..1.0 | side lean of the locomotion pose, + = right |
-
-Runtime only: `look_at`: Vector3 in world space, or null to clear: neck and head turn towards it (clamped)
-
-Runtime only: `stick_yaw`: radians, + = left, clamped to -1.2..2.0; 0 = no turn: with a stick in hand the upper body, both hands and the blade turn about the vertical (set it every frame)
-
-Runtime only: `dodge_side`: -1 = the dodge clip steps left, +1 = right, 0 (default) = the side the body moves at the play
+| `look_at` | point | absent | Vector3 (world), or null to clear | Vector3 in world space, or null to clear: neck and head turn towards it (clamped) |
+| `stick_yaw` | float | `0.0` | -1.2..2.0 | radians, + = left (a value outside the range is clamped, not refused); 0 = no turn: with a stick in hand the upper body, both hands and the blade turn about the vertical (set it every frame) |
+| `dodge_side` | int | `0` | -1..1 | -1 = the dodge clip steps left, +1 = right, 0 (default) = the side the body moves at the play |
+| `upper_blend` | int | `0` | 0..120 | frames, 0 = off (G-shield): an upper clip hands the legs and hips to locomotion over this many frames, both ways |
+| `fight_blend_cap` | float | `0.0` | 0.0..1.0 | seconds, 0 = off (G-shield): raises each fight clip's cap on the blend-in a play asks for to this |
+| `plant_soles` | bool | `false` |  | G-shield: the fight and reaction clips stand on the floor (the falls' sole contacts) |
+| `react_blend` | float | `0.0` | 0.0..1.0 | seconds, 0 = off (G-shield): the reaction clips (hit_* and the reaction poses) blend in at least this long |
+| `pose_rate` | float | `0.0` | 0.0..180.0 | degrees, 0 = off (G-shield): no bone turns more than this in one tick |
+| `hips_rate` | float | `0.0` | 0.0..1.0 | metres, 0 = off (G-shield, with pose_rate): the hips move at most this far in one tick |
 
 ## `vehicle`
 Coupe. Clips: idle. Wheels steer and spin, each wheel moves with its suspension value, nitro flame, brake lights.
@@ -360,19 +376,19 @@ Metrics at scale 1: `{"bones":0,"length":4.4,"mass_hint":1150.0,"ride_height":0.
 
 Clips: idle
 
-Build params (also the initial values of the runtime params of the same name):
-| Param | Type | Default | Range / values | Meaning |
-|---|---|---|---|---|
-| `seed` | int | `1` | 0..1000000 | reserved for variation (no effect in v0.1) |
-| `scale` | float | `1.0` | 0.5..2.0 | uniform scale |
-| `colors` | dict | `{}` | keys: body, stripe | palette key per part |
-| `spoiler` | bool | `true` |  | rear wing (build time only) |
-| `steer` | float | `0.0` | -1.0..1.0 | + = left |
-| `throttle` | float | `0.0` | 0.0..1.0 |  |
-| `brake` | float | `0.0` | 0.0..1.0 | shows the brake lights |
-| `wheel_spin` | float | `0.0` | -400.0..400.0 | rad/s, + = rolling forward |
-| `suspension` | floats | `[0.0,0.0,0.0,0.0]` | 4 numbers | metres of compression, order FL FR RL RR |
-| `nitro` | float | `0.0` | 0.0..1.0 | flame size |
+Build params (`TLRigs.build`). When: build = build time only, `set_param` refuses it; both = `set_param` changes it later:
+| Param | Type | Default | Range / values | Meaning | When |
+|---|---|---|---|---|---|
+| `seed` | int | `1` | 0..1000000 | reserved for variation (no effect in v0.1) | build |
+| `scale` | float | `1.0` | 0.5..2.0 | uniform scale | build |
+| `colors` | dict | `{}` | keys: body, stripe | palette key per part | both |
+| `spoiler` | bool | `true` |  | rear wing (build time only) | build |
+| `steer` | float | `0.0` | -1.0..1.0 | + = left | both |
+| `throttle` | float | `0.0` | 0.0..1.0 |  | both |
+| `brake` | float | `0.0` | 0.0..1.0 | shows the brake lights | both |
+| `wheel_spin` | float | `0.0` | -400.0..400.0 | rad/s, + = rolling forward | both |
+| `suspension` | floats | `[0.0,0.0,0.0,0.0]` | 4 numbers | metres of compression, order FL FR RL RR | both |
+| `nitro` | float | `0.0` | 0.0..1.0 | flame size | both |
 
 ## `bot`
 Crew bot, 11 bones. Clips: idle, walk, work, carry, weld.
@@ -381,12 +397,15 @@ Metrics at scale 1: `{"bones":11,"eye_height":1.0295,"height":1.537,"radius":0.3
 
 Clips: idle, walk, work, carry, weld
 
-Build params (also the initial values of the runtime params of the same name):
+Build params (`TLRigs.build`). When: build = build time only, `set_param` refuses it; both = `set_param` changes it later:
+| Param | Type | Default | Range / values | Meaning | When |
+|---|---|---|---|---|---|
+| `seed` | int | `1` | 0..1000000 | reserved for variation (no effect in v0.1) | build |
+| `scale` | float | `1.0` | 0.3..3.0 | uniform scale (1 = about 1.5 m with hat and beacon, the lane-B site size) | build |
+| `colors` | dict | `{}` | keys: body, hat | palette key per part | both |
+| `beacon` | bool | `true` |  | the lamp on the hat glows | both |
+
+Runtime params (`set_param`, or given to `TLRigs.build` as the initial value; absent = off). `set_param` refuses an unknown name, a build-only one, a wrong type or a value outside the enum; a number outside the range is stored as given (the rig clamps what it must):
 | Param | Type | Default | Range / values | Meaning |
 |---|---|---|---|---|
-| `seed` | int | `1` | 0..1000000 | reserved for variation (no effect in v0.1) |
-| `scale` | float | `1.0` | 0.3..3.0 | uniform scale (1 = about 1.5 m with hat and beacon, the lane-B site size) |
-| `colors` | dict | `{}` | keys: body, hat | palette key per part |
-| `beacon` | bool | `true` |  | the lamp on the hat glows |
-
-Runtime only: `look_at`: Vector3 in world space, or null to clear: the head turns towards it
+| `look_at` | point | absent | Vector3 (world), or null to clear | Vector3 in world space, or null to clear: the head turns towards it |

@@ -1,7 +1,7 @@
 # Third Life: contracts
 
-The kernel API version is `KERNEL_API` in `engine/kernel/runner/manifest.gd` (1.5 on 2026-11-17); this page no longer
-carries a number of its own. The ownership table below is the Phase 0 history (`kitlab/` is frozen); live scope claims are
+The kernel API version is `KERNEL_API` in `engine/kernel/runner/manifest.gd`; this page carries no number of its own
+(a number written here went stale twice). The ownership table below is the Phase 0 history (`kitlab/` is frozen); live scope claims are
 `.claude/sessions.json` and `docs/OWNERSHIP.md`.
 
 Written by the Director on 2026-11-10 before the Phase 0 fan-out. **Builders read these; only the Director edits them.**
@@ -17,6 +17,7 @@ question, with your proposed wording, in your final report.
 | `ASSETS.md`, `assets.schema.json` | the asset manifest: what an asset is, its licence, its budget |
 | `CARDS.md` | recipe cards: one kind of game, the seed or house pack that shows it, the advice a Planner and a builder get |
 | `BUILD.md` | the Home sandbox: `tl.edit/1` operations (hand or LLM, one log) and the saved `tl.build/1` blocks |
+| `LAND.md` | `tl.land/1`: one chunk of a world's land (reader and writer `engine/kernel/world/land/land_record.gd`) |
 
 ## Ownership (disjoint; never write outside your own scope)
 
@@ -66,3 +67,12 @@ The dungeons of the main menu: `{"schema": "tl.dungeons/1", "dungeons": [{"pack"
 
 Unknown keys are errors; an absent value is an absent key (never `null`). Reader: `engine/kernel/dungeon/dungeons.gd`.
 `--dungeon=<pack dir>` on the command line opens any pack as a dungeon (docs/EXE.md).
+
+### Added 2026-12-01: `tl.lineage/1` (`engine/packs/lineage.json`)
+The ledger of copied house packs: `{"schema": "tl.lineage/1", "about"?, "families": [{"source", "packs": [{"pack", "forks"?: [{"file", "why", "source_sha256"}], "absent"?: [{"file", "why"}]}]}]}`.
+- `source`, `pack`: repo-relative dirs holding a `pack.json` (a source is a dir of `engine/templates/` or a house pack).
+- `forks`: a shared file the pack changed, with a why and the sha256 of the source's file (CRLF read as LF) when the fork was
+  reviewed; `absent`: a source file the pack does not carry, with a why. Each omitted when none (never an empty list).
+
+Unknown keys are errors; an absent value is an absent key (never `null`). Reader: `devx/lib/gate/steps/lineage.mjs` (the fast-tier
+gate step `lineage`).

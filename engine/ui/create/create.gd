@@ -26,6 +26,8 @@ extends "res://ui/create/create_fail.gd"
 signal closed
 
 var _logged_screen: String = ""          # N4: the screen last named on the log ("[create] screen: <name>")
+var showing_versions: bool = false       # ui-B: the Versions screen of a done game is open (create_versions.gd)
+var versions_page: int = 0               # ui-B: its page (create_versions.gd PAGE rows a page)
 
 
 func setup(o: Dictionary) -> void:
@@ -114,6 +116,7 @@ func show_job(dir: String) -> void:
 	job_dir = dir
 	_run_seq = -1
 	showing_games = false
+	showing_versions = false
 	_q_changing = false
 	_answer_draft = ""
 	_sent_change = ""
@@ -262,6 +265,7 @@ func _rebuild() -> void:
 		"failed": _failed()
 		"error": _error()
 		"games": _games()
+		"versions": Versions.sheet(self)
 	if not message.is_empty():
 		_toast(message)
 	_sig = _signature()
@@ -273,6 +277,8 @@ func shown_screen() -> String:
 		return "games"
 	if busy == "change" and screen == "done":
 		return "building"                # E4: the change is sent, the Foreman has not written it yet
+	if showing_versions and screen == "done" and not job_dir.is_empty():
+		return "versions"                # ui-B: every version of the game
 	if job_dir.is_empty():
 		return "designing" if not waiting_for.is_empty() else "idea"
 	if busy == "redesign" and screen == "pitch":
@@ -302,6 +308,8 @@ func _top_bar(shown: String) -> void:
 		var mine: Button = _button("MyGames", "My games", "story", CREAM, Vector2(W - 424 if shown != "idea" else W - 214, 18), Vector2(190, 54), 22)
 		mine.pressed.connect(open_games)
 		_body.add_child(mine)
+	if shown == "done":
+		Versions.top_button(self, job)   # ui-B: a game of two versions or more
 
 
 func _toast(text: String) -> void:
@@ -336,6 +344,9 @@ func _unhandled_input(event: InputEvent) -> void:
 		_rebuild()
 	elif showing_games:
 		showing_games = false
+		_rebuild()
+	elif showing_versions:
+		showing_versions = false        # ui-B: back to the done screen
 		_rebuild()
 	else:
 		closed.emit()

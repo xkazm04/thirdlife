@@ -4,18 +4,24 @@ extends Node3D
 ##   godot --path engine --resolution 1280x720 res://rigs/review/move_lab.tscn -- --mode=sheet --set=fight --cam=game \
 ##         --style=res://style/style_crisp.json --out=<sheet.png>
 ## Args after `--`:
-##   --mode=sheet   a stills sheet: one row per clip, one tile per key frame (TLRigBipedFight.TIMING), cropped round the
+##   --mode=sheet   a stills sheet: one row per clip, one tile per key frame (clip_plan.gd), cropped round the
 ##                  figure from the full frame, so a tile shows the figure at the size the camera gives it
-##   --mode=clip    every clip of the set replayed side by side (write it with --write-movie); --frames=N
-##   --set=fight    strike, strike_heavy, block, roll, dodge, body_check, cross_check, taunt (walking figure)
+##   --mode=clip    every fight clip replayed side by side (write it with --write-movie); --frames=N
+##   --set=all      (the default) every clip of the family, read from rig.clips() (clip_plan.gd, challenge-2026-12-01
+##                  rigs-B): fight clips at their TIMING marks, reaction clips at their key frame and end, loops over one
+##                  cycle, a hold clip's held pose 12 frames after its end, get_up_* after the matching fall; each row's
+##                  first tile names the clip, its length and loop / hold / upper
+##   --family=biped (the default) | bot | vehicle   the family of the all set
+##   --set=fight    strike, strike_heavy, block, roll, dodge, body_check, cross_check, taunt (walking figure), six key
+##                  frames each (clip_plan.gd keyframes)
 ##   --set=hockey   a skater with a stick: cross_check, body_check, and stick_yaw at -1.2 .. 1.2, each beside an opponent
 ##   --cam=game     a third-person arena camera (11 m away, 6 m up, fov 50); close = 4.5 m; hockey = the hockey pack's
 ##                  broadcast camera (100.7 m up, fov 20); chase = the hockey chase camera (11 m back, 13 m up, fov 50)
-##   --only=a,b     only these clips (fight set)
+##   --only=a,b     only these clips (all and fight sets)
 ##   --style=<file> the look; --tile=px the crop (default by camera); --zoom=k scales each tile up (nearest) for viewing
 
 const F := preload("res://rigs/biped/tl_rig_biped_fight.gd")
-const FIGHT: Array = ["strike", "strike_heavy", "block", "roll", "dodge", "body_check", "cross_check", "taunt"]
+const ClipPlan := preload("res://rigs/review/clip_plan.gd")
 const BLUE: Dictionary = {"top": "car_blue", "trim": "car_white", "legs": "bot_dark", "boots": "black"}
 const RED: Dictionary = {"top": "car_red", "trim": "car_white", "legs": "bot_dark", "boots": "black"}
 
@@ -34,7 +40,7 @@ func _ready() -> void:
 		for note: String in TLStyle.load_style(String(args["style"])):
 			print("[move_lab] style: " + note)
 	TLStyle.install(self, {})
-	var hockey: bool = String(args.get("set", "fight")) == "hockey"
+	var hockey: bool = String(args.get("set", "all")) == "hockey"
 	var fl: Node3D = TLKit.build("ground_patch", {"size_x": 120.0, "size_z": 120.0, "surface": "ice" if hockey else "dirt", "thickness": 0.3})
 	add_child(fl)
 	cam = Camera3D.new()
@@ -80,30 +86,29 @@ static func _tile_px(which: String) -> int:
 
 
 # ------------------------------------------------------------------ the stills sheet
-## Key frames of a clip: the start, the end of the wind-up, the middle and end of the active part, half-way through the
-## recovery, the last frame (holds: 20 frames into the hold).
+## Key frames of a fight clip (the fight set): clip_plan.gd keyframes, where they live since rigs-B.
 static func keyframes(clip: String) -> Array:
-	var tm: Dictionary = F.TIMING[clip]
-	var a: int = int(tm["anticipation"])
-	var b: int = int(tm["active"])
-	var n: int = int(tm["frames"])
-	if clip == "taunt":
-		return [9, 25, 36, 50, 60, 70]
-	var out: Array = [1, maxi(1, a), (a + b + 1) / 2, b, (b + n) / 2, n if String(tm["end"]) == "returns" else n + 20]
-	var uniq: Array = []
-	for f: int in out:
-		if not uniq.has(f):
-			uniq.append(f)
-	return uniq
+	return ClipPlan.keyframes(clip)
 
 
 func _rows(hockey: bool) -> Array:
-	# [title, clip, params, extra]: extra {"yaw": radians} for the stick turn
+	# [title, clip, params, extra]: extra {"yaws": [radians]} for the stick turn, {"plan": row} for a clip of the plan
 	if not hockey:
+		var fam: String = String(args.get("family", "biped"))
+		var probe: Node3D = TLRigs.build(fam, {})
 		var r: Array = []
-		for c: String in FIGHT:
+		for pr: Dictionary in ClipPlan.rows(probe, String(args.get("set", "all"))):
+			var c: String = String(pr["name"])
 			if not args.has("only") or String(args["only"]).split(",").has(c):
-				r.append([c, c, {"colors": BLUE}, {}])
+				var p: Dictionary = (pr.get("params", {}) as Dictionary).duplicate()
+				if fam == "biped":
+					p["colors"] = BLUE
+				var flags: Array = []
+				for k: String in ["loop", "hold", "upper"]:
+					if bool(pr[k]):
+						flags.append(k)
+				r.append(["%s %df %s" % [c, int(pr["frames"]), "/".join(flags)], c, p, {"plan": pr}])
+		probe.free()
 		return r
 	var sk: Dictionary = {"mode": "skate", "stick": true, "colors": BLUE}
 	return [["cross_check (skate, stick)", "cross_check", sk, {}], ["body_check (skate, stick)", "body_check", sk, {}],
@@ -116,6 +121,9 @@ func _sheet(hockey: bool) -> void:
 	var zoom: int = int(args.get("zoom", "1"))
 	var rows: Array = _rows(hockey)
 	var cols: int = 6
+	for row: Array in rows:
+		if (row[3] as Dictionary).has("plan"):
+			cols = maxi(cols, ((row[3]["plan"] as Dictionary)["tiles"] as Array).size())
 	var tile: int = px * zoom
 	var sheet: Image = Image.create(cols * tile, rows.size() * tile, false, Image.FORMAT_RGB8)
 	sheet.fill(Color(0.1, 0.1, 0.12))
@@ -128,12 +136,16 @@ func _sheet(hockey: bool) -> void:
 		if (row[3] as Dictionary).has("yaws"):
 			for y: float in row[3]["yaws"]:
 				cells.append([0, y])
+		elif (row[3] as Dictionary).has("plan"):
+			var tl: Array = row[3]["plan"]["tiles"]
+			for i: int in tl.size():
+				cells.append([int(tl[i]), 0.0, String(row[3]["plan"]["marks"][i])])
 		else:
 			for f: int in keyframes(String(row[1])):
 				cells.append([f, 0.0])
 		for ci: int in mini(cells.size(), cols):
 			var f: int = int(cells[ci][0])
-			var rig: Node3D = TLRigs.build("biped", row[2])
+			var rig: Node3D = TLRigs.build(String(args.get("family", "biped")) if not hockey else "biped", row[2])
 			add_child(rig)
 			var opp: Node3D = null
 			if hockey and not (row[3] as Dictionary).has("yaws"):
@@ -148,14 +160,18 @@ func _sheet(hockey: bool) -> void:
 				for k: int in 30:
 					rig.call("set_locomotion", Vector3.ZERO, true)
 					rig.call("tick", k + 1)
+			elif (row[3] as Dictionary).has("plan"):
+				_pose_at(rig, row[3]["plan"], f)
 			else:
-				_pose_at(rig, String(row[1]), f)
+				_pose_at(rig, {"name": String(row[1])}, f)
 			_cam_at(Vector3.ZERO, which)
 			var c2: Vector2 = cam.unproject_position(Vector3(0, 0.9, 0))
 			var vp: Vector2 = get_viewport().get_visible_rect().size
 			var r0: Vector2i = Vector2i(clampi(int(c2.x) - px / 2, 0, int(vp.x) - px), clampi(int(c2.y) - px / 2, 0, int(vp.y) - px))
 			label.position = Vector2(r0) + Vector2(4, 2)
 			label.text = ("%s  yaw %+.1f" % [row[0], float(cells[ci][1])]) if (row[3] as Dictionary).has("yaws") else ("%s  f%d" % [row[0], f] if ci > 0 or px < 200 else "%s\nf%d" % [row[0], f])
+			if cells[ci].size() > 2 and not String(cells[ci][2]).begins_with("f"):
+				label.text += " " + String(cells[ci][2])
 			if px < 150:
 				label.text = "%s f%d" % [String(row[1]).replace("_check", ""), f] if not (row[3] as Dictionary).has("yaws") else "yaw %+.1f" % float(cells[ci][1])
 			await RenderingServer.frame_post_draw
@@ -176,15 +192,11 @@ func _sheet(hockey: bool) -> void:
 	get_tree().quit()
 
 
-## Plays `clip` from rest and ticks it to frame `f` (f ticks after the play, as a pack's frame loop does). A dodge is
-## seen moving to its right (velocity_local.x = +3 m/s on its first tick).
-static func _pose_at(rig: Node3D, clip: String, f: int) -> void:
-	rig.call("set_locomotion", Vector3.ZERO, true)
-	rig.call("tick", 0)
-	rig.call("play", StringName(clip), 0.0)
-	for k: int in f:
-		rig.call("set_locomotion", Vector3(3.0 if clip == "dodge" and k < 4 else 0.0, 0, 0), true)
-		rig.call("tick", k + 1)
+## Plays the plan row's clip from rest (after its lead clip, if any) and ticks it to frame `f` (f ticks after the play, as
+## a pack's frame loop does). A dodge is seen moving to its right (velocity_local.x = +3 m/s on its first ticks).
+static func _pose_at(rig: Node3D, row: Dictionary, f: int) -> void:
+	var dodge: bool = String(row["name"]) == "dodge"
+	ClipPlan.pose(rig, row, f, func(k: int) -> Vector3: return Vector3(3.0 if dodge and k < 4 else 0.0, 0, 0))
 
 
 # ------------------------------------------------------------------ the clip: everything replayed side by side

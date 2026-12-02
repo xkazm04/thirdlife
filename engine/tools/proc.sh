@@ -23,34 +23,16 @@
 # The channel is a TCP connection on 127.0.0.1 (loopback only); every process started here carries a tag on its
 # command line and only tagged processes are ever stopped.
 HERE="$(cd "$(dirname "$0")" && pwd)"
-G="${TL_GODOT:-C:/Users/kazda/kiro/gtai-spike/tools/godot/Godot_v4.7.2-stable_win64_console.exe}"
+. "$HERE/lib/driver.sh"; tl_find_godot
 E="${TL_ENGINE_DIR:-$(cd "$HERE/.." && pwd)}"
 if command -v cygpath >/dev/null 2>&1; then
   E="$(cygpath -m "$E")"
-  G="$(cygpath -m "$G")"
 fi
 TMP="${TMPDIR:-${TEMP:-/tmp}}"; command -v cygpath >/dev/null 2>&1 && TMP="$(cygpath -m "$TMP")"
 POS="${TL_WINDOW_POS:-0,1440}"
 LIMIT="${TL_PROC_TIMEOUT:-600}"
 
-abs_path() {
-  local v="$1"
-  if command -v cygpath >/dev/null 2>&1; then
-    case "$v" in /*|[A-Za-z]:*) cygpath -m "$v";; *) cygpath -m "$PWD/$v";; esac
-  else
-    echo "$v"
-  fi
-}
-
-resolve_pack() {
-  local v="$1"
-  if [ ! -d "$v" ]; then
-    for base in seeds kernel/examples packs; do
-      if [ -d "$E/$base/$v" ]; then echo "$E/$base/$v"; return; fi
-    done
-  fi
-  abs_path "$v"
-}
+abs_path() { tl_win_path "$1"; }
 
 godot() { MSYS_NO_PATHCONV=1 MSYS2_ARG_CONV_EXCL='*' "$G" "$@"; }
 
@@ -85,7 +67,7 @@ pack=""; test=""; seed="1"; frames=""; out=""; shot="600"; fast=0; port=$((47000
 stall_at=""; stall_ms="1000"; die_at=""; n="10"; key="right,left"; watch="Paddle_player"
 for a in "$@"; do
   case "$a" in
-    --pack=*) pack="$(resolve_pack "${a#*=}")";;
+    --pack=*) pack="$(tl_pack "${a#*=}")";;
     --test=*) test="${a#*=}";;
     --seed=*) seed="${a#*=}";;
     --frames=*) frames="${a#*=}";;
@@ -109,6 +91,7 @@ need_pack() {
   [ -z "$test" ] && test="$(grep -o '"tests/[^"]*"' "$pack/pack.json" | head -1 | tr -d '"')"
 }
 
+case "$cmd" in run|latency|solo) tl_need_godot proc.sh; tl_window_lock;; chan) tl_need_godot proc.sh;; esac   # D is a window
 tag="tlproc_$$_${RANDOM}"
 
 case "$cmd" in

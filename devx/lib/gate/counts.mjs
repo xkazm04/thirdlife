@@ -59,3 +59,18 @@ export function countProblem(r) {
   if (r.completed !== r.found) return `completed ${r.completed} of ${r.found} units found`;
   return null;
 }
+
+/** The block lines of engine/tools/selftest.sh ("[plan] N blocks", "[block] <file>", "[block] <file> done: ...").
+ *  -> {planned, started[], open, failedIn[]}: open = the last block started and not done (null when none); failedIn = the blocks
+ *  that printed a FAIL line, in run order. Output without block lines gives planned 0 and empty lists (other scripts). */
+export function blockProgress(stdout) {
+  const out = { planned: 0, started: [], open: null, failedIn: [] };
+  for (const l of String(stdout).split(/\r?\n/)) {
+    let m;
+    if ((m = l.match(/^\[plan\] (\d+) blocks/))) out.planned = Number(m[1]);
+    else if ((m = l.match(/^\[block\] (\S+) done: /))) { if (out.open === m[1]) out.open = null; }
+    else if ((m = l.match(/^\[block\] (\S+)$/))) { out.started.push(m[1]); out.open = m[1]; }
+    else if (l.startsWith("FAIL ") && out.open && !out.failedIn.includes(out.open)) out.failedIn.push(out.open);
+  }
+  return out;
+}

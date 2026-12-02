@@ -12,13 +12,15 @@
 #   k.sh docs                      regenerate the generated tables of kits/KIT.md and rigs/RIGS.md from the specs
 #   k.sh swaptest                  one run that starts golden and swaps to overcast at frame 20 -> kits_lab/captures/style_swap_runtime.png
 # Env: TL_GODOT (Godot console exe), RES (1920x1080), GPOS (window position, 0,1440), TMO (seconds per run).
-G="${TL_GODOT:-/c/Users/kazda/kiro/gtai-spike/tools/godot/Godot_v4.7.2-stable_win64_console.exe}"
+. "$(dirname "$0")/lib/driver.sh"; tl_find_godot
 cd "$(dirname "$0")/.."   # the engine project (kit, rigs and style live in engine/ since WP4)
 RES="${RES:-1920x1080}"
 GPOS="${GPOS:-0,1440}"
 TMO="${TMO:-120}"
 FILTER='SCRIPT ERROR|ERROR|WARNING|leaked|still in use|captured|\[lab\]|\[layout\]|\[style\]|^\{|Parse Error|Invalid|PASS|FAIL|\[selftest\]|\[validate\]'
 CACHE=.godot/global_script_class_cache.cfg
+case "$1" in import|validate|selftest|sheet|cap|stats|docs|swaptest) tl_need_godot k.sh;; esac
+case "$1" in sheet|cap|stats|swaptest) tl_window_lock;; esac   # windowed: one test window at a time (lib/driver.sh)
 if [ "$1" != "import" ] && { [ ! -f $CACHE ] || [ -n "$(find kernel kits rigs style kits_lab -name '*.gd' -newer $CACHE 2>/dev/null | head -1)" ]; }; then
   timeout 300 "$G" --headless --path . --import >/dev/null 2>&1
 fi

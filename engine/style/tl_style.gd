@@ -28,6 +28,9 @@ static func _chosen_path() -> String:
 
 const _Dio: GDScript = preload("res://style/dio/style_dio.gd")   # diorama night: a style that names a material model
 const _Day: GDScript = preload("res://style/day/style_day.gd")       # lane DN 27 Nov: time of day (the `day` section)
+## The key table (schema/keys.json): every key of every section, its type, its range (a bad style file cannot break
+## the look: numbers are clamped to ranges that were looked at) and its default.
+const _Keys: GDScript = preload("res://style/schema/style_keys.gd")
 const SPECIAL: PackedStringArray = ["glass", "water", "holo", "fx_add", "fx_mix"]
 const RIG_NODE: String = "TLStyleRig"
 ## material classes of the drawn surface language (toon.gdshader surface_detail)
@@ -35,7 +38,8 @@ const CLASSES: Dictionary = {"none": 0, "wood": 1, "concrete": 2, "steel": 3, "t
 const SECTIONS: PackedStringArray = ["name", "sun", "toon", "env", "fog", "sky", "ink", "grade", "holo", "water", "palette", "mat", "detail", "lights", "fx", "figure", "day"]
 const REQUIRED: PackedStringArray = ["sun", "toon", "env", "fog", "sky", "ink", "grade", "palette", "mat"]
 const MAT_KEYS: PackedStringArray = ["class", "dscale", "dk", "emit", "metal", "mottle", "no_hatch", "ice", "dissolve", "sway", "shader", "base_a", "fres_a", "gloss", "fuzz", "chip"]
-## Numeric parameters are clamped to ranges that were looked at: a bad style file cannot break the look.
+## Kernel API v1 keeps this name: a mirror of the ranges of the key table (schema/keys.json), which is what check()
+## clamps by. Selftest style.keys.ranges fails when the two differ; change a range in the table, then here.
 const RANGES: Dictionary = {
 	"fog.density": [0.0, 0.004], "fog.height_density": [0.0, 0.008], "fog.sun_scatter": [0.0, 0.6], "fog.aerial": [0.0, 1.0],
 	"sun.elev": [4.0, 80.0], "sun.energy": [0.2, 2.0], "sun.shadow_max": [60.0, 500.0], "sun.shadow_blur": [0.0, 6.0],
@@ -131,7 +135,7 @@ static func load_style(path: String = "res://style/style.json") -> PackedStringA
 	return out
 
 
-## Validates (and clamps in place) a parsed style dictionary. Unknown sections and unknown `mat` keys are errors.
+## Validates (and clamps in place) a parsed style dictionary. Unknown sections and unknown keys of any section are errors.
 static func check(d: Dictionary) -> PackedStringArray:
 	var out: PackedStringArray = PackedStringArray()
 	for k: String in d:
@@ -164,24 +168,7 @@ static func check(d: Dictionary) -> PackedStringArray:
 				out.append("mat.%s.%s is not a material key (allowed: %s)" % [k, mk, ", ".join(MAT_KEYS)])
 		if (m as Dictionary).has("class") and not CLASSES.has(String(m["class"])):
 			out.append("mat.%s.class = '%s' is not one of %s" % [k, m["class"], ", ".join(CLASSES.keys())])
-	for req: Array in [["sun", ["color", "energy", "elev", "azim", "shadow_max", "shadow_blur", "shadow_bias"]], ["toon", ["shade", "shade_k", "band_hi", "band_lo", "band_soft", "wrap", "amb_sky", "amb_ground", "amb_energy", "hatch", "hatch_px", "hatch_fade_near", "hatch_fade_far", "rim", "rim_k", "mottle"]],
-			["env", ["tonemap", "exposure", "white", "glow", "glow_threshold", "glow_bloom"]], ["fog", ["color", "density", "sun_scatter", "height", "height_density", "aerial", "sky_affect"]]]:
-		for k: String in req[1]:
-			if not (d[req[0]] as Dictionary).has(k):
-				out.append("%s.%s is required" % [req[0], k])
-	for key: String in RANGES:
-		var kv: PackedStringArray = key.split(".")
-		if not d.has(kv[0]) or not (d[kv[0]] is Dictionary) or not (d[kv[0]] as Dictionary).has(kv[1]):
-			continue
-		var raw: Variant = d[kv[0]][kv[1]]
-		if not (raw is float or raw is int):
-			out.append("%s must be a number" % key)
-			continue
-		var v: float = float(raw)
-		var c: float = clampf(v, float(RANGES[key][0]), float(RANGES[key][1]))
-		if not is_equal_approx(v, c):
-			out.append("clamped: %s = %s is outside %s, using %s" % [key, v, RANGES[key], c])
-			d[kv[0]][kv[1]] = c
+	out.append_array(_Keys.check(d))
 	return out
 
 
@@ -393,19 +380,17 @@ static func _register_globals() -> void:
 	_g("g_hatch", Vector4(t["hatch"], t["hatch_px"], t["hatch_fade_near"], t["hatch_fade_far"]))
 	_g("g_rim", _v4(_lin(t["rim"]), float(t["rim_k"])))
 	_g("g_mottle", Vector4(t["mottle"], 0, 0, 0))
-	_g("g_shade2", _v4(_lin(t.get("shade_ground", t["shade"])), float(t.get("shade_grad", 0.0))))
-	_g("g_rim2", _v4(_lin(t.get("rim2", "#000000")), float(t.get("rim2_k", 0.0))))   # P3: cool rim on the shade side
-	_g("g_bounce", _v4(_lin(t.get("bounce", "#000000")), float(t.get("bounce_k", 0.0))))
+	_g("g_shade2", _v4(_lin(_Keys.value(data, "toon", "shade_ground")), float(_Keys.value(data, "toon", "shade_grad"))))
+	_g("g_rim2", _v4(_lin(_Keys.value(data, "toon", "rim2")), float(_Keys.value(data, "toon", "rim2_k"))))   # P3: cool rim on the shade side
+	_g("g_bounce", _v4(_lin(_Keys.value(data, "toon", "bounce")), float(_Keys.value(data, "toon", "bounce_k"))))
 	var sd: Vector3 = Basis.from_euler(Vector3(deg_to_rad(-float(sun["elev"])), deg_to_rad(180.0 - float(sun["azim"])), 0.0)).z
 	_g("g_sun_dir", Vector4(sd.x, sd.y, sd.z, 0.0))
-	var lt: Dictionary = data.get("lights", {})
-	_g("g_pool", Vector4(float(lt.get("pool_outer", 0.05)), float(lt.get("pool_inner", 0.3)), float(lt.get("pool_soft", 0.03)), float(lt.get("pool_smooth", 0.35))))
+	_g("g_pool", _Keys.vec4(data, "lights", ["pool_outer", "pool_inner", "pool_soft", "pool_smooth"]))   # absent: the table's defaults
 	var fg: Dictionary = data["fog"]
 	_g("g_haze", _v4(_lin(fg["color"]), float(fg["density"])))
-	var dt: Dictionary = data.get("detail", {})
-	_g("g_detail", Vector4(float(dt.get("k", 1.0)), float(dt.get("fade_near", 45.0)), float(dt.get("fade_far", 170.0)), float(dt.get("dark", 0.5))))
-	_g("g_strata", Vector4(float(dt.get("strata", 0.0)), float(dt.get("strata_m", 3.0)), float(dt.get("strata_tone", 0.2)), float(dt.get("strata_crack", 0.5))))
-	_g("g_detail2", Vector4(float(dt.get("macro", 0.0)), float(dt.get("macro_near", 20.0)), float(dt.get("macro_far", 90.0)), float(dt.get("tone_end", 400.0))))
+	_g("g_detail", _Keys.vec4(data, "detail", ["k", "fade_near", "fade_far", "dark"]))
+	_g("g_strata", _Keys.vec4(data, "detail", ["strata", "strata_m", "strata_tone", "strata_crack"]))
+	_g("g_detail2", _Keys.vec4(data, "detail", ["macro", "macro_near", "macro_far", "tone_end"]))
 	var dio: Dictionary = _Dio.globals(data)
 	for gk: String in dio:
 		_g(gk, dio[gk])
@@ -512,6 +497,8 @@ static func install(host: Node, opt: Dictionary = {}) -> void:
 	elif post != null:
 		post.free()
 	preload("res://style/cel/style_cel.gd").install_grade(rig,opt.get("grade",true),data.grade,_shaders)
+	if OS.get_environment("TL_STYLE_LIVE") == "1":   # live style: a saved style file is applied again (live/style_watch.gd)
+		load("res://style/live/style_watch.gd").attach(rig, host, opt)
 
 
 static func _screen_quad(node: MeshInstance3D, material: ShaderMaterial, priority: int) -> void:

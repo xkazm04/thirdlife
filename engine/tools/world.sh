@@ -52,59 +52,13 @@
 #
 # Env: TL_GODOT (Godot console exe), TL_ENGINE_DIR (this engine/ directory), TL_RAW=1 (also print the engine's lines),
 #      TL_WINDOW_POS (default 0,1440), TL_VIEW_TIMEOUT (seconds, default 600; then this run's own window is stopped).
-G="${TL_GODOT:-C:/Users/kazda/kiro/gtai-spike/tools/godot/Godot_v4.7.2-stable_win64_console.exe}"
+. "$(dirname "$0")"/lib/driver.sh; tl_find_godot
 E="${TL_ENGINE_DIR:-$(cd "$(dirname "$0")/.." && pwd)}"
 if command -v cygpath >/dev/null 2>&1; then
   E="$(cygpath -m "$E")"
-  G="$(cygpath -m "$G")"
 fi
 
-# P11: one test window at a time on this machine. Two windows on the same spot of the screen throttle each other to
-# about 270 ms a frame (P5, P6 re-runs), so a windowed run waits for a lock under the system's temporary folder that
-# holds the holder's process id; the lock of a holder that is gone is taken over. TL_WINDOW_LOCK=off skips it.
-# P14: the one lock of every test window (world.sh, view.sh, tl perf's windowed scenarios: devx/lib/perf/scenarios.mjs
-# withWindowLock). Its `pid` holds a Git Bash process id, or `win:<id>` when a node process holds it.
-lock_alive() {
-  case "$1" in
-    win:*) tasklist //FI "PID eq ${1#win:}" //NH 2>/dev/null | grep -q " ${1#win:} ";;
-    *) kill -0 "$1" 2>/dev/null;;
-  esac
-}
-win_lock() {
-  [ "${TL_WINDOW_LOCK:-on}" = off ] && return 0
-  local d="${TEMP:-${TMP:-/tmp}}" waited=0 holder
-  command -v cygpath >/dev/null 2>&1 && d="$(cygpath -u "$d")"
-  TL_LOCK_DIR="$d/thirdlife_window.lock"
-  while ! mkdir "$TL_LOCK_DIR" 2>/dev/null; do
-    holder="$(cat "$TL_LOCK_DIR/pid" 2>/dev/null)"
-    if [ -n "$holder" ] && ! lock_alive "$holder"; then
-      echo "[lock] the holder ($holder) is gone: the window lock is taken over" >&2
-      rm -rf "$TL_LOCK_DIR"; continue
-    fi
-    [ $waited -eq 0 ] && echo "[lock] another test window is open (process ${holder:-?}): waiting for it" >&2
-    sleep 2; waited=$((waited + 2))
-  done
-  echo "$TL_LOCK_PID" > "$TL_LOCK_DIR/pid"; TL_LOCK_HELD=1
-  echo "[lock] window lock taken by $TL_LOCK_PID after ${waited}s" >&2
-  trap win_unlock EXIT
-}
-win_unlock() { [ -n "$TL_LOCK_HELD" ] && rm -rf "$TL_LOCK_DIR"; TL_LOCK_HELD=""; return 0; }
-TL_LOCK_PID=$$
-
-resolve_pack() {
-  local v="$1"
-  case "$v" in res://*) echo "$v"; return;; esac
-  if [ ! -d "$v" ]; then
-    for base in seeds kernel/examples kernel/world/packs packs; do
-      if [ -d "$E/$base/$v" ]; then echo "$E/$base/$v"; return; fi
-    done
-  fi
-  if command -v cygpath >/dev/null 2>&1; then
-    case "$v" in /*|[A-Za-z]:*) cygpath -m "$v";; *) cygpath -m "$PWD/$v";; esac
-  else
-    echo "$v"
-  fi
-}
+# P11/P14: the window lock (tl_window_lock) and the pack lookup (tl_pack) are lib/driver.sh's.
 
 fix_arg() {
   local a="$1"
@@ -112,15 +66,9 @@ fix_arg() {
     --packs=*)
       local v="${a#*=}" out="" item
       IFS=',' read -ra items <<< "$v"
-      for item in "${items[@]}"; do out="${out:+$out,}$(resolve_pack "$item")"; done
+      for item in "${items[@]}"; do out="${out:+$out,}$(tl_pack "$item")"; done
       echo "--packs=$out";;
-    --out=*|--out-dir=*|--log=*|--replay=*|--world=*|--save=*|--tiers=*|--walk=*|--record=*|--input=*|--devices=*)
-      local k="${a%%=*}" v="${a#*=}"
-      if command -v cygpath >/dev/null 2>&1; then
-        case "$v" in /*|[A-Za-z]:*) v="$(cygpath -m "$v")";; *) v="$(cygpath -m "$PWD/$v")";; esac
-      fi
-      echo "$k=$v";;
-    *) echo "$a";;
+    *) tl_path_arg "$a" --out --out-dir --log --replay --world --save --tiers --walk --record --input --devices;;
   esac
 }
 
@@ -145,7 +93,7 @@ window_mode() {  # window_mode <mode> <args...>: as godot_mode, in a window; a w
   # P11: a test window waits for the machine's window lock and is silent (the engine's Dummy sound driver: a sound
   # device error is the machine's, not the run's); a person's window (visit) takes no lock and keeps the sound
   local audio=(--audio-driver Dummy)
-  if [ -n "$TL_WINDOW_PERSON" ]; then audio=(); else win_lock; fi
+  if [ -n "$TL_WINDOW_PERSON" ]; then audio=(); else tl_window_lock; fi
   for attempt in 1 2 3 4 5 6; do
     tag="tlworld_$$_${RANDOM}"
     log="$tmp/$tag.log"
@@ -178,10 +126,10 @@ window_mode() {  # window_mode <mode> <args...>: as godot_mode, in a window; a w
     echo "[world] the window died before it started (exit $code); attempt $attempt of 3" >&2
     [ "$attempt" -lt 6 ] && rm -f "$log"   # the next attempt has its own tag: this log would be left behind
   done
-  if [ -n "$TL_RAW" ]; then cat "$log"; rm -f "$log"; win_unlock; return $code; fi
+  if [ -n "$TL_RAW" ]; then cat "$log"; rm -f "$log"; tl_window_unlock; return $code; fi
   tr -d '\r' < "$log" | grep -E '^(\{"schema":"tl\.(world|view|visitor)/1"|\[view\] [^s]|SCRIPT ERROR|ERROR|WARNING|   at:)'
   rm -f "$log"
-  win_unlock
+  tl_window_unlock
   return $code
 }
 
@@ -256,6 +204,7 @@ show_plots() {  # one line per plot: what save and load must agree on
 
 hashes_of() { grep '"kind":"pack"' | sed -E 's/.*"index":([0-9]+).*"state_hash":"([0-9a-f]{16}).*/\1 \2/'; }
 
+case "$1" in run|bench|same|alone|walk|replay|proof|tour|visit-proof|visit-test|visit|save|load) tl_need_godot world.sh;; esac
 case "$1" in
   run)
     shift; godot_mode world "$@"; exit $?;;

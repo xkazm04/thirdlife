@@ -1,6 +1,6 @@
-# Kit, rig and style contract (kernelApi 0.1)
+# Kit, rig and style contract
 
-WP2 implements this in `kitlab/{kits,rigs,style}/` (later `engine/{kits,rigs,style}/`, same `res://` paths). The kernel
+Implemented in `engine/{kits,rigs,style}/` (built first in the now frozen `kitlab/` under the same `res://` paths). The kernel
 (WP1) and packs (WP4 onward) consume it. The seam is **duck-typed**: the names below are the contract; there is no
 shared base class. WP1 must run without WP2 present (it ships plain stand-ins that answer the same methods).
 
@@ -49,7 +49,7 @@ ice sheet, markings, goals as options), `stands`, `arch_rib`, `scaffold`, `crane
 
 **Layout schema** (`tl.layout/1`): the lane-B layout grown up per the owner's approved changes: lists, not singletons
 (`arenas[]`, `houses[]`, `circuits[]`, `cranes[]`, `ponds[]`, `walls[]`), unknown keys are errors, keys starting with
-`_` are comments. Document it in `kitlab/kits/LAYOUT.md` with a stated list of what a layout cannot express.
+`_` are comments. Documented in `engine/kits/LAYOUT.md` with a stated list of what a layout cannot express.
 
 ## Rigs: `TLRigs.build(family: String, params: Dictionary) -> Node3D`
 
@@ -106,7 +106,7 @@ that carries game meaning goes through the kernel. *(Amended 2026-11-10 after WP
 Everything here must work under `--headless` (the verifier runs headless): geometry and collision are built, materials
 may be skipped, nothing touches the GPU, nothing errors.
 
-## Budgets (linted by `kitlab/tools`)
+## Budgets (linted by `engine/kits_lab/tools`)
 
 Biped at most 12,000 triangles and 30 bones; bot at most 3,000; vehicle at most 8,000; a venue layout at most
 600,000 triangles and 400 draw calls at 1440p.

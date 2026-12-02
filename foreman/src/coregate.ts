@@ -17,7 +17,7 @@ import type { GateHost } from "./p10gate.js";
 import type { GateFailure } from "./machine.js";
 import { CARTRIDGE_INVALID, coreDataFiles, fakeRinkCheck, gameCartridges, runRinkCheck, sectionOf, validateCartridgeFile, type CoreCheckRun, type CoreRoute } from "./coreroute.js";
 import { applyChanges, type ChangeResult } from "./cartridge.js"; // lane E2: a change set applied and validated
-import { absentInChange, askedFigureMiss, teamsSeen, unseenChange } from "./rinkjudge.js"; // E3d: a change the game cannot mean is asked back
+import { absentInChange, askedFigureMiss, pairedWords, teamsSeen, unseenChange } from "./rinkjudge.js"; // E3d: a change the game cannot mean is asked back
 import { generate } from "./designer.js";
 import { playedCartridges } from "./played.js"; // H1c: the measured check judges the cartridge the game plays
 import { addedEntries, asksRemoval, compactChange, entriesText, isYes, removalQuestion, removedEntries, removedNote, type Removal } from "./removal.js"; // H1: a removal is named and asked
@@ -103,11 +103,14 @@ async function measuredGate(h: GateHost, id: string, round: number, ws: string, 
   return { verb: "lint", level: "V0", ok: false, reportFile: file, verdictFile: file, flags: [], summary, durationMs: 0 };
 }
 
-/** The measured check, by the job's runner: lane E2's script, the fake runner's stand-in, or the test seam. `asked`: the person's words. */
-export function coreCheck(h: GateHost, file: string, asked?: string): Promise<CoreCheckRun> {
-  const seam = (h.o as { coreCheck?: (file: string, asked?: string) => Promise<CoreCheckRun> }).coreCheck;
-  if (seam !== undefined) return seam(file, asked);
-  return isFakeRunner(h.o.verifier.location) ? fakeRinkCheck(file, asked) : runRinkCheck(h.o.verifier.location.engineDir, file, asked);
+/**
+ * The measured check, by the job's runner: lane E2's script, the fake runner's stand-in, or the test seam. `asked`: the
+ * person's words. cores-B: `against`, the cartridge before a change: the check pairs the two by seed (CoreCheckRun.paired).
+ */
+export function coreCheck(h: GateHost, file: string, asked?: string, against?: string): Promise<CoreCheckRun> {
+  const seam = (h.o as { coreCheck?: (file: string, asked?: string, against?: string) => Promise<CoreCheckRun> }).coreCheck;
+  if (seam !== undefined) return against !== undefined ? seam(file, asked, against) : seam(file, asked);
+  return isFakeRunner(h.o.verifier.location) ? fakeRinkCheck(file, asked) : runRinkCheck(h.o.verifier.location.engineDir, file, asked, against !== undefined ? { against } : {});
 }
 
 /** The house game's side of the measured check, run once per job and kept in reports/core-house-<house>.json. */
@@ -271,7 +274,7 @@ export async function cartridgeChange(h: GateHost, owner: string, round: number,
     // E3d: the diff is measured, and a gross defect sends it back like a refusal, with the figures before and after.
     fs.mkdirSync(path.dirname(out), { recursive: true });
     fs.writeFileSync(out, JSON.stringify(r.cartridge, null, 1) + "\n");
-    after = await coreCheck(h, out, text);
+    after = await coreCheck(h, out, text, packFile); // cores-B: against the cartridge as pack/ holds it, paired by seed
     if (after.code === 1) {
       refused = `\n# Your previous diff (${r.changed.join("; ")}) was measured and fails\n${(after.defects ?? [after.summary]).map((x) => `- ${x}`).join("\n")}\nBefore it the game measured: ${figuresText(before.figures)}. Answer again with a diff that does what the person asked without these.\n`;
       continue;
@@ -319,7 +322,8 @@ function makeDiff(h: GateHost, owner: string, round: number, file: string, d: Pe
   fs.writeFileSync(out, JSON.stringify(d.cartridge, null, 1) + "\n");
   const report = h.dir("reports", `${owner}-r${round}-diff-s${h.s.lastSeq + 1}.json`);
   fs.writeFileSync(report, JSON.stringify({ schema: "tl.foreman.diff/1", package: owner, round, file, change: d.change, why: d.why, changed: d.changed, before: d.before, after: d.after, ...(d.removed.length > 0 ? { removed: d.removed } : {}) }, null, 1) + "\n");
-  const said = `measured before: ${verdictWord(d.before)} (${figuresText(d.before.figures)}); after: ${verdictWord(d.after)} (${figuresText(d.after.figures)})${d.after.code === 0 ? `; ${clip(d.after.summary, 300)}` : ""}`;
+  const paired = pairedWords(d.after.paired); // cores-B: what the change did, paired by seed, instead of two figure dumps
+  const said = paired !== undefined ? `measured against the cartridge before, paired by seed: ${paired}; after: ${verdictWord(d.after)}${d.after.code === 0 ? `; ${clip(d.after.summary, 300)}` : ""}` : `measured before: ${verdictWord(d.before)} (${figuresText(d.before.figures)}); after: ${verdictWord(d.after)} (${figuresText(d.after.figures)})${d.after.code === 0 ? `; ${clip(d.after.summary, 300)}` : ""}`;
   h.append({ type: "note", package: owner, round, text: `${FOREMAN_NOTE}${CARTRIDGE_DIFF}: ${d.changed.map(compactChange).join("; ")} (${clip(d.why, 200)}); ${said} [report: ${h.rel(report)}]` });
   for (const r of d.removed) h.append({ type: "note", package: owner, round, text: `${FOREMAN_NOTE}${removedNote(r, d.why)}` });
   const missed = askedFigureMiss(personWords(h.events, d.change), d.after.figures); // H1d: a figure the person named, against the figure after (D27 T3 38: the person's words, never the Foreman's)

@@ -17,6 +17,9 @@
 #                                                rig:<kind>[:<speed>[:<turn>[:<view>]]]  a rig on a marked floor, tracking camera,
 #                                                  kind = walk | run | skate | shoot | pass | idle | work | car | bot | fx (all nine effect presets); speed m/s, turn deg/s,
 #                                                  kind = jump | air | land | slide | slope_slide (walker-feel: the biped's moves off the gait),
+#                                                  kind = any other clip of the biped (rig.clips(): strike, hit_left, get_up_front, ...):
+#                                                    review.gd --auto-clip=<kind> plays it at frame 60 with the clip plan's setup
+#                                                    (engine/rigs/review/clip_plan.gd: skate and stick, fall before get_up), standing
 #                                                  view = side | three | front | high | behind (the visitor's camera) | vclose | vfront   (engine/rigs/review/review.gd)
 #   look.sh slip <speed> [mode]                foot slide of a walking or skating biped at <speed> (headless, prints two lines, mean/max
 #                                              m/s: `contact` = sole points on the floor two frames running, `slip` = the P3 meter)
@@ -24,7 +27,8 @@
 #                                              of a clip. Made for a slow pan over thin members (a quarter of a pixel a frame):
 #                                              CLIP_RES=1920x1080 CLIP_CRF=4 RIG_ARGS="--thin=1" look.sh clip rig:idle:0:0.83:behind out.mp4 150
 # Env: TL_GODOT (Godot console exe), RES (1920x1080), CLIP_RES (1280x720), CLIP_CRF (x264 quality of a clip, 20; 4 for measuring), GPOS (window position, 0,1440),
-#      RIG_ARGS (extra review.gd arguments for `clip rig:` and `slip`: --dir=90 sidestep, --dir=180 backward, --turn=60, --accel=24, --stop-at=150).
+#      RIG_ARGS (extra review.gd arguments for `clip rig:` and `slip`: --dir=90 sidestep, --dir=180 backward, --turn=60, --accel=24, --stop-at=150),
+#      LOOK_DRY=1 (`clip`: print the Godot argument vector as `look.sh dry: ...` and run nothing; exit 0).
 HERE="$(cd "$(dirname "$0")" && pwd)"
 TL="$HERE/tl.sh"
 K="$HERE/k.sh"
@@ -32,7 +36,14 @@ ENGINE="$(cd "$HERE/.." && pwd)"
 SEEDS="$ENGINE/seeds"
 CONCEPT="$ENGINE/../spike/lab/ref/B_toon_ink.png"
 RES="${RES:-1920x1080}"
+. "$HERE/lib/driver.sh"
 w() { if command -v cygpath >/dev/null 2>&1; then cygpath -m "$1"; else echo "$1"; fi; }
+# one Godot run of `clip`; LOOK_DRY=1 prints its argument vector instead and ends the script (exit 0). A review.gd that
+# refuses an --auto-clip name says why (its "no clip" line); everything else it prints is dropped.
+lg() {
+  if [ -n "${LOOK_DRY:-}" ]; then printf 'look.sh dry:'; printf ' %s' "$@"; echo; exit 0; fi
+  MSYS_NO_PATHCONV=1 MSYS2_ARG_CONV_EXCL='*' "$G" "$@" 2>&1 | grep -a '^\[review\] no clip'; return 0
+}
 
 # pack : bot : play camera : captures as cam:frame ...
 PACKS=(
@@ -96,22 +107,24 @@ case "$1" in
  clip)
   what="$2"; out="$3"; nfr="${4:-}"
   [ -z "$out" ] && { echo "usage: look.sh clip <paddle|drive|wall|tour|hockey|rig:...> <out.mp4> [frames]"; exit 2; }
-  mkdir -p "$(dirname "$out")"; out="$(w "$(cd "$(dirname "$out")" && pwd)")/$(basename "$out")"
-  base="${out%.mp4}"; avi="$base.avi"; rm -f "$avi"
-  G="${TL_GODOT:-C:/Users/kazda/kiro/gtai-spike/tools/godot/Godot_v4.7.2-stable_win64_console.exe}"; G="$(w "$G")"
+  if [ -z "${LOOK_DRY:-}" ]; then
+    mkdir -p "$(dirname "$out")"; out="$(w "$(cd "$(dirname "$out")" && pwd)")/$(basename "$out")"
+  fi
+  base="${out%.mp4}"; avi="$base.avi"
+  [ -n "${LOOK_DRY:-}" ] || { rm -f "$avi"; tl_need_godot look.sh; tl_window_lock; }
   CR="${CLIP_RES:-1280x720}"; GP="${GPOS:-0,1440}"; E="$(w "$ENGINE")"
   common=(--position "$GP" --resolution "$CR" --rendering-driver d3d12 --fixed-fps 60 --write-movie "$avi" --path "$E")
   case "$what" in
    paddle|drive|wall)
     nfr="${nfr:-300}"
-    MSYS_NO_PATHCONV=1 MSYS2_ARG_CONV_EXCL='*' "$G" "${common[@]}" --quit-after "$nfr" res://kernel/host/host.tscn -- worker --mode=bot "--pack=$(w "$SEEDS")/seed_$what" "--test=$(bot_of "$what")" "--frames=$nfr" "--report=$(w "${TMPDIR:-${TEMP:-/tmp}}")/look_clip_$$.json" >/dev/null 2>&1;;
+    lg "${common[@]}" --quit-after "$nfr" res://kernel/host/host.tscn -- worker --mode=bot "--pack=$(w "$SEEDS")/seed_$what" "--test=$(bot_of "$what")" "--frames=$nfr" "--report=$(w "${TMPDIR:-${TEMP:-/tmp}}")/look_clip_$$.json";;
    tour)
-    nfr="${nfr:-600}"; tdir="$(w "${TMPDIR:-${TEMP:-/tmp}}")/look_tour_$$"; mkdir -p "$tdir"
-    MSYS_NO_PATHCONV=1 MSYS2_ARG_CONV_EXCL='*' "$G" "${common[@]}" --quit-after "$nfr" res://kernel/host/host.tscn -- world-view "--walk=$(w "$ENGINE/kernel/world/walks/tour.json")" "--out-dir=$tdir" >/dev/null 2>&1
+    nfr="${nfr:-600}"; tdir="$(w "${TMPDIR:-${TEMP:-/tmp}}")/look_tour_$$"; [ -n "${LOOK_DRY:-}" ] || mkdir -p "$tdir"
+    lg "${common[@]}" --quit-after "$nfr" res://kernel/host/host.tscn -- world-view "--walk=$(w "$ENGINE/kernel/world/walks/tour.json")" "--out-dir=$tdir"
     rm -rf "$tdir";;
    hockey)
     nfr="${nfr:-480}"; hp="${HOCKEY_PACK:-$(w "$ENGINE/packs/hockey")}"
-    MSYS_NO_PATHCONV=1 MSYS2_ARG_CONV_EXCL='*' "$G" "${common[@]}" --quit-after "$nfr" res://kernel/host/host.tscn -- world-view "--packs=$hp" --stage=0 --cam=arena --radius=0 --frame=$((nfr + 600)) "--out=$(w "${TMPDIR:-${TEMP:-/tmp}}")/look_clip_$$.png" >/dev/null 2>&1;;
+    lg "${common[@]}" --quit-after "$nfr" res://kernel/host/host.tscn -- world-view "--packs=$hp" --stage=0 --cam=arena --radius=0 --frame=$((nfr + 600)) "--out=$(w "${TMPDIR:-${TEMP:-/tmp}}")/look_clip_$$.png";;
    rig:*)
     nfr="${nfr:-300}"; IFS=: read -r _ kind rspeed rturn rview <<< "$what"
     case "$kind" in
@@ -129,10 +142,10 @@ case "$1" in
      car) ra=(--what=car --speed="${rspeed:-14}");;
      bot) ra=(--what=bot --speed="${rspeed:-1.2}");;
      fx) ra=(--what=fx);;
-     *) echo "unknown rig kind $kind"; exit 2;;
+     *) ra=(--what=biped --speed="${rspeed:-0}" --auto-clip="$kind" --clip-at=60);;   # any other clip: review.gd checks the name
     esac
     ra+=(--turn="${rturn:-0}" --view="${rview:-side}" --frames="$nfr" ${RIG_ARGS:-})
-    MSYS_NO_PATHCONV=1 MSYS2_ARG_CONV_EXCL='*' "$G" "${common[@]}" --quit-after "$nfr" res://rigs/review/review.tscn -- "${ra[@]}" >/dev/null 2>&1;;
+    lg "${common[@]}" --quit-after "$nfr" res://rigs/review/review.tscn -- "${ra[@]}";;
    *) echo "look.sh clip: unknown <what> '$what'"; exit 2;;
   esac
   if [ ! -s "$avi" ]; then echo "FAIL clip $out (no movie written)"; exit 1; fi
@@ -144,7 +157,7 @@ case "$1" in
   rm -f "$avi"; echo "clip $out ($n frames) strip ${base}_strip.png";;
 
  slip)
-  G="${TL_GODOT:-C:/Users/kazda/kiro/gtai-spike/tools/godot/Godot_v4.7.2-stable_win64_console.exe}"; G="$(w "$G")"
+  tl_need_godot look.sh
   MSYS_NO_PATHCONV=1 MSYS2_ARG_CONV_EXCL='*' "$G" --headless --fixed-fps 60 --path "$(w "$ENGINE")" res://rigs/review/review.tscn --quit-after 420 -- --what=biped "--mode=${3:-walk}" "--speed=$2" --frames=400 --slip=1 ${SLIP_K:+--k=$SLIP_K} ${SLIP_A:+--a=$SLIP_A} ${RIG_ARGS:-} 2>&1 | grep -a "\[review\]\|SCRIPT ERROR";;
 
  boil)

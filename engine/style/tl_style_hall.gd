@@ -16,6 +16,8 @@ extends RefCounted
 ## outdoor sky's tint) and `shade_k` (how much of it replaces the light there, 0..1; default 1).
 
 const DEFAULTS: Dictionary = {"color": "#ffffff", "energy": 1.0, "shadows": true, "shade": "", "shade_k": 1.0}
+## The options of the last apply ({} after clear): a live style reload (style/live/style_watch.gd) applies them again.
+static var _applied: Dictionary = {}
 
 
 static func apply(anchor: Node, opt: Dictionary = {}) -> bool:
@@ -47,11 +49,19 @@ static func apply(anchor: Node, opt: Dictionary = {}) -> bool:
 	var we: WorldEnvironment = rig.get_node_or_null("WorldEnvironment") as WorldEnvironment
 	if we != null and we.environment != null:
 		we.environment.fog_enabled = false
+	_applied = o
 	return true
+
+
+## Live style: after a reload installed the look again, the hall that was applied comes back (nothing when none was).
+static func _reapply(anchor: Node) -> bool:
+	return not _applied.is_empty() and apply(anchor, _applied)
 
 
 ## Gives the installed style its own sun, fog and globals back (TLStyle.install again on the same host).
 static func clear(anchor: Node) -> void:
+	_applied = {}
+	TLStyleArena._posted = {}                    # the install below gives the style's own grade and ink back too
 	if TLStyle.headless() or anchor == null or not anchor.is_inside_tree():
 		return
 	var rig: Node = anchor.get_tree().root.find_child(TLStyle.RIG_NODE, true, false)

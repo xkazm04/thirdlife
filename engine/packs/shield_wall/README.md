@@ -11,6 +11,15 @@ Built by hand on the night of 29-30 Nov 2026 (lane G-shield, hockey's stair) on 
 node devx/bin/tl.mjs play shield_wall      # or: bash engine/tools/tl.sh play --pack=engine/packs/shield_wall
 ```
 
+## Lineage (held by the gate, not by this page)
+
+`engine/packs/lineage.json` holds the copy of the duel: shield_wall is in the family of `engine/packs/duel`. Every shared file (`scripts/**`,
+`gen/**`, `assets/**`, the tests both have, the 25 `tests/bot_contact_*.gd` among them) equals the duel's, or is a declared
+fork with a why and the duel file's sha256 at review (the game's own `main.gd`, `brain.gd`, `contact.gd`, `feel.gd`,
+`fighter.gd`, `show.gd` and the tests' `support/pilot.gd`, `support/drill_bot.gd`), or a declared absence (`arena.gd`,
+`lessons.gd`). The pilot fork carries this pack's single press per reaction; the duel's pilot still presses twice: a fix in
+one copy only, listed there. `tl check --tier fast --only lineage` fails on any undeclared difference or a moved source.
+
 ## Keys (on the screen in the first round)
 
 | Key | Does |
@@ -51,4 +60,4 @@ is fixed (the duel's rung-2 tier): a level is harder by the raiders' skill, neve
 | `tests/bot_contact_*.gd`, `bot_timeline_*.gd` | step 3: every contact both-change, and their frame timelines |
 | `tests/bot_first30.gd` | step 5: a newcomer's first 30 seconds: the keys on screen, a blow landed, one stopped by the shield, a cue, no pop |
 | `tests/bot_ladder_ablno<verb>_regular.gd`, `bot_ladder_ablonly<verb>_regular.gd` | step 5: the mechanic matrix (level 1, regular hand without one verb, or with only one) |
-| `tests/bot_ladder_l<level>_<hand>.gd` | step 4: a match through a TLHand (`tl ladder --pack engine/packs/shield_wall`) |
+| `tests/bot_ladder_l<level>_<hand>.gd` | step 4: a match through a TLHand (`tl ladder --pack engine/packs/shield_wall`: the cells are not in the manifest; tl ladder finds them on disk, stages a copy at `.tl/ladder/shield_wall/` and prints the ablation cells apart from the l0..l3 grid; `--against last` gives before -> after) |

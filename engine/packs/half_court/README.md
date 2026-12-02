@@ -58,6 +58,6 @@ Play it with `tl play half_court`. The level of the rivals is the param `level` 
 | `bot_contact_timelines.gd` | 3 contact | the shove, steal, block and bump as frame timelines of both bodies (hit-stop, down, get-up, stagger) |
 | `bot_match_auto.gd` | 4 bots | a whole match with the brain at every place: it ends, every verb is used, 0 visual defects |
 | `bot_match_rules.gd` | 5 match | the first possession, the shot clock, the clear past the arc, 1 and 2 points, the inbound after a basket, the end |
-| `bot_ladder_<level>_<hand>.gd` | 4-5 | one match through a person's hand (`tests/support/pilot.gd` through `TLHand`): `tl ladder --pack engine/packs/half_court` |
+| `bot_ladder_<level>_<hand>.gd` | 4-5 | one match through a person's hand (`tests/support/pilot.gd` through `TLHand`): `tl ladder --pack engine/packs/half_court` (not in the manifest: tl ladder finds them on disk and stages a copy at `.tl/ladder/half_court/`; `--against last` gives before -> after) |
 
 Drills for the tests are input actions with no key (`drill_<kind>`, `autopilot`; `sim.gd` DRILLS).

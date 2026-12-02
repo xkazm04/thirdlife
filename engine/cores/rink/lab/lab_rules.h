@@ -1,4 +1,6 @@
-// Third Life rink core, LAB (lane K8 "balance"): the thirdlife rules sidecar. Measurement only (the lab's reader; the shipped core's reader is lane K1's).
+// Third Life rink core, LAB (lane K8 "balance"): the thirdlife rules sidecar. Measurement only. The file is parsed by the shipped core's own
+// reader (native/glue/rink_rules.cpp, RinkGlue::LoadRules, compiled into the lab unchanged): the lab refuses what the game refuses, in its words.
+// What is the lab's own: finding <name>.rules.json beside the cartridge, the -tl overrides and the -tune extra.
 //
 // A cartridge of the thirdlife variant is two files side by side in <content>/Cartridges/:
 //   <name>.cartridge.json   a thirdjam cartridge, valid for thirdjam's own schema: every change that is a cartridge NUMBER lives here;

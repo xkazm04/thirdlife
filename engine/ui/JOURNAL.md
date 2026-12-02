@@ -111,3 +111,21 @@ Resume point. Newest entry last. Times are CEST from `date`.
   Every model call's figures go to `foreman new --place-calls` (job-level builder_run; tl ledger counts it). Drive
   flags: `ui.sh place --measured` (no place words, no call). The site has entrance rails instead of a round fence and a
   moved lot's pad takes the land's height at its new centre (kernel/world/site.gd `_base_terrain`, block 501).
+- 2026-12-01 (challenge-2026-12-01 ui-A): a change ends by the Foreman's own boundary (foreman/src/changeend.ts, the
+  Director's ruling of 27 Nov). ui/job_changes.gd folds the rows: the first promotion after a change makes it; a job
+  ending without one ends it (done = not made, failed, cancelled), with the job's reason as `why`; a package's "NOT
+  made" detail is a note, never the ending; a later change never closes an earlier one. It replaces job_model.gd's own
+  loop (whose lowercase "not made" match never saw the Foreman's "NOT made", and which left a change ended done without
+  a promotion "in flight": Create stayed on Changing, the panel said waiting, the game sheet "sent: in flight").
+  create_model.change_note reads the outcome and `why` instead of sniffing job_reason. ui/fixtures/changes/endings.json
+  is one corpus of endings that both create_ending_checks.gd (case corpus) and foreman change_endings.test.ts
+  (changeOutcomes) read: a Foreman ending that changes breaks the Foreman test until the corpus and the UI follow.
+- 2026-12-01 (challenge-2026-12-01 ui-B): Versions in Create. A done game of two versions or more has a Versions button
+  (top bar); ui/create/create_versions.gd reads each promotion's window of the log (after the promotion before it, up to
+  its own): what the person asked (their changes made in it), the Foreman's "what changed in v<n>" words, its balance and
+  not-made lines once each, and who wins the hand check whose seq falls there (JobModel.HAND_WORDS). A change that ended
+  unmade is a slim row in order. Each version on disk has Play (its own promoted folder) and Keep in menu: the person's
+  dungeon row on that folder plus a pin in create.pins.json beside the list (tl.create.pins/1, {schema, pins: [{job,
+  version}]}, unknown keys refused). create_build.gd `_follow_menu_row` now calls Versions.follow_menu: the row moves to
+  the newest promotion unless a pin holds it (the row still on that version, its folder still there); Follow newest
+  drops the pin. Read-only on jobs. Checks: create_versions_checks.gd (8, two guards), run by create_checks.gd.

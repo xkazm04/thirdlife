@@ -38,5 +38,6 @@
     "follow",
     "top"
   ],
-  "subject": "Skater"
+  "subject": "Skater",
+  "base": "rink_game"
 }
