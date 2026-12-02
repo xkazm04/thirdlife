@@ -15,6 +15,9 @@ import { HAND_CHECK } from "./rounds.js";
 import { BALANCE_SKIPPED, askedChange, handMovedNote } from "./boundlift.js";
 import type { JobEvent } from "./events.js";
 import { tofuOf } from "./tofu.js";
+import { playerChecks } from "./playercheck.js";
+import { baseRefDir, isBase } from "./coreroute.js";
+import { coreRouteOf } from "./templates.js";
 
 export interface HandCheck {
   hand: string;
@@ -131,7 +134,7 @@ export function sendBackHands(h: Pick<GateHost, "s" | "events" | "reopen">, rows
   for (const [id, mine] of owners) {
     const lines = mine.map((r) => `${r.test} (${r.hand} hand): ${r.why}`).join("; ");
     const reason = `${HAND_CHECK} (1 of 1) for card ${h.s.card ?? "?"}: ${lines}. Sent back to ${id}, which registers the test.`;
-    const detail = `${reason} The Foreman played each hand test on seeds 1..${mine[0]?.seeds ?? "?"} and counted won in its bot result. Change your files so the game meets the card's bound through that hand (the test plays the game's own policy through TLHand; do not make the test lie about won). This is ONE round; then the final verification and the hand checks run again, and a second failure ends the job unpromoted.`;
+    const detail = `${reason} The Foreman played each hand test on seeds 1..${mine[0]?.seeds ?? "?"} and counted won in its bot result. Change your files so the game meets the card's bound through that hand (the test plays the game's own policy through TLHand; the hand tests are kept as merged: change the game, not the test). This is ONE round; then the final verification and the hand checks run again, and a second failure ends the job unpromoted.`;
     h.reopen(id, reason, detail);
   }
   return true;
@@ -186,22 +189,31 @@ function handsBefore(h: Pick<GateHost, "dir">, events: readonly JobEvent[], seq:
 // tests/bot_tofu.gd; J11 tonight, tests/support/pilot.gd, which the bot loads). The plan's tofu bot and every test script
 // it loads are the measure the Foreman judges its bounds by: from their first merge into
 // pack/ on, a builder round that edits or deletes it is put back to pack/'s version before anything is verified, and the
-// job log names it (MEASURE_KEPT). Before the first merge the builder writes it, as before. The card's hand tests are not
-// frozen yet: the fake runner's fixtures (hands.test.ts 4 and 6) express "the game was fixed" by rewriting the hand test,
-// so freezing them needs the fake runner to read its wins from a game file first (named in lane T's report). A game on a
-// core has no such file in the pack: its measured check is lane E2's lab (engine/cores/rink/lab), which reads only the
+// job log names it (MEASURE_KEPT). Before the first merge the builder writes it, as before. WP-09-03 (2 Dec): the card's
+// hand tests, PLAYER CHECK bots and a base's tests are kept the same way (the fake runner reads a fixed game's wins from
+// FAKE_HAND in a game file, so its fixtures no longer rewrite a hand test). A game on a
+// core keeps its base's tests (ref/base/<base>/tests/) from the start; its measured check is lane E2's lab (engine/cores/rink/lab), which reads only the
 // cartridge and rules file it is handed, and no workspace holds the lab or its bands.
 
 /** The start of the Foreman's note when a builder's edit of a measure was undone. */
 export const MEASURE_KEPT = "[foreman] measure kept";
 
-/** The pack scripts the Foreman judges its bounds by: the plan's tofu bot and the test scripts it loads (as merged in pack/). */
+/**
+ * The pack scripts the Foreman judges its bounds by (WP-09-03 of 2 Dec widened N27): the plan's tofu bot, the card's
+ * hand tests (tests/bot_hand_<hand>.gd), every PLAYER CHECK bot a contract names, and every test script one of them
+ * loads (as merged in pack/). A base's own tests are measures too (baseMeasures), from the start.
+ */
 export function measureTests(h: Pick<GateHost, "s"> & Partial<Pick<GateHost, "dir">>): string[] {
+  const out: string[] = [];
+  const add = (f: string): void => { if (!out.includes(f)) out.push(f); };
   const t = tofuOf(h.s.plan);
-  if (t === undefined) return [];
+  if (t !== undefined) add(t.test);
+  const hands = h.dir !== undefined && h.s.card !== undefined ? handsOf(cardOf(h.dir("ref"), h.s.card)) : undefined;
+  for (const c of hands?.checks ?? []) add(handTest(c.hand));
+  for (const c of playerChecks(h.s.plan)) add(c.test);
+  for (const f of baseMeasures(h)?.files ?? []) add(f);
   // J11 of 27 Nov (biplane r16): the tofu bot's input policy lived in tests/support/pilot.gd, which the bot loads
-  // (ctx.load_script); the builder edited it to pass. Every test script the merged bot loads is the measure too.
-  const out = [t.test];
+  // (ctx.load_script); the builder edited it to pass. Every test script a merged measure loads is the measure too.
   for (let i = 0; i < out.length && h.dir !== undefined; i++) {
     let text = "";
     try {
@@ -209,24 +221,50 @@ export function measureTests(h: Pick<GateHost, "s"> & Partial<Pick<GateHost, "di
     } catch {
       continue;
     }
-    for (const m of text.matchAll(/\b(?:load_script|preload|load)\(\s*"(?:res:\/\/)?(tests\/[A-Za-z0-9_\/.-]+\.gd)"/g)) if (!out.includes(m[1] as string)) out.push(m[1] as string);
+    for (const m of text.matchAll(/\b(?:load_script|preload|load)\(\s*"(?:res:\/\/)?(tests\/[A-Za-z0-9_\/.-]+\.gd)"/g)) add(m[1] as string);
   }
   return out;
 }
 
-/** Puts back every measure the round's workspace changed (only those already in pack/); returns the files and appends the note. */
+/** On a plan with a package of kind base: the base's copy (ref/base/<base>/) and every file under its tests/. */
+export function baseMeasures(h: Pick<GateHost, "s"> & Partial<Pick<GateHost, "dir">>): { dir: string; files: string[] } | undefined {
+  const route = coreRouteOf(h.s.brief?.concept?.template);
+  if (h.dir === undefined || route === undefined || !h.s.plan.some((p) => isBase(p))) return undefined;
+  const dir = baseRefDir(h.dir("ref"), route);
+  const files: string[] = [];
+  const walk = (rel: string): void => {
+    let ents: fs.Dirent[] = [];
+    try { ents = fs.readdirSync(path.join(dir, ...rel.split("/")), { withFileTypes: true }); } catch { return; }
+    for (const e of ents) {
+      const r = `${rel}/${e.name}`;
+      if (e.isDirectory()) walk(r);
+      else if (e.isFile() && !e.name.endsWith(".uid") && !e.name.endsWith(".import")) files.push(r);
+    }
+  };
+  walk("tests");
+  return { dir, files: files.sort() };
+}
+
+/**
+ * Puts back every measure the round's workspace changed and returns the files (and appends the note). A measure is
+ * put back from pack/ once merged (before that the builder is still writing it); a base's test is put back from the
+ * base's bytes from the start, wherever the workspace holds or pack/ holds it.
+ */
 export function keepMeasures(h: Pick<GateHost, "s" | "dir" | "append">, id: string, round: number, ws: string): string[] {
   const kept: string[] = [];
+  const base = baseMeasures(h);
   for (const f of measureTests(h)) {
     const packed = h.dir("pack", ...f.split("/"));
-    if (!fs.existsSync(packed)) continue; // not merged yet: the builder is still writing it
     const mine = path.join(ws, ...f.split("/"));
-    const same = fs.existsSync(mine) && fs.readFileSync(mine).equals(fs.readFileSync(packed));
+    const fromBase = base?.files.includes(f) === true;
+    const source = fromBase ? path.join(base?.dir as string, ...f.split("/")) : packed;
+    if (!fs.existsSync(packed) && !(fromBase && fs.existsSync(mine))) continue; // not merged yet (and not the base's): the builder is still writing it
+    const same = fs.existsSync(mine) && fs.readFileSync(mine).equals(fs.readFileSync(source));
     if (same) continue;
     fs.mkdirSync(path.dirname(mine), { recursive: true });
-    fs.copyFileSync(packed, mine);
+    fs.copyFileSync(source, mine);
     kept.push(f);
   }
-  if (kept.length > 0) h.append({ type: "note", package: id, round, text: `${MEASURE_KEPT}: ${kept.join(", ")} ${kept.length === 1 ? "is a measure" : "are measures"} the Foreman judges by (merged before this round); this round's edit was undone and the round is verified with the measure as merged. Change the game, never the test that measures it.` });
+  if (kept.length > 0) h.append({ type: "note", package: id, round, text: `${MEASURE_KEPT}: ${kept.join(", ")} ${kept.length === 1 ? "is a measure" : "are measures"} the Foreman judges by (merged before this round, or shipped by the base); this round's edit was undone and the round is verified with the measure as kept. Change the game, never the test that measures it.` });
   return kept;
 }

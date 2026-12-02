@@ -116,11 +116,12 @@ test("N27 5 (G4; G19 core r5 changed tests/bot_tofu.gd; J11 biplane r16 edited t
   fs.writeFileSync(path.join(ws, "tests", "bot_hand_newcomer.gd"), "a hand test not merged yet\n");
   const appended: Record<string, unknown>[] = [];
   const h = { s: { plan: PLAN, card: "card.team_possession" }, dir: (...p: string[]) => path.join(dir, ...p), append: (e: Record<string, unknown>) => (appended.push(e), e) } as unknown as GateHost;
-  assert.deepEqual(measureTests(h), ["tests/bot_tofu.gd", "tests/support/pilot.gd"]);
+  // WP-09-03 (2 Dec): the card's hand tests are measures too now; bot_hand_newcomer.gd below is not merged, so it stands
+  assert.deepEqual(measureTests(h), ["tests/bot_tofu.gd", "tests/bot_hand_newcomer.gd", "tests/bot_hand_perfect.gd", "tests/support/pilot.gd"]);
   assert.deepEqual(keepMeasures(h, "core", 5, ws), ["tests/bot_tofu.gd", "tests/support/pilot.gd"]);
   assert.match(fs.readFileSync(path.join(ws, "tests", "bot_tofu.gd"), "utf8"), /^policy A\n/, "the builder's policy is undone");
   assert.equal(fs.readFileSync(path.join(ws, "tests", "support", "pilot.gd"), "utf8"), "roll share 0.5\n", "the pilot the bot loads is undone too (J11 r16)");
-  assert.equal(fs.readFileSync(path.join(ws, "tests", "bot_hand_newcomer.gd"), "utf8"), "a hand test not merged yet\n", "a hand test is not a frozen measure (yet)");
+  assert.equal(fs.readFileSync(path.join(ws, "tests", "bot_hand_newcomer.gd"), "utf8"), "a hand test not merged yet\n", "a hand test not merged yet is the builder's to write");
   assert.match(String(appended[0]?.["text"]), new RegExp(`^${MEASURE_KEPT.replace(/[[\]]/g, "\\$&")}: tests/bot_tofu\\.gd, tests/support/pilot\\.gd are measures the Foreman judges by`));
   assert.deepEqual(keepMeasures(h, "core", 6, ws), [], "nothing to undo the second time");
 });
