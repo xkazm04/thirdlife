@@ -248,11 +248,13 @@ Properties: `params: Dictionary`, `profile: String`
 - `static func profiles() -> PackedStringArray`
 - `func release(action: StringName) -> void`
 - `func release_all() -> void`
+- `func release_at(action: StringName, at_frame: int) -> int`
 - `func set_aim(action: StringName, point: Vector3) -> void`
 - `func set_axis(negative: StringName, positive: StringName, value: float) -> void`
 - `func stats() -> Dictionary`
 - `func steer(left: StringName, right: StringName, up: StringName, down: StringName, direction: Vector2) -> void`
 - `func tap(action: StringName, frames: int = 1) -> void`
+- `func tap_at(action: StringName, at_frame: int, frames: int = 1) -> int`
 - `func tick() -> void`
 
 ## TLHit
