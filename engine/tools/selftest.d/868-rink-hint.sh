@@ -1,4 +1,5 @@
 # A game's own hint line has a slot in the base and never covers the commentator's caption (lane H2b, 25 Nov; G1's Arsenal
+# window: yes
 # drew "F: BUBBLE  Green spots reload it" as its own bottom label, over the caption for the first ten seconds of every match).
 #   rink.hint_slot    a copy of engine/templates/rink_game, tests/bot_hint.gd: a recorded match fed to the base's own hud.gd with
 #                     a hint on every frame, three screen shapes: the hint drawn on every frame and never touching the

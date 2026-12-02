@@ -1,4 +1,5 @@
 # Run the five verbs on pack_min, compare state hashes across seeds,
+# window: yes
 # and check the capture and res:// pack paths.
 
 # ---------------------------------------------------------------- the good pack: all five verbs

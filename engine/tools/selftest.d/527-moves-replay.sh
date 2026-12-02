@@ -1,4 +1,5 @@
 # Start the recorded visit on the ground just inside ex_walker's south wall in wf_feel.
+# window: yes
 if [[ -z "$FILTER" || "moves.replay" == *"$FILTER"* ]]; then
   moves_village_replay() {
     local engine dir phase rc result

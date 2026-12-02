@@ -1,4 +1,5 @@
 # K1 round 4: quitting the game while a dungeon is open never crashes. The engine's own quit (--quit-after; any quit that tears
+# window: yes
 # the tree down without the dungeon's close) left the dungeon's watchdog thread running and its script logger registered: exit
 # 139 on every dungeon, 4 of 4 runs. kernel/dungeon/dungeon.gd now stops and frees them in _exit_tree.
 #   dungeon.quit_after   parkour, duel and hockey as dungeons in a real window (boot.tscn, the exe's scene), quit by the engine

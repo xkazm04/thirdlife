@@ -1,4 +1,5 @@
 # Record a real device-driven visit, then feed the saved samples to a second visit.
+# window: yes
 if [[ -z "$FILTER" || "flight.replay" == *"$FILTER"* ]]; then
   flight_replay() {
     local dir="$OUT/flight-replay" engine record replay result why=""

@@ -7,6 +7,13 @@ The run prints `[plan] N blocks` first, `[block] <file>` before each block and `
 - `--block=130` (or `--block=130-p11.sh`, `--block=130,615`) sources only the named blocks, plus every block their `# needs:` lines name, in the usual order. A number that matches no block exits 2.
 - `--failed` sources the blocks that failed in the last run. A top-level run that runs any case updates a plain-text record (`.tl/selftest-last.txt`, or `TL_SELFTEST_LAST`): a whole run rewrites it, and a filtered or `--block` run updates only the blocks that ran a case. A run that was stopped before its trailer leaves the record as it was. Nested runs (blocks that call selftest.sh) never write it. With no failed block on record, `--failed` exits 2.
 - `TL_SELFTEST_BLOCKS` points the runner at another block directory; `devx/test/selftest-runner.test.mjs` uses it with fixture blocks.
+- `--shard=i/n` sources only shard i of n. `engine/tools/selftest.plan.mjs` makes the plan: a block and every block its `# needs:` lines join it to form one unit; all blocks tagged `# window: yes` (a line of their own) form one unit in shard 1; units go, heaviest first, to the lightest shard. Same files, same plan. `--list` prints the plan (with `--shard`: one `shard i/n:` line per shard) and starts nothing. `--blocks=a.sh,b.sh` is `--block` by file name.
+
+## The case list
+
+`engine/tools/selftest.manifest.tsv` lists every case, one `block<TAB>case` row each. A run without a name filter checks the cases of the blocks it ran against it and prints one more verdict: `PASS selftest.manifest  (N cases of B blocks as listed)`, or `FAIL selftest.manifest.missing` (a listed case did not run, or its block is gone), `.unlisted` (a case ran that is not listed), `.duplicate` (a case name ran twice), `.empty` (a block ran no case). A name filter skips it and says "manifest not checked (name filter)".
+
+**Adding a block or a case:** run only your blocks once and let that run write their rows: `bash engine/tools/selftest.sh --blocks=772-your-block.sh --write-manifest` (comma-separate several blocks). It rewrites the rows of the blocks that ran (and their row in `selftest.weights.tsv`), keeps every other row, drops the rows of blocks that no longer exist, and refuses a name filter. The `unlisted` and `missing` failures print this command with the block names filled in. Commit the two `.tsv` files with the block. The weights are machine seconds used only to balance the shards; no verdict reads them. A block that opens a window carries `# window: yes`; `TL_WINDOW_LOG=<file>` makes every window lock append the running block's name, which is how the tags were found.
 
 No case reads the wall clock. Measure simulation time in physics frames (60 Hz).
 

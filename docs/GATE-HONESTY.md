@@ -18,6 +18,12 @@ This page is the audit of `tl check` against the first fault, and the rule for r
   never a PASS. Our own timeout is a FAIL that says "timed out"; a kill from outside is **could not run**.
 - **Could not run** (`notRun: true`: no Godot, no `foreman/node_modules`, no input, the machine too busy to judge, killed from
   outside) is never a pass. The gate exits **2** when nothing failed and something could not run; exit 1 when anything failed.
+- **Clock-only** means only the clock failed (`devx/lib/gate/flaky.mjs`, `clockOnlyReport`): the case's report parses as
+  JSON and either its outcome is `failed`, every failed check is one of the four frame-time checks (`invariants.frame_budget`,
+  `invariants.many_budget`, `invariants.solo_budget`, `invariants.solo_frame_budget`) and every error is of kind `budget`; or
+  it is `not_run` with a `starved:` error; or its watchdog is a `tick_timeout` without `cpu_ms`. A clock check beside any
+  other failure is real and never retried; a `tick_timeout` that carries `cpu_ms` is the pack's runaway (RUNNER.md); a report
+  that is missing or does not parse is real. A clock-only failure is retried once, never more.
 - Zero steps selected is a FAIL ("found 0 steps"), except under `--changed` when nothing changed that any step claims: then there
   is nothing to check and the note line says so.
 - A counted step that **found fewer** units than its last green run of the same tier is a **FAIL** ("found 165, last green run

@@ -1,5 +1,7 @@
 // engine/tools/selftest.sh as an operator steers it: [plan]/[block] lines, --block (with the blocks its "# needs:" lines name),
 // --failed (from the last run's record), and the positional case filter keeping its meaning.
+// WP-06-01: a run without a name filter also checks its cases against fixtures/selftest-blocks/selftest.manifest.tsv and prints one
+// more verdict (PASS selftest.manifest), so each such trailer counts one case more than before; nothing else moved.
 // Hermetic: TL_SELFTEST_BLOCKS points the real runner at devx/test/fixtures/selftest-blocks, whose blocks only call verdict, so
 // no case starts Godot (TL_GODOT names a path that does not exist; nothing would run it).
 import { test } from "node:test";
@@ -40,7 +42,8 @@ test("case 1: a whole run prints its plan and each block around its cases; _ blo
   assert.ok(startA >= 0 && startA < one && one < two && two < doneA, r.out);
   assert.ok(at(r.lines, /^FAIL b\.one/) > doneA, r.out);
   assert.doesNotMatch(r.out, /skipped\.ran|_040/);
-  assert.equal(trailer(r.out), "selftest: 3 passed, 1 failed");
+  assert.match(r.out, /^PASS selftest\.manifest  \(4 cases of 3 blocks as listed\)$/m, "the case list law ran (fixtures/selftest-blocks/selftest.manifest.tsv)");
+  assert.equal(trailer(r.out), "selftest: 4 passed, 1 failed");
   assert.equal(r.code, 1);
 });
 
@@ -49,7 +52,7 @@ test("case 2: --block=020 sources only 020-b.sh", () => {
   const r = run(sb, ["--block=020"]);
   assert.doesNotMatch(r.out, /a\.one/);
   assert.match(r.out, /^FAIL b\.one/m);
-  assert.equal(trailer(r.out), "selftest: 0 passed, 1 failed");
+  assert.equal(trailer(r.out), "selftest: 1 passed, 1 failed");   // b.one, and PASS selftest.manifest over the block that ran
   assert.equal(r.code, 1);
 });
 
@@ -59,7 +62,7 @@ test("case 3: --block=030 sources the block its '# needs:' line names first, and
   const a = at(r.lines, /^PASS a\.one/), c = at(r.lines, /^PASS c\.uses_a/);
   assert.ok(a >= 0 && c > a, r.out);
   assert.doesNotMatch(r.out, /b\.one|020-b/);
-  assert.equal(trailer(r.out), "selftest: 3 passed, 0 failed");
+  assert.equal(trailer(r.out), "selftest: 4 passed, 0 failed");
   assert.equal(r.code, 0);
 });
 
@@ -70,7 +73,7 @@ test("case 4: the last run's record names the failed block; --failed runs exactl
   const f = run(sb, ["--failed"]);
   assert.doesNotMatch(f.out, /a\.one|c\.uses_a/);
   assert.match(f.out, /^FAIL b\.one/m);
-  assert.equal(trailer(f.out), "selftest: 0 passed, 1 failed");
+  assert.equal(trailer(f.out), "selftest: 1 passed, 1 failed");
   assert.equal(f.code, 1);
   run(sb, ["--block=030"]);   // only passing blocks ran: the record keeps 020-b.sh failed (it did not run again)
   assert.match(fs.readFileSync(sb.last, "utf8"), /^failed 020-b\.sh$/m);
