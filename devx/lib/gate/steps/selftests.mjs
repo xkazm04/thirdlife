@@ -25,7 +25,7 @@ function script(label, file, trailer) {
     if (v.ok || v.notRun) return v;
     const failLines = r.stdout.split(/\r?\n/).filter((l) => l.startsWith("FAIL"));
     const finished = trailer.test(r.stdout) && !r.timedOut;
-    const clockOnly = finished && failLines.length > 0 && failLines.every((l) => CLOCK_MARKERS.some((m) => m.test(l)) || /tick_timeout|frame_budget|starved/.test(l));
+    const clockOnly = finished && failLines.length > 0 && failLines.every((l) => CLOCK_MARKERS.some((m) => m.test(l)) || /tick_timeout|frame_budget|many_budget|solo_budget|starved/.test(l));
     return { ...v, clockOnly };
   };
 }

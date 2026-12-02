@@ -1,4 +1,5 @@
 # A game's own commentary line with no voice is said as text only, never an error (lane H2b, 25 Nov). G1's Arsenal threw
+# window: yes
 # "rink audio: no voice for commentary line ..." in every window, in every version, while every headless check passed (the
 # booth speaks only on a drawn frame).
 #   rink.voice_none         cores/rink/audio/review/voice_none_case.gd, headless: a voiced line, a line with no voice, the voiced

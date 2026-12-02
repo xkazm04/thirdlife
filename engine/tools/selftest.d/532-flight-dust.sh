@@ -1,4 +1,5 @@
 # Lane flight round 2 (19 Nov 2026): the take-off and landing dust (kernel/world/flight_wings.gd `dust`, the style's
+# window: yes
 # `dust` preset). WINDOWED (a puff draws nothing headless), under the machine-wide test-window lock of world.sh / view.sh
 # (thirdlife_window.lock in the temporary folder): one puff on the take-off tick and one on the landing tick, at the
 # feet, emitting, each freed by DUST_FRAMES + 10 frames later, nothing else (kernel/world/flight_dust_case.gd).

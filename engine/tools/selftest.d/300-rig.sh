@@ -1,4 +1,5 @@
 # Measure sole slip across five speeds and directions and after a running jump.
+# window: yes
 # Check that the biped provides the clips used by those moves.
 
 # ---------------------------------------------------------------- walker-feel, lane L: the biped's feet and moves (rig.)

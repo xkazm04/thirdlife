@@ -1,4 +1,5 @@
 # K1 round 4: a scripted session in a real window samples its keys on their frames, even when another window takes the focus.
+# window: yes
 # The OS layer releases held keys when a window loses focus; kernel/runner/session.gd now presses again what the script holds.
 #   window.scripted_focus  the rink probe pack's hand as raw key events (--devices) in a real window, twice, with a small window of
 #                          our own opening over it 20 s into the first run: both windows' input records equal the headless run's

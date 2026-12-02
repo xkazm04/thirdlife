@@ -1,4 +1,5 @@
 # Send stage keys to games with different declared actions and check when the visitor leaves.
+# window: yes
 # needs: OUTW from 110-p7.sh.
 
 # --- K8 ---

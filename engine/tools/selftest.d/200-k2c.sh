@@ -1,4 +1,5 @@
 # Capture a HUD both on and off, compare the images and reject an invalid option.
+# window: yes
 # needs: OUTW from 110-p7.sh.
 
 # --- K2c ---

@@ -1,4 +1,5 @@
 # Check HUD text and compare captures before and after the bottom label grows.
+# window: yes
 # needs: OUTW from 110-p7.sh.
 
 # --- K5 ---
