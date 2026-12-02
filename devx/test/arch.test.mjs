@@ -54,7 +54,7 @@ test("clean fixture passes every rule", () => {
   const root = withIndex(base());
   const { results } = runRules({ root, rules });
   for (const r of results) assert.ok(r.ok, `${r.rule.id}: ${msgs(r)}`);
-  assert.equal(results.length, 12);
+  assert.equal(results.length, 13);   // 13: tests-reachable (WP-06-03)
 });
 
 test("1 module-walls: kit referencing a kernel class, an outside res:// path, a ../ load", () => {
@@ -317,4 +317,40 @@ test("gate step: shape and a green real-tree run", async () => {
   assert.deepEqual(s.paths, ["engine/**", "contracts/**", "devx/**", "docs/generated/**", "context-map.json", "docs/OWNERSHIP.md", "docs/reports/**", "briefs/**"]);
   const r = await s.run({});
   assert.equal(r.ok, true, r.detail);
+});
+
+// WP-06-03 (lane ladder, night of 2 Dec): rule tests-reachable.
+test("tests-reachable: every way a bot file is reached passes; an unreached one, a bad hand and a missing extends fail", () => {
+  const P = "engine/packs/g", T = "engine/templates/t";
+  const files = { ...base(),
+    [`${P}/pack.json`]: JSON.stringify({ tests: ["tests/bot_a.gd", "tests/bot_ladder_pro_regular.gd"] }),
+    [`${P}/tests/bot_a.gd`]: 'extends "rink_bot.gd"\nvar m = preload("metrics.gd")\n',
+    [`${P}/tests/rink_bot.gd`]: "extends Node\n",
+    [`${P}/tests/metrics.gd`]: "extends RefCounted\n",
+    [`${P}/tests/bot_ladder_pro_regular.gd`]: 'extends "support/pilot.gd"\n',
+    [`${P}/tests/bot_ladder_rookie_idle.gd`]: 'extends "support/pilot.gd"\n',
+    [`${P}/tests/support/pilot.gd`]: "extends Node\n",
+    [`${P}/tests/bot_hint.gd`]: "extends Node\n# same bytes as the template's\n",
+    [`${P}/tests/bot_sheet.gd`]: "extends Node\n",
+    [`${P}/scripts/main.gd`]: 'extends Node\nfunc f(ctx):\n\tctx.load_script("tests/bot_loaded.gd")\n',
+    [`${P}/tests/bot_loaded.gd`]: "extends Node\n",
+    [`${T}/pack.json`]: JSON.stringify({ tests: [] }),
+    [`${T}/tests/bot_hint.gd`]: "extends Node\n# same bytes as the template's\n",
+    "engine/tools/selftest.d/999-x.sh": 'check x 0 bot --pack=$P --test=tests/bot_sheet.gd\ncheck y 0 bot --pack=$T --test=tests/bot_hint.gd\n' };
+  const root = withIndex(files);
+  let r = one(root, "tests-reachable");
+  assert.ok(r.ok, msgs(r));
+  assert.match(r.notes[0], /^2 ladder cells in 2 pack folders; 1 not listed/);
+  const red = withIndex({ ...files,
+    [`${P}/tests/bot_orphan.gd`]: "extends Node\n",
+    [`${P}/tests/bot_ladder_pro_expert.gd`]: 'extends "support/pilot.gd"\n',
+    [`${P}/tests/bot_ladder_ace_sharp.gd`]: 'extends "support/gone.gd"\n',
+    [`${P}/tests/bot_drift.gd`]: "extends Node\n# not the template's bytes\n",
+    [`${T}/tests/bot_drift.gd`]: "extends Node\n" });
+  r = one(red, "tests-reachable");
+  assert.equal(r.ok, false);
+  assert.deepEqual(r.findings.map((f) => f.file).sort(), [`${P}/tests/bot_drift.gd`, `${P}/tests/bot_ladder_ace_sharp.gd`, `${P}/tests/bot_ladder_pro_expert.gd`, `${P}/tests/bot_orphan.gd`, `${T}/tests/bot_drift.gd`]);
+  assert.match(msgs(r), /hand must be one of idle, newcomer, regular, sharp, perfect .*'expert'/);
+  assert.match(msgs(r), /extends "support\/gone\.gd", which does not exist/);
+  assert.match(msgs(r), /nothing runs this bot/);
 });

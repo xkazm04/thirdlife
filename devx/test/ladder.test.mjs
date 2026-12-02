@@ -291,3 +291,18 @@ test("WP-05-01 table: hockey's columns only when a cell reports one", async () =
   r = await said(() => execute(["--pack", dir, "--seeds", "1"], { ctx: fakeCtx(dir), runBot: async () => report(true, { won: true, shots: 4 }) }));
   assert.ok(r.lines.some((l) => /period 2 .*his shots/.test(l)));
 });
+
+test("WP-06-03 --list: prints the cells and their count, starts no engine; 0 cells is a FAIL", async () => {
+  const { repo, dir } = housePack("ls", ["tests/bot_ladder_pro_regular.gd"], ["bot_ladder_pro_regular.gd", "bot_ladder_pro_sharp.gd", "bot_ladder_x_regular.gd"]);
+  let ran = 0;
+  const ctx = { ...fakeCtx(repo), resolveGodot: () => null };
+  const r = await said(() => execute(["--pack", dir, "--list"], { ctx, runBot: async () => { ran++; return ""; } }));
+  assert.equal(r.code, 0); assert.equal(ran, 0);
+  assert.equal(fakeCtx.last.steps[0].found, 3);
+  assert.match(fakeCtx.last.steps[0].detail, /found 3 cells \(1 listed in the manifest, 2 on disk only\)/);
+  assert.ok(r.lines.some((l) => /^pro_sharp .* on disk only$/.test(l)), r.lines.join("\n"));
+  assert.ok(r.lines.some((l) => /^x_regular .*\(ablation cell\)$/.test(l)));
+  const empty = fakePack(["tests/bot_x.gd"]);
+  assert.equal(await quiet(() => execute(["--pack", empty, "--list"], { ctx: { ...fakeCtx(empty), resolveGodot: () => null } })), 1);
+  assert.match(fakeCtx.last.steps[0].detail, /found 0 cells/);
+});
