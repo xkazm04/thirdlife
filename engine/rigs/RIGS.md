@@ -90,8 +90,8 @@ The clips only animate: the pack moves the body (a roll travels, a dodge steps a
   Hit lies in Anticipation..Active, that the key pose of `block`, `body_check` and `cross_check` holds 3 frames from the
   hit (round L2b: readable at game scale), and that `dodge_side` picks the side.
 - `dodge_side` (runtime param): `rig.set_param(&"dodge_side", -1 | 0 | 1)`. Read at the dodge's first tick.
-- See them: `engine/rigs/review/move_lab.tscn` (stills sheets at game scale and a clip of all of them; its header has
-  the command lines).
+- See them: `engine/rigs/review/move_lab.tscn` (`--set=fight`: stills sheets at game scale, six key frames a clip, and a
+  clip of all of them; its header has the command lines).
 
 ### `stick_yaw` (runtime param, radians; hockey)
 `rig.set_param(&"stick_yaw", a)`: + turns the stick to the left, - to the right; clamped to -1.2..+2.0 rad; 0 is the
@@ -188,7 +188,16 @@ the frame, light). Node tree: `Chassis` (Body mesh, Nitro, BrakeLights, sockets)
   (was 0.88 / 1.18 / 1.64). Clips played by name (`play(&"walk")`) keep their authored swing; clip durations and `metrics()` are unchanged.
 - The vehicle's drawn steering, body roll, throttle and brake pitch and nitro flame ease toward the controller's values (frame-counted).
 - Review a rig in motion: `bash engine/tools/look.sh clip rig:<walk|run|skate|shoot|pass|idle|work|car|bot|fx>:<speed>:<turn deg/s>:<side|three|front|high|close|face|top> <out.mp4>`
-  (`engine/rigs/review/review.gd`, a scene that is not part of any pack).
+  (`engine/rigs/review/review.gd`, a scene that is not part of any pack). Any other biped clip by name works too
+  (`rig:hit_left`, `rig:get_up_front`, `rig:block_stun`): review.gd `--auto-clip=<name>` checks it against `rig.clips()`
+  and plays it standing at frame 60 with the clip plan's setup (skate and stick for the hockey clips, the matching
+  fall lying first for a `get_up_*`). `LOOK_DRY=1` prints the Godot arguments and runs nothing.
+- Review every clip at once: `godot --path engine --resolution 1280x720 res://rigs/review/move_lab.tscn -- --mode=sheet
+  --set=all [--family=biped|bot|vehicle] --style=res://style/style_crisp.json --out=<sheet.png>`: one row per name of
+  `rig.clips()` (45 for the biped), tiles at the clip's marks (fight clips: anticipation, hit, control, end; reaction
+  clips: key frame and end; loops: 6 over one cycle; a hold clip's held pose 12 frames after its end). The plan is
+  `engine/rigs/review/clip_plan.gd` (selftest block 665, `rig.sheet.*`); the kit lab's `--sheet=biped_clips` reads it
+  too, so a clip added with `add_clip` shows on both sheets and in look.sh with no list to edit.
 
 ## The walking gait (walker-feel, 18 Nov 2026; `biped/tl_rig_biped_gait.gd`, moves in `biped/tl_rig_biped_moves.gd`: internal to the rig, not pack API)
 - **The feet are planted by construction.** The gait is foot paths and the legs are solved (two bones, exact). A foot that
