@@ -254,9 +254,8 @@ func _make_walk() -> String:
 		walk["events"] = evs
 	if opts.has("ticks") and str(opts["ticks"]).is_valid_int():
 		walk["ticks"] = int(opts["ticks"])
-	if OS.get_environment("TL_EXE_START").split_floats(",").size() == 4:     # D1 22 Nov, a test instrument: start at x,z facing x2,z2
-		var at: PackedFloat64Array = OS.get_environment("TL_EXE_START").split_floats(",")
-		walk["player"] = [[0, [at[0], 0, at[1]]], [60, [at[0], 0, at[1]]], [61, [at[2], 0, at[3]]]]
+	var arrive: GDScript = load("res://boot/arrive.gd")     # WP-08-04: TL_EXE_START, else a person's walk starts where the last ended
+	arrive.call("apply", walk, menu_mode and not opts.has("input") and not opts.has("record") and OS.get_environment("TL_EXE_WARM") != "1", arrive.call("home_dir"))
 	if opts.has("edits"):
 		# S3: a test instrument (the walk's `edits`, kernel/world/jobs.gd): [[world tick, file, replacement file]]
 		# from a JSON file; a file is copied over another at a tick, so a "job that grows" is a function of the ticks
