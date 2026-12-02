@@ -2,7 +2,8 @@
 // A cell is tests/bot_ladder_<level>_<hand>.gd. House packs keep most cells out of their manifest (the packs gate step
 // would play every one as a whole match), but the runner only runs a test the manifest names (engine/kernel/runner/
 // pack_life.gd load_bot). So the cells are found on disk (union with the manifest), and when one that will run is not in
-// the manifest the pack is copied to .tl/ladder/<pack>/<pack> with a manifest naming it: the house pack is never touched.
+// the manifest the pack is copied to .tl/ladder/<pack>/run-<pid>/<pack> with a manifest naming it, removed after
+// the run: the house pack is never touched.
 import fs from "node:fs";
 import path from "node:path";
 
@@ -34,19 +35,22 @@ export function findCells(packDir, only = null) {
 export const ladderHome = (repo, packDir) => path.join(repo, ".tl", "ladder", path.basename(packDir));
 
 /** The pack dir the cells run in: the pack itself when its manifest names every cell (and `force` is off), else a fresh
- *  copy at .tl/ladder/<pack>/<pack> (same folder name) whose manifest's tests are the house tests then the missing cells.
- *  -> {dir, staged} */
+ *  copy at .tl/ladder/<pack>/run-<pid>/<pack> (same folder name, so it hashes as its source; one folder per process, so
+ *  two ladders of one pack never share it) whose manifest's tests are the house tests then the missing cells. The copy
+ *  skips `.godot`. -> {dir, staged, drop}: drop() removes the copy; call it in a finally. */
 export function stagePack(repo, packDir, cells, force = false) {
   const missing = cells.filter((c) => !c.listed);
-  if (!missing.length && !force) return { dir: packDir, staged: false };
-  const home = ladderHome(repo, packDir), dir = path.join(home, path.basename(packDir));
-  const skip = path.resolve(home);
-  fs.rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 50 });
-  fs.mkdirSync(home, { recursive: true });
-  // the pack's own .tl (when the repo root is the pack, as in a test) is never copied into itself
-  fs.cpSync(packDir, dir, { recursive: true, filter: (src) => { const r = path.resolve(src); return r !== skip && !r.startsWith(skip + path.sep); } });
-  const man = readManifest(packDir);
-  man.tests = [...(man.tests ?? []), ...missing.map((c) => c.test)];
-  fs.writeFileSync(path.join(dir, "pack.json"), JSON.stringify(man, null, 2) + "\n");
-  return { dir, staged: true };
+  if (!missing.length && !force) return { dir: packDir, staged: false, drop: () => {} };
+  const home = ladderHome(repo, packDir), root = path.join(home, `run-${process.pid}`), dir = path.join(root, path.basename(packDir));
+  const skip = path.resolve(home), drop = () => fs.rmSync(root, { recursive: true, force: true, maxRetries: 5, retryDelay: 50 });
+  drop();
+  fs.mkdirSync(root, { recursive: true });
+  try {
+    // the pack's own .tl (when the repo root is the pack, as in a test) is never copied into itself; nor is Godot's cache
+    fs.cpSync(packDir, dir, { recursive: true, filter: (src) => { const r = path.resolve(src); return r !== skip && !r.startsWith(skip + path.sep) && path.basename(r) !== ".godot"; } });
+    const man = readManifest(packDir);
+    man.tests = [...(man.tests ?? []), ...missing.map((c) => c.test)];
+    fs.writeFileSync(path.join(dir, "pack.json"), JSON.stringify(man, null, 2) + "\n");
+  } catch (e) { drop(); throw e; }
+  return { dir, staged: true, drop };
 }

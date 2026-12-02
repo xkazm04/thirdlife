@@ -42,7 +42,8 @@ function handJob(label: string, min: number, register = HAND_TESTS): TempJob {
   return job;
 }
 /** The fixture's builder; court also writes the two hand tests: idle never wins, perfect wins seeds 1..perfectWins.
- *  With `secondRound`, court's round 2 (the round a failed hand check sends back) writes perfect winning that many. */
+ *  With `secondRound`, court's round 2 (the round a failed hand check sends back) fixes the GAME so perfect wins that
+ *  many: scripts/court.gd carries FAKE_HAND(bot_hand_perfect,<n>); the hand test stays as merged (WP-09-03). */
 function handScript(perfectWins: number, secondRound?: number): { steps: FakeStep[] } {
   const base = fixtureScript();
   const court = base.steps.find((s) => s.match?.package === "court") as FakeStep;
@@ -51,7 +52,7 @@ function handScript(perfectWins: number, secondRound?: number): { steps: FakeSte
     delayMs: 0,
     write: { ...court.write, "tests/bot_hand_idle.gd": "extends Node\n# idle: presses nothing FAKE_WON(0)\n", "tests/bot_hand_perfect.gd": `extends Node\n# perfect hand FAKE_WON(${perfectWins})\n` },
   };
-  const again: FakeStep[] = secondRound === undefined ? [] : [{ ...withHands, match: { role: "builder", package: "court", round: 2 }, write: { ...withHands.write, "tests/bot_hand_perfect.gd": `extends Node\n# perfect hand, after the fix FAKE_WON(${secondRound})\n` } }];
+  const again: FakeStep[] = secondRound === undefined ? [] : [{ ...withHands, match: { role: "builder", package: "court", round: 2 }, write: { ...withHands.write, "scripts/court.gd": `${String(withHands.write?.["scripts/court.gd"] ?? "extends Node\n")}# the fix: FAKE_HAND(bot_hand_perfect,${secondRound})\n` } }];
   return { ...base, steps: [...again, withHands, ...base.steps.map((s) => ({ ...s, delayMs: 0 }))] };
 }
 const handVerifies = (jobDir: string): Extract<JobEvent, { type: "verify" }>[] =>
@@ -109,7 +110,8 @@ test("hands 4 (fail then pass): perfect wins 1 of 4, court's round back fixes it
   assert.equal(evs.filter((e) => e.type === "reopened").length, 1);
   const r2 = builder.calls.find((c) => c.req.meta?.role === "builder" && c.req.meta?.package === "court" && c.req.meta?.round === 2);
   assert.match(r2?.req.prompt ?? "", /hand check failed \(1 of 1\)[^]*1 of 4 won/, "the rows are in court's brief");
-  assert.match(fs.readFileSync(path.join(job.jobDir, "promoted", "game.paddle_court", "tests", "bot_hand_perfect.gd"), "utf8"), /FAKE_WON\(4\)/);
+  assert.match(fs.readFileSync(path.join(job.jobDir, "promoted", "game.paddle_court", "tests", "bot_hand_perfect.gd"), "utf8"), /FAKE_WON\(1\)/, "the hand test is as merged in round 1");
+  assert.match(fs.readFileSync(path.join(job.jobDir, "promoted", "game.paddle_court", "scripts", "court.gd"), "utf8"), /FAKE_HAND\(bot_hand_perfect,4\)/, "the game was fixed");
 });
 
 test("hands 5 (plan): a plan that names a card with hand checks and registers no hand tests is refused; registering them passes", () => {

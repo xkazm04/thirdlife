@@ -35,3 +35,15 @@ A lane ends a round with "landable" in its final message. The Director reads the
 computes the overlap, merges on `main` in the primary checkout (`git branch --show-current` before each commit), runs
 the fast tier there, and the full gate on the first merged tree. Red on main means revert the merge. Landed lanes get
 their next package by message from a tree re-cut from `main`.
+
+## Launched (23:11)
+
+| Lane | Worktree | Agent | Started |
+|---|---|---|---|
+| gate | `.claude/worktrees/n1202-gate` | a8c750da1f9be02b3 | 23:11 |
+| ladder | `.claude/worktrees/n1202-ladder` | ae73a917977905b2c | 23:11 |
+| foreman | `.claude/worktrees/n1202-foreman` | add0f8b3c114174a6 | 23:11 |
+| robot | `.claude/worktrees/n1202-robot` | aae28e451f1dee0a1 | 23:12 |
+| home | `.claude/worktrees/n1202-home` | a3e0e0aebf036eb98 | 23:12 |
+
+All trees cut from `5ccd2118` and prepared by `tools/prep-tree.sh`. Preflight: fast tier on main 6/6 PASS; sleep off; disk 324 GB free.

@@ -7,12 +7,7 @@ village (`engine/boot/games.json`) and improved in place. Copy from a seed, not 
 The gate step `packs` (`tl check --tier full --only packs`, `devx/lib/gate/steps/packs.mjs`) runs lint, smoke, every bot
 of the manifest and invariants on every folder here with a `pack.json`; it prints found and completed and fails when they
 differ. `tl play` lists the house games; `tl play hockey` plays one.
-A difficulty ladder (`tests/bot_ladder_<level>_<hand>.gd`) runs with `tl ladder --pack engine/packs/<game> --seeds N`. Most house
-manifests leave the cells out (the `packs` step would play each as a whole match); tl ladder finds them on disk and runs them
-in a copy staged at `.tl/ladder/<game>/<game>` whose manifest names them; the house pack is never changed. It prints the
-level x hand grid, the ablation cells apart, every INVERSION (a weaker hand beating a stronger one at a level, 95 % Wilson
-intervals disjoint) and, with `--against last|<file>`, each cell before -> after; every run writes `.tl/ladder/<game>/last.json`.
-Each seed is one Godot: launch it through the governor with k = `--par` (`bash docs/shifts/2026-11-29-night/tools/slot.sh <k> <who> -- node devx/bin/tl.mjs ladder ...`).
+A game's difficulty ladder: section "Ladders" below.
 Today: `hockey/` (`game.ice_hockey_three_against` 0.1.1, built by the Foreman on 11 Nov, record `docs/reports/JOB3-HOCKEY.md`;
 since 16 Nov: possession and passing, hits, modes as data in `data/modes/` chosen by the param `mode`, a rule dial once a period).
 How to play it, what it is and how it is tested: `hockey/README.md`.
@@ -22,6 +17,36 @@ How to play it, what it is and how it is tested: `hockey/README.md`.
 [Bumper-kart football](bumper_kart_football/README.md) (`game.bumper_kart_football`): Rocket League's Soccar (3 v 3, five minutes) in bumper karts on the pier, on RL's own car, ball and arena numbers (lane G-kart, 29-30 Nov). Play with `tl play bumper_kart_football`.
 
 [Shield wall](shield_wall/README.md) (`game.shield_wall`): two against two with shields in a walled ring (For Honor's Brawl), on the house duel's melee core; hand-built on the night of 29-30 Nov (lane G-shield). Play with `tl play shield_wall`.
+
+## Ladders
+
+A ladder is a game's difficulty read through a person's hand: one cell per level and hand,
+`tests/bot_ladder_<level>_<hand>.gd` (hands: `idle`, then `TLHand`'s `newcomer`, `regular`, `sharp`, `perfect`; a cell
+of one hand at a made-up level, as `ablnobash_regular`, is an ablation cell). Each cell is one whole match; each seed is
+one run.
+- **Where cells live.** In `tests/`, found by file name. Most house manifests leave them out (the `packs` step would play
+  each as a whole match); `tl ladder` finds them on disk and runs them in a copy it stages under `.tl/ladder/<game>/` and
+  removes after the run; the house pack is never changed. Rule `tests-reachable` (`tl arch`) fails on a bot file that
+  nothing runs and on a cell whose hand is not one of the five.
+- **One command.** `node devx/bin/tl.mjs ladder --pack engine/packs/<game> --list` prints the cells (no engine);
+  `... --seeds N [--from N] [--cells a,b] [--par 1-3]` plays them and prints wins with a Wilson 95 % interval, the level x hand
+  grid, every INVERSION (a weaker hand beating a stronger one, intervals apart) and each ORDER break (wins that fall from
+  one hand to the next, intervals overlapping or apart). Each seed is one Godot: run it through the night's governor with
+  k = `--par` (`bash docs/shifts/<night>/tools/slot.sh <k> <who> -- node devx/bin/tl.mjs ladder ...`).
+- **Baselines are files.** `--save docs/ladders/<game>.json` writes a ladder file (`devx/lib/ladderfile.mjs`: every run's seed, result and
+  hash; the commit and the pack's tree); `--merge <file> --from N` adds seeds once a stored seed still hashes as stored;
+  `--compare <file>` reads a change against it ("unchanged frame for frame", "same results, state differs", or which cells
+  moved); `--print <file>` is the markdown table a README pastes. Never hand-type a figure.
+- **One plan for every hand.** The pilot (`tests/support/pilot.gd`) decides the same way under every hand and draws its
+  own choices from a generator seeded without the hand's name; the hand changes only the fingers. A moment the pilot can
+  see coming goes through `hand.tap_at(action, frame)` / `hand.release_at` (`engine/kernel/API.md`, `TLHand`), never a
+  `hand.tap` on that frame (a whole reaction late) nor an early press by a guess of its own. A new ladder starts from
+  `node devx/bin/tl.mjs new ladder --pack <dir> --levels a,b,c` (the house pilot's rules and one cell a pair, listed nowhere).
+- **Quote hand, seeds, interval and commit** with every figure (`<wins> of <n> (<lo>..<hi>) through the <hand> hand at <level>,
+  seeds <first>-<last>, <commit>`). A bot figure can fail a game or guard a regression; only a person's hand passes it.
+- **hokej is read elsewhere.** Its rivals are thirdjam's native brain; a hokej figure is read in the rink lab
+  (`engine/cores/rink/lab/`) with thirdjam's own hands, not through `TLHand`; `tl ladder --pack engine/packs/hokej` finds 0
+  cells and says so.
 
 ## Copies and their sources (lineage)
 

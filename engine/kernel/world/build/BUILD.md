@@ -6,6 +6,9 @@ Build mode (WP2) and the LLM command bar (M4) call the API below. The file forma
 (`tl.edit/1`, `tl.build/1`, since the seam `tl.build/2`, since the M5 seam `tl.build/3`, since the M6 seam
 `tl.build/4`). Selftest block 752 holds this code to both texts; 754 holds the seam (layers, tools, v1/v2/v3, preview,
 `read_region`, the M5 layer interface); 773 holds the M6 seam (rules and runs). Which lane owns which file is `LANES.md`.
+New in the week of 1 Dec (`docs/plans/week-2026-12-01/08-world-sandbox.md`): `../home/home_settings.gd` and
+`../home/settings_case.gd` (WP-08-01, the Home's one `settings.json`; block 769), `trophies_case.gd` (WP-08-02,
+`trophies.gd` `judges` and the card's `judged`; block 777). Each has its row at the end of the file table below.
 
 | File | What it is |
 |---|---|
@@ -32,6 +35,8 @@ Build mode (WP2) and the LLM command bar (M4) call the API below. The file forma
 | `build_case.gd` | the headless case (`engine/tools/selftest.d/752-home-build.sh`) |
 | `seam_case.gd`, `seam_v3.gd`, `case_util.gd` | the seam's headless case (754; `seam_v3.gd`: its tl.build/3 and M5 cases) and what build cases share (a landscape, a key, removing a folder) |
 | `seam_lists.gd` | the layers, op kinds, tools and stub lines the frozen cases (754, 757) are held to, in one place |
+| `../home/home_settings.gd`, `../home/settings_case.gd` | WP-08-01: the Home's one settings file, `<home>/settings.json` (`tl.home-settings/1`: `{"schema", "day"?, "llm_calls_per_day"?}`; `day` is the clock's, home/day_cycle.gd; the cap is the command bar's, `command_calls.gd`). `read`, `error_of` (the one verdict both readers give), `write` (merge one part, whole: temporary file, read back, rename; never over a file that does not read). The 26 Nov form `{"llm_calls_per_day": n}` reads and gains the schema at the next write. Case 769 |
+| `trophies_case.gd` | WP-08-02: `trophies.gd` `judges(holder)` (a TLRules under the pack: only then are wins counted) and the results card's `judged: false` ("played N times", never "won 0"); a census of `boot/dungeons.json`. Case 777 |
 
 ## The API
 
@@ -277,7 +282,7 @@ build mode):
 | Ctrl+Z, Ctrl+Y (or Ctrl+Shift+Z) | undo, redo one batch |
 | hold MMB or Alt | look: the mouse is captured and turns the view while held |
 | W A S D, Shift, Space, C, F | as while walking (the visitor walks, jumps, flies). E does not enter a game while building |
-| N | the next of dawn, noon, dusk, night: the Home's clock jumps there (home/day_cycle.gd, lane DN; saved in `settings.json`, schema `tl.home-settings/1`, beside the build file, never in it) |
+| N | the next of dawn, noon, dusk, night: the Home's clock jumps there (home/day_cycle.gd, lane DN; saved in `settings.json`, schema `tl.home-settings/1`, beside the build file, never in it; the file also holds the command bar's `llm_calls_per_day`, kept as it is: home/home_settings.gd, WP-08-01) |
 | H | hold the Home's clock, or let it run again (a day is 86,400 physics frames: 24 minutes) |
 
 LMB, RMB, the wheel, 1-8, Tab, R and F2 are the blocks tool's: another tool gets them (its `press`, `key`) or ignores

@@ -6,7 +6,7 @@
 //   - by the environment variable FAKE_RUNNER_MODE = hang | garbage | disagree | noreport.
 // Markers: FAKE_BYPASS (one lint bypass per line that holds it), FAKE_BOT_NEEDS(x)/FAKE_HAS(x) (the bot fails until some
 // file holds FAKE_HAS(x)), FAKE_SCRIPT_ERROR (smoke fails), FAKE_WATCHDOG (exit 3), FAKE_NONDETERMINISTIC (invariants fail),
-// FAKE_BOT_FAIL (bot reports ok=false), FAKE_WON(<n>) (the bot result says won on seeds 1..n), FAKE_METRICS(<json>) (the bot result's metrics), FAKE_BOT_NEVER_DONE (the bot does not finish), FAKE_CAPTURE_FAIL (no image),
+// FAKE_BOT_FAIL (bot reports ok=false), FAKE_WON(<n>) (the bot result says won on seeds 1..n; FAKE_HAND(<bot stem>,<n>) in a file outside tests/ wins over it), FAKE_METRICS(<json>) (the bot result's metrics), FAKE_BOT_NEVER_DONE (the bot does not finish), FAKE_CAPTURE_FAIL (no image),
 // FAKE_RUNNER_HANG, FAKE_RUNNER_GARBAGE, FAKE_RUNNER_DISAGREE, FAKE_RUNNER_NOREPORT.
 // FAKE_RUNNER_BOT_TIMEOUT=watchdog makes an unfinished bot end as the snapshot engine does (exit 3, outcome
 // watchdog) instead of as the amended contract says (exit 1, outcome failed).
@@ -486,6 +486,8 @@ export function fakeRunner(argv: string[], env: NodeJS.ProcessEnv = {}): FakeRun
       const done = ran && !never;
       checks.push({ id: "bot.completed", ok: done, detail: !ran ? "the bot did not run" : done ? "done at frame 600" : `not done within ${frames} frames` });
       checks.push({ id: "bot.ok", ok: done && !botFail, detail: !ran ? "the bot did not run" : never ? "never done" : botFail ? "bot reported ok=false" : "played to full time" });
+      // WP-09-03: FAKE_HAND(<bot file stem>,<n>) in a game file (outside tests/) wins over the bot's FAKE_WON: a fixture fixes the game, not the test.
+      const wonN = [...text].filter(([f]) => !f.startsWith("tests/")).map(([, b]) => new RegExp(`FAKE_HAND\\(${mine},(\\d+)\\)`).exec(b)?.[1]).find((x) => x !== undefined) ?? /FAKE_WON\((\d+)\)/.exec(body)?.[1];
       if (ran) {
         report["bot"] = {
           test,
@@ -495,7 +497,7 @@ export function fakeRunner(argv: string[], env: NodeJS.ProcessEnv = {}): FakeRun
             ok: done && !botFail,
             summary: never ? "never done" : botFail ? "lost the rally" : "played to full time",
             // Lane C2: FAKE_WON(<n>) in the bot script: its result says won on seeds 1..n and lost above (a hand check).
-            ...(/FAKE_WON\((\d+)\)/.test(body) ? { won: Number(seed) <= Number(/FAKE_WON\((\d+)\)/.exec(body)?.[1]) } : {}),
+            ...(wonN !== undefined ? { won: Number(seed) <= Number(wonN) } : {}),
             // N4 of 22 Nov: FAKE_METRICS(<json object on one line>) in the bot script: its result carries `metrics` (the tofu stage).
             ...(/FAKE_METRICS\((\{.*\})\)/.test(body) ? { metrics: JSON.parse(/FAKE_METRICS\((\{.*\})\)/.exec(body)?.[1] as string) as unknown } : {}),
           },

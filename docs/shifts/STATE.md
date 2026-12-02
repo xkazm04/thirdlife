@@ -612,3 +612,4 @@ on the frame and the figure and Fable on surfaces and nature, looping for 10 hou
 
 ### 2026-12-02 night: plan (the week plans of 1 Dec, first chapters; owner away until 09:00)
 Owner: "Other dev processes are paused, the PC is yours to proceed with next chapters of the plan again until 9:00." Five Opus lanes from docs/plans/week-2026-12-01 (rulings of 1 Dec in its README): gate (06-01/04/05), ladder (05-01/02/03), foreman (09-01/06/03/05), robot (01-03/02/04/05; robot soccer is the game of the week), home (08-01/02/08/04). Machine rule CPU and RAM under 75 % (slot.sh: 4 slots, CPU gate 60 %). Land on main, no push; verdict list from 07:15. Plan: docs/shifts/2026-12-02-night/PLAN.md.
+- 23:53 standup: landed home (08-01/02), ladder (05-01/02), foreman (09-01/06) on main c815eb49, fast 6/6; CPU over 75 % twice from lab fan-out (capped); gate and robot on round 1.

@@ -52,7 +52,8 @@ var _aims: Dictionary = {}          # K4: aim -> {want, wanted, seen, seen_any, 
 var _aim_order: Array[StringName] = []
 var _n: Dictionary = {"intents": 0, "decisions": 0, "presses": 0, "releases": 0, "taps": 0, "reaction_frames": 0,
 	"held_late_frames": 0, "sticks": 0, "overshoots": 0, "lapses": 0, "lapse_frames": 0, "lengthened": 0, "aims": 0, "stops": 0,
-	"taps_lost": 0, "aim_targets": 0, "aim_lag_frames": 0}
+	"taps_lost": 0, "aim_targets": 0, "aim_lag_frames": 0, "timed": 0, "timed_late": 0, "timed_error_frames": 0}
+var _timed: Array = []              # WP-05-03, perfect only: [due, action, frames (0: a release)] flushed at the top of tick()
 
 
 ## A hand for `ctx` with a named profile. `overrides` replaces profile numbers (same keys as PROFILES, plus `stream`:
@@ -131,6 +132,57 @@ func tap(action: StringName, frames: int = 1) -> void:
 	(k["queue"] as Array).append([due + length, false, -1])     # -1: the end of a tap (not if the key is wanted held)
 	_n["taps"] += 1
 	_n["decisions"] += 1
+
+
+## WP-05-03. One press of `frames` frames timed to a moment: a parry as the blade lands, a shot let go at the top, the
+## second tap of a flip. Call it once, when the bot decides. Returns the frame the key will go down, or -1 when a lapse
+## swallowed it (counted in `taps_lost`). `perfect`: exactly at `at_frame` (now, when that is past). A person's
+## profile, with `mid` the rounded middle of its `reaction` range: warned at least `mid` frames ahead, the hand had time
+## to prepare and presses at `at_frame + reaction - mid` (a spread of the reaction's own range around the moment);
+## warned later, the cue came too late to time and the press is a plain reaction from now (counted in `timed_late`).
+## A timed press cannot be taken back: a feint makes it whiff, as it does for a person.
+func tap_at(action: StringName, at_frame: int, frames: int = 1) -> int:
+	_n["intents"] += 1
+	if is_perfect():
+		var now: int = maxi(at_frame, int(_ctx.frame))
+		_timed.append([now, action, maxi(1, frames)])
+		_n["timed"] += 1
+		_n["timed_error_frames"] += now - at_frame
+		return now
+	var k: Dictionary = _key(action)
+	if _away():
+		_n["taps_lost"] += 1
+		return -1
+	var due: int = _after(k, _timed_due(at_frame))
+	var length: int = maxi(frames, _draw("tap"))
+	(k["queue"] as Array).append([due, true, 0])
+	(k["queue"] as Array).append([due + length, false, -1])
+	_n["taps"] += 1
+	_n["timed_error_frames"] += absi(due - at_frame)
+	return due
+
+
+## WP-05-03. Lets go of a held action at a moment (a shot released at the top of a jump), timed as `tap_at`. Returns the
+## frame the key will come up, or -1 in a lapse: then it is an ordinary `release`, seen when the hand looks again.
+## After `release_at`, do not press the action again until it is up.
+func release_at(action: StringName, at_frame: int) -> int:
+	_n["intents"] += 1
+	if is_perfect():
+		var now: int = maxi(at_frame, int(_ctx.frame))
+		_timed.append([now, action, 0])
+		_n["timed"] += 1
+		_n["timed_error_frames"] += now - at_frame
+		return now
+	if _away():
+		_want(action, 0.0)
+		return -1
+	var k: Dictionary = _key(action)
+	k["want"] = false
+	k["seen"] = false                                # seen now: _perceive queues no second release
+	var due: int = _after(k, _timed_due(at_frame))
+	(k["queue"] as Array).append([due, false, 0])
+	_n["timed_error_frames"] += absi(due - at_frame)
+	return due
 
 
 ## A two-action axis, -1..1. A person has two keys: the strength becomes one key down or none (ON / OFF).
@@ -212,6 +264,8 @@ func clear_aim(action: StringName) -> void:
 ## Call once per frame, as the last line of _bot_tick: the hand sees the intents of this frame (unless it is away) and
 ## presses or releases what is due. Under `perfect` it does nothing (the calls went through already).
 func tick() -> void:
+	if not _timed.is_empty():
+		_flush_timed(int(_ctx.frame))
 	if is_perfect():
 		return
 	var frame: int = int(_ctx.frame)
@@ -234,6 +288,7 @@ func stats() -> Dictionary:
 	out["profile"] = profile
 	out["mean_reaction_frames"] = snappedf(float(_n["reaction_frames"]) / maxf(1.0, float(_n["decisions"])), 0.01)
 	out["mean_aim_lag_frames"] = snappedf(float(_n["aim_lag_frames"]) / maxf(1.0, float(_n["aim_targets"])), 0.01)
+	out["mean_timed_error_frames"] = snappedf(float(_n["timed_error_frames"]) / maxf(1.0, float(_n["timed"])), 0.01)
 	return out
 
 
@@ -255,6 +310,32 @@ func _want(action: StringName, value: float, group: StringName = &"", opposite: 
 	if opposite != &"":
 		k["opposite"] = opposite
 	k["want"] = value >= ON or (bool(k["want"]) and value > OFF)
+
+
+## WP-05-03. The frame a timed change lands for a person's profile (see tap_at); counts it.
+func _timed_due(at_frame: int) -> int:
+	var r: Array = params["reaction"]
+	var mid: int = roundi((float(r[0]) + float(r[1])) / 2.0)
+	var now: int = int(_ctx.frame)
+	var reaction: int = _draw("reaction")
+	_n["timed"] += 1
+	if at_frame - now >= mid:
+		return at_frame + reaction - mid
+	_n["timed_late"] += 1
+	return now + reaction
+
+
+## WP-05-03, perfect: what is due goes to ctx.input on its frame, in the order it was asked.
+func _flush_timed(frame: int) -> void:
+	var keep: Array = []
+	for t: Array in _timed:
+		if int(t[0]) > frame:
+			keep.append(t)
+		elif int(t[2]) > 0:
+			_ctx.input.tap(t[1], int(t[2]))
+		else:
+			_ctx.input.release(t[1])
+	_timed = keep
 
 
 func _away() -> bool:

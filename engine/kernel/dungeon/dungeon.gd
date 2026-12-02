@@ -321,9 +321,10 @@ func close(why: String) -> void:
 		# M3: a person's play -> trophies.json (TLRules winner, scores); M5 lane K: what it newly unlocked, for the card
 		var home: String = Trophies.home_dir()
 		var u: RefCounted = Unlocks.new(home) if frames_target == 0 and not home.is_empty() else null
+		var judged: bool = Trophies.judges(run)          # WP-08-02: no TLRules, no win count on the card
 		var entry: Dictionary = Trophies.record(run, result, frames_target)
 		if not entry.is_empty() and u != null:
-			result["trophies"] = Results.of_play(title, entry, u.locks(), Unlocks.new(home).locks(), u.of(str(result.get("pack", ""))))
+			result["trophies"] = Results.of_play(title, entry, u.locks(), Unlocks.new(home).locks(), u.of(str(result.get("pack", ""))), judged)
 		life.teardown()
 	if not problem.is_empty():
 		result["problem"] = problem
