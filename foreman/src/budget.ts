@@ -1,5 +1,6 @@
 // Budget policy: when the Foreman may spend tokens. Pauses and resumes are `budget` events in the log.
-import type { BudgetPolicy } from "./events.js";
+import type { BudgetPolicy, JobEvent } from "./events.js";
+import type { ForemanOptions } from "./options.js";
 import type { JobLog, JobState } from "./joblog.js";
 
 export interface BudgetDeps {
@@ -131,4 +132,14 @@ export class BudgetGate {
     // The awaiting callers see the rejection; this stops an unhandled one if nobody is waiting yet.
     p.catch(() => {});
   }
+}
+
+/**
+ * WP-09-02 (plan 09): a seam, no behaviour. Later packages (WP-09-10, a job that outruns its estimate) answer here why
+ * the job must stop spending. Called in Foreman.schedule() before a package task is started (a defined answer starts
+ * nothing new) and in Foreman.runOpen() after schedule() returned and the inbox was taken (a defined answer appends
+ * job_state paused with it as the reason).
+ */
+export function spendStop(_state: JobState, _events: readonly JobEvent[], _o: ForemanOptions): string | undefined {
+  return undefined;
 }
