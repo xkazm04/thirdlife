@@ -1,6 +1,6 @@
 {
   "id": "game.robot_soccer",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "kernelApi": "1.30",
   "title": "Robot Soccer",
   "capabilities": [
@@ -27,7 +27,8 @@
     "tests/bot_skin.gd",
     "tests/bot_toys.gd",
     "tests/bot_words.gd",
-    "tests/bot_round.gd"
+    "tests/bot_round.gd",
+    "tests/bot_first30.gd"
   ],
   "cameras": [
     "follow",

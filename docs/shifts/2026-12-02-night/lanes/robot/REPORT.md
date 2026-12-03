@@ -1,44 +1,37 @@
-Lane robot, night of 2 Dec 2026. Round 1: WP-01-03 + WP-01-02 (landable). Worktree n1202-robot on 5ccd2118.
+Lane robot, night of 2 Dec 2026. Round 2: WP-01-04 (R1, the kick is the only way to score). Verdict: KEPT.
+Tree n1202-robot on main 8395feb0.
 
 ACCEPTANCE
-WP-01-02 (the lab reads a pack's cartridge)
-- pack_cells.mjs on hokej hockey.regular, rookie.regular.x-idle, seeds 1-200: 60.5 +-3.5 %. That is K8's 60.5 %
-  (HOCKEY-BALANCE.md:392) to the match: MET (evidence/lab/acceptance.k8-idle-repro.txt).
-- rink.sh balance-thirdlife --parity: PASS, 12 cells, 600 of 600 matches and 43 gym probes hash-equal: MET.
-- selftest.sh rink: 57 PASS, 3 FAIL on the first run. stale_lab and concurrent failed because my own lab run held
-  rinklab-thirdlife.exe open; both PASS re-run with the lab idle. rink.recipe.one_tree FAILS here: the worktree has no
-  godot-cpp or api dump. That is environment, not this change. NOT fully met in this tree.
-- check-cartridge robot pair --defects, 100 seeds: the planning hand is valid (clone_mismatch 0 of 189,854).
-- Baselines, 100 seeds a cell, 46 cells: the ladder (7 hands x 3 levels), the matrix at pro, and 5 playtester cells
-  (evidence/lab/robot_soccer.main.txt and .json).
-- Does the lab reproduce F4? Only in part. Walked-in goals: yes (about 1 goal in 10, both hands). The dead kick:
-  through thirdjam's regular playtester, yes (x-shoot +0.0 +-4.0 pp, -1.12* goals). Through the planning hand, no:
-  x-shoot costs -31.0* +-4.9 pp, so T2's matrix bar is already met on main. The dead tackle: yes in both hands.
-  The plan says the Director re-decides WP-01-04 before it runs.
-- Not run: Arsenal's ladder and --toys check (Arsenal is below the cut line; the lab budget went to robot soccer).
-WP-01-03 (the design page)
-- docs/design/ROBOT-SOCCER.md: the method lines, pillars, loop, the verb table with today's status, the measured
-  section, targets and ledger. Every figure names its hand, seeds and path. git grep --no-index "KILL IF": 4 lines. MET.
+- check-cartridge (100 seeds, plan-seeds 20, --defects): "ok":true, and no level prints "goals walked in". Walked goals
+  went from 108/72/47 to 0/0/0 (evidence/r1/r1.check-cartridge.txt). MET.
+- Matrix pair, planning hand (regular) at pro, without the kick against the full hand: -80.0* (+-4.0) pp, was -31.0*.
+  Thirdjam's regular: -64.0* (+-4.8) pp, was +0.0. 100 seeds, paired (evidence/r1/r1.lab.txt, .json). MET for both hands.
+- T4: thirdjam novice at rookie 100 %; idle 6/0/0 %: both hold. Knockdowns of the human at pro: 3.08 (planning regular)
+  and 4.36 (thirdjam regular). That is over 3, but it was already over 3 on main (3.22 / 4.67). A finding for the owner,
+  not fixed here (as the Director ruled).
+- bot_first30 seeds 1-4: bot.ok true on all four (evidence/r1/first30.r1.txt).
+- One-pack gate: PASS packs [1/1], verb runs 14 of 14. Fast tier: 6/6 PASS (devx.test 309 pass, 1 skipped).
 
-GATES
-- tl check --tier fast: 6/6 PASS (devx.test 276/276), run twice.
-- No pack file changed, so the one-pack gate was not run.
+BEHAVIOUR CHANGES
+- A carried ball stops on the goal line. Goals per match drop 0.3-1.3 for the hand's side, and full-hand wins stay within
+  one standard error. Largest drops, none starred: pro novice -6, pro plan-novice -6, all_star plan-regular -7 pp.
+- The hint "KICK IT IN: LEFT BUTTON" shows after 20 frames at the line, for at least 90 frames, at most 3 times a match.
+  The 90-frame hold is my addition to the plan's "until he kicks or leaves": without it the hint flashed for 9-12 frames
+  in whole matches, because a robot is stripped at the line almost at once.
+- bot_first30 holds only what main met: first touch within 600 frames, and the hint at most 3 times. On main and with R1
+  alike, the newcomer kicks within 1,800 frames on seeds 1 and 3 only, so the first kick is reported, not held.
+  The newcomer never reaches the line in his first 30 s, so the hint is checked by whole-match evidence runs: shown
+  2 and 1 times, 90 frames each (evidence/r1/hint.wholematch.hold90.txt).
 
-CHANGED FILES (all new)
-engine/cores/rink/lab/pack_cells.mjs; docs/design/ROBOT-SOCCER.md; docs/plans/week-2026-12-01/evidence/lab/*;
-lane STANDUP.md and REPORT.txt. No behaviour change to any game.
+CHANGED FILES
+engine/packs/robot_soccer/data/robot.soccer.rules.json (net_carry_wall), data/kick_hint.json (new),
+scripts/main.gd (_kick_hint), tests/bot_first30.gd (new), pack.json (0.2.0, the test), README.md;
+engine/packs/lineage.json (the fork's why); engine/cores/rink/lab/pack_cells.mjs (--against-out);
+docs/design/ROBOT-SOCCER.md (R1 ledger); docs/plans/week-2026-12-01/evidence/r1/*; lane STANDUP and REPORT.
 
-FINDINGS FOR THE DIRECTOR
-1. WP-01-04's premise holds for thirdjam's scripted hand but not the planning hand. Run R1 anyway (it closes the
-   walk-in, T2's first half), or re-decide?
-2. T4's knockdown row already fails on main: 3.22 (planning regular), 4.67 (thirdjam regular) at pro.
-3. The lab's hands are much stronger than TLHand through Godot: the planning hand wins 96-99 % at pro.
-4. Instrument: only-deke cannot be read (the planning hand's feint needs the shot verbs).
-5. selftest 804 rebuilds rinklab-thirdlife.exe, so it collides with any running lab on Windows. The rebuilt exe
-   plays pro.regular hash for hash (100 of 100).
-6. The CPU overrun at 00:01: my run used 2 lab processes. The other 6 were n1202-gate's balance.mjs (default --jobs 6,
-   probably the rink.recipe.parity selftest case).
-7. R1 prep is kept out of the tree, under .tl/robot/r1/. bot_first30 baseline on main's pack (newcomer, rookie):
-   seeds 1 and 3 kick within 1,800 frames; seeds 2 and 4 do not.
+QUESTIONS
+1. The before side was read on a lab exe that selftest 804 rebuilt later. The rebuilt exe is verified hash-equal on
+   pro.regular, 100 of 100. Accept that, or re-read the before side (about 30 min of lab)?
+2. Keep the 90-frame hint hold? The owner's hand should judge it.
 
-NEXT: WP-01-04 (R1) after the Director's ruling; WP-01-05 (R2); the hammer (R3).
+NEXT: WP-01-05 (R2, carry_holds_body), then WP-01-06 (the hammer).

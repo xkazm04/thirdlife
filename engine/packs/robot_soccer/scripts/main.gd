@@ -58,6 +58,8 @@ func _pack_setup(c) -> void:
 	cart = ctx.read_json(cart_file)
 	gym = ctx.read_json("gym.json")
 	view_cfg = ctx.read_json("view.json")
+	var kh: Variant = ctx.read_json("kick_hint.json")   # WP-01-04: the kick hint's numbers (house estimates)
+	kick_hint_cfg = kh if kh is Dictionary else {}
 	var g: Dictionary = cart["game"]
 	var rk: Dictionary = g["rink"]
 	var rink_gen = ctx.load_script("gen/tj_rink.gd")
@@ -107,6 +109,44 @@ func _pack_setup(c) -> void:
 	_top_camera(float(rk["length_m"]), float(rk["width_m"]))
 	ctx.cameras.activate(&"follow")
 	ctx.cameras.set_subject(&"follow", view.bodies[int(snap["HumanIndex"])])
+
+
+## WP-01-04, R1 (robot soccer, night of 2 Dec): a carried ball stops on the goal line (the rules sidecar's net_carry_wall), so
+## the screen teaches the kick once. While the human carries the ball within near_m of the rivals' goal line between the posts
+## for `frames` frames, the hint line reads `text` until he kicks, or until he leaves once it has shown hold_frames (a robot is
+## stripped at the line within about 10 frames: two whole rookie matches by the newcomer hand without the kick showed it for 9 to 12 frames, too short to read);
+## at most max_a_match times a match (data/kick_hint.json;
+## house estimates, to tune by hand). Team 0 attacks +x (AttackGoalX, JamSim.cpp:907-910); the goal line is L/2 - 4 m
+## (JamCartridge.h:43). The count is in the meta "kick_hints" for the pack's tests. A restart (R) starts the count again.
+var kick_hint_cfg: Dictionary = {}
+var kick_near: int = 0
+var kick_shown: bool = false
+var kick_hints: int = 0
+var kick_frame_was: int = 0
+var kick_shown_at: int = 0
+func _kick_hint(f: int) -> void:
+	if kick_hint_cfg.is_empty() or mode != "match" or not snap.has("Puck"):
+		return
+	if f < kick_frame_was:
+		kick_hints = 0                             # the core restarted (R): a new match
+	kick_frame_was = f
+	var hi: int = int(snap["HumanIndex"])
+	var me: Dictionary = snap["Skaters"][hi]
+	var rk: Dictionary = cart["game"]["rink"]
+	var gl: float = float(rk["length_m"]) * 0.5 - 4.0
+	var side: float = 1.0 if int(me["Team"]) == 0 else -1.0
+	var p: Vector2 = me["Pos"]
+	var at_line: bool = int(snap["Carrier"]) == hi and int(snap["Phase"]) == 0 and p.x * side >= gl - float(kick_hint_cfg["near_m"]) and absf(p.y) <= float(rk["goal_width_m"]) * 0.5
+	kick_near = kick_near + 1 if at_line else 0
+	if kick_shown and (bool(me.get("bShotThisFrame", false)) or (not at_line and f - kick_shown_at >= int(kick_hint_cfg.get("hold_frames", 0)))):
+		kick_shown = false
+		kick_near = 0
+	elif not kick_shown and kick_near >= int(kick_hint_cfg["frames"]) and kick_hints < int(kick_hint_cfg["max_a_match"]):
+		kick_shown = true
+		kick_shown_at = f
+		kick_hints += 1
+	ctx.root.set_meta(&"rink_hint", String(kick_hint_cfg["text"]) if kick_shown else "")
+	ctx.root.set_meta(&"kick_hints", kick_hints)
 
 
 ## The "top" view (the Foreman's critic and a person's overview): straight down on the rink, high ... [base README: scripts/main.gd §4]
@@ -201,6 +241,7 @@ func _pack_tick(frame: int) -> void:
 	if int(rink.get_frame()) < frame_was:           # the core restarted (R): a new match on the same seed
 		over = false                                # (the show resets itself when the frame goes back: skater_show.step_sim)
 	snap = rink.snapshot()
+	_kick_hint(int(rink.get_frame()))               # WP-01-04 (robot soccer): KICK IT IN on the hint line at the rivals' goal line
 	toys.frame(snap)                                # lane E1b: pickups put down and taken on the sim's frame (the bus), also under a hit-stop
 	if sound != null:
 		sound.frame(snap)                          # lane K6: a held picture still sounds (before the hit-stop return)

@@ -4,7 +4,7 @@
 //
 //   node engine/cores/rink/lab/pack_cells.mjs <file.cartridge.json> [--rules <file.rules.json>] --set ladder|matrix|matrix@<level>|<cell ids>, comma-joined
 //        [--seeds 1-100] [--jobs 4] [--out .tl/packcells/<name>-<hash>] [--json <file>] [--verbs shoot,pass,...]
-//        [--against <before.cartridge.json>] [--against-rules <file>|none]
+//        [--against <before.cartridge.json>] [--against-rules <file>|none] [--against-out <dir of an earlier read>]
 //
 // The cartridge is validated (engine/cores/rink/schema/validate.mjs), written with its rules beside it into a scratch copy of the
 // native content as Cartridges/tlpack.cartridge.json (+ tlpack.rules.json), and played by rinklab.exe (rinklab-thirdlife.exe when a
@@ -34,7 +34,7 @@ const NAME = "tlpack";
 function notRun(why) { console.log(`NOT RUN  pack_cells: ${why}`); console.log(JSON.stringify({ tool: "tl.rink.packcells/1", ok: false, ran: false, why })); process.exit(2); }
 
 const argv = process.argv.slice(2);
-const VALUED = ["--rules", "--set", "--seeds", "--jobs", "--out", "--json", "--verbs", "--against", "--against-rules"];
+const VALUED = ["--rules", "--set", "--seeds", "--jobs", "--out", "--json", "--verbs", "--against", "--against-rules", "--against-out"];
 const opts = {}; const pos = [];
 for (let i = 0; i < argv.length; i++) {
   if (VALUED.includes(argv[i])) { if (argv[i + 1] === undefined) notRun(`${argv[i]} needs a value`); opts[argv[i].slice(2)] = argv[++i]; }
@@ -47,6 +47,7 @@ if (!fs.existsSync(file)) notRun(`${file} not found`);
 if (opts.rules && !fs.existsSync(opts.rules)) notRun(`${opts.rules} not found`);
 if (opts.against && !fs.existsSync(opts.against)) notRun(`${opts.against} (--against) not found`);
 if (opts["against-rules"] && !opts.against) notRun("--against-rules needs --against");
+if (opts["against-out"] && !opts.against) notRun("--against-out needs --against");
 const againstRules = opts["against-rules"] === "none" ? "" : opts["against-rules"] ?? opts.rules ?? "";
 if (againstRules && !fs.existsSync(againstRules)) notRun(`${againstRules} (--against-rules) not found`);
 const SEEDS = opts.seeds || "1-100";
@@ -157,7 +158,16 @@ const fmt = (r) => `${String(r.win_pct.toFixed(1)).padStart(5)} ±${r.win_se.toF
 const t0 = Date.now();
 const self = sideOf(file, opts.rules || "", opts.out);
 const after = await play(self);
-const before = opts.against ? await play(sideOf(opts.against, againstRules, undefined)) : undefined;
+// --against-out <dir>: the before side's raw lines from a named folder (a read kept from an earlier exe build). Said aloud when
+// the folder was made from other bytes than this side would key: the reader decides whether that read still stands.
+let againstSide;
+if (opts.against) {
+  againstSide = sideOf(opts.against, againstRules, opts["against-out"]);
+  const w = path.join(againstSide.dir, "what.json");
+  const was = fs.existsSync(w) ? JSON.parse(fs.readFileSync(w, "utf8")).key : undefined;
+  if (opts["against-out"] && was !== undefined && was !== againstSide.key) console.log(`note  --against-out ${path.relative(ROOT, againstSide.dir)} was made with key ${was} (cartridge, rules and exe bytes); this read keys ${againstSide.key}: its cells are read as they are`);
+}
+const before = againstSide ? await play(againstSide) : undefined;
 
 const json = { tool: "tl.rink.packcells/1", ok: true, cartridge: path.basename(file), rules: opts.rules ? path.basename(opts.rules) : undefined, exe: path.basename(self.exe), seeds: SEEDS, key: self.key,
   against: opts.against ? { cartridge: path.basename(opts.against), rules: againstRules ? path.basename(againstRules) : undefined } : undefined, cells: {} };

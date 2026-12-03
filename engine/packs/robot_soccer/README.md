@@ -19,6 +19,8 @@ Play it with `tl play robot_soccer` (the core must be built: `bash engine/tools/
 | wheel, E | dribble feint, spin |
 | R | a new match |
 
+**A goal must be kicked** (R1, 2 Dec 2026, `net_carry_wall` in the rules sidecar): a ball you carry stops on the goal line; kick it in. At the line the hint says KICK IT IN: LEFT BUTTON (at most three times a match, `data/kick_hint.json`; measured in `docs/design/ROBOT-SOCCER.md` section 7).
+
 The match: 3:00 on the clock (Rocket League plays 5:00), the leader wins at the horn, a tie goes to a golden goal.
 The header says GOLDEN GOAL while it plays; the end card says YOU WIN or YOU LOSE with the score and his numbers.
 
@@ -33,7 +35,7 @@ lineage` fails on any other difference; its report (every fork's +/- lines) is `
 | File | What |
 |---|---|
 | `data/robot.soccer.cartridge.json` | the game: `tj.cartridge/1` (made from hockey.regular by `docs/shifts/2026-11-29-night/lanes/G-robot/tools/make_cart.py` and the tuned rows file beside it) |
-| `data/robot.soccer.rules.json` (and the gym's copy) | the rules sidecar (`tl.rink.rules/1`, the thirdlife core): only a level table, the rookie bots clumsier (later to react, a looser aim, a step slower, they shove) and the rookie mates too, so a newcomer's hand can win at rookie and an idle one cannot |
+| `data/robot.soccer.rules.json` (and the gym's copy) | the rules sidecar (`tl.rink.rules/1`, the thirdlife core): the rule `net_carry_wall` (a carried ball cannot cross the goal line: R1) and a level table, the rookie bots clumsier (later to react, a looser aim, a step slower, they shove) and the rookie mates too, so a newcomer's hand can win at rookie and an idle one cannot |
 | `data/match.json`, `data/skin.json`, `data/view.json` | the cut and the bots' level, the words, `robots: true` (robots, ball, pitch) |
 | `gen/pitch.gd` | the cartridge's rink drawn as a walled football pitch (grass, lines, walls, white goals) under the open sky |
 | `gen/robot_build.gd`, `scripts/robot_view.gd` | the robots: low rovers on two wheels (0.81 m tall, so the camera sees the carried ball over them) (the sim's blade is the kicking foot: two fixed-length bones) and the ball, posed from the snapshot |
@@ -46,5 +48,6 @@ lineage` fails on any other difference; its report (every fork's +/- lines) is `
 | `tests/bot_match_visual.gd` | a whole match with every robot checked every frame (under the grass, bone lengths, pops, robots drawn into each other, the ball, the camera in the robot) |
 | `tests/bot_words.gd` | no hockey word left in anything the commentator or the robots say |
 | `tests/bot_round.gd` | stair step 5: on the 3:00 clock the header says ROUND 1 the whole match (never ROUND 2 after a goal, no MATCH card mid-match) and GOLDEN GOAL at 0:00 while a tie plays on |
+| `tests/bot_first30.gd` | the first 30 seconds (WP-01-04): PLAY NOW at ROOKIE through the newcomer hand; his first touch, first kick and first goal in frames, and the KICK IT IN hint |
 | `tests/support/ladder_hand.gd`, `tests/bot_ladder_<level>_<hand>.gd` | stair steps 4-5: one whole match at a level through a person's hand (TLHand: idle, newcomer, regular, sharp, perfect) with a brain that uses every verb; `pro{no,only}<verb>_regular` are the ablation cells. Not in the manifest (the gate would play 28 more matches): `tl ladder --pack engine/packs/robot_soccer --seeds N --par K [--cells a,b]` finds them on disk and stages a copy at `.tl/ladder/robot_soccer/` that names them; the ablation cells print apart from the level x hand grid; `--against last` gives before -> after |
 | `tests/` (the rest) | the base's match, first match, skin and toys tests |

@@ -1,0 +1,4 @@
+HINT: shown 2 times at frames [2983, 3164], 180 frames in all; meta kick_hints 2; shots on the frame the hint ended 0; rookie x newcomer: 0:1 in 11102 frames; shots 0, passes 11, bumps 54, tackles 54, shoves 27, carried 1629 frames
+ok=true
+HINT: shown 1 times at frames [8548], 90 frames in all; meta kick_hints 1; shots on the frame the hint ended 0; rookie x newcomer: 1:2 in 11524 frames; shots 0, passes 7, bumps 79, tackles 77, shoves 19, carried 1684 frames
+ok=true

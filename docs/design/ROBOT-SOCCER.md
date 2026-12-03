@@ -1,6 +1,6 @@
 # Robot soccer: the design (WP-01-03, night of 2 Dec 2026)
 
-**Status: unplayed.** No person has played `robot_soccer`. Every figure here is from a scripted or a planning hand,
+**Status: unplayed.** Rules kept so far: R1 (section 7). No person has played `robot_soccer`. Every figure here is from a scripted or a planning hand,
 named each time with its seeds and the file it came from, never from a person. Nothing on this page can tell whether the
 game is fun; only the owner's hand can. This page passes the paper stages of `docs/design/METHOD.md` section 3 (evidence
 [P]) and nothing more. What it promises: every rule change from the game the night of 29 Nov shipped is deliberate, has
@@ -193,10 +193,43 @@ and the file restored. A rejected change is a result.
 
 | id | change | targets | verdict | what a player feels |
 |---|---|---|---|---|
-| R1 | `net_carry_wall`: a carried ball cannot cross the goal line | T2, T4 | pending | |
+| R1 | `net_carry_wall`: a carried ball cannot cross the goal line; the hint KICK IT IN at the line | T2, T4 | **kept** | The ball stops on their goal line when you drive it in; you have to kick it. |
 | R2 | `carry_holds_body`: the ball is taken with a key or not at all | T3, T4 | pending | |
 | R3 | the hammer (`hip_check` as F), bots use it | T3, T4 | not started (WP-01-06) | |
 | R4 | a second wind on a two-goal lead | P3 | not started (WP-01-07) | |
+
+### R1: the kick is the only way to score (3 Dec 2026, kept)
+
+- Hypothesis: with a carried ball stopped on the goal line, taking the kick away costs both hands wins, and no row of T4
+  breaks.
+- Change: `"rules": {"net_carry_wall": true}` in `data/robot.soccer.rules.json` (the core's rule, K8's E01b); the hint
+  KICK IT IN: LEFT BUTTON while the human holds the ball at the rivals' goal line for 20 frames, shown at least 90
+  frames, at most 3 times a match (`data/kick_hint.json`, house estimates; `scripts/main.gd` `_kick_hint`).
+- Read: the same 23 cells before and after, seeds 1-100, paired
+  (`docs/plans/week-2026-12-01/evidence/r1/r1.lab.txt`, `.json`); `rink.sh check-cartridge ... --seeds 100
+  --plan-seeds 20 --defects` (`evidence/r1/r1.check-cartridge.txt`).
+
+| row | before | after | paired (after - before) |
+|---|---|---|---|
+| goals walked in, check-cartridge (playtester, 100 matches a level) | 108 / 72 / 47 | 0 / 0 / 0 | |
+| walked in a match, planning regular, pro | 1.02 | 0.00 | |
+| planning regular at pro without the kick: wins against the full hand | -31.0* pp | -80.0* pp | -48.0* (±6.1) pp |
+| thirdjam's regular at pro without the kick: wins against the full hand | +0.0 pp | -64.0* pp | -64.0* (±4.8) pp |
+| thirdjam's novice, rookie (T4: at least 85 %) | 100 % | 100 % | +0.0 |
+| idle hand, rookie / pro / all_star (T4: at most 25 %) | 7 / 0 / 0 % | 6 / 0 / 0 % | |
+| the human's knockdowns at pro, planning regular / thirdjam regular (T4: at most 3) | 3.22 / 4.67 | 3.08 / 4.36 | not met before or after |
+| full hands, wins | | within one standard error everywhere but: pro novice -6.0 (±4.0), pro plan-novice -6.0 (±3.7), all_star plan-regular -7.0 (±5.6), none starred | |
+| goals a match | | 0.3 to 1.3 fewer for the hand's side at most cells (a walk-in is now a kick that can miss) | |
+
+- Verdict: **kept.** T2 moved for both hands (no walked goal at any level; the kick now costs both kinds of hand,
+  the scripted playtester for the first time). T4's two newcomer rows hold. The knockdown row was not met on main and
+  is not made worse (a finding for the owner, not fixed here).
+- The first 30 seconds (Godot, `tests/bot_first30.gd`, newcomer hand at rookie, seeds 1-4): the same on main and with
+  R1. First touch at 105-111 frames; a first kick inside 1,800 frames on seeds 1 and 3 only; no goal of his side. The
+  newcomer does not reach the goal line in his first 30 s, so the hint does not show there. In two whole rookie matches
+  by the newcomer hand with the kick taken away (evidence only), the hint showed twice and once, 90 frames each.
+- What a person will meet: a ball driven into their net stops on the line, and the line under the score says KICK IT
+  IN: LEFT BUTTON. Whether that teaches or annoys, only a hand can say (the first KILL IF).
 
 ## 8. What this page does not know
 
