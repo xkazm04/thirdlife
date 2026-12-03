@@ -33,6 +33,12 @@ export interface ForemanOptions {
   retryFailed?: boolean;
   rateLimitRetries?: number;
   rateLimitBackoffMs?: number;
+  /** WP-09-10: the most weighted tokens builders may spend between two decisions of a person before the first promotion (budget.ts spendStop). Off by default. */
+  spendCap?: number;
+  /** WP-09-10: the cap as this many times the Designer's estimate (when there is no spendCap and the brief has an estimate). */
+  spendFactor?: number;
+  /** WP-09-10: the cap in a change after a promotion. */
+  changeCap?: number;
   /** Re-plans per job before it fails. Default 3 (JOB.md). */
   maxReplans?: number;
   /** Most packages a re-plan may leave in the plan (the same limit the first plan had). */
