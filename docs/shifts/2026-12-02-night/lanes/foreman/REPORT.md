@@ -1,41 +1,97 @@
-Lane foreman, night of 2 Dec, round 7: WP-09-10, on main a6bf1c54
-Landed before this round: WP-09-01, -06, -03, -05, -09, -04, -02, -07, -08 (last merge a6bf1c54).
+Lane foreman, night of 2 Dec: final round 8 (WP-09-11) and HAND-OFF for the verdict
+Tree: n1202-foreman on main 699615f6. Landed tonight before this round, in order:
+- 304002db: WP-09-01 + 06
+- 797590ae: WP-09-03 + 05
+- 76f7694c: WP-09-09 + 04
+- 440e3238: WP-09-02 half 1
+- 3ec943ff: WP-09-02 half 2
+- a6bf1c54: WP-09-07 + 08
+- fd76bb77: WP-09-10
 
-WP-09-10 a job that outruns its estimate pauses for the person: MET, cap OFF by default
-- Red first, with the CLI on the fixture job (`init-fixture`, then `run --adapter fake --quiet --parallel 1
-  --spend-cap 1000`):
-  - main's dist (a6bf1c54) ignores the flag and runs to done (exit 0);
-  - the branch pauses with exit 3 and the reason "spend: 6100 weighted tokens since the brief was approved
-    (event 3), cap 1000; the estimate was 150000. Continue with: foreman resume paddle-court-20261110-1".
-- node --test dist/test/spend.test.js: 3 pass, 0 fail.
-  - The job pauses after the run that crossed the cap, with exactly 1 builder_run.
-  - A resume with the same cap opens a fresh window: 1 more builder run, then a pause "since the resume of event N
-    after a spend pause".
-  - A resume without the flag ends done.
-  - The pure window, cap and factor rules are tested, including that a resume after a quality hold is not a spend
-    decision.
-  - The flags parse and refuse 0.
-- budget.ts: spendStop (the WP-09-02 seam) is real, with spendWindow, spentSince, spendCap and spendFigures.
-  - Window starts: brief_approved, the last promoted, the last change_requested, or a job_state running that follows
-    a pause whose reason starts "spend:".
-  - Spent: the weighted tokens of every builder_run after the window start (joblog.ts weightedTokens).
-  - Cap: --spend-cap before the first promotion, else --spend-factor times state.estimate.tokens; --change-cap after
-    a promotion. No flag, no cap.
-- options.ts has spendCap, spendFactor and changeCap. cli_run.ts spendFlags(a) parses --spend-cap, --spend-factor
-  and --change-cap (each must be above 0).
-- explain.ts: with a cap the head line adds "spend <spent> of cap <cap> since <decision>". The cap is the one the
-  explain command line names, since no event stores it.
-  - Example: `foreman explain <job> --spend-cap 1000` prints "cost weighted 6100 by why: first 6100 spend 6100 of
-    cap 1000 since the brief was approved (event 3)".
-- cli.ts: the explain case passes the caps; the run help line names the three flags.
-- Not done, as the plan says: no budget kind, no new event or key, no numbers in engine/ui/flags/real.json, no
-  running builder stopped. Decision 5 (the numbers) stays the owner's.
+ROUND 8: WP-09-11 the critic's gate is data, and it can be calibrated: MET in the ruled form
+- New foreman/data/critic-gate.json (tl.foreman.critic-gate/1): threshold 0.6, notes_only []. This default changes
+  nothing. designer.ts:
+  - readCriticGate checks the file (unknown keys and a threshold outside 0..1 are errors);
+  - critic() takes its threshold from the file (an explicit opts.threshold still wins);
+  - allPass is computed over the items not listed in notes_only. A listed item is still scored and reported, and a
+    note says "<item> <score> is under <t>: notes only (data/critic-gate.json), it does not decide the look".
+- Red first: main's critic() (dist at 699615f6) ignores any gate. With slop 0 and everything else 0.8 the look is
+  NOT ok, and it cannot be told otherwise (.tl/red11.mjs).
+- Now: critic_gate.test.js 3 pass, designer.test.js pass, 0 fail.
+  - Gate 1, the plan's red test: notes_only [slop] makes the look ok, and the notes still name the slop finding;
+    with the default file it is NOT ok.
+  - Gate 2: the file checks.
+  - Gate 3: critique-set.
+- `foreman critique-set --reports <entry,...> --groups <json|file> --out DIR [--gate FILE]`, in new cli_calibrate.ts
+  plus one case in cli.ts.
+  - It scores EXISTING looks only, per the Director's ruling: no look is filmed and no model is called. An entry is a
+    dry critique's DIR or critique.json, a job's reports/critic-*.json, or a job dir (its newest look with scores).
+  - It writes calibration.md and calibration.json:
+    - a row per look: each item's score, ok as recorded, and ok under the gate file (items not in that look's rubric
+      are not judged);
+    - per item, each group's min / median / max (n) and whether the groups' ranges overlap;
+    - the caveat that a small set proves nothing by itself.
+  - --packs (filming new looks through packjob.ts) is NOT built. It refuses with a usage error naming why: it needs
+    Godot and a model call per pack (decision 1). packjob.ts does not exist.
+  - Demo on 4 real jobs of the main checkout's site/ (read only): .tl/calib-demo/calibration.md in my tree. The
+    groups there are arbitrary (only to show the command), not a finding.
 
-GATES
-- npm test (slot.sh k=1): 594 tests, 588 pass, 0 fail, 6 skipped (round 6 was 591; +3 spend). tl check --tier fast: PASS, 6 steps, exit 0.
+GATES (round 8)
+- npm test (slot.sh k=1): 597 tests, 591 pass, 0 fail, 6 skipped (WP-09-10 was 594; +3 critic_gate). tl check --tier fast: PASS, 6 steps, exit 0.
 
-CHANGED FILES
-foreman/src/budget.ts, options.ts, cli_run.ts, explain.ts, cli.ts; foreman/src/test/spend.test.ts (new).
+CHANGED FILES (round 8)
+foreman/src/designer.ts (critic and readCriticGate), foreman/src/cli.ts (one case, one import, one help line),
+foreman/data/critic-gate.json (new), foreman/src/cli_calibrate.ts (new), foreman/src/test/critic_gate.test.ts (new).
 
-NEXT
-WP-09-11 (the critic's gate as data, and critique-set), about 1.5 hours.
+===== HAND-OFF NOTES FOR THE VERDICT =====
+What the night changed in the Foreman, in one line each:
+- WP-09-01 tl ledger reports running time, landed versions, first-land cost, waste/revise/thrown shares, machine
+  faults, end stage and models, plus --critic and --wide. Its main-site figures match the plan (22.47M in 95 runs,
+  17/31/3 %, 67 looks with 7 ok).
+- WP-09-06 every build is stamped (dist/BUILD.json). A stale or unstamped build refuses the eleven commands that
+  spend or run the engine (exit 2); TL_FOREMAN_STALE_OK=1 lets a developer through.
+- WP-09-03 hand tests, PLAYER CHECK bots and a base's tests are measures the builder cannot change after their merge
+  (a base's tests from the start).
+- WP-09-05 fixtures/engine-live holds the live runner's verbs.json; a test turns red when the engine's verbs move.
+- WP-09-09 a lock held by a live process that is not a Foreman is stale; the identity comes from one Get-CimInstance
+  call.
+- WP-09-04 prompt sections come from one table and are checked (`prompts --sources`: 55 found). The house games'
+  standings are data (houses.json). The reference copy refreshes API.md and docs.
+- WP-09-02 foreman.ts 2005 -> 1272, cli.ts 851 -> 403, coreroute.ts 600 -> 487, moves only (same event logs), plus
+  two empty seams.
+- WP-09-07 a Foreman error pauses the job with its reason and a stack file; a killed builder run counts its tokens.
+- WP-09-08 a runner the Foreman killed or could not start is tried once on a quiet machine, then is inconclusive
+  (busy) or a real hang (quiet, reference passed); never a builder round for the machine.
+- WP-09-10 a spend cap between a person's decisions (--spend-cap, --spend-factor, --change-cap). It is OFF unless a
+  flag sets it.
+- WP-09-11 the critic's gate is a data file (default unchanged); critique-set compares existing looks by group.
+
+For the owner (decisions still open):
+- Decision 3, the critic gate: one line in foreman/data/critic-gate.json, for example "notes_only": ["slop"].
+  - Before deciding, run `foreman critique-set` on the looks of games he rejected and accepted, and read
+    calibration.md.
+  - The ledger (`tl ledger --critic`) already shows slop under 0.6 in 25 of 28 looks.
+- Decision 5, the spend cap numbers: nothing sets them. The plan recommends a fixed cap (6 M before a first version).
+  A person passes the flag; Create (engine/ui/flags/real.json, area 10) does not yet.
+- houses.json standings (duel and hockey rejected 22 Nov, hokej accepted 24 Nov, six unplayed 30 Nov) are the plan's
+  reading of STATE.md. The owner may reword them; it is one file.
+- contracts/JOB.md (the Director's): dist/BUILD.json and the stale-build exit 2; "foreman error:" and "spend:" as pause
+  reasons; the machine-fault notes.
+
+Findings worth a look:
+- WP-09-09: a Foreman run in-process from a host whose command line names neither cli.js nor foreman would read as
+  stale. Only tests do that (two fixtures were moved). engine/ui/foreman_door.gd (area 10) still checks the pid alone.
+- WP-09-08: a runner that does not exist (ENOENT) is reported at once as a setup fault, not waited on as the machine.
+  The suite caught this: under tonight's CPU load the quiet-machine wait outran cli.test.
+- The default --parallel 2 interleaves two packages' events differently from run to run (timing), so a byte
+  comparison of two fake runs needs --parallel 1. Not a fault; a note for whoever builds the next log proof.
+
+What was not evaluated:
+- No real job, no paid model call, no Godot run tonight; everything ran on the fake adapter and fake runner.
+- The plan's paid proof jobs (day 6) and the paid calibration (12 looks) are not run.
+
+Next three for this area:
+1. WP-09-12: a job starts from a house game on the rink core.
+2. WP-09-13: the screen read at every promotion, through the promohooks seam.
+3. WP-09-14: the builder's whole acceptance in one command.
+Then the day-6 proof jobs with the approved budget.

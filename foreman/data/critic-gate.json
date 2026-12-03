@@ -1,0 +1,6 @@
+{
+ "schema": "tl.foreman.critic-gate/1",
+ "note": "WP-09-11 (plan 09 F3, decision 3): which rubric items decide a look. threshold: an item passes at or above it. notes_only: items that are still scored, reported and named in the notes, but do not decide whether a look is ok. The owner's answer to decision 3 is a one-line edit here; this default changes nothing. Unknown keys are errors.",
+ "threshold": 0.6,
+ "notes_only": []
+}

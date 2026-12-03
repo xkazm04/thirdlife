@@ -13,6 +13,7 @@ import { FakeBuilder } from "./builder/fake.js";
 import { Foreman, ForemanError } from "./foreman.js";
 import { NEW_HELP, PHASE_HELP, creativityFlag, designCommand, designerInput, nextAfterBrief } from "./cli_design.js";
 import { CRITIQUE_HELP, critiqueCommand } from "./cli_critique.js";
+import { CALIBRATE_HELP, calibrateCommand } from "./cli_calibrate.js"; // WP-09-11
 import { FILMCHECK_HELP, filmcheckCommand } from "./cli_filmcheck.js";
 import { QUALITY_HELP, qualityCommand } from "./cli_quality.js";
 import { REBASE_HELP, rebaseCommand } from "./cli_rebase.js";
@@ -89,6 +90,7 @@ ${NEW_HELP}
   resume <job> [same options as run]  continues from job.jsonl; promoted packages are never rebuilt
 ${PHASE_HELP}
 ${CRITIQUE_HELP}
+${CALIBRATE_HELP}
 ${FILMCHECK_HELP}
 ${QUALITY_HELP}
 ${REBASE_HELP}
@@ -269,6 +271,8 @@ export async function main(argv: string[], out: (s: string) => void = (s) => pro
 
     case "quality":
       return qualityCommand(a, out, { jobDirOf });
+
+    case "critique-set": return calibrateCommand(a, out); // WP-09-11: existing looks side by side
 
     case "critique": {
       const jobDir = jobDirOf(a);
