@@ -1,11 +1,14 @@
 // House games (H0): every folder under engine/packs/ with a pack.json is a finished game the repo keeps and gates. For each:
 // lint, smoke, every bot of its manifest's `tests`, invariants (tl.sh verbs, headless). A unit is one (pack, verb) run; it is
-// completed only when the verb printed its tl.verify/1 line with ok true and exited 0. The step reports the count found and the
-// count completed and fails when they differ (a stopped or incomplete run is never a pass), naming each failing pack and verb.
-// The full output of every run is kept in .tl/gate-packs/<pack>.<verb>.log (gitignored; overwritten by the next run).
+// completed only when the verb printed its tl.verify/1 line with ok true and exited 0. WP-06-06: the step counts verb runs
+// (found = units, so a bot dropped from a manifest is a count drop), and a unit whose only failure is a clock check runs once
+// more; clock-only again on a busy machine is "could not run" for that unit, on a quiet one a failure.
+// The full output of every run is kept in .tl/gate-packs/<pack>.<verb>.log (and .retry.log; gitignored; overwritten next run).
 // TL_GATE_PACKS_DIR (path.delimiter-separated) replaces engine/packs as the roots: the seam for the broken-copy test.
 import fs from "node:fs";
 import path from "node:path";
+import { clockOnlyReport } from "../flaky.mjs";
+import { judge as judgeQuiet, sample } from "../../perf/quiet.mjs";
 
 export const id = "packs";
 export const tiers = ["full"];
@@ -39,54 +42,93 @@ export function verifyLine(stdout) {
   return null;
 }
 
-/** Pure core. runVerb(dir, tlVerb, args) -> {code, stdout, stderr}; keep(name, text) stores a run's output.
- *  -> {ok, found, completed, units, done, failures:[{pack, verb, why}], summary:[{pack, verb, hash, frames}]} */
-export function gatePacks(dirs, runVerb, keep = () => {}) {
-  let units = 0, done = 0, completed = 0;
-  const failures = [], summary = [];
+/** Why one verb run did not pass, in one short line. */
+export function whyOf(r, v) {
+  const failed = (v?.checks ?? []).filter((c) => !c.ok).map((c) => `${c.id}: ${String(c.detail ?? "").slice(0, 120)}`);
+  if (failed.length) return failed.slice(0, 2).join("; ");
+  const e0 = v?.errors?.[0];
+  if (v) return `${v.outcome ?? "not ok"}${e0 ? ": " + String(typeof e0 === "object" ? e0.message ?? JSON.stringify(e0) : e0).slice(0, 160) : ""}`;
+  return `exit ${r.code}, no tl.verify/1 line: ${(r.stderr || r.stdout || "").trim().split(/\r?\n/).slice(-2).join(" | ").slice(0, 200)}`;
+}
+
+/** A clock-only verify line in a few words, figure first: "invariants.many_budget 1.003 ms". */
+export function clockWords(v) {
+  const failed = (v?.checks ?? []).filter((c) => !c.ok);
+  if (failed.length) return failed.map((c) => `${c.id}${(String(c.detail ?? "").match(/\d+(?:\.\d+)? ms/) ?? [""])[0] ? " " + String(c.detail).match(/\d+(?:\.\d+)? ms/)[0] : ""}`).join(", ");
+  if (v?.watchdog?.reason) return `watchdog ${v.watchdog.reason}`;
+  return v?.outcome ?? "?";
+}
+
+const fileOf = (pack, verb) => `${pack}.${verb.replace(/[^A-Za-z0-9_.-]/g, "_")}`;
+const logText = (r) => `# exit ${r.code}\n${r.stdout}\n--- stderr\n${r.stderr}`;
+
+/** Pure core. runVerb(dir, tlVerb, args) -> {code, stdout, stderr} or a promise of it; keep(name, text) stores a run's output;
+ *  machine() -> promise of {quiet, util, probe}; unitsFor(dir) picks the units (default: all of unitsOf).
+ *  -> {ok, found, completed, games, failures:[{pack, verb, why}], notJudged:[...], retried:[...], summary:[{pack, verb, hash, frames}]}
+ *  found = verb runs; completed = verb runs that passed. ok needs every unit passed. */
+export async function gatePacks(dirs, runVerb, keep = () => {}, { machine = null, unitsFor = unitsOf } = {}) {
+  let found = 0, completed = 0;
+  const failures = [], notJudged = [], retried = [], summary = [];
   for (const dir of dirs) {
     const name = path.basename(dir);
-    let packOk = true;
-    for (const u of unitsOf(dir)) {
-      units++;
-      if (u.error) { failures.push({ pack: name, verb: u.verb, why: u.error }); packOk = false; continue; }
-      const r = runVerb(dir, u.tl ?? u.verb, u.args);
-      keep(`${name}.${u.verb.replace(/[^A-Za-z0-9_.-]/g, "_")}.log`, `# exit ${r.code}\n${r.stdout}\n--- stderr\n${r.stderr}`);
-      const v = verifyLine(r.stdout);
-      if (r.code === 0 && v && v.ok === true) {
-        done++;
-        summary.push({ pack: name, verb: u.verb, hash: v.metrics?.state_hash?.slice(0, 16), frames: v.frames });
-        continue;
+    for (const u of unitsFor(dir)) {
+      found++;
+      if (u.error) { failures.push({ pack: name, verb: u.verb, why: u.error }); continue; }
+      let r = await runVerb(dir, u.tl ?? u.verb, u.args);
+      keep(`${fileOf(name, u.verb)}.log`, logText(r));
+      let v = verifyLine(r.stdout);
+      const passed = () => r.code === 0 && v && v.ok === true;
+      if (!passed() && clockOnlyReport(v)) {
+        const first = clockWords(v);
+        r = await runVerb(dir, u.tl ?? u.verb, u.args);
+        keep(`${fileOf(name, u.verb)}.retry.log`, logText(r));
+        v = verifyLine(r.stdout);
+        if (passed()) retried.push({ pack: name, verb: u.verb, why: first });
+        else if (clockOnlyReport(v)) {
+          const m = machine ? await machine() : { quiet: false, util: NaN, probe: NaN };
+          const fig = `use ${Math.round(m.util * 100)} %, probe ${m.probe}`;
+          const twice = `${clockWords(v)}, first run ${first}`;
+          // the verdict words and the machine figure come first: check.mjs shows the start of a detail
+          if (!m.quiet) notJudged.push({ pack: name, verb: u.verb, why: `${twice}: a clock check and the machine is busy (${fig}): not judged` });
+          else failures.push({ pack: name, verb: u.verb, why: `${twice}: a clock check over twice on a quiet machine (${fig})` });
+          continue;
+        }
       }
-      packOk = false;
-      const failed = (v?.checks ?? []).filter((c) => !c.ok).map((c) => `${c.id}: ${String(c.detail ?? "").slice(0, 120)}`);
-      const why = failed.length ? failed.slice(0, 2).join("; ")
-        : v ? `${v.outcome ?? "not ok"}${v.errors?.length ? ": " + String(v.errors[0]).slice(0, 160) : ""}`
-          : `exit ${r.code}, no tl.verify/1 line: ${(r.stderr || r.stdout).trim().split(/\r?\n/).slice(-2).join(" | ").slice(0, 200)}`;
-      failures.push({ pack: name, verb: u.verb, why });
+      if (passed()) { completed++; summary.push({ pack: name, verb: u.verb, hash: v.metrics?.state_hash?.slice(0, 16), frames: v.frames }); continue; }
+      failures.push({ pack: name, verb: u.verb, why: whyOf(r, v) });
     }
-    if (packOk) completed++;
   }
-  return { ok: dirs.length > 0 && completed === dirs.length && done === units, found: dirs.length, completed, units, done, failures, summary };
+  return { ok: dirs.length > 0 && !failures.length && !notJudged.length && completed === found, found, completed, games: dirs.length, failures, notJudged, retried, summary };
 }
+
+export const machineNow = async () => judgeQuiet([await sample(1500), await sample(1500)]);
 
 export async function run(ctx) {
   const roots = process.env.TL_GATE_PACKS_DIR ? process.env.TL_GATE_PACKS_DIR.split(path.delimiter).filter(Boolean) : [path.join(ctx.ENGINE, "packs")];
   const dirs = findPacks(roots);
   if (!dirs.length) return { ok: false, found: 0, completed: 0, detail: `found 0 house games under ${roots.join(", ")}, completed 0: nothing gated is not a pass` };
-  if (!ctx.resolveGodot()) return { ok: false, notRun: true, found: dirs.length, completed: 0, detail: `found ${dirs.length}, completed 0: no Godot found: set TL_GODOT or .tl/local.json (tl doctor)` };
+  const units = dirs.reduce((a, d) => a + unitsOf(d).length, 0);
+  if (!ctx.resolveGodot()) return { ok: false, notRun: true, found: units, completed: 0, detail: `${dirs.length} games, ${units} verb runs, 0 done: no Godot found: set TL_GODOT or .tl/local.json (tl doctor)` };
   const logDir = path.join(ctx.REPO, ".tl", "gate-packs");
   fs.mkdirSync(logDir, { recursive: true });
   for (const f of fs.readdirSync(logDir)) if (f.endsWith(".log")) fs.rmSync(path.join(logDir, f));   // this run's output only
   const tl = path.join(ctx.ENGINE, "tools", "tl.sh");
-  const res = gatePacks(dirs,
+  const res = await gatePacks(dirs,
     (dir, verb, args) => ctx.bash(tl, [verb, `--pack=${dir}`, ...args], { cwd: ctx.REPO, timeout: 20 * 60 * 1000 }),
-    (name, text) => fs.writeFileSync(path.join(logDir, name), text));
-  const counts = `found ${res.found}, completed ${res.completed}; verb runs ${res.done} of ${res.units}`;
+    (name, text) => fs.writeFileSync(path.join(logDir, name), text),
+    { machine: ctx.machine ?? machineNow });
+  const counts = `${res.games} games, ${res.completed} of ${res.found} verb runs done`;
   const logs = `output: ${path.relative(ctx.REPO, logDir).replace(/\\/g, "/")}/`;
-  if (res.ok) return { ok: true, found: res.found, completed: res.completed, detail: `${counts}; ${res.summary.filter((s) => s.verb.startsWith("bot:")).map((s) => `${s.pack} ${s.verb} ${s.hash}@${s.frames}`).join(", ")}; ${logs}` };
+  const flaky = res.retried.length ? `flaky-retry-passed: ${res.retried.map((x) => `${x.pack} ${x.verb} (${x.why})`).join(", ")}; ` : "";
   // check.mjs prints 300 characters of a detail: the failing pack and verb names come first, one reason, then where the output is
-  const byPack = [...new Set(res.failures.map((f) => f.pack))].map((p) => `${p}: ${res.failures.filter((f) => f.pack === p).map((f) => f.verb).join(", ")}`);
-  const f0 = res.failures[0];
-  return { ok: false, found: res.found, completed: res.completed, detail: `${counts}; FAILED ${byPack.join("; ")}; ${logs}; first: ${f0 ? `${f0.pack} ${f0.verb}: ${f0.why}` : "?"}` };
+  if (res.failures.length) {
+    const byPack = [...new Set(res.failures.map((f) => f.pack))].map((p) => `${p}: ${res.failures.filter((f) => f.pack === p).map((f) => f.verb).join(", ")}`);
+    const f0 = res.failures[0];
+    return { ok: false, found: res.found, completed: res.completed, detail: `${counts}; FAILED ${byPack.join("; ")}; ${logs}; first: ${f0.pack} ${f0.verb}: ${f0.why}` };
+  }
+  if (res.notJudged.length) {
+    const n0 = res.notJudged[0];
+    return { ok: false, notRun: true, found: res.found, completed: res.completed, detail: `could not run: ${n0.pack} ${n0.verb}: ${n0.why}${res.notJudged.length > 1 ? ` (+${res.notJudged.length - 1} more)` : ""}; ${counts}; ${logs}` };
+  }
+  return { ok: true, found: res.found, completed: res.completed, detail: `${flaky}${counts}; ${res.summary.filter((s) => s.verb.startsWith("bot:")).map((s) => `${s.pack} ${s.verb} ${s.hash}@${s.frames}`).join(", ")}; ${logs}` };
 }

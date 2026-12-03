@@ -17,6 +17,7 @@ tl arch          architecture rules + generated API index (docs/generated/API-IN
 tl assets        asset manifest: list | check | scan | add
 tl ledger        what Foreman jobs cost and how they ended
 tl cards         recipe cards per kind of game: list | check | show | brief (engine/cards, contracts/CARDS.md)
+tl pack check   one game through the packs gate's units: lint, smoke, every manifest bot, invariants (no history row)
 tl ladder        a pack's difficulty ladder: wins per level and per hand over N seeds (tests/bot_ladder_<level>_<hand>.gd)
 tl trees         worktrees: list (size, branch, merged, processes, links) | remove <name> (dry run unless --apply)
 tl hook install  pre-push gate
