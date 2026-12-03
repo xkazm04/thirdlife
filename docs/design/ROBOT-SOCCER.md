@@ -195,7 +195,7 @@ and the file restored. A rejected change is a result.
 |---|---|---|---|---|
 | R1 | `net_carry_wall`: a carried ball cannot cross the goal line; the hint KICK IT IN at the line | T2, T4 | **kept** | The ball stops on their goal line when you drive it in; you have to kick it. |
 | R2 | `carry_holds_body`: the ball is taken with a key or not at all | T3, T4 | **rejected** | (nothing: the rule is not in the game) |
-| R3 | the hammer (`hip_check` as F), bots use it | T3, T4 | not started (WP-01-06) | |
+| R3 | the hammer (`hip_check` as F), bots use it | T3, T4 | **rejected** | (nothing: the hammer is not in the game) |
 | R4 | a second wind on a two-goal lead | P3 | not started (WP-01-07) | |
 
 ### R1: the kick is the only way to score (3 Dec 2026, kept)
@@ -272,6 +272,36 @@ and the file restored. A rejected change is a result.
 - R1 itself moved the take verbs, read across the two tables (main's matrix, section 5, and this before column; the
   same seeds, not one paired run). Planning hand without the shove: -0.67 to -1.29* goals; without the bump: -0.72 to
   -2.07* goals.
+
+### R3: the hammer (3 Dec 2026, rejected, no tuning round)
+
+- Hypothesis: the core's `hip_check` under the game's own name, held by every robot (F for the human; the bots through
+  patch 0005, both teams), pays its user and stays a moment, not a removal.
+- Change tried: `game.abilities` `[{"kind": "hip_check", "trigger": "mode", "cooldown_frames": 600, "magnitude": 0.5}]`;
+  the sidecar's `bot_ability_share` 0.3, `bot_ability_skill` 0.5, `bot_ability_team` 0; the skin's `ability_names`
+  `{"hip_check": "hammer"}`, the hip words and an about line. All restored after the read: the pack carries R1 only.
+- Read: 23 cells before (the pack with R1) and after, seeds 1-100, paired
+  (`docs/plans/week-2026-12-01/evidence/r3/r3.lab.txt`, `.json`); `check-cartridge ... --toys` (thirdjam's regular
+  playtester with and without F at pro, 80 seeds; `evidence/r3/r3.check-cartridge-toys.txt`).
+
+| keep criterion (the plan's) | read | met? |
+|---|---|---|
+| the toy pays its user at two standard errors | toys: 70 against 68 wins of 80 with and without F (+3 points, goal difference +0.76, "not clear yet"; F pressed 4.9 times a match); the matrix: thirdjam's regular at pro without F -3.0 (±4.8) pp, -0.55 (±0.35) goals | no |
+| the hand with only the hammer wins under 60 % of the full hand | 0 % against 86 % | yes |
+| the human knocked down at most 3 times a match at pro | thirdjam's regular 4.36 -> 9.70, planning regular 3.08 -> 6.88, thirdjam's novice 2.89 -> 7.81; all players: 11.1 -> 23.1 a match (check-cartridge) | no (and more than doubled) |
+| thirdjam's novice wins 85 % at rookie | 99 % | yes |
+
+Also moved, paired: the idle hand at rookie 6 -> 17 % (+11.0* ±4.2: the bots' hammers knock his opponents too); the
+planning novice at pro -15.0* (±5.4) and at all-star -19.0* (±5.8); thirdjam's good at pro -5.0* (±2.2).
+
+- Verdict: **rejected.** The hammer does not pay the human who holds it, and the bots' hammers more than double how
+  often he is knocked down. The plan allows one tuning round on one number (the cooldown first). None was run: the
+  knockdown bar (at most 3) was already missed on main (4.36 for thirdjam's regular) before any hammer, so no cooldown or
+  share can make this experiment pass by the plan's own criteria. And a longer cooldown, the lever that would lower
+  the knockdowns, would also make the toy pay less.
+- For the owner (his ask of 27 Nov): as built tonight, the hammer is a knockdown flood whose holder gains nothing
+  measurable. Worth one more experiment with a different shape: the bots swing rarely (share about 0.1) or only the
+  rivals' strikers, and the T4 knockdown bar is settled first.
 
 ## 8. What this page does not know
 
