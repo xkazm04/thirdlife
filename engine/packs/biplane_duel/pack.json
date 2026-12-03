@@ -1,6 +1,6 @@
 {
   "id": "game.biplane_duel",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "kernelApi": "1.31",
   "title": "Biplane Duel",
   "capabilities": ["physics", "input", "ui", "audio", "vfx", "camera", "kit", "style"],
