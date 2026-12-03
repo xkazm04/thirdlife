@@ -1,34 +1,34 @@
-Lane robot, night of 2 Dec 2026. Round 3: WP-01-05 (R2, carry_holds_body). Verdict: REJECTED.
-The table and the verdict land; the rule does not. Tree on main 699615f6.
+Lane robot, night of 2 Dec 2026. Round 4: WP-01-06 (R3, the hammer). Verdict: REJECTED, no tuning round.
+The table and the verdict land; the hammer does not. Tree on main dd810741.
 
-READ: 29 cells, seeds 1-100, paired, both hands. Before = the pack with R1; after = R1 + R2.
-Evidence: docs/plans/week-2026-12-01/evidence/r2/r2.lab.txt and .json; the ledger is docs/design/ROBOT-SOCCER.md
+READ: 23 cells, seeds 1-100, paired, both hands; before = the pack with R1. Plus check-cartridge --defects --toys at
+100 seeds (toys: 80). Evidence: docs/plans/week-2026-12-01/evidence/r3/; the ledger is docs/design/ROBOT-SOCCER.md
 section 7.
 
-ACCEPTANCE (the plan's lines)
-- Group cell (no shove, bump or tackle) at two standard errors or more: planning -62.0* pp, thirdjam -22.0* pp. Met,
-  but it was met before R2 too (-56.0*, -22.0*).
-- One single verb starred in one hand with the same sign in the other: the shove (thirdjam -16.0*, planning -0.44
-  goals). Met, but also before R2 (-15.0*, -1.29*).
-- T4 rows: novice at rookie 99 %; idle 10/0/0 %; human knockdowns at pro 3.00 / 4.65 (was 3.08 / 4.36; over 3 before
-  and after).
-- K8's rule (kept only when the target moved, with no new cost): the target did not move. No take verb's paired change
-  is beyond its standard error, and takes without a key barely fell (planning 4.92 -> 4.15 a minute, thirdjam
-  0.48 -> 0.47). It costs all_star novice -6.0* pp (the only starred change), plus unstarred drops for the weaker hands
-  (pro and all-star planning novice -7 and -10, all-star planning regular -9). Rejected; the rules file is restored.
-- By the plan's own decision, the tackle (the core's poke) costs neither hand alone, so it is written down as a cut for
-  the owner, not repaired this week.
-- Gates: fast tier 6/6 PASS (devx.test 332 pass, 1 skipped). No pack file changed, so no one-pack gate.
+KEEP CRITERIA (the plan's)
+- The toy pays its user at 2 SE: NOT MET. Toys 70 vs 68 wins of 80 (+3 pp, "not clear yet", F pressed 4.9 times a
+  match). Matrix, thirdjam regular at pro without F: -3.0 (+-4.8) pp.
+- The hand with only the hammer wins under 60 % of the full hand: met (0 % against 86 %).
+- Human knockdowns at pro at most 3: NOT MET. Thirdjam regular 4.36 -> 9.70, planning regular 3.08 -> 6.88; all
+  players 11.1 -> 23.1 a match.
+- Thirdjam's novice wins at least 85 % at rookie: met (99 %).
+Also: idle at rookie 6 -> 17 % (+11.0*); planning novice -15.0* (pro) and -19.0* (all-star); thirdjam good at
+pro -5.0*.
+No tuning round. The knockdown bar was already missed on main before any hammer, so no single number can pass it, and
+the cooldown that would cut knockdowns would also make the toy pay less.
 
-CHANGED FILES: docs/design/ROBOT-SOCCER.md (R2 ledger entry, the tackle as a cut for the owner, the R1 notes the
-Director asked for); docs/plans/week-2026-12-01/evidence/r2/*; lane STANDUP and REPORT. No behaviour change.
+GATES: fast tier 6/6 PASS (devx.test 332 pass, 1 skipped). No pack file changed in the end, so no one-pack gate.
+I restored the three trial files (cartridge, rules, skin) with `git checkout --`. That writes only to the working tree,
+but name it in case the rule counts it.
 
-FINDINGS
-- The robots seldom take the ball by body alone (0.48 a minute for thirdjam's hand), so the hockey rule has little to
-  bite on here.
-- R1 already moved the take verbs for the planning hand (no shove: -0.67 -> -1.29* goals; no bump: -0.72 -> -2.07*),
-  comparing main's matrix with R1's on the same seeds.
-- The bump has opposite signs in the two hands (costs the planning hand goals, helps thirdjam's wins +5.0*): not settled.
+CHANGED FILES: docs/design/ROBOT-SOCCER.md (the R3 entry); docs/plans/week-2026-12-01/evidence/r3/*; lane STANDUP and
+REPORT. No behaviour change. The polish lane's files were not touched.
 
-NEXT: WP-01-06 (the hammer): cartridge prepared and validated at .tl/robot/r3 (hip_check, mode, cooldown 600, magnitude
-0.5). Lab plus gates about 1.5 h, so landable well before 06:30 if started now.
+FOR THE OWNER
+- The hammer as built (every robot, bots swing on share 0.3) is a knockdown flood whose holder gains nothing measurable.
+- Next shape worth one experiment: bots swing rarely (share about 0.1) or only the rivals' strikers. First decide the
+  T4 knockdown bar: main already misses it (4.4 a match for thirdjam's regular hand at pro).
+- Still for his hand: R1's kick hint (90-frame hold), and the tackle as a cut.
+
+NIGHT SUMMARY: WP-01-03 and WP-01-02 landed (8395feb0); R1 kept (699615f6); R2 rejected (dd810741); R3 rejected (this
+round). Nothing in the six packages claims fun; no person has played robot soccer.
