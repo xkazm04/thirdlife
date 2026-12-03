@@ -58,7 +58,7 @@ static func frame_of(screen, ctx, snap: Dictionary, human, last_in: Dictionary, 
 		screen.ctx_ = ctx
 		screen.kit = Kit.new(screen.view.lay)
 		screen.card = PauseCard.new(screen.kit)
-		screen.front = Front.new(screen.kit, level, skin)
+		screen.front = Front.new(screen.kit, "rookie" if ctx.can_pause() and not ctx.root.has_meta(&"hokej_level") else level, skin)   # WP-10-03: a person's HOME lights ROOKIE
 		ctx.own_pause()                                   # thirdjam's pause card replaces the frame's (kernel 1.24)
 		screen.tl_hud.on_paused(screen.paused_tick)
 		if ctx.can_pause():                                # in the exe's dungeon: the title and HOME come before frame 0

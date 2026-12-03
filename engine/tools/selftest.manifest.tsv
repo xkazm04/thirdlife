@@ -897,6 +897,10 @@
 890-ui-census.sh	ui.census.outside
 890-ui-census.sh	ui.census.overlap
 890-ui-census.sh	ui.census.default_focus
+891-rink-card-words.sh	rink.card_words.template
+891-rink-card-words.sh	rink.card_words.hokej
+891-rink-card-words.sh	rink.card_words.arsenal_hockey
+891-rink-card-words.sh	rink.card_words.robot_soccer
 910-kart.sh	kart.gym
 910-kart.sh	kart.contact
 930-shield-wall.sh	rig.optin.gym

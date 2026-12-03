@@ -54,12 +54,12 @@
             {
               "file": "scripts/hud/flow.gd",
               "why": "robot soccer's words: WITH THE BALL",
-              "source_sha256": "b40e5f82d39dbbc749c4df467730e29bd08d40ea922b4089f1d62cb951799157"
+              "source_sha256": "6b8ee1e0856ba940a3f48fb8a19cb69e600bae542c4babf25320b2e9c0c40105"
             },
             {
               "file": "scripts/hud/front.gd",
               "why": "robot soccer's words on the front card: KICK, PASS, SHOVE, BUMP",
-              "source_sha256": "bb50cd5511bea679710a4b9d4bae93d799d00d8d964ca90fe9e2b6eb1fe4577e"
+              "source_sha256": "7feb5b4e4e9a8e95ac111cedc3c708b87cacfb32bfabcb177c436c4014e64912"
             },
             {
               "file": "scripts/hud/hud.gd",
@@ -74,7 +74,7 @@
             {
               "file": "scripts/hud/pausecard.gd",
               "why": "robot soccer's words on the pause card: ROUND, KICK, SHOVE, BUMP",
-              "source_sha256": "7c5ff659ca7234450dda246901dfca7d4d1cbfdee4c67b38d4b7b531173a7481"
+              "source_sha256": "b042c7e178221c163d961d7597271b3429e4e51b527567a4a2857422d95b12e5"
             },
             {
               "file": "scripts/hud/rules.gd",
