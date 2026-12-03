@@ -19,6 +19,7 @@ var hold := 0
 var next_think := 0
 var shot_at := -1
 var release_at := -1
+var top_at := -1                # the frame the pilot let go of the shot at (hand.release_at, WP-05-03): the top of the jump
 var jumped_for := {}
 var turbo_until := -1           # a shove or a dunk wants turbo held until its key has landed
 var dunk_until := -1
@@ -33,7 +34,8 @@ var _dry := 0
 var _seen := {}
 var stats := {"shots": 0, "passes": 0, "steals": 0, "shoves": 0, "jumps": 0, "dunks": 0, "calls": 0}
 const HOOP := Vector2(0.0, 1.575)
-const LATE := {"perfect": 0, "sharp": 1, "regular": 4, "newcomer": 7}
+const GATHER_F := 12            # data/tuning.json shoot.gather_f: frames of the gather before the jump
+const APEX_F := 18              # data/tuning.json shoot.apex_f: frames from the takeoff to the top
 const ARC := 6.75
 
 
@@ -41,7 +43,9 @@ func _bot_setup(c) -> void:
 	ctx = c
 	if hand_profile != "idle":
 		hand = TLHand.create(ctx, hand_profile)
-	rng.seed = int(ctx.seed) * 7919 + level * 31 + hand_profile.length()
+	# one stream of pilot draws for every hand (WP-05-04a): the hand's name no longer seeds it. 7 is the stream regular and
+	# perfect had (both names have 7 letters), so the perfect cells keep their hashes.
+	rng.seed = int(ctx.seed) * 7919 + level * 31 + 7
 
 
 func _bot_tick(frame: int) -> void:
@@ -151,13 +155,21 @@ func _play(s: Dictionary, f: int) -> void:
 	var ball := Vector2(float(s["ball"][0]), float(s["ball"][2]))
 	var foes := ["crane", "pip", "moss"]
 	var mates := ["mags", "dex"]
-	# a shot under way: let go at the top (30 frames after the press; the hand adds its own lateness)
+	# a shot under way: a player sees the top of the jump coming from the gather and times his let-go to it once, through
+	# the hand (hand.release_at: the hand adds a person's error around the moment, never a whole reaction)
 	if shot_at >= 0:
-		# a player lets go when he sees the top of the jump coming: early by the lateness his hand will add
 		var act: String = ps["you"]["act"]
-		if (act == "air_shot" and int(ps["you"]["af"]) >= 18 - LATE.get(hand_profile, 0)) or f >= release_at or (f > shot_at + 30 and act in ["free", "land", "fake", "layup", "dunk", "dunk_gather"]):
-			hand.release(&"shoot")
+		if top_at < 0 and act in ["gather", "air_shot"]:
+			var af := int(ps["you"]["af"])
+			top_at = f + (GATHER_F + APEX_F - af if act == "gather" else APEX_F - af)
+			hand.release_at(&"shoot", top_at)
+		if top_at >= 0 and f >= top_at:
+			shot_at = -1                # the let-go is the hand's now; play goes on from the next frame
+			top_at = -1
+		elif f >= release_at or (f > shot_at + 30 and act in ["free", "land", "fake", "layup", "dunk", "dunk_gather"]):
+			hand.release(&"shoot")      # the safety releases: the clock, or the act ended without a top
 			shot_at = -1
+			top_at = -1
 		return
 	if f < dunk_until and mine:
 		hand.press(&"turbo")
