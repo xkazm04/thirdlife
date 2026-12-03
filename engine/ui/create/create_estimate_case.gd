@@ -41,10 +41,10 @@ func _initialize() -> void:
 	await process_frame
 	var est: Label = page.find_child("Estimate", true, false) as Label
 	var build: Control = page.find_child("BuildIt", true, false) as Control
-	var ok: bool = page.call("shown_screen") == "pitch" and est != null and est.is_visible_in_tree() and est.text == "About 1 hour and 1.8 M tokens to build (5 parts)"
+	var ok: bool = page.call("shown_screen") == "pitch" and est != null and est.is_visible_in_tree() and est.text == "About 1 hour to build (5 parts)"
 	# above Build it's row, left of the buttons, inside the page
 	ok = ok and build != null and est.position.y + est.get_minimum_size().y <= build.position.y + build.size.y and est.position.x + est.size.x <= build.position.x - 200.0
-	_check("create.estimate.pitch: the pitch of c2-pitch shows \"About 1 hour and 1.8 M tokens to build (5 parts)\" beside Build it",
+	_check("create.estimate.pitch: the pitch of c2-pitch shows \"About 1 hour to build (5 parts)\" beside Build it (WP-10-06: time and parts, no tokens)",
 		ok, "screen %s, label %s" % [str(page.call("shown_screen")), "none" if est == null else "\"%s\" at %s size %s" % [est.text, str(est.position), str(est.size)]])
 	# a job whose brief has no estimate (an empty one) shows no line, never "About 0 minutes"
 	_check("create.estimate.none: no estimate, no line", Model.estimate_words({}) == "" and Model.estimate_words({"packages": 3}) == "")

@@ -150,3 +150,15 @@ Resume point. Newest entry last. Times are CEST from `date`.
     FAIL ui.census.default_focus: 16 of 19 screens (baseline 0; 1280x720): create.idea; create.drawer; ... (every
          Create screen: the page holds the focus itself, nothing on it to press or type)
   baseline.json holds these counts; a package that fixes screens lowers them in the same commit.
+- 2026-12-02 (night lane polish, WP-10-06): Create's waits say what is happening. ui/create/create_wait.gd (words pure,
+  drawing through the page like create_juice.gd). job_v2.gd adds design_roles (the roles of the job-level builder runs
+  since the last brief, from the transcript name). Designing: Thinking says the room's step ("Finding the idea" ...
+  "Finishing the pitch"), three step dots, LeaveLine, and History ("Your last designs took about N minutes", the median
+  over the 8 most recently changed jobs, only from three that reached a brief, read once a job). Building: a bar and
+  ProgressLine "1 of 5 parts built", EtaLine "Designer's guess: 1 hour. 8:57 so far." (kept fresh with the clock),
+  LeaveLine "You can leave; find it in My games." (the plan's longer words put c5 at 81 words over the new budget of
+  75); a retried part says "Building, try 2". A pause in a person's words (budget, busy, spend:, foreman error:; else
+  "Paused." with the log's reason under it at 16 px). Play / Try it wait while the game they started runs ("Playing in
+  the other window"; _poll gives it back). The idea screen with no Foreman: DoorLine, GO disabled. The pitch's estimate
+  is time and parts, no tokens ("About 1 hour to build (5 parts)"): create.estimate.pitch moved with it. Budgets:
+  designing 40, building 75. Case create_wait_case.gd, block 892 (create.wait.design .build .pause .launch .door).

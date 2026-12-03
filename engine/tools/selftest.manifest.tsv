@@ -901,6 +901,11 @@
 891-rink-card-words.sh	rink.card_words.hokej
 891-rink-card-words.sh	rink.card_words.arsenal_hockey
 891-rink-card-words.sh	rink.card_words.robot_soccer
+892-create-wait.sh	create.wait.design
+892-create-wait.sh	create.wait.build
+892-create-wait.sh	create.wait.pause
+892-create-wait.sh	create.wait.launch
+892-create-wait.sh	create.wait.door
 910-kart.sh	kart.gym
 910-kart.sh	kart.contact
 930-shield-wall.sh	rig.optin.gym

@@ -63,6 +63,9 @@ var _change_box: LineEdit = null
 var _change_draft: String = ""            # E4: what is typed in the change box (kept over a rebuild)
 var _sent_change: String = ""
 var _run_t0: float = 0.0                  # E4c: the current run's start (the job's last `job_state running`), 0 = none
+var _play_pid: int = 0                    # WP-10-06: the game Play / Try it started (0 = none, or a dry door)
+var _eta: Label = null                    # WP-10-06: the building screen's EtaLine, its time kept fresh with the clock
+var wait_history: Dictionary = {}         # WP-10-06: job dir -> the history line's minutes (read once)
 var _run_seq: int = -1             # E4: the change this page sent, shown until the log holds it
 
 var _stage: Control = null

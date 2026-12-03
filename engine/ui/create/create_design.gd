@@ -1,4 +1,6 @@
 extends "res://ui/create/create_kit.gd"
+
+const Wait = preload("res://ui/create/create_wait.gd")   # WP-10-06: what a wait says
 ## L3 (night of 21 Nov 2026): the Create page, part 2 of 4: the screens before the build (idea, designing, the pitch
 ## and its aspect cards, Tell me more) and what their buttons do.
 
@@ -34,6 +36,7 @@ func _idea() -> void:
 	var go_b: Button = _button("Go", "GO", "go", HONEY, Vector2(990, 212), Vector2(180, 92), 40)
 	go_b.pressed.connect(go)
 	_body.add_child(go_b)
+	Wait.door(self, go_b)                 # WP-10-06: no Foreman here: say so at once, GO off
 	# surprise chips: a dice that walks the list, and the first five ideas
 	var row: Array = []
 	var dice: Button = _chip("Surprise", "Surprise me", "dice")
@@ -197,6 +200,7 @@ func _designing() -> void:
 	_clock = _label(JobModel.fmt_time(_elapsed()), 30, 700, MUTED, W, HORIZONTAL_ALIGNMENT_CENTER)
 	_clock.name = "Clock"
 	_place(_clock, Vector2(0, 520))
+	Wait.designing(self, t)               # WP-10-06: the step in words, its dots, that the person may leave, history
 
 
 ## Fifteen aspect icons in a wave: something alive while a model works, and no progress figure it does not have.
@@ -241,7 +245,7 @@ func _pitch() -> void:
 	var hint: Label = _label(core_cost if not core_cost.is_empty() else ("Tap a card to change it" if not (job.get("aspects", []) as Array).is_empty() else ""), 19 if not core_cost.is_empty() else 22, 800 if not core_cost.is_empty() else 600, Color("#f0a540") if not core_cost.is_empty() else MUTED, W - 620)
 	hint.name = "CoreCost" if not core_cost.is_empty() else "Hint"
 	_place(hint, Vector2(44, 654 if not core_cost.is_empty() else 656))
-	var cost: String = Model.estimate_words(job.get("estimate", {}))   # H1b: what building it takes, before Build it
+	var cost: String = Wait.estimate_line(job.get("estimate", {}))   # H1b: what building it takes (WP-10-06: time, parts)
 	if not cost.is_empty():
 		var est: Label = _label(cost, 24, 800, PAPER, W - 620)
 		est.name = "Estimate"

@@ -65,12 +65,12 @@ func _building() -> void:
 	for i: int in n:
 		_package_tile(pk[i], Vector2(x0 + float(i) * (tw + 20.0), 392), Vector2(tw, 150))
 	_design_row(616)
+	Wait.building(self)                   # WP-10-06: parts built, the designer's guess, that the person may leave
 	if str(job.get("phase", "")) == "paused" and str(job.get("pause_kind", "")) != "phase":
-		var why: String = "the builder asks a question" if str(job.get("pause_kind", "")) == "question" else JobModel.one_line(str(job.get("job_reason", "")), 70)
 		if busy in ["answer", "quality"]:
 			_callout("Your answer is sent: the builders go on", Vector2(50, 556), "check", GREEN).name = "Sent"   # E4b
 		else:
-			_callout("Paused: " + why, Vector2(50, 556), "pause", ORANGE)
+			Wait.paused(self)             # WP-10-06: a person's words, the log's reason under them
 	elif str(cur["state"]) == "held":
 		_callout("Changing: " + JobModel.one_line(str(cur["note"]), 80), Vector2(50, 556), "redo", ORANGE)
 	elif not Model.changing(job).is_empty():
@@ -200,7 +200,7 @@ func _package_tile(p: Dictionary, at: Vector2, sz: Vector2) -> void:
 	tile.add_child(tl)
 	var word: String = {"promoted": "Done", "running": "Building", "verifying": "Checking", "queued": "Waiting", "blocked": "Waiting", "failed": "Failed"}.get(st, st)
 	if int(p["round"]) > 1 and st in ["running", "verifying", "queued"]:
-		word += " again"
+		word += ", try %d" % int(p["round"])
 	var wl: Label = _label(word, 20, 700, col.darkened(0.35))
 	wl.position = Vector2(36, sz.y - 46)
 	tile.add_child(wl)
@@ -262,6 +262,7 @@ func _phase_done() -> void:
 	var tb: Button = _button("TryIt", "Try it", "play", HONEY, Vector2(60.0 * k, 236), Vector2(330.0 * k, 110), 40)
 	tb.pressed.connect(try_it)
 	card.add_child(tb)
+	Wait.playing(self, tb)
 	var pb: Button = _button("Pass", "Pass", "check", GREEN, Vector2(420.0 * k, 236), Vector2(250.0 * k, 110), 40)
 	pb.pressed.connect(pass_phase)
 	card.add_child(pb)
@@ -320,6 +321,7 @@ func launch(pack_dir: String) -> void:
 		print("[create] launch (dry): %s %s" % [OS.get_executable_path(), " ".join(last_launch)])
 		return
 	var pid: int = Dungeons.launch(dir)        # L4's seam: a second process of this executable, --dungeon=<dir>
+	_play_pid = maxi(pid, 0)                  # WP-10-06: Play / Try it wait while it runs (create.gd _poll)
 	message = "" if pid > 0 else "The game could not be started."
 	_rebuild()
 
@@ -367,6 +369,7 @@ func _done() -> void:
 	var play: Button = _button("Play", "Play", "play", HONEY, Vector2(row_x, below), Vector2(310, bh), 46)
 	play.pressed.connect(func() -> void: launch(Model.play_dir(job)))
 	_body.add_child(play)
+	Wait.playing(self, play)
 	# E4: one press puts the game in the main menu's Dungeons (the person's own list, kernel/dungeon/dungeons.gd)
 	var listed: bool = not Dungeons.user_row(job_dir, menu_list).is_empty()
 	var mb: Button = _button("RemoveMenu" if listed else "AddMenu", "In the menu" if listed else "Add to menu", "check" if listed else "plus", GREEN if listed else CREAM,

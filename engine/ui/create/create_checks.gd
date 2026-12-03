@@ -394,7 +394,7 @@ static func _page(tree: SceneTree, check: Callable, tmp: String) -> void:
 	# words on each screen (reported; the 10-year-old path stays short)
 	var path_words: int = int(words["idea"]) + int(words["c2-pitch"]) + int(words["c5-building"])
 	check.call("create.page: words on screen idea %d, designing %d, pitch %d, building %d, phase done %d, hold %d, done %d, failed %d" % [words["idea"], words["c1-designing"], words["c2-pitch"], words["c5-building"],
-		words["c6-phase-done"], words["hold-note"], words["c9-done"], words["c10-failed"]], int(words["idea"]) <= 45 and int(words["c1-designing"]) <= 20 and int(words["c9-done"]) <= 30 and int(words["c6-phase-done"]) <= 45, "path %d" % path_words)
+		words["c6-phase-done"], words["hold-note"], words["c9-done"], words["c10-failed"]], int(words["idea"]) <= 45 and int(words["c1-designing"]) <= 40 and int(words["c5-building"]) <= 75 and int(words["c9-done"]) <= 30 and int(words["c6-phase-done"]) <= 45, "path %d" % path_words)
 	page.queue_free()
 
 

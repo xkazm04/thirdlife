@@ -4,3 +4,5 @@
 03:50 | state: done | did: WP-04-08, WP-10-02, WP-10-01 landable (three file sets, see REPORT.txt) | next: wait for the Director | gates: PASS tl check --tier fast (6/6 steps, exit 0)
 03:58 | state: working | did: WP-10-03 red FAIL rink.card_words x4 (6 pad lines, 2 disabled rows, kept line, click, rookie); edits in place in 4 copies x 4 files + template README + 3 lineage pins | next: acceptance chain + pack checks running | gates: -
 04:13 | state: done | did: WP-10-03 landable (rink.card_words 4/4, rink.template, base.lines 6/6, hokej. 5/5, 3 pack checks, lint) | next: wait for the Director | gates: PASS tl check --tier fast (6/6, exit 0)
+04:22 | state: working | did: WP-10-06 red FAIL create.wait design/build/pause (nodes missing), launch/door stopped; built create_wait.gd + wiring; create.wait 5/5 PASS | next: import, 892 manifest, create., ui.census, a still | gates: -
+04:31 | state: done | did: WP-10-06 landable (create.wait 5/5, create. 37/37, ui.census 5/5 at baseline, stills wp1006-*.jpg) | next: wait for the Director | gates: PASS tl check --tier fast (6/6, exit 0)
