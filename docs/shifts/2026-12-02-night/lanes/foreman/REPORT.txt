@@ -1,78 +1,41 @@
-Lane foreman, night of 2 Dec, round 6: WP-09-07 + WP-09-08, on main 3ec943ff
-Landed before this round: WP-09-01, -06, -03, -05, -09, -04, -02 (both halves; last merge 3ec943ff).
+Lane foreman, night of 2 Dec, round 7: WP-09-10, on main a6bf1c54
+Landed before this round: WP-09-01, -06, -03, -05, -09, -04, -02, -07, -08 (last merge a6bf1c54).
 
-WP-09-07 a Foreman error is in the log, and a killed run is counted: MET
-- Red first, run against main's foreman.ts and claude-cli.ts:
-  - crash (a): the last job_state was 'running';
-  - crash (b): tokensIn was undefined;
-  - 2 fail.
-- Now: crash_log 3 pass, builder pass, robust 7 pass (kill at every event, resume), 0 fail.
-- Foreman.run() catches what runOpen throws, but only once this run has written its job_state running.
-  - It writes reports/foreman-error-s<n>.txt (the stack), then appends job_state paused with the reason
-    "foreman error: <message, 300 chars>; see reports/foreman-error-s<n>.txt; continue with: foreman resume <job>",
-    then rethrows (exit 2 stays).
-  - A refusal before running (no plan) writes nothing: test crash (a') checks this.
-  - A writer the test seam killed writes nothing more. For that, JobLog got one getter, isDead; joblog.ts is now 588
-    lines.
-  - Behaviour change: a ForemanError thrown after running was written (such as a resume refused because pack/ lost
-    merged files) now also leaves "foreman error: ..." as the pause reason. No test asserted otherwise.
-- maxRetries 5 / retryDelay 100 on the three recursive removes: workspace.ts ensureWs, and the two candidate removes
-  in foreman.ts.
-- claude-cli.ts normalize: a stream with no result event takes the last message.usage of each distinct message.id
-  of the assistant events (tokensIn = input + cache creation + cache read; tokensOut is a lower bound).
-  capabilities.json tokens.onTimeout says so.
-- New envelope fixtures/envelopes/claude-cli-2.1.330-edit-killed.ndjson:
-  - cut from a real 2.1.330 builder stream: the init event and 12 assistant events of 5 messages, cut before the
-    result;
-  - no identity fields; message ids renamed msg_cut_1..5; content reduced to its block types;
-  - expected 289,642 in, 210,744 cache read, 81 out.
-
-WP-09-08 a machine fault is never a builder's failure: MET
-- Red first, on main: machine_fault.test cannot import machineFault (it does not exist). By the code, a
-  runner_timeout or spawn_error had a non-empty flag list, so it was not a clock failure and went straight to the
-  builder as an ordinary failure.
-- Now: machine_fault 6 pass, plus n3b, hands and cli pass, 0 fail.
-- machine.ts machineFault(vr): "timeout" for runner_timeout, "spawn" for spawn_error.
-  - Deviation, named: a spawn error with ENOENT (the runner file does not exist) is a setup fault, not the machine,
-    and is reported at once.
-  - The full suite caught this. cli.test's nonexistent runner went into the quiet-machine wait, and the real CPU
-    load (other lanes) made that wait run past the test's 60 s timeout.
-- verifyloop.ts afterMachineFault, called in verifyLogged before the clock branch:
-  - writes the note "[foreman] inconclusive: machine busy. <verb> on <where> was stopped by the Foreman's own time
-    limit after <ms> ms (or: could not be started: <error>) [report]; the engine's watchdog did not stop it, so this
-    is no verdict about the pack";
-  - waits with waitForQuiet, then runs once more with twice the time limit (verifyOnce takes timeoutMs). No more
-    retries than that.
-  - A real report decides, and is judged as any run (clock branch included).
-  - Faulted again, the machine is measured:
-    - busy: inconclusive, so the package is blocked machine_busy and the job pauses;
-    - quiet with the reference pack passing: a real hang. A NOT_LOAD note gives the builder's next prompt "did not
-      finish within <ms> ms, then <2ms> ms: twice, on a quiet machine (reference pack passed: <report>; both runs:
-      <r1>, <r2>)";
-    - no reference pack: reported as measured, as the clock path already does (deviation, named).
-- Reference reports are named with the package: reference-smoke-for-<verb>-<package or "pack">.
-  - Behaviour change that moved two n3b.test regexes; nothing else in them changed.
-- handcheck.ts runHandChecks: any inconclusive seed is replaced by the next one (at most 3, as never_started was).
-  A seed still without a verdict makes the whole check return {inconclusive}, and finish() then pauses the job
-  ("machine busy: the hand check was inconclusive; ...") instead of failing it.
-- Fake runner: FAKE_RUNNER_HANGS=<n> makes the first n runs hang, counted in .fake-hangs beside the reports. It is
-  one line; fake-runner-core.ts is at 600.
-- Plan vs test: case (5), a hand seed that hangs once, is tested on runHandChecks with a stub verifyLogged. A whole
-  job cannot aim FAKE_RUNNER_HANGS at one hand seed, because the counter counts every run.
+WP-09-10 a job that outruns its estimate pauses for the person: MET, cap OFF by default
+- Red first, with the CLI on the fixture job (`init-fixture`, then `run --adapter fake --quiet --parallel 1
+  --spend-cap 1000`):
+  - main's dist (a6bf1c54) ignores the flag and runs to done (exit 0);
+  - the branch pauses with exit 3 and the reason "spend: 6100 weighted tokens since the brief was approved
+    (event 3), cap 1000; the estimate was 150000. Continue with: foreman resume paddle-court-20261110-1".
+- node --test dist/test/spend.test.js: 3 pass, 0 fail.
+  - The job pauses after the run that crossed the cap, with exactly 1 builder_run.
+  - A resume with the same cap opens a fresh window: 1 more builder run, then a pause "since the resume of event N
+    after a spend pause".
+  - A resume without the flag ends done.
+  - The pure window, cap and factor rules are tested, including that a resume after a quality hold is not a spend
+    decision.
+  - The flags parse and refuse 0.
+- budget.ts: spendStop (the WP-09-02 seam) is real, with spendWindow, spentSince, spendCap and spendFigures.
+  - Window starts: brief_approved, the last promoted, the last change_requested, or a job_state running that follows
+    a pause whose reason starts "spend:".
+  - Spent: the weighted tokens of every builder_run after the window start (joblog.ts weightedTokens).
+  - Cap: --spend-cap before the first promotion, else --spend-factor times state.estimate.tokens; --change-cap after
+    a promotion. No flag, no cap.
+- options.ts has spendCap, spendFactor and changeCap. cli_run.ts spendFlags(a) parses --spend-cap, --spend-factor
+  and --change-cap (each must be above 0).
+- explain.ts: with a cap the head line adds "spend <spent> of cap <cap> since <decision>". The cap is the one the
+  explain command line names, since no event stores it.
+  - Example: `foreman explain <job> --spend-cap 1000` prints "cost weighted 6100 by why: first 6100 spend 6100 of
+    cap 1000 since the brief was approved (event 3)".
+- cli.ts: the explain case passes the caps; the run help line names the three flags.
+- Not done, as the plan says: no budget kind, no new event or key, no numbers in engine/ui/flags/real.json, no
+  running builder stopped. Decision 5 (the numbers) stays the owner's.
 
 GATES
-- npm test (slot.sh k=1):
-  - with WP-09-07 alone: 585 tests, 579 pass, 0 fail, 6 skipped;
-  - with both: 591 tests, 585 pass, 0 fail, 6 skipped (half 2 was 582).
-- tl check --tier fast: PASS (6 steps; devx.test 321/321 320 pass 0 fail 1 skip; foreman.typecheck clean); exit 0.
+- npm test (slot.sh k=1): 594 tests, 588 pass, 0 fail, 6 skipped (round 6 was 591; +3 spend). tl check --tier fast: PASS, 6 steps, exit 0.
 
 CHANGED FILES
-- WP-09-07: foreman/src/foreman.ts (run(), ranThisRun, two removes), joblog.ts (isDead getter), workspace.ts (one
-  remove), builder/claude-cli.ts, data/capabilities.json, fixtures/envelopes/claude-cli-2.1.330-edit-killed.ndjson
-  (new), test/crash_log.test.ts (new).
-- WP-09-08: foreman/src/machine.ts, verifyloop.ts, handcheck.ts, foreman.ts (finish, one line),
-  testing/fake-runner-core.ts, test/machine_fault.test.ts (new), test/n3b.test.ts (two regexes).
+foreman/src/budget.ts, options.ts, cli_run.ts, explain.ts, cli.ts; foreman/src/test/spend.test.ts (new).
 
 NEXT
-WP-09-10, the spend cap through spendStop, off by default. Its code and tests are drafted in my tree's .tl/ and not
-applied. About 45 minutes to landable.
+WP-09-11 (the critic's gate as data, and critique-set), about 1.5 hours.

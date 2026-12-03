@@ -48,6 +48,8 @@ export interface Explanation {
   costByWhy: Record<string, number>;
   weighted: number;
   next: string;
+  /** WP-09-10: the spend window against the cap the command line names (omitted without a cap). */
+  spend?: { spent: number; cap: number; since: string };
 }
 
 const oneLine = (s: string, n = 160): string => {
@@ -200,7 +202,7 @@ export function explainText(ex: Explanation & { card?: string[] }): string {
   const lines: string[] = [];
   lines.push(`job      ${ex.job}${ex.title ? `  "${ex.title}"` : ""}   state ${ex.state}   events ${ex.lastSeq}`);
   const by = Object.entries(ex.costByWhy).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${k} ${v}`).join(", ");
-  lines.push(`cost     weighted ${ex.weighted}${by ? `   by why: ${by}` : ""}`);
+  lines.push(`cost     weighted ${ex.weighted}${by ? `   by why: ${by}` : ""}${ex.spend ? `   spend ${ex.spend.spent} of cap ${ex.spend.cap} since ${ex.spend.since}` : ""}`);
   lines.push(...(ex.card ?? []));
   const all = ex.packages.flatMap((p) => p.rounds);
   const whyW = Math.max(0, ...all.map((r) => r.why.length));

@@ -60,6 +60,7 @@ export async function runJob(a: Args, out: (s: string) => void): Promise<number>
       ...(timeoutMs !== undefined ? { builderTimeoutMs: timeoutMs } : {}),
       ...(model ? { model } : {}),
       ...(budget ? { budget } : {}),
+      ...spendFlags(a), // WP-09-10: --spend-cap, --spend-factor, --change-cap (off unless given)
       ...(maxReplans !== undefined ? { maxReplans: Math.max(0, Math.floor(maxReplans)) } : {}),
       ...(maxPackages !== undefined ? { maxPackages: Math.max(1, Math.floor(maxPackages)) } : {}),
       ...(plannerModel ? { plannerModel } : {}),
@@ -86,4 +87,15 @@ export async function runJob(a: Args, out: (s: string) => void): Promise<number>
     const state = await foreman.run();
     if (!quiet) out("\n" + statusTable(state));
     return state.jobState?.state === "done" ? 0 : state.jobState?.state === "paused" ? 3 : 1;
+}
+
+/** WP-09-10: the spend caps a command line sets (none by default; decision 5 is the owner's). */
+export function spendFlags(a: Args): { spendCap?: number; spendFactor?: number; changeCap?: number } {
+  const pos = (name: string): number | undefined => {
+    const v = num(a, name);
+    if (v !== undefined && !(v > 0)) throw new UsageError(`--${name} must be a number above 0`);
+    return v;
+  };
+  const spendCap = pos("spend-cap"), spendFactor = pos("spend-factor"), changeCap = pos("change-cap");
+  return { ...(spendCap !== undefined ? { spendCap } : {}), ...(spendFactor !== undefined ? { spendFactor } : {}), ...(changeCap !== undefined ? { changeCap } : {}) };
 }

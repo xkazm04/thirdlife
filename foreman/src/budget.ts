@@ -1,7 +1,7 @@
 // Budget policy: when the Foreman may spend tokens. Pauses and resumes are `budget` events in the log.
 import type { BudgetPolicy, JobEvent } from "./events.js";
 import type { ForemanOptions } from "./options.js";
-import type { JobLog, JobState } from "./joblog.js";
+import { weightedTokens, type JobLog, type JobState } from "./joblog.js";
 
 export interface BudgetDeps {
   now: () => Date;
@@ -134,12 +134,60 @@ export class BudgetGate {
   }
 }
 
+// ---------- WP-09-10 (plan 09 F8): a job that outruns its estimate pauses for the person ----------
+// What a job may spend between two decisions of a person. Spent = the weighted tokens of every builder_run after the
+// latest window start: brief_approved, the last promoted, the last change_requested, or a job_state running that
+// follows a pause whose reason starts "spend:" (the person typed resume: that is the decision). A phase pass, a quality
+// answer and a builder's question do not open a window: they decide content, not spend. The cap: before the first
+// promotion --spend-cap, else --spend-factor times the Designer's estimate; after a promotion --change-cap. No flag, no
+// cap (decision 5: the numbers are the owner's; nothing sets them by default).
+export const SPEND_PAUSE = "spend:";
+export type SpendCaps = Pick<ForemanOptions, "spendCap" | "spendFactor" | "changeCap">;
+
+/** The decision the spend window starts at: its index in the log (-1: the job's start) and the words for it. */
+export function spendWindow(events: readonly JobEvent[]): { at: number; what: string } {
+  for (let i = events.length - 1; i >= 0; i--) {
+    const e = events[i] as JobEvent;
+    if (e.type === "brief_approved") return { at: i, what: `the brief was approved (event ${e.seq})` };
+    if (e.type === "promoted") return { at: i, what: `version ${e.version} was promoted (event ${e.seq})` };
+    if (e.type === "change_requested") return { at: i, what: `the change request of event ${e.seq}` };
+    if (e.type === "job_state" && e.state === "running") {
+      const before = events.slice(0, i).reverse().find((x) => x.type === "job_state");
+      if (before?.type === "job_state" && before.state === "paused" && (before.reason ?? "").startsWith(SPEND_PAUSE)) return { at: i, what: `the resume of event ${e.seq} after a spend pause` };
+    }
+  }
+  return { at: -1, what: "the job began" };
+}
+
+/** Weighted tokens of every builder_run after index `at`. */
+export function spentSince(events: readonly JobEvent[], at: number): number {
+  let w = 0;
+  for (const e of events.slice(at + 1)) if (e.type === "builder_run" && (e.tokensIn !== undefined || e.tokensOut !== undefined)) w += weightedTokens(e.tokensIn ?? 0, e.tokensOut ?? 0, e.tokensCacheRead);
+  return w;
+}
+
+/** The cap that holds now (undefined: none). */
+export function spendCap(state: JobState, o: SpendCaps): number | undefined {
+  if (state.promotions.length > 0) return o.changeCap;
+  if (o.spendCap !== undefined) return o.spendCap;
+  return o.spendFactor !== undefined && state.estimate?.tokens !== undefined ? Math.round(o.spendFactor * state.estimate.tokens) : undefined;
+}
+
+/** What the window has spent against the cap, or undefined without a cap (explain's head line). */
+export function spendFigures(state: JobState, events: readonly JobEvent[], o: SpendCaps): { spent: number; cap: number; since: string } | undefined {
+  const cap = spendCap(state, o);
+  if (cap === undefined) return undefined;
+  const w = spendWindow(events);
+  return { spent: spentSince(events, w.at), cap, since: w.what };
+}
+
 /**
- * WP-09-02 (plan 09): a seam, no behaviour. Later packages (WP-09-10, a job that outruns its estimate) answer here why
- * the job must stop spending. Called in Foreman.schedule() before a package task is started (a defined answer starts
- * nothing new) and in Foreman.runOpen() after schedule() returned and the inbox was taken (a defined answer appends
- * job_state paused with it as the reason).
+ * The seam of WP-09-02, now real: why the job must stop spending, or undefined. Called in Foreman.schedule() before
+ * a package task is started (a defined answer starts nothing new; running builders finish) and in Foreman.runOpen()
+ * after schedule() returned and the inbox was taken (a defined answer appends job_state paused with it as the reason).
  */
-export function spendStop(_state: JobState, _events: readonly JobEvent[], _o: ForemanOptions): string | undefined {
-  return undefined;
+export function spendStop(state: JobState, events: readonly JobEvent[], o: SpendCaps): string | undefined {
+  const f = spendFigures(state, events, o);
+  if (f === undefined || f.spent <= f.cap) return undefined;
+  return `${SPEND_PAUSE} ${f.spent} weighted tokens since ${f.since}, cap ${f.cap}; the estimate was ${state.estimate?.tokens ?? "not given"}. Continue with: foreman resume ${state.job}`;
 }

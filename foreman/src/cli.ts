@@ -31,7 +31,8 @@ import { worldEditCommand } from "./world_edit.js";
 import { UsageError, editorFlag, num, parseArgs, placeCallsFlag, str } from "./cli_args.js";
 import { siteDir, jobDirOf, makeBuilder, asUsage, makeVerifier, designerEngineDir, writeGenerateCalls, ensureBilling } from "./cli_common.js";
 import { JOB_CONFIG_FILE, readJobConfig, copyFixture } from "./jobconfig.js";
-import { runJob } from "./cli_run.js";
+import { runJob, spendFlags } from "./cli_run.js";
+import { spendFigures } from "./budget.js";
 import { followLog } from "./follow.js";
 import { planCommand } from "./cli_plan.js";
 import { promptsCommand } from "./cli_prompts.js";
@@ -57,7 +58,7 @@ ${NEW_HELP}
         same number as run's --timeout-ms; default 1800000). Prepares <job>/ref/ from the engine directory.
   prompts <job> [--max-packages N] [--timeout-ms N] [--round-limit N] [--package ID] [--planner-only|--builder-only|--designer|--sources]
         dry check: the Planner prompt and every package's builder prompt (--designer: what a redesign sends); no model
-  run <job> [--adapter fake|claude-cli] [--parallel N] [--runner fake] [--fake-script FILE] [--allow-edit]
+  run <job> [--spend-cap N] [--spend-factor K] [--change-cap N] [--adapter fake|claude-cli] [--parallel N] [--runner fake] [--fake-script FILE] [--allow-edit]
             [--budget tokens_per_hour:N|only_while_playing|overnight:HH:MM-HH:MM] [--round-limit N]
             [--timeout-ms N] [--model M] [--no-promote] [--retry-failed] [--force-subscription] [--quiet]
             [--promote-to job|engine]   job (default): <job>/promoted/<pack id>/; engine: <engine>/packs/<pack id>/,
@@ -308,7 +309,8 @@ export async function main(argv: string[], out: (s: string) => void = (s) => pro
       const state = foldEvents(path.basename(jobDir), events, tornTail);
       const only = str(a, "package");
       if (only !== undefined && !state.order.includes(only)) throw new UsageError(`no package "${only}" in ${state.job} (${state.order.join(", ")})`);
-      const ex = { ...explain(state, events, lockHolder(jobDir), only), card: cardLines(cardView(jobDir, state, events)) };
+      const spend = spendFigures(state, events, spendFlags(a)); // WP-09-10: the caps the person would run with
+      const ex = { ...explain(state, events, lockHolder(jobDir), only), ...(spend ? { spend } : {}), card: cardLines(cardView(jobDir, state, events)) };
       out(a.flags["json"] === true ? JSON.stringify(ex, null, 1) : explainText(ex));
       return 0;
     }
