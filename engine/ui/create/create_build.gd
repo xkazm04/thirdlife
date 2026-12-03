@@ -480,98 +480,15 @@ func continue_build() -> void:
 	_rebuild()
 
 
-# ---- E4: My games
+# ---- E4: My games (drawn by create_games.gd since WP-10-02; these forwarders keep the names code and cases call)
 
-## 26 Nov (the owner: "Create has no pagination, so I cannot access the games"): My games shows GAMES_PAGE games a page;
-## Newer and Older (and Page Up / Page Down) turn the pages, and the line between them says which page of how many.
-const GAMES_PAGE: int = 5
-
-
-func open_games() -> void:
-	showing_games = true
-	games_page = 0
-	games_rows = Model.games(jobs_root) if not jobs_root.is_empty() else []
-	_rebuild()
-
-
-func _games() -> void:
-	var t: Label = _label("My games", 46, 950, HONEY, W, HORIZONTAL_ALIGNMENT_CENTER)
-	t.name = "GamesTitle"
-	_place(t, Vector2(0, 92))
-	if games_rows.is_empty():
-		var none: Label = _label("Nothing made yet: say a game and press Go.", 26, 700, MUTED, W, HORIZONTAL_ALIGNMENT_CENTER)
-		none.name = "NoGames"
-		_place(none, Vector2(0, 300))
-		return
-	var pages: int = ceili(float(games_rows.size()) / GAMES_PAGE)
-	games_page = clampi(games_page, 0, pages - 1)
-	var first: int = games_page * GAMES_PAGE
-	var n: int = mini(GAMES_PAGE, games_rows.size() - first)
-	for i: int in n:
-		var g: Dictionary = games_rows[first + i]
-		var in_menu: bool = not Dungeons.user_row(str(g["dir"]), menu_list).is_empty()
-		var row: Button = _button("Game%d" % i, "", "", PAPER, Vector2(140, 168 + float(i) * 88), Vector2(1000, 76), 24)
-		row.tooltip_text = str(g["sentence"])
-		row.pressed.connect(open_game.bind(str(g["dir"])))
-		_body.add_child(row)
-		var glyph: String = {"done": "play", "phase_done": "hold", "failed": "cross", "pitch": "story", "designing": "time"}.get(str(g["screen"]), "build")
-		var ic: Icon = Icon.new(glyph, 52)
-		ic.disc = {"done": GREEN, "phase_done": ORANGE, "failed": RED}.get(str(g["screen"]), BLUE)
-		ic.position = Vector2(14, 12)
-		ic.size = Vector2(52, 52)
-		ic.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		row.add_child(ic)
-		var tl: Label = _label(JobModel.one_line(str(g["title"]), 34), 26, 850, INK, 470)
-		tl.name = "GameName"
-		tl.position = Vector2(84, 18)
-		row.add_child(tl)
-		var behind: bool = str(g["screen"]) == "done" and int(g.get("behind", 0)) > 0
-		var builds: String = "  ·  %d builds" % int(g["builds"]) if int(g.get("builds", 1)) > 1 else ""
-		var wl: Label = _label(str(g["word"]) + builds + ("  ·  in the menu" if in_menu else ""), 21, 700, Color(INK, 0.7), 420 - (210 if behind else 0), HORIZONTAL_ALIGNMENT_RIGHT)
-		wl.name = "GameState"
-		wl.position = Vector2(560, 24)
-		row.add_child(wl)
-		if behind:
-			# H2: the base got better after this game was made: one control moves it to the newest base (foreman rebase)
-			var nb: Button = _button("Base%d" % i, "Newest base", "redo", HONEY, Vector2(784, 10), Vector2(204, 56), 20)
-			nb.tooltip_text = "Move this game to the newest base: its cartridge, rules, skin and match stay; it plays as it is until the new version has passed its checks."
-			nb.pressed.connect(move_to_base.bind(str(g["dir"]), str(g["title"])))
-			row.add_child(nb)
-	if pages > 1:
-		var at: float = 168 + GAMES_PAGE * 88 + 14
-		var pl: Label = _label("Page %d of %d  ·  %d games" % [games_page + 1, pages, games_rows.size()], 22, 700, MUTED, W, HORIZONTAL_ALIGNMENT_CENTER)
-		pl.name = "GamesPage"
-		_place(pl, Vector2(0, at + 14))
-		if games_page > 0:
-			var nb: Button = _button("GamesNewer", "Newer", "back", CREAM, Vector2(140, at), Vector2(200, 56), 22)
-			nb.pressed.connect(games_turn.bind(-1))
-			_body.add_child(nb)
-		if games_page < pages - 1:
-			var ob: Button = _button("GamesOlder", "Older", "arrow", CREAM, Vector2(940, at), Vector2(200, 56), 22)
-			ob.pressed.connect(games_turn.bind(1))
-			_body.add_child(ob)
-
-
-## Turns My games a page (-1 newer, +1 older).
-func games_turn(by: int) -> void:
-	games_page += by
-	_rebuild()
-
-
-## H2 (25 Nov): a finished game moves to the newest base (foreman_door.gd rebase). My games stays open; its row says
-## "Moving to the newest base" while the Foreman verifies, then "Ready, version n+1" (or the old version, with a note).
-func move_to_base(dir: String, title: String) -> void:
-	var err: String = door.rebase(dir)
-	message = err if not err.is_empty() and not door.dry else "Moving “%s” to the newest base: it plays as it is until the new version has passed its checks." % JobModel.one_line(title, 40)
-	games_rows = Model.games(jobs_root) if not jobs_root.is_empty() else []
-	_rebuild()
-
-
-## Reopens a game at the state its log is in: play and change it, pass a waiting phase, continue a stopped build.
-func open_game(dir: String) -> void:
-	showing_games = false
-	print("[create] my games: open %s" % dir)
-	call("show_job", dir)              # create.gd (the subclass) reads the job
+const Games = preload("res://ui/create/create_games.gd")
+const GAMES_PAGE: int = Games.PAGE
+func open_games() -> void: Games.open(self)
+func _games() -> void: Games.draw(self)
+func games_turn(by: int) -> void: Games.turn(self, by)
+func move_to_base(dir: String, title: String) -> void: Games.move_to_base(self, dir, title)
+func open_game(dir: String) -> void: Games.open_game(self, dir)
 
 
 func _error() -> void:

@@ -50,6 +50,7 @@ var _begun: bool = false
 var _stereo: float = 1.0          # what Unreal's output does to a stereo and to a mono 2D sound (audio.json "out_gain", measured)
 var _mono: float = 1.0
 var _booth_frame: int = -1
+var _skate: bool = true           # WP-04-08: begin(cart, {"skate": false}) holds no skate loops
 var _line_until: int = -1000000   # the frame the line being said ends at, as the booth counts it (its last_end)
 
 
@@ -67,8 +68,10 @@ func _init() -> void:
 
 
 ## Starts the held sounds. `cart`: the cartridge the core runs (game.skater.speed and game.puck.max_speed are read).
-func begin(cart: Dictionary) -> void:
+## `opts.skate` (default true): false holds no ice-skate stride, noise or carve (a skin whose players do not skate).
+func begin(cart: Dictionary, opts: Dictionary = {}) -> void:
 	_cart = cart
+	_skate = bool(opts.get("skate", true))
 	_last_frame = -1
 	_score = [0, 0]
 	_turn_cooldown = 0
@@ -86,8 +89,9 @@ func begin(cart: Dictionary) -> void:
 	var bed: Dictionary = loops["crowd_bed"]
 	TLSound.loop(&"rink_crowd_bed", DIR + str(bed["file"]), {"channel": "crowd", "db": linear_to_db(float(bed["gain"]) * _stereo)})
 	var sk: Dictionary = loops["skate"]
-	TLSound.loop(&"rink_skate_stride", DIR + str(sk["stride"]), {"channel": "sfx", "db": TLSound.SILENT_DB})
-	TLSound.loop(&"rink_skate_noise", DIR + str(sk["noise"]), {"channel": "sfx", "db": TLSound.SILENT_DB})
+	if _skate:
+		TLSound.loop(&"rink_skate_stride", DIR + str(sk["stride"]), {"channel": "sfx", "db": TLSound.SILENT_DB})
+		TLSound.loop(&"rink_skate_noise", DIR + str(sk["noise"]), {"channel": "sfx", "db": TLSound.SILENT_DB})
 	_begun = true
 
 
@@ -95,7 +99,10 @@ func begin(cart: Dictionary) -> void:
 func end() -> void:
 	if not _begun:
 		return
-	for n: StringName in [&"rink_music", &"rink_crowd_bed", &"rink_skate_stride", &"rink_skate_noise"]:
+	var held: Array[StringName] = [&"rink_music", &"rink_crowd_bed"]
+	if _skate:
+		held.append_array([&"rink_skate_stride", &"rink_skate_noise"])
+	for n: StringName in held:
 		TLSound.stop_loop(n, 12)
 	_begun = false
 
@@ -139,7 +146,12 @@ func booth(f: int, said: Dictionary, line_end: int, barks: Array) -> void:
 			if str(s["file"]) != "":
 				TLSound.play(str(s["file"]), {"channel": "sfx", "db": float(s["db"])})
 	var id: String = str(said.get("line_started", ""))
-	if id != "":
+	if id != "" and said.has("line_reworded"):
+		# WP-04-08: the skin changed the line's words (robot soccer's "ball", its team names): the caption shows them and
+		# thirdjam's recording would say the hockey words, so it is said as a line with no voice is (text only)
+		_unvoiced(id, f)
+		_line_until = line_end
+	elif id != "":
 		say(id, f)
 		_line_until = line_end
 	elif f < _line_until and line_end <= f:
@@ -158,15 +170,20 @@ func booth(f: int, said: Dictionary, line_end: int, barks: Array) -> void:
 func say(id: String, f: int) -> void:
 	var rel: String = str((voice_table.get("lines", {}) as Dictionary).get(id, ""))
 	if rel == "":
-		if rows.size() < MAX_ROWS:
-			rows.append([f, "voice_none", id, 0.0, "", 0.0])
-		TLSound.stop_voice(int(voice_table.get("cut_frames", 9)))
+		_unvoiced(id, f)
 		return
 	var db: float = linear_to_db(float(voice_table["volume"]) * float(voice_table["out_gain"]))   # Volume x Unreal's measured output
 	if rows.size() < MAX_ROWS:
 		rows.append([f, "voice", id, 0.0, rel, db])
 	TLSound.say(DIR + rel, {"db": db, "duck_music_db": linear_to_db(float(voice_table["duck_music"])),
 		"duck_frames": int(voice_table["duck_frames"])})
+
+
+## A line said as text only: a "voice_none" row, and the voice before it fades as a cut line does.
+func _unvoiced(id: String, f: int) -> void:
+	if rows.size() < MAX_ROWS:
+		rows.append([f, "voice_none", id, 0.0, "", 0.0])
+	TLSound.stop_voice(int(voice_table.get("cut_frames", 9)))
 
 
 ## The Variant thirdjam sends for an event (the binder's whole rule for sound).
@@ -276,7 +293,7 @@ func _loops(snap: Dictionary) -> void:
 		TLSound.set_loop(&"rink_music", {"db": linear_to_db(target * _stereo), "ramp_frames": roundi(float(m["interp_s"]) * 60.0)})
 	var skaters: Array = snap.get("Skaters", [])
 	var hi: int = int(snap.get("HumanIndex", -1))
-	if hi < 0 or hi >= skaters.size():
+	if not _skate or hi < 0 or hi >= skaters.size():
 		return
 	var sk: Dictionary = loops["skate"]
 	var h: Dictionary = skaters[hi]

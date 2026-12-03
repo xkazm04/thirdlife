@@ -7,7 +7,10 @@
 #   rink.voice_none_window  a copy of engine/templates/rink_game whose skin brings its own commentary bank (no line of it voiced),
 #                           captured IN A WINDOW at frame 600 with the HUD on (the faceoff's line is said at about frame 90):
 #                           the capture passes (no script error); the still is $OUT/rink_voice_none/still.png
-if [ -z "$FILTER" ] || [[ "rink.voice_none" == *"$FILTER"* ]]; then
+#   rink.voice_reworded     WP-04-08 (2 Dec), the same headless run: a voiced line the skin reworded (the HUD's "line_reworded")
+#                           is shown, not spoken ("voice", "voice_none", "voice" rows), and begin(cart, {"skate": false})
+#                           hears no carve on a hard turn while the default does
+if [ -z "$FILTER" ] || [[ "rink.voice_none rink.voice_reworded" == *"$FILTER"* ]]; then
   why=""; note=""
   vn_g="${TL_GODOT:-C:/Users/kazda/kiro/gtai-spike/tools/godot/Godot_v4.7.2-stable_win64_console.exe}"
   vn_e="$(cd "$HERE/.." && pwd)"; command -v cygpath >/dev/null 2>&1 && vn_e="$(cygpath -am "$vn_e")"
@@ -17,7 +20,15 @@ if [ -z "$FILTER" ] || [[ "rink.voice_none" == *"$FILTER"* ]]; then
   vn_err="$(echo "$vn_out" | grep -m1 'ERROR')"
   [ -z "$vn_err" ] || why="${why:+$why; }an error was printed: $vn_err"
   note="$(echo "$vn_l" | cut -c19-200)"
-  verdict rink.voice_none "$why" "$note"
+  if [ -z "$FILTER" ] || [[ "rink.voice_none" == *"$FILTER"* ]]; then verdict rink.voice_none "$why" "$note"; fi
+  if [ -z "$FILTER" ] || [[ "rink.voice_reworded" == *"$FILTER"* ]]; then
+    why=""
+    vr_l="$(echo "$vn_out" | grep -m1 '^VOICEREWORDED')"
+    [[ "$vr_l" == "VOICEREWORDED ok=true"* ]] || why="${vr_l:-no VOICEREWORDED line (the run stopped)}"
+    vn_err="$(echo "$vn_out" | grep -m1 'ERROR')"
+    [ -z "$vn_err" ] || why="${why:+$why; }an error was printed: $vn_err"
+    verdict rink.voice_reworded "$why" "$(echo "$vr_l" | cut -c23-300)"
+  fi
 fi
 
 vn_t="$HERE/../templates/rink_game"

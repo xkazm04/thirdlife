@@ -880,6 +880,7 @@
 866-create-rebase.sh	create.rebase.row
 866-create-rebase.sh	create.rebase.send
 867-rink-voice-none.sh	rink.voice_none
+867-rink-voice-none.sh	rink.voice_reworded
 867-rink-voice-none.sh	rink.voice_none_window
 868-rink-hint.sh	rink.hint_slot
 868-rink-hint.sh	rink.hint_window
@@ -891,6 +892,11 @@
 869-rink-boost-glow.sh	budget.home_none
 869-rink-boost-glow.sh	budget.home_bad
 870-ladder-stage.sh	ladder.stage_same_hash
+890-ui-census.sh	ui.census.small
+890-ui-census.sh	ui.census.focus
+890-ui-census.sh	ui.census.outside
+890-ui-census.sh	ui.census.overlap
+890-ui-census.sh	ui.census.default_focus
 910-kart.sh	kart.gym
 910-kart.sh	kart.contact
 930-shield-wall.sh	rig.optin.gym
