@@ -1081,3 +1081,15 @@ PASS, `selftest.sh world.` 15 passed 0 failed, `export.sh --commit p14c` built i
 - Hashes held: ex_pointer_hand `bot_aim_regular` 7e4ff927a1f03d43 and seed_paddle `bot_win_regular` 1dbba8e42b601971,
   seed 1, read at c815eb49 before the change and after it (selftest `950-hand-timed.sh`, `hand_timed.old_hashes`);
   `k4.hand_aim` 9 of 9 and `hunt2.hand_double_tap` PASS.
+
+## The determinism fence's three doors shut (WP-06-08, lane gate, night of 2 Dec 2026)
+
+- `lint.gd` was at its 600-line budget: its tables (fence, bypass, capability, geometry, node-path) moved, unchanged,
+  to `kernel/runner/lint_tables.gd`, read as `Tables.FENCE` and so on (433 + 179 lines).
+- Fence: a new row `.randomize(` (`rng.randomize()` passed lint before: the old row's lookbehind excluded the dot), and a
+  file-level check: `RandomNumberGenerator.new(` in a file that never assigns `.seed` or `.state` is a fence error at
+  the `.new(` line. All 13 house sites seed theirs and pass. `bad_fence` holds both (40 fenced lines, was 38).
+- `TLSpawner` and `TLFracture` without a pack context used an unseeded generator; now a fixed seed (1), said once.
+- `StateHash.unreadable`: the key paths of `_pack_state()` whose type the hash reads only by its name; `pack_life`
+  warns once per path at the first hash. Example `bad_state_types`, selftest block 022. No hash change intended:
+  checked with `tl pack check` on hokej, half_court, robot_soccer and arsenal_hockey against the packs run before.

@@ -89,7 +89,7 @@ func break_now(push: Vector3 = Vector3.ZERO, at: Variant = null, by: Node = null
 	var origin: Vector3 = at if at != null else part.global_position
 	if _ctx == null:
 		_ctx = TLContext.of(self)
-	var rng: RandomNumberGenerator = _ctx.rng if _ctx != null else RandomNumberGenerator.new()
+	var rng: RandomNumberGenerator = _ctx.rng if _ctx != null else _fixed_rng()
 	for child: Node in holder.get_children():
 		if not (child is MeshInstance3D) or not child.has_meta(&"tl_shape"):
 			continue
@@ -158,3 +158,15 @@ func _physics_process(_delta: float) -> void:
 			pieces.clear()
 		set_physics_process(false)
 		settled.emit(_broken_frames)
+
+
+## WP-06-08: without a pack context there is no seeded generator; a fixed seed keeps the run repeatable, and it is said once.
+var _fallback_rng: RandomNumberGenerator = null
+
+
+func _fixed_rng() -> RandomNumberGenerator:
+	if _fallback_rng == null:
+		_fallback_rng = RandomNumberGenerator.new()
+		_fallback_rng.seed = 1
+		push_warning("TLFracture without a pack context: fixed seed")
+	return _fallback_rng

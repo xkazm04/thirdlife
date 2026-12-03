@@ -8,7 +8,7 @@
 #   rink.recipe.concurrent       two check-cartridge runs against a stale lab: one rebuild (the build lock + stamp), both measure, sconsign intact
 #   rink.recipe.bad_patch        a patch that does not apply: rink.sh build thirdlife and lab-build-thirdlife FAIL naming it; the lab exe is not rewritten
 #   rink.recipe.bin_untouched    GUARD: no file under engine/cores/rink/bin changed while this block ran (no tracked DLL is rebuilt)
-# MSVC + scons, no Godot. A missing compiler or godot-cpp is a FAIL that names it, never a pass. Lab rebuilds and two balance runs: minutes.
+# MSVC + scons, no Godot. The balance runs use --jobs 2 (the machine budget of 2 Dec: k=2). A missing compiler or godot-cpp is a FAIL that names it, never a pass. Lab rebuilds and two balance runs: minutes.
 rr_cases="rink.recipe.one_source_list rink.recipe.one_tree rink.recipe.rules_schema rink.recipe.hokej_check rink.recipe.parity rink.recipe.stale_lab rink.recipe.concurrent rink.recipe.bad_patch rink.recipe.bin_untouched"
 if [ -z "$FILTER" ] || [[ "$rr_cases" == *"$FILTER"* ]]; then
   rr_on() { [ -z "$FILTER" ] || [[ "$1" == *"$FILTER"* ]]; }
@@ -102,8 +102,8 @@ if [ -z "$FILTER" ] || [[ "$rr_cases" == *"$FILTER"* ]]; then
 
   if rr_on rink.recipe.parity; then
     why=""; note=""
-    rr_p="$(TL_RINK_WARM=0 timeout 1800 bash "$rr_sh" balance-thirdlife --parity 2>&1 | tr -d '\015' | grep -m1 '^PASS  balance\|^FAIL  balance\|^NOT RUN' || true)"
-    rr_b="$(TL_RINK_WARM=0 timeout 1800 bash "$rr_sh" balance 2>&1 | tr -d '\015' | grep -m1 '^PASS  balance\|^FAIL  balance\|^NOT RUN' || true)"
+    rr_p="$(TL_RINK_WARM=0 timeout 1800 bash "$rr_sh" balance-thirdlife --parity --jobs 2 2>&1 | tr -d '\015' | grep -m1 '^PASS  balance\|^FAIL  balance\|^NOT RUN' || true)"
+    rr_b="$(TL_RINK_WARM=0 timeout 1800 bash "$rr_sh" balance --jobs 2 2>&1 | tr -d '\015' | grep -m1 '^PASS  balance\|^FAIL  balance\|^NOT RUN' || true)"
     [[ "$rr_p" == "PASS  balance:"* ]] || why="balance-thirdlife --parity: ${rr_p:-no line (the run stopped)}"
     [[ "$rr_b" == "PASS  balance:"* ]] || why="${why:+$why; }balance: ${rr_b:-no line (the run stopped)}"
     verdict rink.recipe.parity "$why" "$(echo "$rr_p" | cut -c8-90)"
