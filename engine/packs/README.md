@@ -20,6 +20,8 @@ How to play it, what it is and how it is tested: `hockey/README.md`.
 
 [Shield wall](shield_wall/README.md) (`game.shield_wall`): two against two with shields in a walled ring (For Honor's Brawl), on the house duel's melee core; hand-built on the night of 29-30 Nov (lane G-shield). Play with `tl play shield_wall`.
 
+[Robot soccer](robot_soccer/README.md) (`game.robot_soccer` 0.2.0): three robots a side on hockey's rink core (a cartridge and a skin; Rocket League the reference), 3:00 and a golden goal. A fresh start plays ROOKIE; a goal must be kicked (R1, 2 Dec). Its ladder and verb matrix are read in the native lab at 100 seeds (`node engine/cores/rink/lab/pack_cells.mjs engine/packs/robot_soccer/data/robot.soccer.cartridge.json --rules engine/packs/robot_soccer/data/robot.soccer.rules.json --set ladder,matrix`); its design page is `docs/design/ROBOT-SOCCER.md`, its card `docs/design/PLAYTEST-CARDS.md`. A person's hand: unplayed. Play with `tl play robot_soccer`.
+
 ## Ladders
 
 A ladder is a game's difficulty read through a person's hand: one cell per level and hand,
