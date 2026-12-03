@@ -41,7 +41,7 @@ export function ensureWs(h: ForemanHost, id: string, fresh: boolean): void {
     refreshWs(h, id);
     return;
   }
-  fs.rmSync(ws, { recursive: true, force: true });
+  fs.rmSync(ws, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 }); // WP-09-07: a file a just-ended Godot holds
   copyDir(h.dir("pack"), ws);
   // pack.json is composed by the Foreman (JOB.md): the builder finds it in place and never owns it.
   fs.mkdirSync(ws, { recursive: true });

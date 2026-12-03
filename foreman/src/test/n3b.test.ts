@@ -85,7 +85,7 @@ test("N3b 2: a clock failure that repeats while the reference pack trips its clo
   assert.deepEqual(smoke.map((e) => [e.ok, /-again-s\d+/.test(e.report), /-retry1-s\d+/.test(e.report)]), [[false, false, false], [false, true, false], [true, false, true]]);
   assert.deepEqual(slept, [20_000], "the default first pause");
   const note = ofType(evs, "note").find((n) => n.text.startsWith(`${FOREMAN_NOTE}${MACHINE_BUSY}`));
-  assert.match(note?.text ?? "", /smoke on the workspace of core failed on a clock \(tick_timeout[^]*and so did the engine's reference pack \([^]*reports\/reference-smoke-for-smoke-s\d+\.json\)\. Waiting 20 s, then try 1 of 3\./);
+  assert.match(note?.text ?? "", /smoke on the workspace of core failed on a clock \(tick_timeout[^]*and so did the engine's reference pack \([^]*reports\/reference-smoke-for-smoke-core-s\d+\.json\)\. Waiting 20 s, then try 1 of 3\./);
   assert.equal(ofType(evs, "verify").filter((e) => /reference-/.test(e.report)).length, 0, "the reference run is not a verify event of this job's pack");
   assert.equal(promptsOf(builder, "core").length, 1);
   for (const p of builder.calls.map((c) => c.req.prompt)) assert.ok(!/tick_timeout: _pack_tick did not return/.test(p), "a busy-machine failure is never feedback");
@@ -137,7 +137,7 @@ test("N3b 2: a clock failure that persists while the reference pack PASSES is th
   assert.deepEqual(slept, []);
   assert.equal(ofType(evs, "package_state").filter((e) => e.cause === "machine_busy").length, 0);
   const note = ofType(evs, "note").find((n) => n.text.startsWith(`${FOREMAN_NOTE}${NOT_LOAD}`));
-  assert.match(note?.text ?? "", /smoke failed on a clock \(tick_timeout[^]*the engine's reference pack, run right after it on the same machine, did not \(passed, frame p99 0\.4 ms; reports\/reference-smoke-for-smoke-s\d+\.json\)/);
+  assert.match(note?.text ?? "", /smoke failed on a clock \(tick_timeout[^]*the engine's reference pack, run right after it on the same machine, did not \(passed, frame p99 0\.4 ms; reports\/reference-smoke-for-smoke-[a-z_]+-s\d+\.json\)/); // WP-09-08: the report is named with the package
   const p2 = promptsOf(builder, "core")[1] ?? "";
   assert.match(p2, /The Foreman measured the machine before reporting this: machine not shown busy: smoke failed on a clock[^]*evidence about the moment AFTER the failure, not proof/);
   assert.match(p2, /The Verifier did not pass round 1: smoke \(V2\) on your workspace/);

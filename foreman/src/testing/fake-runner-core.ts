@@ -199,6 +199,7 @@ export function fakeRunner(argv: string[], env: NodeJS.ProcessEnv = {}): FakeRun
   const has = (marker: string): string | undefined => [...text.entries()].find(([, t]) => t.includes(marker))?.[0];
   const mode = env["FAKE_RUNNER_MODE"] ?? "";
   if (mode === "hang" || has("FAKE_RUNNER_HANG")) hang = true;
+  { const c = path.join(path.dirname(opts["report"] as string), ".fake-hangs"), n = fs.existsSync(c) ? Number(fs.readFileSync(c, "utf8")) : 0; if (!hang && n < Number(env["FAKE_RUNNER_HANGS"] ?? "0")) { fs.writeFileSync(c, String(n + 1)); hang = true; } } // WP-09-08: FAKE_RUNNER_HANGS=<n>: the first n runs hang (counted beside the reports)
   if (mode === "garbage" || has("FAKE_RUNNER_GARBAGE")) garbage = true;
   if (mode === "noreport" || has("FAKE_RUNNER_NOREPORT")) noReport = true;
   const disagree = mode === "disagree" || has("FAKE_RUNNER_DISAGREE") !== undefined;

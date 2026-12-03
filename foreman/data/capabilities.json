@@ -94,7 +94,7 @@
       "duration_ms",
       "num_turns"
      ],
-     "onTimeout": "no result event, so no token count: a killed run reports none",
+     "onTimeout": "no result event; since WP-09-07 (2 Dec) the tokens are read from the assistant events instead: the last message.usage of each distinct message.id, tokensIn = input + cache creation + cache read (equal to the result on a whole stream), tokensOut = output (a lower bound: the stream undercounts it); envelope claude-cli-2.1.330-edit-killed.ndjson",
      "status": "observed"
     },
     "liveRuns": [
