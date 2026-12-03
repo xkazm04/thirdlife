@@ -1,6 +1,6 @@
 # Verdict: night of 2 Dec 2026 (the week plans, first chapters)
 
-**Main:** `144adf94` plus the verdict commits; nothing pushed (`main` is about 145 commits ahead of `origin`).
+**Main:** `3fbec62f` (the exe in `dist/ThirdLife` is this build: `export.sh check` PASS, 10 dungeons hash as in the editor); nothing pushed (`main` is about 145 commits ahead of `origin`).
 **Lanes:** six Opus lanes from `docs/plans/week-2026-12-01/` (gate, ladder, foreman, robot, home; polish from 03:00).
 36 lane merges, about 42 work packages. Every merge was followed by the fast tier on `main` (green every time).
 

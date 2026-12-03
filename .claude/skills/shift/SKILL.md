@@ -317,3 +317,15 @@ remain). Then plan the day: a `/shift` day or a `/spark`.
   first landing.
 - 2026-11-29: the 600-line ratchet (tl_rig_biped.gd 603) was again caught only by the Director's fast tier at landing
   (third sighting): lanes that touch shared engine files run the fast tier before "landable".
+- 2026-12-02 (night, the week plans): a slot claim counted commands, not processes: a lab run (8 rinklab workers), the
+  gate's full tier (parallel shards plus block 804's 6-worker balance) each held one slot and pushed CPU over the
+  owner's 75 % seven times. Briefs now say "k = the Godot/lab workers the command really starts" and set
+  TL_SELFTEST_PAR / --jobs to k; a Godot verb shows as 3 processes but is 1 worker. Before 03:00 seven overloads, after it none.
+- 2026-12-02: the fast tier does not run the kernel suite, so a devx output change (tl ladder's JSON) broke block 870 on
+  main unseen until the gate lane's sharded suite ran. A lane that changes a command's output runs the selftest blocks
+  that read it (`git grep` engine/tools/selftest.d) before "landable".
+- 2026-12-02: a committed case list (selftest.manifest.tsv) means every lane's new block needs its rows; landing a lane
+  cut before the list existed: merge main into its tree, have the lane add rows with --write-manifest, then land.
+- 2026-12-02: a lane that went silent (home, 01:21) got two asks 20 minutes apart and a deadline; at the deadline the
+  Director ran its acceptance on its tree and landed the green work. Lanes that report by LANDABLE and stop for an
+  answer kept the night moving (36 merges); messages that resume a finished agent count against the cap.
