@@ -70,7 +70,7 @@ stamps you can trust (one size cap at every door), 08-09 each house game unlocks
 after two unanswered status asks; its tree was green: 783 6/6, `home.` 247/0).
 - Findings: a big build cannot travel as a share code (a solid 32x32x32 stamp is 90,064 characters, over 65,536); a
   placement check costs 24.9 ms in a Home of 50,000 blocks (plan 07); a scripted walk left the player standing on the
-  road's fence rail (walker).
+  road's fence rail (walker). The lane woke after the verdict and landed a corrected stamp sheet (`lanes/home/wp0809-sheet.jpg`): by eye, "Goal and boards" is small and "Kart ramp" reads as a slab; judge both before they ship. `tools/stamp_tool.gd` is at 599 of 600 lines.
 
 ### polish (from 03:00): robot soccer says only true things, and the UX instruments. Landed.
 WP-04-08 (a reworded commentary line is shown, not spoken in the hockey voice; robot soccer has no skate sound), 10-02
