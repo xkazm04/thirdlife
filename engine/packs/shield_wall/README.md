@@ -17,7 +17,7 @@ node devx/bin/tl.mjs play shield_wall      # or: bash engine/tools/tl.sh play --
 `gen/**`, `assets/**`, the tests both have, the 25 `tests/bot_contact_*.gd` among them) equals the duel's, or is a declared
 fork with a why and the duel file's sha256 at review (the game's own `main.gd`, `brain.gd`, `contact.gd`, `feel.gd`,
 `fighter.gd`, `show.gd` and the tests' `support/pilot.gd`, `support/drill_bot.gd`), or a declared absence (`arena.gd`,
-`lessons.gd`). The pilot fork carries this pack's single press per reaction; the duel's pilot still presses twice: a fix in
+`lessons.gd`). The pilot fork times its parry and roll through `TLHand.tap_at` (0.1.1; before, it sent a plain tap early by the hand's mean reaction); the duel's pilot still presses twice: a fix in
 one copy only, listed there. `tl check --tier fast --only lineage` fails on any undeclared difference or a moved source.
 
 ## Keys (on the screen in the first round)

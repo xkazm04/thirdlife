@@ -128,7 +128,7 @@
             },
             {
               "file": "tests/support/pilot.gd",
-              "why": "lane G-shield: the duel's pilot as your hand in a 2 v 2, retimed to the pack's speeds, pressing once per reaction; the duel's pilot still presses twice (docs/shifts/2026-11-29-night/VERDICT.md:145): a fix that reached this copy only",
+              "why": "lane G-shield: the duel's pilot as your hand in a 2 v 2, retimed to the pack's speeds, timing its parry and roll through TLHand.tap_at (WP-05-04b, 0.1.1); the duel's pilot still presses twice (docs/shifts/2026-11-29-night/VERDICT.md:145): a fix that reached this copy only",
               "source_sha256": "5216bd59562ea57182011074135ae2cf88d68bfb0d5d72a0514333ae6d6e9407"
             }
           ],
