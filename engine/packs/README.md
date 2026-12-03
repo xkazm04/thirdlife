@@ -6,7 +6,9 @@ It is not a seed: a seed (`engine/seeds/`) is a small example a builder copies; 
 village (`engine/boot/games.json`) and improved in place. Copy from a seed, not from here.
 The gate step `packs` (`tl check --tier full --only packs`, `devx/lib/gate/steps/packs.mjs`) runs lint, smoke, every bot
 of the manifest and invariants on every folder here with a `pack.json`; it prints found and completed and fails when they
-differ. `tl play` lists the house games; `tl play hockey` plays one.
+differ. It counts verb runs, so a bot dropped from a manifest is a count drop (`tl check --tier full --expect-drop packs` says
+it was meant). One game alone: `node devx/bin/tl.mjs pack check <name> [--verbs lint,smoke,bot,invariants] [--test tests/x.gd]`
+(the same units, outputs in `.tl/pack-check/<name>/`). `tl play` lists the house games; `tl play hockey` plays one.
 A game's difficulty ladder: section "Ladders" below.
 Today: `hockey/` (`game.ice_hockey_three_against` 0.1.1, built by the Foreman on 11 Nov, record `docs/reports/JOB3-HOCKEY.md`;
 since 16 Nov: possession and passing, hits, modes as data in `data/modes/` chosen by the param `mode`, a rule dial once a period).

@@ -108,6 +108,7 @@ const ROWS = {
   ladder: { args: ["--bogus"], exit: 2 },
   ledger: { args: [], env: () => ({ TL_SITE_DIR: tmp("tlsite_") }), exit: 0 },
   new: { args: [], exit: 2 },
+  pack: { args: ["bogus"], exit: 2 },
   perf: { args: ["bogus"], exit: 2 },
   play: { args: ["no_such_pack_anywhere"], exit: 2 },
   trees: { args: ["bogus"], exit: 2 },
