@@ -1,0 +1,208 @@
+# Robot soccer: the design (WP-01-03, night of 2 Dec 2026)
+
+**Status: unplayed.** No person has played `robot_soccer`. Every figure here is from a scripted or a planning hand,
+named each time with its seeds and the file it came from, never from a person. Nothing on this page can tell whether the
+game is fun; only the owner's hand can. This page passes the paper stages of `docs/design/METHOD.md` section 3 (evidence
+[P]) and nothing more. What it promises: every rule change from the game the night of 29 Nov shipped is deliberate, has
+a written reason, is measured before and after on the same seeds, and comes with one line saying what a player will feel.
+
+What it is: the design the pack `engine/packs/robot_soccer` is changed toward, in the shape of
+`docs/design/HOCKEY-BALANCE.md` (lane K8's page for hokej). Sources: the night's lane report
+(`docs/shifts/2026-11-29-night/lanes/G-robot/REPORT.md`, "lane REPORT"), the week plan
+(`docs/plans/week-2026-12-01/01-game-design.md`, F4 and F5), the rink core's rule switches
+(`engine/cores/rink/CARTRIDGE.md`) and K8's experiment ledger (`engine/cores/rink/lab/experiments/LEDGER.md`). The
+lab's tables behind every status: `docs/plans/week-2026-12-01/evidence/lab/`. Frames are at 60 a second.
+
+How the hands are named on this page. **thirdjam's playtester** (novice, regular, good) is the rink core's scripted hand
+(`engine/cores/rink/native/thirdjam/AI/JamPlaytester.cpp`) with sprint; **the planning hand** (plan-novice,
+plan-regular, plan-good) is K8's human-limited hand that re-plans (`engine/cores/rink/lab/lab_plan.h`); **the idle hand**
+gives no input at all. These three play in the native lab (`engine/cores/rink/lab/pack_cells.mjs`), no Godot. **TLHand**
+(idle, newcomer, regular, sharp, perfect) is the kernel's hand through Godot (`tests/support/ladder_hand.gd`), the one
+the night's lane read at 8 seeds a cell.
+
+## 1. The method lines
+
+```
+FANTASY: I'm the striker bot: I ram through traffic, line up the big goal and hammer the ball in before their robots bash me off it. Sensation, challenge.
+WORLD: robots 0.81 m tall; the pitch 64 x 46 m, 79 robot heights long; top drive 8.8 m/s, 11 heights a second; the goal 9 m, 11 heights wide; the rink core's follow camera.
+TEARDOWN: Rocket League: the ball is hit, never carried; boost is a tank you spend (ours 3 s).
+TEARDOWN: hokej, the Third Life cut: a carried puck stops on the goal line; a tap of the shot sends it in.
+30 SECONDS: 0-5 s kickoff, you boost to the ball and touch it first; 5-15 s you carry past a slow rookie robot; 15-30 s at the big goal the screen says KICK, you press, it flies in, the horn sounds.
+KILL IF: a newcomer drives the ball at the goal three times and never learns that it must be kicked.
+KILL IF: the hammer flattens you and you cannot say which robot swung.
+KILL IF: robots bunch in one knot round the ball so nobody drives into open grass.
+KILL IF: at 0:2 after a minute nobody believes the match can turn.
+```
+
+Sources of the numbers: robots 0.81 m tall `engine/packs/robot_soccer/README.md` (the robots row); the pitch 64 x 46 m
+and the goal 9 m `engine/packs/robot_soccer/data/robot.soccer.cartridge.json` (`game.rink`); top drive 8.79 m/s from the
+gym (`tests/bot_gym.gd`, lane REPORT, parity table T1). 79 and 11 heights are those numbers divided by 0.81 m. The 3 s
+boost tank: lane REPORT, T4 (180 frames).
+
+## 2. The pillars
+
+Each is a feeling, and names what it rules out.
+
+**P1. The ball goes in by a kick.** At the big goal I have to choose to strike; the ball does not roll in because I
+drove into the net with it.
+- Rules out: walking the ball over the line; goals nobody chose.
+- Measured fault: the night's 8-seed ablation (TLHand regular, pro) lost nothing without the kick: 4 of 8 without it, 3
+  of 8 with it (lane REPORT, ablation table). The lab's reading of the same question is in section 5.
+- The rule that closed the same hole in hockey: `net_carry_wall` (K8's E01b, `LEDGER.md`).
+
+**P2. A hit is a choice with a price.** A bump, a shove or a tackle takes the ball from a robot that let you reach it; it
+costs the hitter a cooldown or his speed when it misses; and I am not knocked over as a rhythm.
+- Rules out: knockdowns as a rhythm (at most 3 a match on the human at pro: plan target T4); a hit with no cooldown; the
+  ball taken by a body that only drove into the carrier.
+- The rule that does it in hockey: `carry_holds_body` (K8's E03, `LEDGER.md`).
+
+**P3. Three minutes, always alive.** Until the horn a goal can still turn it; a tie never ends without one more goal.
+- Rules out: a match decided in its first minute; an end without a golden goal (the golden goal exists: lane REPORT,
+  `tests/bot_round.gd`).
+
+## 3. The loop
+
+| Time | The decision |
+|---|---|
+| 3 s | carry one more length or kick now; bump, shove or tackle the carrier (or keep your line) |
+| 30 s | a rush to the big goal: a kick or a strip; then the rush back |
+| 3 min | the clock, the lead, the golden goal |
+
+## 4. The verbs
+
+The core's verb behind each key is the rink core's hockey verb under a robot name (`scripts/human_input.gd`, the pack
+README's keys table, `data/skin.json`). Status today is the lab matrix at pro, the planning hand (plan-regular), 100
+seeds a cell, paired by seed against the full hand (section 5); thirdjam's is its regular playtester at pro, 100 seeds.
+
+| Verb (key) | Core verb | Cost | Reward | Window | Answer | Status today | Decision |
+|---|---|---|---|---|---|---|---|
+| drive (WASD) | skate | none | position | always | a faster or better placed robot | skating only: -99* (the hand cannot play without it) | keep |
+| boost (Shift) | sprint | the 3 s tank | top speed | while the tank lasts | a hit; the empty tank | matters: -6.0* pp, -2.27* goals | keep |
+| brake (Ctrl) | stop | your speed | a short stop | instant | a robot that holds its gap | matters in goals: -4.0 pp, -1.77* goals | keep |
+| kick (left, with the ball; hold: charged) | shoot (tap, charge) | the carry ends | the ball at the goal | the release | a body in the lane | matters for the planning hand (-31.0* pp); dead in wins for thirdjam's (+0.0 pp, -1.12* goals): the ball is walked in | keep, repair (R1) |
+| pass (right, with the ball; hold: lob) | pass, saucer | the carry ends | the ball up the pitch | the flight | a foot in the lane | costs the hand that uses it: +2.48* goals without it | keep; the pass's worth is open (as in hockey) |
+| bump (right, without the ball) | check | a miss costs speed | a knockdown at speed | the wind-up | a braced or standing robot | dead alone (+1.0 pp, -0.72 goals) | keep, repair (R2) |
+| shove (left, without the ball; hold: brace) | lift, brace | its cooldown | the strip, a shove | its reach | the spin, the far-side carry | within noise for the planning hand (-2.0 pp); thirdjam's: -1.98* goals | keep, repair (R2) |
+| tackle (Space) | poke | a miss locks the foot | the ball, clean | a few frames | the body between | dead alone in both hands (+0.0 pp; -4.0 pp); with bump and shove the three cost -48.0* pp | keep, repair (R2); cut candidate |
+| feint (wheel) | deke | a lockout | the defender commits | its frames | a tackle on the new side | dead (+0.0 pp, -0.01 goals) | cut candidate |
+| spin (E) | spin | the tank, a slower drive | the ball behind the body | its frames | a bump on the tail | within noise (-2.0 pp, -0.84 goals) | cut candidate |
+| hammer (F) | hip_check (`game.abilities`) | not in the cartridge today | - | - | - | does not exist (WP-01-06) | R3, not tonight |
+
+A verb the matrix cannot make matter is listed here as a cut for the owner, never tuned in silence.
+
+## 5. Today's measured status (the lab, before any rule change)
+
+Read on 2-3 Dec 2026 on main at `5ccd2118`, the pack's pair `data/robot.soccer.cartridge.json` +
+`data/robot.soccer.rules.json`, `rinklab-thirdlife.exe`, seeds 1-100 a cell, by
+`node engine/cores/rink/lab/pack_cells.mjs` (raw tables and JSON:
+`docs/plans/week-2026-12-01/evidence/lab/robot_soccer.main.txt`, `.json`). Every figure is a hand's, not a person's.
+
+**Is the planning hand valid here?** Yes, by its own check: `rink.sh check-cartridge ... --defects` played it skating
+only for 16 seeds at pro with its copies of the sim checked: 0 mismatches in 189,854 checks
+(`evidence/lab/robot_soccer.check-cartridge.main.txt`).
+
+**The ladder: wins, per cent (± one standard error), 100 seeds a cell.**
+
+| hand | rookie | pro | all_star |
+|---|---|---|---|
+| idle (no input) | 7.0 ±2.6 | 0.0 ±0.0 | 0.0 ±0.0 |
+| thirdjam's novice | 100.0 ±0.0 | 24.0 ±4.3 | 2.0 ±1.4 |
+| thirdjam's regular | 100.0 ±0.0 | 92.0 ±2.7 | 68.0 ±4.7 |
+| thirdjam's good | 100.0 ±0.0 | 100.0 ±0.0 | 91.0 ±2.9 |
+| planning novice | 99.0 ±1.0 | 96.0 ±2.0 | 34.0 ±4.7 |
+| planning regular | 100.0 ±0.0 | 99.0 ±1.0 | 75.0 ±4.3 |
+| planning good | 100.0 ±0.0 | 99.0 ±1.0 | 90.0 ±3.0 |
+
+The lab's hands are far stronger here than the kernel's TLHand through Godot was (lane REPORT: TLHand regular at pro 3
+of 8). Both are scripted; neither is a person. At pro the planning hand wins 96 to 99 %, so a verb's worth at pro shows
+in goal difference more than in wins.
+
+**Goals walked in (a carried ball over the line).** On main, through the planning hand (regular) at pro: 1.02 a match
+(both sides), 11 % of his side's goals; through thirdjam's regular playtester at pro: 0.72 a match, 10.5 % of his side's
+goals. `check-cartridge` counts 108 / 72 / 47 walked goals in 100 playtester matches at rookie / pro / all_star.
+
+**The verb matrix: the planning hand (regular) at pro, paired by seed against the full hand (99 %, goal difference
++6.84 a match). `*` = two standard errors or more.**
+
+| cell | wins % | wins, points (±se) | goal difference a match (±se) |
+|---|---|---|---|
+| without the kick (`x-shoot`) | 68.0 | -31.0* (±4.9) | -5.64* (±0.44) |
+| without the pass | 100.0 | +1.0 (±1.0) | +2.48* (±0.49) |
+| without the bump (`x-check`) | 100.0 | +1.0 (±1.0) | -0.72 (±0.46) |
+| without the tackle (`x-poke`) | 99.0 | +0.0 (±1.4) | +0.08 (±0.45) |
+| without the shove (`x-lift`) | 97.0 | -2.0 (±2.0) | -0.67 (±0.45) |
+| without boost (`x-sprint`) | 93.0 | -6.0* (±2.8) | -2.27* (±0.49) |
+| without the brake (`x-stop`) | 95.0 | -4.0 (±2.4) | -1.77* (±0.49) |
+| without the feint (`x-deke`) | 99.0 | +0.0 (±1.4) | -0.01 (±0.37) |
+| without spin | 97.0 | -2.0 (±2.0) | -0.84 (±0.45) |
+| without shove, bump and tackle together | 51.0 | -48.0* (±5.0) | -6.73* (±0.40) |
+| skating only (`only-none`) | 0.0 | -99.0* | -10.74* |
+| only the pass | 0.0 | -99.0* | -11.26* |
+| only the bump | 1.0 | -98.0* | -9.78* |
+| only the tackle | 6.0 | -93.0* | -9.37* |
+| only the shove | 17.0 | -82.0* | -8.68* |
+| only boost | 3.0 | -96.0* | -9.80* |
+| only the brake | 2.0 | -97.0* | -10.10* |
+| only spin | 0.0 | -99.0* | -10.38* |
+| only the kick (`only-shoot+tap+charge`) | 2.0 | -97.0* (±1.7) | -9.79* (±0.43) |
+| only the feint | not readable (section 8) | | |
+
+**The same question through thirdjam's regular playtester at pro (92 %, 100 seeds), paired.**
+
+| cell | wins % | wins, points (±se) | goal difference a match (±se) |
+|---|---|---|---|
+| without the kick | 92.0 | +0.0 (±4.0) | -1.12* (±0.38) |
+| without the tackle | 88.0 | -4.0 (±3.7) | -0.84* (±0.38) |
+| without the shove | 83.0 | -9.0 (±4.5) | -1.98* (±0.38) |
+| without the bump | 95.0 | +3.0 (±2.2) | +0.08 (±0.28) |
+| without shove, bump and tackle | 74.0 | -18.0* (±5.0) | -3.10* (±0.39) |
+
+Without the kick this hand walks the ball in 4.5 times a match (both sides) instead of 0.72.
+
+**What this says about F4 (the plan's reading of the night's 8-seed ablation).**
+- The walked-in goal reproduces: about one goal in ten is carried over the line on main, by both hands, and taking the
+  kick away turns the hand into a walker (planning hand 2.99 walked a match, thirdjam's 4.5).
+- The dead kick reproduces through thirdjam's playtester (no cost in wins, -1.1 goals a match) but **not** through the
+  planning hand: without the kick it already loses 31 points of wins at pro. Target T2's matrix bar (-30 points,
+  starred) is met on main by the planning hand before any rule change.
+- The dead tackle reproduces through both hands alone (planning +0.0 ±1.4; thirdjam -4 ±3.7 in wins); the three ways to
+  take a ball hide each other: together they cost 48 points (planning) and 18 (thirdjam).
+- Dead in wins and in goal difference for the planning hand at pro: the tackle, the feint, the bump; within noise: the
+  shove, spin. The pass costs this hand (it scores 2.5 goals a match more without it), as it did in hockey (K8's T3).
+- No verb wins alone: the best single verb is the shove at 17 % against the full hand's 99 % (T3's 60 % bar is met).
+
+**T4 on main.** thirdjam's novice wins 100 % at rookie (bar: 85 %): met. The idle hand wins 7 / 0 / 0 % (bar: at most
+25 % at every level): met. The human is knocked down 3.22 times a match at pro through the planning hand (regular),
+4.67 through thirdjam's regular, 2.99 through its novice (bar: at most 3): **not met** on main by the regular hands.
+
+## 6. The targets
+
+From the week plan's section 3 (`docs/plans/week-2026-12-01/01-game-design.md`), the rows this game answers to.
+
+| # | Target | Instrument | Today |
+|---|---|---|---|
+| T2 | No goal without a kick; taking the kick away costs the planning hand at least 30 points of wins at pro | `rink.sh check-cartridge` ("goals walked in"), the lab matrix, 100 seeds | walked goals at every level (72 in 100 playtester matches at pro); the planning hand without the kick -31.0* pp (met), thirdjam's +0.0 pp (dead) |
+| T3 | Every kept verb costs its user when taken away (two standard errors at one level) and none wins alone (no single verb above 60 % of the full hand) | the lab matrix, planning hand, 100 seeds | costs: kick, boost, brake; dead or within noise: tackle, bump, shove, feint, spin; the pass costs its user; none wins alone (best 17 %) |
+| T4 | Still a newcomer's game: thirdjam's novice wins at least 85 % at rookie, the idle hand at most 25 % at every level, the human knocked down at most 3 times a match at pro | the lab ladder, 100 seeds | 100 %; 7 / 0 / 0 %; 3.22 (planning regular), 4.67 (thirdjam regular): the knockdown row is not met on main |
+
+## 7. The experiment ledger
+
+One change at a time, from the pack as it stands (every kept change so far). Same cells before and after, same seeds
+(1-100), both kinds of hand; kept only when its target moved and no row of T4 broke; otherwise rejected with its figures
+and the file restored. A rejected change is a result.
+
+| id | change | targets | verdict | what a player feels |
+|---|---|---|---|---|
+| R1 | `net_carry_wall`: a carried ball cannot cross the goal line | T2, T4 | pending | |
+| R2 | `carry_holds_body`: the ball is taken with a key or not at all | T3, T4 | pending | |
+| R3 | the hammer (`hip_check` as F), bots use it | T3, T4 | not started (WP-01-06) | |
+| R4 | a second wind on a two-goal lead | P3 | not started (WP-01-07) | |
+
+## 8. What this page does not know
+
+- Whether any of it is fun: nobody has played it.
+- How the lab's hands relate to a person. On this cartridge they win far more than the kernel's TLHand did through
+  Godot (lane REPORT); K8 fitted the planning hand to hockey. Its own sim check is clean here (section 5).
+- The feint alone: the planning hand's feint is gated by its shot verbs (`lab_plan.cpp` Allowed), so `only-deke+tap`
+  plays the skating-only matches match for match. Only the feint taken away (`x-deke`) is read.
+- The hammer, the camera in the corners (lane REPORT, question 1) and the look are other packages' and other areas'.

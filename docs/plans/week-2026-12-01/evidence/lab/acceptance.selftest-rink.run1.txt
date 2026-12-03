@@ -1,0 +1,424 @@
+[plan] 180 blocks, cases matching 'rink'
+[block] 010-min.sh
+[block] 010-min.sh done: 0 passed, 0 failed (0 s, info only, never judged)
+[block] 020-v0v1.sh
+[block] 020-v0v1.sh done: 0 passed, 0 failed (0 s, info only, never judged)
+[block] 030-v2.sh
+[block] 030-v2.sh done: 0 passed, 0 failed (0 s, info only, never judged)
+[block] 040-v3.sh
+[block] 040-v3.sh done: 0 passed, 0 failed (0 s, info only, never judged)
+[block] 050-norun.sh
+[block] 050-norun.sh done: 0 passed, 0 failed (0 s, info only, never judged)
+[block] 060-examples.sh
+[block] 060-examples.sh done: 0 passed, 0 failed (0 s, info only, never judged)
+[block] 070-kit.sh
+[block] 070-kit.sh done: 0 passed, 0 failed (1 s, info only, never judged)
+[block] 080-n2.sh
+[block] 080-n2.sh done: 0 passed, 0 failed (0 s, info only, never judged)
+[block] 090-n5a.sh
+[block] 090-n5a.sh done: 0 passed, 0 failed (0 s, info only, never judged)
+[block] 100-p1.sh
+[block] 100-p1.sh done: 0 passed, 0 failed (0 s, info only, never judged)
+[block] 110-p7.sh
+[block] 110-p7.sh done: 0 passed, 0 failed (1 s, info only, never judged)
+[block] 120-p5.sh
+[block] 120-p5.sh done: 0 passed, 0 failed (0 s, info only, never judged)
+[block] 130-p11.sh
+[block] 130-p11.sh done: 0 passed, 0 failed (0 s, info only, never judged)
+[block] 140-p13.sh
+[block] 140-p13.sh done: 0 passed, 0 failed (0 s, info only, never judged)
+[block] 150-p12.sh
+[block] 150-p12.sh done: 0 passed, 0 failed (0 s, info only, never judged)
+[block] 160-p14c.sh
+[block] 160-p14c.sh done: 0 passed, 0 failed (0 s, info only, never judged)
+[block] 170-k1.sh
+[block] 170-k1.sh done: 0 passed, 0 failed (0 s, info only, never judged)
+[block] 180-k2a.sh
+[block] 180-k2a.sh done: 0 passed, 0 failed (0 s, info only, never judged)
+[block] 190-k2b.sh
+[block] 190-k2b.sh done: 0 passed, 0 failed (0 s, info only, never judged)
+[block] 200-k2c.sh
+[block] 200-k2c.sh done: 0 passed, 0 failed (0 s, info only, never judged)
+[block] 210-k2d.sh
+[block] 210-k2d.sh done: 0 passed, 0 failed (0 s, info only, never judged)
+[block] 220-k3.sh
+[block] 220-k3.sh done: 0 passed, 0 failed (0 s, info only, never judged)
+[block] 230-k4.sh
+[block] 230-k4.sh done: 0 passed, 0 failed (0 s, info only, never judged)
+[block] 240-k5.sh
+[block] 240-k5.sh done: 0 passed, 0 failed (0 s, info only, never judged)
+[block] 250-k6.sh
+[block] 250-k6.sh done: 0 passed, 0 failed (0 s, info only, never judged)
+[block] 260-k8.sh
+[block] 260-k8.sh done: 0 passed, 0 failed (0 s, info only, never judged)
+[block] 270-life.sh
+[block] 270-life.sh done: 0 passed, 0 failed (0 s, info only, never judged)
+[block] 280-walk.sh
+[block] 280-walk.sh done: 0 passed, 0 failed (0 s, info only, never judged)
+[block] 290-ground.sh
+[block] 290-ground.sh done: 0 passed, 0 failed (0 s, info only, never judged)
+[block] 300-rig.sh
+[block] 300-rig.sh done: 0 passed, 0 failed (0 s, info only, never judged)
+[block] 310-bugfix-cam.sh
+[block] 310-bugfix-cam.sh done: 0 passed, 0 failed (0 s, info only, never judged)
+[block] 320-bugfix-world.sh
+[block] 320-bugfix-world.sh done: 0 passed, 0 failed (0 s, info only, never judged)
+[block] 330-bugfix-rig.sh
+[block] 330-bugfix-rig.sh done: 0 passed, 0 failed (0 s, info only, never judged)
+[block] 335-rig-params.sh
+[block] 335-rig-params.sh done: 0 passed, 0 failed (0 s, info only, never judged)
+[block] 340-bugfix-runner.sh
+[block] 340-bugfix-runner.sh done: 0 passed, 0 failed (0 s, info only, never judged)
+[block] 350-bugfix-gate.sh
+[block] 350-bugfix-gate.sh done: 0 passed, 0 failed (0 s, info only, never judged)
+[block] 360-hunt2-fixes.sh
+[block] 360-hunt2-fixes.sh done: 0 passed, 0 failed (0 s, info only, never judged)
+[block] 400-walker-crown.sh
+[block] 400-walker-crown.sh done: 0 passed, 0 failed (0 s, info only, never judged)
+[block] 410-walker-slide.sh
+[block] 410-walker-slide.sh done: 0 passed, 0 failed (0 s, info only, never judged)
+[block] 420-walker-body.sh
+[block] 420-walker-body.sh done: 0 passed, 0 failed (0 s, info only, never judged)
+[block] 430-walker-ink.sh
+[block] 430-walker-ink.sh done: 0 passed, 0 failed (1 s, info only, never judged)
+[block] 440-walker-replay.sh
+[block] 440-walker-replay.sh done: 0 passed, 0 failed (0 s, info only, never judged)
+[block] 450-walker-body2.sh
+[block] 450-walker-body2.sh done: 0 passed, 0 failed (0 s, info only, never judged)
+[block] 460-walker-world.sh
+[block] 460-walker-world.sh done: 0 passed, 0 failed (0 s, info only, never judged)
+[block] 470-walker-style.sh
+[block] 470-walker-style.sh done: 0 passed, 0 failed (0 s, info only, never judged)
+[block] 480-editor-lot.sh
+[block] 480-editor-lot.sh done: 0 passed, 0 failed (0 s, info only, never judged)
+[block] 490-walker-swing.sh
+[block] 490-walker-swing.sh done: 0 passed, 0 failed (0 s, info only, never judged)
+[block] 500-editor-joblot.sh
+[block] 500-editor-joblot.sh done: 0 passed, 0 failed (0 s, info only, never judged)
+[block] 501-editor-site.sh
+[block] 501-editor-site.sh done: 0 passed, 0 failed (0 s, info only, never judged)
+[block] 502-editor-yaw.sh
+[block] 502-editor-yaw.sh done: 0 passed, 0 failed (0 s, info only, never judged)
+[block] 503-site-auto-pad.sh
+[block] 503-site-auto-pad.sh done: 0 passed, 0 failed (0 s, info only, never judged)
+[block] 504-editor-arrived-yaw.sh
+[block] 504-editor-arrived-yaw.sh done: 0 passed, 0 failed (0 s, info only, never judged)
+[block] 510-blend-footprint.sh
+[block] 510-blend-footprint.sh done: 0 passed, 0 failed (0 s, info only, never judged)
+[block] 511-blend-shoulder.sh
+[block] 511-blend-shoulder.sh done: 0 passed, 0 failed (0 s, info only, never judged)
+[block] 512-blend-pigment.sh
+[block] 512-blend-pigment.sh done: 0 passed, 0 failed (0 s, info only, never judged)
+[block] 513-blend-car-origin.sh
+[block] 513-blend-car-origin.sh done: 0 passed, 0 failed (0 s, info only, never judged)
+[block] 520-flight-body.sh
+[block] 520-flight-body.sh done: 0 passed, 0 failed (0 s, info only, never judged)
+[block] 521-flight-replay.sh
+[block] 521-flight-replay.sh done: 0 passed, 0 failed (0 s, info only, never judged)
+[block] 522-flight-pose.sh
+[block] 522-flight-pose.sh done: 0 passed, 0 failed (0 s, info only, never judged)
+[block] 523-moves-body.sh
+[block] 523-moves-body.sh done: 0 passed, 0 failed (0 s, info only, never judged)
+[block] 527-moves-replay.sh
+[block] 527-moves-replay.sh done: 0 passed, 0 failed (0 s, info only, never judged)
+[block] 530-flight-wings.sh
+[block] 530-flight-wings.sh done: 0 passed, 0 failed (0 s, info only, never judged)
+[block] 531-moves-pose.sh
+[block] 531-moves-pose.sh done: 0 passed, 0 failed (0 s, info only, never judged)
+[block] 532-flight-dust.sh
+[block] 532-flight-dust.sh done: 0 passed, 0 failed (0 s, info only, never judged)
+[block] 533-flight-cam-bar.sh
+[block] 533-flight-cam-bar.sh done: 0 passed, 0 failed (0 s, info only, never judged)
+[block] 534-flight-swing-soft.sh
+[block] 534-flight-swing-soft.sh done: 0 passed, 0 failed (0 s, info only, never judged)
+[block] 535-flight-biped-grip.sh
+[block] 535-flight-biped-grip.sh done: 0 passed, 0 failed (0 s, info only, never judged)
+[block] 536-flight-ledge-fit.sh
+[block] 536-flight-ledge-fit.sh done: 0 passed, 0 failed (0 s, info only, never judged)
+[block] 540-wings-summon.sh
+[block] 540-wings-summon.sh done: 0 passed, 0 failed (0 s, info only, never judged)
+[block] 550-hud-layout.sh
+[block] 550-hud-layout.sh done: 0 passed, 0 failed (0 s, info only, never judged)
+[block] 560-style-switch.sh
+[block] 560-style-switch.sh done: 0 passed, 0 failed (0 s, info only, never judged)
+[block] 570-frame.sh
+[block] 570-frame.sh done: 0 passed, 0 failed (0 s, info only, never judged)
+[block] 571-frame-pixels.sh
+[block] 571-frame-pixels.sh done: 0 passed, 0 failed (0 s, info only, never judged)
+[block] 572-frame-rink.sh
+PASS style.frame.rink  (west=(253.0, 213.0, 196.0) east=(251.0, 210.0, 194.0) blue=(187.0, 172.5, 192.0))
+[block] 572-frame-rink.sh done: 1 passed, 0 failed (10 s, info only, never judged)
+[block] 580-surf.sh
+[block] 580-surf.sh done: 0 passed, 0 failed (0 s, info only, never judged)
+[block] 590-character-clay.sh
+[block] 590-character-clay.sh done: 0 passed, 0 failed (0 s, info only, never judged)
+[block] 600-cel-figure.sh
+[block] 600-cel-figure.sh done: 0 passed, 0 failed (0 s, info only, never judged)
+[block] 601-cel-frame.sh
+[block] 601-cel-frame.sh done: 0 passed, 0 failed (0 s, info only, never judged)
+[block] 602-cel-camera.sh
+[block] 602-cel-camera.sh done: 0 passed, 0 failed (0 s, info only, never judged)
+[block] 603-cel-exe-aa.sh
+[block] 603-cel-exe-aa.sh done: 0 passed, 0 failed (0 s, info only, never judged)
+[block] 610-celsurf.sh
+[block] 610-celsurf.sh done: 0 passed, 0 failed (0 s, info only, never judged)
+[block] 615-style-keys.sh
+[block] 615-style-keys.sh done: 0 passed, 0 failed (0 s, info only, never judged)
+[block] 616-style-live.sh
+[block] 616-style-live.sh done: 0 passed, 0 failed (0 s, info only, never judged)
+[block] 620-harden.sh
+[block] 620-harden.sh done: 0 passed, 0 failed (0 s, info only, never judged)
+[block] 630-create.sh
+[block] 630-create.sh done: 0 passed, 0 failed (0 s, info only, never judged)
+[block] 631-create-site.sh
+[block] 631-create-site.sh done: 0 passed, 0 failed (0 s, info only, never judged)
+[block] 640-dungeon.sh
+[block] 640-dungeon.sh done: 0 passed, 0 failed (0 s, info only, never judged)
+[block] 641-menu-pages.sh
+[block] 641-menu-pages.sh done: 0 passed, 0 failed (0 s, info only, never judged)
+[block] 650-hockey-fun.sh
+[block] 650-hockey-fun.sh done: 0 passed, 0 failed (0 s, info only, never judged)
+[block] 660-fight-clips.sh
+[block] 660-fight-clips.sh done: 0 passed, 0 failed (0 s, info only, never judged)
+[block] 665-clip-sheet.sh
+[block] 665-clip-sheet.sh done: 0 passed, 0 failed (0 s, info only, never judged)
+[block] 670-falls.sh
+[block] 670-falls.sh done: 0 passed, 0 failed (0 s, info only, never judged)
+[block] 671-falls-a.sh
+[block] 671-falls-a.sh done: 0 passed, 0 failed (0 s, info only, never judged)
+[block] 680-hockey-mechanics.sh
+[block] 680-hockey-mechanics.sh done: 0 passed, 0 failed (0 s, info only, never judged)
+[block] 700-harden-day.sh
+[block] 700-harden-day.sh done: 0 passed, 0 failed (0 s, info only, never judged)
+[block] 711-reaction-poses.sh
+[block] 711-reaction-poses.sh done: 0 passed, 0 failed (0 s, info only, never judged)
+[block] 712-feel-lab.sh
+[block] 712-feel-lab.sh done: 0 passed, 0 failed (0 s, info only, never judged)
+[block] 713-pushbox-lab.sh
+[block] 713-pushbox-lab.sh done: 0 passed, 0 failed (0 s, info only, never judged)
+[block] 714-occluder-lab.sh
+[block] 714-occluder-lab.sh done: 0 passed, 0 failed (0 s, info only, never judged)
+[block] 715-ball-radius.sh
+[block] 715-ball-radius.sh done: 0 passed, 0 failed (0 s, info only, never judged)
+[block] 716-clip-clock.sh
+[block] 716-clip-clock.sh done: 0 passed, 0 failed (0 s, info only, never judged)
+[block] 717-swing.sh
+[block] 717-swing.sh done: 0 passed, 0 failed (0 s, info only, never judged)
+[block] 718-hud-tag.sh
+[block] 718-hud-tag.sh done: 0 passed, 0 failed (0 s, info only, never judged)
+[block] 719-ball-gain.sh
+[block] 719-ball-gain.sh done: 0 passed, 0 failed (0 s, info only, never judged)
+[block] 720-duel.sh
+[block] 720-duel.sh done: 0 passed, 0 failed (1 s, info only, never judged)
+[block] 730-hockey-play.sh
+[block] 730-hockey-play.sh done: 0 passed, 0 failed (0 s, info only, never judged)
+[block] 740-land.sh
+[block] 740-land.sh done: 0 passed, 0 failed (0 s, info only, never judged)
+[block] 750-home-a.sh
+[block] 750-home-a.sh done: 0 passed, 0 failed (0 s, info only, never judged)
+[block] 751-home-walk.sh
+[block] 751-home-walk.sh done: 0 passed, 0 failed (0 s, info only, never judged)
+[block] 752-home-build.sh
+[block] 752-home-build.sh done: 0 passed, 0 failed (0 s, info only, never judged)
+[block] 753-home-build-mode.sh
+[block] 753-home-build-mode.sh done: 0 passed, 0 failed (0 s, info only, never judged)
+[block] 754-home-build-seam.sh
+[block] 754-home-build-seam.sh done: 0 passed, 0 failed (0 s, info only, never judged)
+[block] 755-home-land.sh
+[block] 755-home-land.sh done: 0 passed, 0 failed (0 s, info only, never judged)
+[block] 756-home-pieces.sh
+[block] 756-home-pieces.sh done: 0 passed, 0 failed (0 s, info only, never judged)
+[block] 757-home-command.sh
+[block] 757-home-command.sh done: 0 passed, 0 failed (0 s, info only, never judged)
+[block] 758-home-unlocks.sh
+[block] 758-home-unlocks.sh done: 0 passed, 0 failed (0 s, info only, never judged)
+[block] 759-home-command-ask.sh
+[block] 759-home-command-ask.sh done: 0 passed, 0 failed (0 s, info only, never judged)
+[block] 760-e6-world-alone.sh
+[block] 760-e6-world-alone.sh done: 0 passed, 0 failed (0 s, info only, never judged)
+[block] 761-home-water.sh
+[block] 761-home-water.sh done: 0 passed, 0 failed (0 s, info only, never judged)
+[block] 762-home-paths.sh
+[block] 762-home-paths.sh done: 0 passed, 0 failed (0 s, info only, never judged)
+[block] 763-home-plants.sh
+[block] 763-home-plants.sh done: 0 passed, 0 failed (0 s, info only, never judged)
+[block] 764-home-look.sh
+[block] 764-home-look.sh done: 0 passed, 0 failed (0 s, info only, never judged)
+[block] 765-home-command-m5.sh
+[block] 765-home-command-m5.sh done: 0 passed, 0 failed (0 s, info only, never judged)
+[block] 766-walker-steps.sh
+[block] 766-walker-steps.sh done: 0 passed, 0 failed (0 s, info only, never judged)
+[block] 767-results-card.sh
+[block] 767-results-card.sh done: 0 passed, 0 failed (0 s, info only, never judged)
+[block] 768-home-look2.sh
+[block] 768-home-look2.sh done: 0 passed, 0 failed (0 s, info only, never judged)
+[block] 770-n3-world-look.sh
+[block] 770-n3-world-look.sh done: 0 passed, 0 failed (0 s, info only, never judged)
+[block] 773-home-rules-seam.sh
+[block] 773-home-rules-seam.sh done: 0 passed, 0 failed (0 s, info only, never judged)
+[block] 774-home-rules-play.sh
+[block] 774-home-rules-play.sh done: 0 passed, 0 failed (0 s, info only, never judged)
+[block] 775-home-rules-tool.sh
+[block] 775-home-rules-tool.sh done: 0 passed, 0 failed (0 s, info only, never judged)
+[block] 776-home-daynight.sh
+[block] 776-home-daynight.sh done: 0 passed, 0 failed (0 s, info only, never judged)
+[block] 780-create-go.sh
+[block] 780-create-go.sh done: 0 passed, 0 failed (0 s, info only, never judged)
+[block] 781-create-iterate.sh
+[block] 781-create-iterate.sh done: 0 passed, 0 failed (0 s, info only, never judged)
+[block] 782-create-pauses.sh
+[block] 782-create-pauses.sh done: 0 passed, 0 failed (0 s, info only, never judged)
+[block] 785-home-command-m6.sh
+[block] 785-home-command-m6.sh done: 0 passed, 0 failed (0 s, info only, never judged)
+[block] 786-home-command-fix.sh
+[block] 786-home-command-fix.sh done: 0 passed, 0 failed (0 s, info only, never judged)
+[block] 787-home-command-findings.sh
+[block] 787-home-command-findings.sh done: 0 passed, 0 failed (0 s, info only, never judged)
+[block] 788-home-stamp-courses.sh
+[block] 788-home-stamp-courses.sh done: 0 passed, 0 failed (0 s, info only, never judged)
+[block] 789-home-stamp-starters.sh
+[block] 789-home-stamp-starters.sh done: 0 passed, 0 failed (0 s, info only, never judged)
+[block] 791-home-run-ghost.sh
+[block] 791-home-run-ghost.sh done: 0 passed, 0 failed (0 s, info only, never judged)
+[block] 794-home-assembly.sh
+[block] 794-home-assembly.sh done: 0 passed, 0 failed (0 s, info only, never judged)
+[block] 795-walker-grid-door.sh
+[block] 795-walker-grid-door.sh done: 0 passed, 0 failed (0 s, info only, never judged)
+[block] 796-walker-grid-hop.sh
+[block] 796-walker-grid-hop.sh done: 0 passed, 0 failed (1 s, info only, never judged)
+[block] 797-home-where-bar.sh
+[block] 797-home-where-bar.sh done: 0 passed, 0 failed (0 s, info only, never judged)
+[block] 798-home-preset-slope.sh
+[block] 798-home-preset-slope.sh done: 0 passed, 0 failed (0 s, info only, never judged)
+[block] 799-home-starters-walked.sh
+[block] 799-home-starters-walked.sh done: 0 passed, 0 failed (0 s, info only, never judged)
+[block] 800-rink-core.sh
+PASS rink.smoke  (tree=thirdjam seed=7 difficulty=pro frames=3600 score=1:1 goal_events=2 phase=0 hash=e9e795069734352c skaters=10 ms=1435)
+PASS rink.trace_head  (51 of 51 lines equal)
+PASS rink.trace_t5  (21 of 21 lines equal to the Unreal build's)
+PASS rink.entry_twice  (11763bf04ce212ea6eb1496b2abb338e416099972c6c5b0b1b260847fffca6d3 twice)
+PASS rink.entry_replay  (11763bf04ce212ea6eb1496b2abb338e416099972c6c5b0b1b260847fffca6d3 = the bot run's)
+PASS rink.window  (5 of 5 checkpoints equal (window = headless replay of its input))
+PASS rink.rawhand  (frames=3600 hash=aed35f010ce38060 inputs=fd1f8c9a22abb528 score=[1, 1] signals=7 counts={ "bShootHeld": 20, "bPassHel)
+PASS rink.rawtrace  (600 of 600 lines equal)
+PASS rink.playtester_seat  (seat = thirdjam's playtester (973d6c043707b703); ts at frame 162: the hash (inputs equal as the snapshot shows them, single precision: the do)
+PASS rink.controls  ( 12206 frames, ButtonsWithPuck = thirdjam's rule on every frame (2079 carrying, 1617 our puck loose, 8510 without), pass target on 6938)
+PASS rink.variant  ( switches off = thirdjam on all 8187 frames (seed 1); the plain core refuses rules; TLCores.open picks RinkCoreThirdlife by the sidecar)
+PASS rink.advice  ( 12206 of 12206 frames of a whole match: the advice = what the seated playtester sent, asked twice = once (hash 973d6c043707b703))
+PASS rink.cartridge  (schema = the embedded copy; catalog current; pro      thirdjam's regular playtester wins 1 of 3; 4.7 goals a match (2:2.7), 3.7 min; a carry lasts 0.9 s, the puck )
+[block] 800-rink-core.sh done: 13 passed, 0 failed (103 s, info only, never judged)
+[block] 801-scripted-window.sh
+[block] 801-scripted-window.sh done: 0 passed, 0 failed (0 s, info only, never judged)
+[block] 802-dungeon-quit.sh
+[block] 802-dungeon-quit.sh done: 0 passed, 0 failed (0 s, info only, never judged)
+[block] 803-home-play-shows.sh
+[block] 803-home-play-shows.sh done: 0 passed, 0 failed (0 s, info only, never judged)
+[block] 803-rink-refused.sh
+PASS rink.refused_smoke
+PASS rink.refused_dungeon  (exit 1, ended on its frames)
+[block] 803-rink-refused.sh done: 2 passed, 0 failed (17 s, info only, never judged)
+[block] 804-rink-recipe.sh
+PASS rink.recipe.one_source_list  (sources: thirdjam 16, thirdjam-t5 17; both SConstructs read jam_build.py)
+FAIL rink.recipe.one_tree: the DLL side needs godot-cpp and the api dump (bash engine/tools/rink.sh build)
+PASS rink.recipe.rules_schema  (exit 2: FAIL rinklab: rules file: no schema (want "tl.rink.rules/1"))
+PASS rink.recipe.hokej_check  (line be846d4a92cf17292f28720deaa26121b39101c0)
+PASS rink.recipe.parity  (alance: 12 cells (600 of 600 matches) and 43 gym probes equal the baseline, hash fo)
+FAIL rink.recipe.stale_lab: the check did not measure on the new patch set (exit 2): NOT RUN  rink check-cartridge: rinklab-thirdlife.exe could not be built (FAIL  rink lab-build-thirdlife)
+FAIL rink.recipe.concurrent: 0 lab rebuilds for two concurrent checks, want 1; run a did not measure (exit 2): NOT RUN  rink check-cartridge: rinklab-thirdlife.exe could not be built (FAIL  rink lab-build-thirdlife); run b did not measure (exit 2): NOT RUN  rink check-cartridge: rinklab-thirdlife.exe could not be built (FAIL  rink lab-build-thirdlife); after the two runs the lab is not up to date for scons: link /nologo /SUBSYSTEM:CONSOLE /nologo /OUT:bin\rinklab-thirdlife.exe kernel32.lib user32.lib C:\Us
+PASS rink.recipe.bad_patch  (FAIL  thirdlife tree: 0099-selftest.patch does not apply: ['Reversed (or previously applied) patch d)
+PASS rink.recipe.bin_untouched  (8 files, the same bytes)
+[block] 804-rink-recipe.sh done: 6 passed, 3 failed (359 s, info only, never judged)
+[block] 810-skater.sh
+[block] 810-skater.sh done: 0 passed, 0 failed (0 s, info only, never judged)
+[block] 811-skater-driver.sh
+[block] 811-skater-driver.sh done: 0 passed, 0 failed (0 s, info only, never judged)
+[block] 812-create-juice.sh
+[block] 812-create-juice.sh done: 0 passed, 0 failed (0 s, info only, never judged)
+[block] 812-skater-verbs.sh
+PASS rink.view.show  (cases=5 of 5 failed=0)
+PASS rink.view.hits  (cases=6 of 6 failed=0)
+[block] 812-skater-verbs.sh done: 2 passed, 0 failed (3 s, info only, never judged)
+[block] 814-rink-bot-abilities.sh
+PASS rink.bot_abilities  (on: {"blocks":2,"blocks_shotgun":1,"bot_shotgun_shots":1,"bot_uses":3,"dives":6,"human_uses":3}; 3600 frames, last hash 7c68949e09fadf99 / 7c68949e09fadf99; applied bot_ability_share=0.8,bot_abi)
+[block] 814-rink-bot-abilities.sh done: 1 passed, 0 failed (6 s, info only, never judged)
+[block] 830-hokej-hud.sh
+[block] 830-hokej-hud.sh done: 0 passed, 0 failed (0 s, info only, never judged)
+[block] 840-rink-arena.sh
+PASS core.rink.arena.pieces  (groups=48 instances=980 triangles=516834)
+PASS core.rink.arena.places  (caps=73 fans=664 stands=56 keys=4 lamps=8)
+PASS core.rink.arena.materials  (used=33)
+PASS core.rink.arena.rink  (outline=52)
+PASS core.rink.arena.light  (lights=18 shadows=4 exposure=0.045341 roof=#ffe6ba x 1.223)
+[block] 840-rink-arena.sh done: 5 passed, 0 failed (2 s, info only, never judged)
+[block] 841-rink-audio.sh
+PASS core.rink.audio.table  (events=47 files=321 mb=5.8)
+PASS core.rink.audio.kernel  (recorded=play,loop,say,stop refused=3)
+PASS core.rink.audio.match  (frames=7163 events=235 sounding=235 rows=235 with_file=235 turns=0 names=15)
+PASS core.rink.audio.tj  (events=546 sounding=542 rows=542 goals=2)
+PASS core.rink.audio.loops  (music=0.35/0.60 bed=1.0@3000Hz skate_ref=2450Hz)
+[block] 841-rink-audio.sh done: 5 passed, 0 failed (9 s, info only, never judged)
+[block] 842-rink-booth.sh
+PASS core.rink.booth.voices  (bank=415 voices=415 audio_mb=12.1)
+PASS core.rink.booth.match  (frames=7163 lines=30 said=30 barks=17 ms_bark=17 cuts=4 lines_per_min=15.1 barks_per_min=8.5 tj_lines_per_min=14.0 tj_barks_per_min=9.0)
+PASS core.rink.booth.duck  (ducked_db=-6.94 back_db=0.00)
+PASS core.rink.booth.pause  (music_at=0.013 line_at=0.016 held_300_ms then music_at=0.291 line_at=0.293)
+[block] 842-rink-booth.sh done: 4 passed, 0 failed (14 s, info only, never judged)
+[block] 843-rink-react.sh
+PASS core.rink.react.curves  (lamp_2=0.928 net_1=0.839 cheer_14=0.500)
+PASS core.rink.react.caps  (caps=73 halves=36+37 worst_m=0.00000 worst_deg=0.0004)
+PASS core.rink.react.goal  (net_first=0.0663 deepest=0.1007@1 cheer_1=0.0357)
+PASS core.rink.react.tj  (frames=13620 events=57 reactions=45/45 caps=39 rattles=4 goals=2 worst_tilt=0.054 worst_hop=0.050 us_per_frame=2.6)
+[block] 843-rink-react.sh done: 4 passed, 0 failed (2 s, info only, never judged)
+[block] 845-budget-class.sh
+[block] 845-budget-class.sh done: 0 passed, 0 failed (0 s, info only, never judged)
+[block] 850-skater-look.sh
+[block] 850-skater-look.sh done: 0 passed, 0 failed (1 s, info only, never judged)
+[block] 851-rink-template.sh
+PASS rink.template  (42 files equal hokej's)
+PASS rink.template_bots
+[block] 851-rink-template.sh done: 2 passed, 0 failed (35 s, info only, never judged)
+[block] 852-rink-toys.sh
+PASS rink.toys
+PASS rink.team_words
+PASS rink.top_view  (the top view fits the rink, nothing over 4 m drawn)
+[block] 852-rink-toys.sh done: 3 passed, 0 failed (13 s, info only, never judged)
+[block] 853-base-lines.sh
+[block] 853-base-lines.sh done: 0 passed, 0 failed (0 s, info only, never judged)
+[block] 860-create-estimate.sh
+[block] 860-create-estimate.sh done: 0 passed, 0 failed (1 s, info only, never judged)
+[block] 861-create-toys.sh
+[block] 861-create-toys.sh done: 0 passed, 0 failed (0 s, info only, never judged)
+[block] 862-create-corecost.sh
+[block] 862-create-corecost.sh done: 0 passed, 0 failed (0 s, info only, never judged)
+[block] 863-runner-camera.sh
+[block] 863-runner-camera.sh done: 0 passed, 0 failed (0 s, info only, never judged)
+[block] 864-create-settle.sh
+[block] 864-create-settle.sh done: 0 passed, 0 failed (0 s, info only, never judged)
+[block] 865-rink-pickups.sh
+PASS rink.snapshot_pickups  (arsenal seed 1: 3600 frames, put down 36 ({"precision":20,"speed":16}), taken 28, standing 8, effect_start 22, frames with a boost 2844, hash equal 3600 of 3600, final 7276d4914a3bb75a)
+PASS rink.pickups_drawn
+[block] 865-rink-pickups.sh done: 2 passed, 0 failed (15 s, info only, never judged)
+[block] 866-create-rebase.sh
+[block] 866-create-rebase.sh done: 0 passed, 0 failed (0 s, info only, never judged)
+[block] 867-rink-voice-none.sh
+PASS rink.voice_none  (rows 10:voice:faceoff.drop.01, 110:voice_none:harbour.made_up.01, 210:voice:faceoff.drop.01 (want 10:voice:faceoff.drop.01, 110:voice_none:harbour.made_up.01, 210:voice:faceoff.drop.)
+PASS rink.voice_none_window
+[block] 867-rink-voice-none.sh done: 2 passed, 0 failed (10 s, info only, never judged)
+[block] 868-rink-hint.sh
+PASS rink.hint_slot
+PASS rink.hint_window
+PASS rink.header
+PASS rink.header_window
+[block] 868-rink-hint.sh done: 4 passed, 0 failed (47 s, info only, never judged)
+[block] 869-rink-boost-glow.sh
+PASS rink.boost_glow  (calls [] [0 SetBoost speed] [] [0 SetBoost , 1 SetBoost precision] [1 SetBoost ] (want [] [0 SetBoost speed] [] [0 SetBoost , 1 SetBoost precision] [1 SetBoost ]))
+[block] 869-rink-boost-glow.sh done: 1 passed, 0 failed (1 s, info only, never judged)
+[block] 870-ladder-stage.sh
+[block] 870-ladder-stage.sh done: 0 passed, 0 failed (0 s, info only, never judged)
+[block] 910-kart.sh
+[block] 910-kart.sh done: 0 passed, 0 failed (0 s, info only, never judged)
+[block] 930-shield-wall.sh
+[block] 930-shield-wall.sh done: 0 passed, 0 failed (0 s, info only, never judged)
+selftest: 57 passed, 3 failed (reports in C:\Users\kazda\AppData\Local\Temp/tl_selftest_61582)
+selftest: rerun only the failed blocks: bash engine/tools/selftest.sh --failed
+exit 1
