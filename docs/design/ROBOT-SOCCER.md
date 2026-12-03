@@ -83,7 +83,7 @@ seeds a cell, paired by seed against the full hand (section 5); thirdjam's is it
 | pass (right, with the ball; hold: lob) | pass, saucer | the carry ends | the ball up the pitch | the flight | a foot in the lane | costs the hand that uses it: +2.48* goals without it | keep; the pass's worth is open (as in hockey) |
 | bump (right, without the ball) | check | a miss costs speed | a knockdown at speed | the wind-up | a braced or standing robot | dead alone (+1.0 pp, -0.72 goals) | keep, repair (R2) |
 | shove (left, without the ball; hold: brace) | lift, brace | its cooldown | the strip, a shove | its reach | the spin, the far-side carry | within noise for the planning hand (-2.0 pp); thirdjam's: -1.98* goals | keep, repair (R2) |
-| tackle (Space) | poke | a miss locks the foot | the ball, clean | a few frames | the body between | dead alone in both hands (+0.0 pp; -4.0 pp); with bump and shove the three cost -48.0* pp | keep, repair (R2); cut candidate |
+| tackle (Space) | poke | a miss locks the foot | the ball, clean | a few frames | the body between | dead alone in both hands (+0.0 pp; -4.0 pp); with bump and shove the three cost -48.0* pp | **cut for the owner** (R2 rejected; section 7) |
 | feint (wheel) | deke | a lockout | the defender commits | its frames | a tackle on the new side | dead (+0.0 pp, -0.01 goals) | cut candidate |
 | spin (E) | spin | the tank, a slower drive | the ball behind the body | its frames | a bump on the tail | within noise (-2.0 pp, -0.84 goals) | cut candidate |
 | hammer (F) | hip_check (`game.abilities`) | not in the cartridge today | - | - | - | does not exist (WP-01-06) | R3, not tonight |
@@ -194,7 +194,7 @@ and the file restored. A rejected change is a result.
 | id | change | targets | verdict | what a player feels |
 |---|---|---|---|---|
 | R1 | `net_carry_wall`: a carried ball cannot cross the goal line; the hint KICK IT IN at the line | T2, T4 | **kept** | The ball stops on their goal line when you drive it in; you have to kick it. |
-| R2 | `carry_holds_body`: the ball is taken with a key or not at all | T3, T4 | pending | |
+| R2 | `carry_holds_body`: the ball is taken with a key or not at all | T3, T4 | **rejected** | (nothing: the rule is not in the game) |
 | R3 | the hammer (`hip_check` as F), bots use it | T3, T4 | not started (WP-01-06) | |
 | R4 | a second wind on a two-goal lead | P3 | not started (WP-01-07) | |
 
@@ -204,10 +204,14 @@ and the file restored. A rejected change is a result.
   breaks.
 - Change: `"rules": {"net_carry_wall": true}` in `data/robot.soccer.rules.json` (the core's rule, K8's E01b); the hint
   KICK IT IN: LEFT BUTTON while the human holds the ball at the rivals' goal line for 20 frames, shown at least 90
-  frames, at most 3 times a match (`data/kick_hint.json`, house estimates; `scripts/main.gd` `_kick_hint`).
+  frames, at most 3 times a match (`data/kick_hint.json`, house estimates; `scripts/main.gd` `_kick_hint`). The
+  90-frame hold is flagged for the owner's hand.
 - Read: the same 23 cells before and after, seeds 1-100, paired
   (`docs/plans/week-2026-12-01/evidence/r1/r1.lab.txt`, `.json`); `rink.sh check-cartridge ... --seeds 100
   --plan-seeds 20 --defects` (`evidence/r1/r1.check-cartridge.txt`).
+- The before side is the 2 Dec read of main's pair, reused. Selftest 804 rebuilt `rinklab-thirdlife.exe` after that
+  read; the rebuilt exe plays pro.regular hash for hash, 100 of 100 (`evidence/lab/README.txt`). The Director accepted
+  this as enough (3 Dec).
 
 | row | before | after | paired (after - before) |
 |---|---|---|---|
@@ -230,6 +234,44 @@ and the file restored. A rejected change is a result.
   by the newcomer hand with the kick taken away (evidence only), the hint showed twice and once, 90 frames each.
 - What a person will meet: a ball driven into their net stops on the line, and the line under the score says KICK IT
   IN: LEFT BUTTON. Whether that teaches or annoys, only a hand can say (the first KILL IF).
+
+### R2: the ball is taken with a key or not at all (3 Dec 2026, rejected)
+
+- Hypothesis (from K8's E03 in hockey): with `carry_holds_body`, a body that only drives into the carrier no longer
+  takes the ball, so the take verbs (tackle, bump, shove) start to matter alone.
+- Change tried: `"carry_holds_body": true` beside `net_carry_wall` in `data/robot.soccer.rules.json`. Restored after the
+  read: the pack carries R1 only.
+- Read: 29 cells before (the pack with R1) and after, seeds 1-100, paired, both hands
+  (`docs/plans/week-2026-12-01/evidence/r2/r2.lab.txt`, `.json`).
+
+| row | before (R1) | after (R1 + R2) | paired (after - before) |
+|---|---|---|---|
+| takes off a carrier without a key, a minute: planning regular / thirdjam regular, pro | 4.92 / 0.48 | 4.15 / 0.47 | the rule barely bites here |
+| planning regular at pro without the tackle (`x-poke`): wins pp, goal diff | -1.0, -0.32 | +3.0, +0.82* | +1.0 (±1.0), +0.43 (±0.44) |
+| ... without the shove (`x-lift`) | -3.0, -1.29* | +2.0, -0.44 | +2.0 (±2.0), +0.14 (±0.42) |
+| ... without the bump (`x-check`) | -3.0, -2.07* | -4.0, -1.02* | -4.0 (±3.2), +0.34 (±0.45) |
+| ... without all three | -56.0*, -7.08* | -62.0*, -6.76* | -9.0 (±6.8), -0.39 (±0.34) |
+| thirdjam's regular at pro without the tackle | +1.0, -0.32 | -4.0, -0.09 | -2.0 (±4.0), +0.40 (±0.41) |
+| ... without the shove | -15.0*, -1.95* | -16.0*, -2.11* | +2.0 (±6.4), +0.01 (±0.42) |
+| ... without the bump | +5.0*, +0.36 | +0.0, +0.40 | -2.0 (±2.5), +0.21 (±0.38) |
+| ... without all three | -22.0*, -2.81* | -22.0*, -2.92* | +3.0 (±6.4), +0.06 (±0.34) |
+| thirdjam's novice, rookie (T4: at least 85 %) | 100 % | 99 % | -1.0 (±1.0) |
+| idle hand, rookie / pro / all_star (T4: at most 25 %) | 6 / 0 / 0 % | 10 / 0 / 0 % | rookie +4.0 (±3.7) |
+| the human's knockdowns at pro, planning regular / thirdjam regular | 3.08 / 4.36 | 3.00 / 4.65 | |
+| full hands, wins | | all_star novice -6.0* (±2.4); all_star plan-novice -10.0 (±6.4), plan-regular -9.0 (±6.7), pro plan-novice -7.0 (±4.6) | |
+
+- Verdict: **rejected.** No take verb's worth moved beyond its standard error in either hand, and takes without a key
+  barely fell. The robots here seldom take the ball by body alone: 0.48 a minute for thirdjam's hand, where hockey's
+  thirdjam showed 20 of 20 in the gym. The rule costs the weaker hands at all-star (one starred loss). The plan's
+  acceptance wording ("the group at two standard errors, one single verb starred in one hand with the same sign in the
+  other") is met by the shove, but it was met before R2 too. R2 did not do it, so R2 is not kept for it.
+- What the matrix says instead, on the pack with R1 (the before column): the shove matters in both hands; the bump
+  costs the planning hand goals and helps thirdjam's (opposite signs: not settled); **the tackle costs neither hand
+  alone.** By the decision already made in the plan (WP-01-05), the tackle is written down as **a cut for the owner**,
+  not repaired by new rules this week.
+- R1 itself moved the take verbs, read across the two tables (main's matrix, section 5, and this before column; the
+  same seeds, not one paired run). Planning hand without the shove: -0.67 to -1.29* goals; without the bump: -0.72 to
+  -2.07* goals.
 
 ## 8. What this page does not know
 
