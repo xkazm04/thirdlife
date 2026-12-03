@@ -51,7 +51,7 @@ func keys(ks: PackedStringArray) -> String:
 			match k:
 				"left": level = maxi(0, level - 1)
 				"right": level = mini(LEVELS.size() - 1, level + 1)
-				"enter": return "play"
+				"enter", "click": return "play"   # WP-10-03: a click starts the match at the lit level too
 				"esc": screen_ = "landing"
 	return ""
 
@@ -101,8 +101,8 @@ func _landing(lay, vw: float, vh: float) -> void:
 	var pulse: float = 0.55 + 0.45 * (0.5 + 0.5 * cos(float(t) / 60.0 * TAU / 1.6))   # PromptPulseSeconds 1.6 (MenuWidget.cpp:2380-2384)
 	lay.text(Vector2(cx, y), "PRESS ENTER", 28, R.ML_TEXT, {"face": "black", "tracking": 200, "align": Vector2(0.5, 0), "alpha": pulse})
 	y += h3.y
-	lay.text(Vector2(cx, y), "OR A, OR A CLICK", 14, R.ML_TEXT_DIM, {"face": "bold_condensed", "tracking": 160, "align": Vector2(0.5, 0)})
-	_footer(lay, vw, vh, [["ENTER / A", "START"], ["CLICK", "START"]])
+	lay.text(Vector2(cx, y), "OR CLICK", 14, R.ML_TEXT_DIM, {"face": "bold_condensed", "tracking": 160, "align": Vector2(0.5, 0)})
+	_footer(lay, vw, vh, [["ENTER", "START"], ["CLICK", "START"], ["ESC", "MENU"]])
 
 
 func _home(lay, vw: float, vh: float) -> void:
@@ -123,7 +123,7 @@ func _home(lay, vw: float, vh: float) -> void:
 	lay.text(Vector2(chip.position.x - 16.0, my), "LEVEL", 14, R.ML_TEXT_DIM, {"face": "bold_condensed", "tracking": R.TRACK_LABEL, "align": Vector2(1, 0.5)})
 	kit.team_rule(Vector2(0, HEADER_H - RULE_H * 0.5), vw, RULE_H)
 	var y: float = HEADER_H + RULE_H + 40.0   # the left column: PLAY NOW (it has the focus when HOME opens), the level row, the level's line
-	var sub: String = "ONE MATCH, %s.  ENTER / A, OR CLICK." % level_label()
+	var sub: String = "ONE MATCH, %s.  ENTER OR CLICK." % level_label()
 	y += kit.item(Vector2(SIDE, y), 640.0, "PLAY NOW", 48, 2, sub, 14, Vector2(12, 14)) + 8.0
 	var seg_w: float = (640.0 - 2.0 * 8.0) / 3.0
 	var seg_h: float = 10.0 + lay.measure("A", 16, "black", 100).y + 10.0
@@ -135,7 +135,7 @@ func _home(lay, vw: float, vh: float) -> void:
 	lay.text(Vector2(SIDE, y), meaning[level], 15, R.ML_TEXT_DIM, {"face": "regular"})
 	var rx: float = vw - SIDE - 704.0   # the right column: the feature panel (ONE MATCH) and YOUR STICK
 	var body: Array = about.duplicate()
-	body.append_array(["", "The level is lit under PLAY NOW: left and right change it, and it is kept for the next time."])
+	body.append_array(["", "The level is lit under PLAY NOW: left and right change it. New here? ROOKIE is lit for you."])
 	var lh: float = lay.measure("A", R.LINE_PT, "regular").y * 1.15
 	var title_h: float = lay.measure("ONE MATCH", 32, "black", R.TRACK_LABEL).y
 	var ph: float = 4.0 + 32.0 + title_h + 16.0 + lh * (body.size() + 1) + 32.0
@@ -145,10 +145,10 @@ func _home(lay, vw: float, vh: float) -> void:
 	lay.text(Vector2(rx + 32.0, ty), "ONE MATCH", 32, R.ML_TEXT, {"face": "black", "tracking": R.TRACK_LABEL})
 	ty += title_h + 16.0
 	for ln: String in body:
-		if ln == "The level is lit under PLAY NOW: left and right change it, and it is kept for the next time.":
-			lay.text(Vector2(rx + 32.0, ty), "The level is lit under PLAY NOW: left and right change it,", R.LINE_PT, R.ML_TEXT, {"face": "regular"})
+		if ln == "The level is lit under PLAY NOW: left and right change it. New here? ROOKIE is lit for you.":
+			lay.text(Vector2(rx + 32.0, ty), "The level is lit under PLAY NOW: left and right change it.", R.LINE_PT, R.ML_TEXT, {"face": "regular"})
 			ty += lh
-			lay.text(Vector2(rx + 32.0, ty), "and it is kept for the next time.", R.LINE_PT, R.ML_TEXT, {"face": "regular"})
+			lay.text(Vector2(rx + 32.0, ty), "New here? ROOKIE is lit for you.", R.LINE_PT, R.ML_TEXT, {"face": "regular"})
 		else:
 			lay.text(Vector2(rx + 32.0, ty), ln, R.LINE_PT, R.ML_TEXT, {"face": "regular"})
 		ty += lh
@@ -160,4 +160,4 @@ func _home(lay, vw: float, vh: float) -> void:
 	lay.text(Vector2(rx + 32.0, sy + 28.0), "YOUR STICK", R.LINE_PT, R.ML_TEXT_DIM, {"face": "bold_condensed", "tracking": R.TRACK_LABEL})
 	lay.text(Vector2(rx + 32.0, sy + 28.0 + lh), "WITH THE PUCK:  LMB  SHOOT     RMB  PASS", R.LINE_PT, R.ML_TEXT, {"face": "bold_condensed", "tracking": R.TRACK_LABEL})
 	lay.text(Vector2(rx + 32.0, sy + 28.0 + lh * 2.0), "WITHOUT IT:  LMB  CROSS-CHECK     RMB  CHECK", R.LINE_PT, R.ML_TEXT, {"face": "bold_condensed", "tracking": R.TRACK_LABEL})
-	_footer(lay, vw, vh, [["ENTER / A", "PLAY"], ["LEFT / RIGHT", "LEVEL"], ["UP / DOWN", "MOVE"], ["ESC / B", "TITLE"]])
+	_footer(lay, vw, vh, [["ENTER", "PLAY"], ["LEFT / RIGHT", "LEVEL"], ["ESC", "TITLE"]])

@@ -5,8 +5,8 @@ const R := preload("rules.gd")
 const W := 808.0                 # PauseCardWidth (DirectorsCallWidget.h:64)
 const PAD := Vector2(32, 24)
 const ITEM_PT := 22              # PauseItemSize
-# CHANGE A RULE (the Director's Call) and CONTROLS (the rebinding screen) are not ported: their rows stand disabled.
-const ITEMS := [["RESUME", true], ["CHANGE A RULE", false], ["RESTART", true], ["CONTROLS", false], ["QUIT TO MENU", true]]
+# CHANGE A RULE (the Director's Call) and CONTROLS (the rebinding screen) are not ported, so no row names them (R-0064 asks for rebinding).
+const ITEMS := [["RESUME", true], ["RESTART", true], ["QUIT TO MENU", true]]
 const WHY := "The score of this match is thrown away. The season keeps what you have won."   # DirectorsCallWidget.cpp:777
 const LEAVE_ITEMS := [["NO, KEEP PLAYING", true], ["YES, LEAVE TO THE MENU", true]]
 
@@ -32,7 +32,7 @@ func keys(ks: PackedStringArray) -> String:
 			"esc":
 				if screen_ == "leave":
 					screen_ = "pause"
-					focus = 4
+					focus = 2
 				else:
 					return "resume"
 			"up", "down":
@@ -46,12 +46,12 @@ func keys(ks: PackedStringArray) -> String:
 					if focus == 1:
 						return "leave"
 					screen_ = "pause"
-					focus = 4
+					focus = 2
 				else:
 					match focus:
 						0: return "resume"
-						2: return "restart"
-						4:
+						1: return "restart"
+						2:
 							screen_ = "leave"
 							focus = 0
 	return ""
@@ -100,10 +100,10 @@ func paint(lay, vw: float, vh: float, period: int, level: String) -> String:
 		y += stick_h
 		lay.text(Vector2(x, y), "WITHOUT IT      LMB  CROSS-CHECK     RMB  CHECK", R.LINE_PT, R.ML_TEXT, {"face": "bold_condensed", "tracking": R.TRACK_LABEL})
 		y += stick_h + 4.0
-		lay.text(Vector2(x, y), "EVERY KEY, AND TO REBIND IT: CONTROLS", 14, R.ML_TEXT_DIM, {"face": "bold_condensed", "tracking": R.TRACK_LABEL})
+		lay.text(Vector2(x, y), "EVERY OTHER KEY IS ON THE PANEL AT THE BOTTOM LEFT WHILE YOU PLAY", 14, R.ML_TEXT_DIM, {"face": "bold_condensed", "tracking": R.TRACK_LABEL})
 		y += line_h
 	y += 16.0
 	kit.team_rule(Vector2(x, y), inner, 1.0)
 	y += 1.0 + 12.0
-	kit.hints(Vector2(x, y + (line_h + 6.0) * 0.5), [["ESC / START", "RESUME"], ["ENTER / A", "SELECT"], ["R / VIEW", "RESTART"]])
+	kit.hints(Vector2(x, y + (line_h + 6.0) * 0.5), [["ESC", "RESUME"], ["ENTER", "SELECT"], ["UP / DOWN", "MOVE"]])
 	return "%s focus=%s" % [title, items[focus][0]]

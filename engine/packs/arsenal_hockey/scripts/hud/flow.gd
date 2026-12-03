@@ -251,7 +251,7 @@ func _end_card(phase: String, home: int, away: int, my_team: int, vw: float, vh:
 	var rows: Array = stats_rows()
 	var row_h: float = lay.measure("A", R.LINE_PT, "bold_condensed", 60).y + 10.0
 	var table_h: float = rows.size() * row_h + (rows.size() - 1) * 1.0
-	var hints: Array = [["R / VIEW", "REMATCH"], ["ESC / START", "MENU"]]        # EndCardHints over EndCardKeys (cpp:469-497)
+	var hints: Array = [["R", "REMATCH"], ["ESC", "PAUSE, QUIT"]]        # EndCardHints over EndCardKeys (cpp:469-497)
 	var cap_h: float = lay.measure("R", 14, "black", 40).y + 6.0
 	var body_h: float = w_sz.y + s_sz.y + 16.0 + table_h + 24.0 + 1.0 + 12.0 + cap_h
 	var panel_h: float = 4.0 + 24.0 + body_h + 24.0

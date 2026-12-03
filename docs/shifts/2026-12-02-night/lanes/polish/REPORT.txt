@@ -1,56 +1,39 @@
-Lane polish, night of 2 Dec 2026: REPORT (round 1, 03:00-03:50)
+Lane polish, night of 2 Dec 2026: REPORT (round 2, 03:54-04:13). Round 1 (WP-04-08, WP-10-02, WP-10-01) landed in ac2aed0f.
 
-Packages: WP-04-08, WP-10-02, WP-10-01 all LANDABLE, as three separate file sets.
-Note: I built all three before ending the turn, instead of stopping after the first. The file sets do not overlap, except
-that engine/tools/selftest.manifest.tsv and selftest.weights.tsv carry rows for both 867 (WP-04-08) and 890 (WP-10-01).
-
-== WP-04-08: rink skins say what the caption says
+== WP-10-03: the hockey family's cards say only true things. LANDABLE
+Red first (main): FAIL rink.card_words.<copy> in all four copies, 18 findings each: 6 pad-label lines
+(ENTER / A, ESC / B, ESC / START, R / VIEW, OR A, OR A CLICK), the CHANGE A RULE and CONTROLS rows disabled, the "kept for
+the next time" line, "HOME: click -> ''", and screen.gd not opening a person's HOME at rookie.
 Acceptance
-- Red first: FAIL rink.voice_reworded (SCRIPT ERROR: begin expected 1 argument; the case's begin(cart, {"skate": false}) has no
-  match on main, so the run stopped before its reworded rows were read).
-- bash engine/tools/selftest.sh rink.voice: PASS rink.voice_none, PASS rink.voice_none_window, PASS rink.voice_reworded
-  (rows voice / voice_none / voice; carves on a hard turn: skate on 2, skate off 0). met
-- core.rink.: 18 passed, 0 failed (booth.match said=30 of lines=30, so hokej's sound did not change). met
-- base.lines: before the fixture moved, FAIL lines_undeclared and lines_own_6001, because the base grew by 4 lines
-  (captions +2, hud +2). I moved the pins in 853 (6193->6197, 5693->5697): 6/6 PASS. Behaviour change, named.
-- rink.template 2/2 PASS. tl pack check: robot_soccer 14/14, hokej 17/17, arsenal_hockey 20/20, all exit 0.
-- Not run: tl check --tier full --only packs (the gate lane holds the full tier tonight). I ran the per-pack checks in its place.
-Files: engine/cores/rink/audio/rink_audio.gd (begin opts.skate; booth: "line_reworded" -> text only),
-  engine/cores/rink/audio/review/voice_none_case.gd, engine/tools/selftest.d/867-rink-voice-none.sh,
-  engine/tools/selftest.d/853-base-lines.sh, scripts/hud/captions.gd + scripts/hud/hud.gd + scripts/main.gd (begin call)
-  in templates/rink_game, packs/hokej, arsenal_hockey, robot_soccer (identical lines),
-  packs/robot_soccer/data/view.json ("skate_sound": false), engine/packs/lineage.json (4 fork pins re-pinned: the source
-  moved only by the identical lines), selftest.manifest.tsv / weights.tsv (867 rows).
-- I also edited the template's main.gd, which the plan does not name for that line. Without it each pack would gain one
-  own line and the copies would drift.
-Behaviour: robot soccer no longer speaks a line whose words its skin changed, and it has no skate loops or carve.
-Hokej and arsenal are unchanged. Nobody has listened to it yet: the owner's ear is still owed.
-
-== WP-10-02: room under the size budget in Create
-- create_build.gd 599 -> 516 lines (budget 520). met
-- selftest.sh create. on main and on the branch: the same 32 PASS lines (diff empty). met
-Files: engine/ui/create/create_build.gd, engine/ui/create/create_games.gd (+.uid), engine/ui/JOURNAL.md (first entry).
-
-== WP-10-01: ui.census
-- Red first: --baseline=none at both sizes gives FAIL ui.census.focus 131 of 140 (create.idea Go among them) and
-  FAIL ui.census.default_focus 16 of 19 (every Create screen). Also small 6, overlap 9, outside 0. These are in the journal.
-- selftest.sh ui.census: 5 PASS, and 5 PASS again on a second run with the same counts. met
-- The code differs from the plan: a headless window is 64x64 whatever --resolution says, so the case takes --view=WxH
-  and sets root.size.
-- Overlap is a box rule. 8 of its 9 hits are texts under create.sheet's open sheet, and 1 is My games' full-width page
-  line against Older. They are not texts you can see overlapping.
-Files: engine/ui/census/{census,screens,census_case}.gd (+.uid), baseline.json, engine/tools/selftest.d/890-ui-census.sh,
-  manifest/weights (890 rows), engine/ui/JOURNAL.md (second entry).
-
-== Gates
-node devx/bin/tl.mjs check --tier fast: exit 0. arch 13/13, assets 4/4, cards 3/3, devx.test 332 pass 0 fail 1 skipped,
-foreman.typecheck clean, lineage 4/4. The first run FAILED lineage: those were the 4 fork pins, now re-pinned.
-Full tier not needed: no kernel, kit, rig, style or seed file was changed.
-
+- selftest.sh rink.card_words: PASS for template, hokej, arsenal_hockey and robot_soccer (76 strings painted each). met
+- rink.template: PASS (42 files equal hokej's), plus rink.template_bots. met
+- base.lines: 6/6 PASS, same as main. Every edit replaced a line in place and the template's line count did not change. met
+- hokej.: hud_rules, hud_layer, pause_own, pause_frame and level_record all PASS. met
+- tl.sh lint --pack=engine/packs/robot_soccer: exit 0. met
+- Not in the plan but run: rink.voice 3/3, core.rink.booth 4/4; tl pack check robot_soccer 14/14, hokej 17/17,
+  arsenal_hockey 20/20 (all exit 0).
+Gates: node devx/bin/tl.mjs check --tier fast exits 0 (arch 13/13, assets, cards, devx.test 332/0/1, typecheck, lineage 4/4).
+Changed: scripts/hud/{front,pausecard,flow,screen}.gd in templates/rink_game, packs/hokej, arsenal_hockey, robot_soccer
+(the same lines in every copy; robot_soccer's own sport words are untouched), engine/templates/rink_game/README.md
+(the card descriptions follow the code), engine/packs/lineage.json (robot_soccer's front, pausecard and flow forks
+re-pinned: the template moved only by the lines that are identical in every copy), new
+engine/tools/selftest.d/891-rink-card-words.sh, and 891's rows in selftest.manifest.tsv and selftest.weights.tsv.
+Behaviour changes
+- On HOME a click starts the match at the lit level. A click on a level chip also starts at the lit level, because
+  the frame passes a click without its place. This is the risk the plan named.
+- In the exe, a person's HOME opens with ROOKIE lit, unless a level record put a level in place (hokej_level meta).
+  Headless runs never build the card, so no hash, bot or golden moved.
+- The pause card has three rows: RESUME, RESTART, QUIT TO MENU (keys: 0 resume, 1 restart, 2 leave).
+- Footers name only keys the frame passes a paused pack. The end card says R REMATCH and ESC PAUSE, QUIT.
+Deviations from the plan
+- The plan's banned word "START" is narrowed to "/ START". The title's own footer says START as the action of Enter
+  and a click.
+- The case reads the copy's screen.gd text for the rookie default, as the plan allows. I have not looked at HOME in a
+  window or in the exported game: no tool I found drives the exe's dungeon to HOME with a still. The owner should look
+  through the exe's Dungeons, opening hokej.
+- I wrote no journal entry: templates have no journal of their own.
 == Questions
-1. lineage.json is shared. The robot lane may also re-pin robot_soccer's forks tonight, so whichever lane lands second
-   recomputes the pins.
-2. I made no claim in .claude/sessions.json, because it lives in the main checkout.
-3. engine/tools/ui.sh selftest (the ui context's rule) was not run: it reports "could not run" in a worktree (plan F14).
+1. WP-06-10 (the sport's words into skin.json, tl base sync) has not landed. When it does, it rebases on these lines.
 == Next three
-WP-10-03 (the hockey family's cards), the census learning covers and text extents (overlap), then WP-10-06 (Create's waits).
+WP-10-05 (seven dungeons declare their controls and levels), lowering the census overlap count once it learns covers,
+WP-10-06 (Create's waits).

@@ -358,7 +358,7 @@ thirdjam's match flow on the screen (lane K5, round 2), HEAD 8dc713c6, every cva
                     1.25 -> 1 in, 1 -> 0.96 out; only when a score grew; on the match-ending goal it plays in the end card's wait;
   the end card      HUDWidget.cpp:446-497, 772-799, 952-982; HUDEndWait.cpp; HUDEndStats.cpp; HUDOneLook.cpp:123-181:
                     after 1.9 s, a panel 704 wide at (0.5 W, 0.4 H): YOU WIN / BEATEN / NO WINNER, YOU  a : b  THEM, the
-                    stats table, the team rule, the key caps R / VIEW REMATCH, ESC / START MENU;
+                    stats table, the team rule, the key caps R REMATCH, ESC PAUSE, QUIT (WP-10-03: no pad labels);
   IN THE BOX n      HUDWidget.cpp:578-586, 836-845 (jam.cam.BoxFollowsPlay 1).
 Presentation only. Time is the HUD's own frame count where the sim stands still (the end phase).
 ```
@@ -373,12 +373,13 @@ thirdjam's front end, the path a first-time player takes to the puck (UJamMenuWi
 frame holds the pack paused (1.24). Two screens:
   LANDING  the backdrop (device B's T_UI_MenuBackdrop) under the scrim; HOKEJ (Black 176 tracked 120, shadow 0 / 6), the team
            rule 480 x 6, HOCKEY WITH THE WHISTLE TAKEN OUT. (Bold 24 tracked 160), PRESS ENTER (Black 28 tracked 200,
-           breathing 0.55 to 1 every 1.6 s), OR A, OR A CLICK; footer ENTER / A START, CLICK START. Enter or a click: HOME.
+           breathing 0.55 to 1 every 1.6 s), OR CLICK; footer ENTER START, CLICK START, ESC MENU. Enter or a click: HOME.
   HOME     the header (T_UI_HeaderBar 80 high: HOKEJ, the rule, HOME, LEVEL and its chip), the team rule 8 under it, the left
-           column 640 wide at x 96: PLAY NOW (Black 48) with "ONE MATCH, <LEVEL>.  ENTER / A, OR CLICK.", the level row
+           column 640 wide at x 96: PLAY NOW (Black 48) with "ONE MATCH, <LEVEL>.  ENTER OR CLICK.", the level row
            ROOKIE / PRO / ALL-STAR (the lit one on T_UI_Segment_Lit), the level's line; the right column 704 wide: ONE
-           MATCH and its words, YOUR STICK; footer ENTER / A PLAY, LEFT / RIGHT LEVEL, UP / DOWN MOVE, ESC / B TITLE.
-           Left / Right step the level, Enter plays, Esc goes back to the title.
+           MATCH and its words (the level line: "New here? ROOKIE is lit for you."), YOUR STICK; footer ENTER PLAY, LEFT / RIGHT
+           LEVEL, ESC TITLE. Left / Right step the level, Enter or a click plays (a click anywhere: the frame passes no
+           place), Esc goes back to the title. A person's HOME (the exe, no level record) opens with ROOKIE lit (WP-10-03).
 SEASON, MODES, PLAY WITH A FRIEND, CONTROLS, SETTINGS, CREDITS and QUIT are not ported (HUD.md lists them).
 ```
 
@@ -498,9 +499,9 @@ light keycap (84 x 22 at least, the key in Black 14 tracked 40, ink) and the ver
 thirdjam's pause card (UJamDirectorsCallWidget, DirectorsCallWidget.cpp:170-232, 373-382, 506-530, 772-792; HEAD 8dc713c6)
 on the kernel's frame pause (1.24: ctx.own_pause, TLHud.on_paused, ctx.input.menu_keys, ctx.resume, ctx.leave_game).
 The scrim (black 0.62) and a panel 808 wide (padding 32 / 24): PAUSED (Black 40 tracked 120), "PERIOD n   -   PRO (YOUR
-LEVEL)" (Bold 14 tracked 60, dim), the items at 22 (RESUME, CHANGE A RULE, RESTART, CONTROLS, QUIT TO MENU), the two
-mouse buttons by possession (Bold 18 tracked 60, line height 1.25), EVERY KEY, AND TO REBIND IT: CONTROLS, the team rule,
-the key hints ESC / START RESUME, ENTER / A SELECT, R / VIEW RESTART. Up / Down move, Enter selects, Esc resumes; QUIT
+LEVEL)" (Bold 14 tracked 60, dim), the items at 22 (RESUME, RESTART, QUIT TO MENU; CHANGE A RULE and CONTROLS are not ported
+and have no row, WP-10-03), the two mouse buttons by possession (Bold 18 tracked 60, line height 1.25), EVERY OTHER KEY IS
+ON THE PANEL AT THE BOTTOM LEFT WHILE YOU PLAY, the team rule, the key hints ESC RESUME, ENTER SELECT, UP / DOWN MOVE. Up / Down move, Enter selects, Esc resumes; QUIT
 TO MENU asks LEAVE THE MATCH? first (NO, KEEP PLAYING has the focus).
 ```
 
