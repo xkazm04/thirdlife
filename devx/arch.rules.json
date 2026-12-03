@@ -29,6 +29,10 @@
      "description": "docs/generated/REPORTS.md (the digest of docs/reports: pack-author bullets with stale marks, questions raised) equals what `node devx/bin/tl.mjs arch --index` generates; a new report fails until it is regenerated"},
     {"id": "tests-reachable", "severity": "error", "checker": "testsReachable",
      "params": {"roots": ["engine/packs/", "engine/templates/"], "templates": ["engine/templates/"]},
-     "description": "every top-level tests/*.gd of a pack or template folder is run by something: listed in its pack.json, a ladder cell by name (tl ladder finds it on disk), extended, preloaded or loaded by a file of the same folder, byte-equal to a template's file at the same path, or named in an engine/tools/selftest.d block; a ladder cell's hand is idle, newcomer, regular, sharp or perfect and its extends target exists"}
+     "description": "every top-level tests/*.gd of a pack or template folder is run by something: listed in its pack.json, a ladder cell by name (tl ladder finds it on disk), extended, preloaded or loaded by a file of the same folder, byte-equal to a template's file at the same path, or named in an engine/tools/selftest.d block; a ladder cell's hand is idle, newcomer, regular, sharp or perfect and its extends target exists"},
+    {"id": "determinism-sources", "severity": "error", "checker": "determinismSources",
+     "description": "kernel-side code (engine/kernel but examples/, cores, templates, kits, rigs, style, ui, boot) never calls the global random generator (randf(, randi(, randf_range(, randi_range(, randfn(, randomize( without a receiver, .shuffle(, .pick_random(); production files of kernel/api, world, feel, standin and dungeon never ask get_world_3d() for its space (tl_context.gd holds the one fallback); a file that makes a RandomNumberGenerator assigns its .seed or .state (WP-06-11)"},
+    {"id": "case-wall", "severity": "error", "checker": "caseWall",
+     "description": "production GDScript under engine/kernel, boot, ui, cores, kits, rigs and style never loads or preloads a test case (*_case.gd, *_probe.gd, *_oracle.gd, *_test.gd, bugfix_*.gd, selftest*.gd, fixtures/); a case may load production code (WP-06-11)"}
   ]
 }
