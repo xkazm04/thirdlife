@@ -194,6 +194,8 @@ func _process(delta: float) -> void:
 			(c as CanvasItem).modulate = Color(1, 1, 1, 0.15 + 0.85 * (0.5 + 0.5 * sin(_t * 4.0)))
 	if _clock != null and is_instance_valid(_clock):
 		_clock.text = JobModel.fmt_time(_elapsed())
+	if _eta != null and is_instance_valid(_eta):
+		_eta.text = Wait.eta_words(job, _elapsed())
 	if opts.has("now") or not is_visible_in_tree():
 		return                            # a fixed clock reads nothing; a hidden page (the menu closed it) waits
 	_poll_left -= delta
@@ -204,6 +206,9 @@ func _process(delta: float) -> void:
 
 
 func _poll() -> void:
+	if _play_pid > 0 and not OS.is_process_running(_play_pid):
+		_play_pid = 0                     # WP-10-06: the game Play started has ended: Play answers again
+		_rebuild()
 	if door == null:
 		return
 	if door.tick():
@@ -243,6 +248,7 @@ func _rebuild() -> void:
 	_alive.clear()
 	_pulse.clear()
 	_clock = null
+	_eta = null
 	_sentence_box = null
 	_note_box = null
 	_body = Control.new()

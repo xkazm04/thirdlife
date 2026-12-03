@@ -10,11 +10,13 @@ extends RefCounted
 ## L1 of 21 Nov (JOB.md "Added 2026-11-21", the design room and the quality loop): concept_pitch (the chosen concept's
 ##   pitch, ""); design_reviews [{round, verdict, notes}]; quality_hold {milestone, round, notes} while a milestone the
 ##   critic still finds NOT ok after its last revise round waits for `foreman quality` (pause_kind "quality").
+## WP-10-06 (2 Dec): design_roles, the roles of the job-level builder runs (no package) since the last brief, in order: the
+##   first part of the run's transcript name, reports/<role>-a<n>-s<seq>.json (concept, designer, design_review); "" without one.
 
 
 const DEFAULTS: Dictionary = {"creativity": "standard", "run_through": false, "pitch": "", "aspects": [], "reactions": {}, "briefs": 0,
 	"phases": [], "phases_given": false, "phase_events": [], "phase_wait": "", "phase_now": -1,
-	"concept_pitch": "", "design_reviews": [], "quality_hold": {}}
+	"concept_pitch": "", "design_reviews": [], "quality_hold": {}, "design_roles": []}
 
 
 static func defaults() -> Dictionary:
@@ -32,6 +34,7 @@ static func on_brief(job: Dictionary, e: Dictionary) -> void:
 	job["pitch"] = str(brief.get("pitch", ""))
 	job["aspects"] = (brief.get("aspects", []) as Array).duplicate(true) if brief.get("aspects", []) is Array else []
 	job["reactions"] = {}          # reactions to an earlier brief no longer count
+	job["design_roles"] = []       # a redesign's runs count from here
 	var concept: Dictionary = brief.get("concept", {}) if brief.get("concept", {}) is Dictionary else {}
 	var cands: Array = concept.get("candidates", []) if concept.get("candidates", []) is Array else []
 	var k: int = int(concept.get("chosen", -1)) if concept.get("chosen", -1) is float or concept.get("chosen", -1) is int else -1
@@ -89,6 +92,10 @@ static func take(job: Dictionary, e: Dictionary) -> bool:
 		"design_reviewed":
 			(job["design_reviews"] as Array).append({"round": int(e.get("round", 0)), "verdict": str(e.get("verdict", "")), "notes": str(e.get("notes", ""))})
 			job["activity"] = "the producer reviewed the design (round %d): %s" % [int(e.get("round", 0)), str(e.get("verdict", ""))]
+		"builder_run":
+			if not e.has("package"):
+				(job["design_roles"] as Array).append(str(e.get("transcript", "")).get_file().get_slice("-a", 0))
+			return false            # job_model reads the run itself (tokens, attempts)
 		"milestone":
 			on_look(job, e)
 			return false            # job_model reads the milestone itself
