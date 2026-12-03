@@ -615,3 +615,4 @@ Owner: "Other dev processes are paused, the PC is yours to proceed with next cha
 - 23:53 standup: landed home (08-01/02), ladder (05-01/02), foreman (09-01/06) on main c815eb49, fast 6/6; CPU over 75 % twice from lab fan-out (capped); gate and robot on round 1.
 - 00:24 standup: 9 packages on main (08-01/02/08, 05-01/02/03, 06-03 half, 05-14, 09-01/06/03/05); gate round 1 pending a case-list refresh; robot: F4 dead kick does not reproduce through the planning hand.
 - 00:57 standup: 13 packages on main (+06-01/04, 09-09/04, 08-04); robot found a lab instrument fault (single-verb arms replayed the no-verb arm) and is regrouping; no overload since 00:18.
+- 01:31 standup: 20 packages on main; the sharded kernel gate found a red on main (870, from the night's own WP-05-01) and it was fixed within 30 min; robot R1 under paired measurement.
