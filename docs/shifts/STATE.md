@@ -617,3 +617,4 @@ Owner: "Other dev processes are paused, the PC is yours to proceed with next cha
 - 00:57 standup: 13 packages on main (+06-01/04, 09-09/04, 08-04); robot found a lab instrument fault (single-verb arms replayed the no-verb arm) and is regrouping; no overload since 00:18.
 - 01:31 standup: 20 packages on main; the sharded kernel gate found a red on main (870, from the night's own WP-05-01) and it was fixed within 30 min; robot R1 under paired measurement.
 - 02:00 standup: 24 packages on main (+09-02 halves, 870 fix, 09-07/08, 06-06); packs gate reads hockey many_budget 1.03 ms on a quiet machine (inherited, owner Q3).
+- 02:21 standup: 27 packages on main; R1 kept (walk-in goals gone, the kick matters to both hands); home asked for status (60 min silent).
