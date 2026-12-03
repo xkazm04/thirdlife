@@ -1,0 +1,1 @@
+PASS  packs                         108865 ms  [1/1] found 1, completed 1; verb runs 14 of 14; robot_soccer bot:bot_gym 0b5ee55a6e65bf3c@1862, robot_soccer bot:bot_ball 7508031b455dc8c2@2083, robot_soccer bot:bot_contact ff983cd7a0536418@1004, robot_soccer bot:bot_match_visual f2a2ddeb128398a2@13213, robot_soccer bot:bot_match_hand f2a2ddeb128398a2@13

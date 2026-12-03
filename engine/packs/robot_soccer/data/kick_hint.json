@@ -1,0 +1,8 @@
+{
+  "note": "WP-01-04 (R1, night of 2 Dec 2026): a carried ball stops on the goal line (robot.soccer.rules.json net_carry_wall), so the hint line teaches the kick. Shown while the human carries the ball within near_m of the rivals' goal line between the posts for `frames` frames, until he kicks, or until he leaves once it has shown hold_frames; at most max_a_match times a match. House estimates, to tune by hand (scripts/main.gd _kick_hint).",
+  "near_m": 1.5,
+  "frames": 20,
+  "max_a_match": 3,
+  "hold_frames": 90,
+  "text": "KICK IT IN: LEFT BUTTON"
+}

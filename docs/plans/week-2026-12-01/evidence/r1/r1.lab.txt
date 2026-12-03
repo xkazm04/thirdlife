@@ -1,0 +1,80 @@
+R1 (net_carry_wall), paired lab read, 3 Dec 2026 01:13-01:48, main 8395feb0 + the R1 tree. The before side is the 2 Dec read of main's pair (.tl/packcells/robot.soccer-625dbec255da). It was made on a rinklab-thirdlife.exe that selftest 804 later rebuilt; the rebuilt exe plays pro.regular hash for hash (100 of 100, evidence/lab/README.txt).
+play  robot.soccer.cartridge.json + robot.soccer.rules.json: 23 of 23 cells x 100 seeds (3 lab processes)
+note  --against-out .tl\packcells\robot.soccer-625dbec255da was made with key 625dbec255da (cartridge, rules and exe bytes); they key fa1cdf91c7b3 now: its cells are read as they are
+cached  robot.soccer.cartridge.json: all 23 cells (.tl\packcells\robot.soccer-625dbec255da)
+
+robot.soccer.cartridge.json + robot.soccer.rules.json, rinklab-thirdlife.exe, seeds 1-100 (100 a cell)
+hands: novice/regular/good = thirdjam's scripted playtester with sprint; plan-* = K8's planning hand (lab_plan.h); x-idle = no input
+cell                               | win % ±se    | gf - ga a match | walked in a match (both sides) | his carries ending in a goal | human knockdowns | carry s | takes key / no key a min | vs full hand: wins pp, goal diff
+rookie.regular.x-idle              |   6.0 ±2.4  | 0.16 - 1.76 |  0.00 |  0.01 |   0.1 |  1.08 | 0.00 / 1.17 | 
+  before                           |   7.0 ±2.6  | 0.17 - 1.82 |  0.03 |  0.03 |   0.1 |  1.07 | 0.00 / 1.22 | 
+  after - before (paired)          | wins -1.0 (±1.7) pp, goal diff +0.05 (±0.05)
+rookie.novice                      | 100.0 ±0.0  | 6.10 - 0.47 |  0.00 |  3.78 |  1.14 |  1.31 | 10.29 / 0.75 | 
+  before                           | 100.0 ±0.0  | 6.87 - 0.64 |  0.88 |  5.01 |     1 |  1.38 | 9.60 / 0.72 | 
+  after - before (paired)          | wins +0.0 (±0.0) pp, goal diff -0.60* (±0.29)
+rookie.regular                     | 100.0 ±0.0  | 11.34 - 0.39 |  0.00 |  5.42 |  2.21 |  1.18 | 11.57 / 0.69 | 
+  before                           | 100.0 ±0.0  | 12.16 - 0.31 |  1.08 |  6.92 |  2.36 |  1.19 | 10.90 / 0.66 | 
+  after - before (paired)          | wins +0.0 (±0.0) pp, goal diff -0.90* (±0.37)
+rookie.good                        | 100.0 ±0.0  | 19.05 - 0.15 |  0.00 | 11.65 |  1.94 |  0.94 | 12.25 / 0.64 | 
+  before                           | 100.0 ±0.0  | 20.46 - 0.22 |  1.03 | 13.53 |  1.91 |  0.96 | 11.98 / 0.55 | 
+  after - before (paired)          | wins +0.0 (±0.0) pp, goal diff -1.34* (±0.47)
+rookie.plan-novice                 |  99.0 ±1.0  | 7.95 - 0.72 |  0.00 |  6.26 |  2.89 |  0.84 | 7.90 / 4.04 | 
+  before                           |  99.0 ±1.0  | 9.12 - 0.81 |  0.97 |   7.4 |  2.65 |  0.81 | 7.44 / 4.20 | 
+  after - before (paired)          | wins +0.0 (±0.0) pp, goal diff -1.08* (±0.32)
+rookie.plan-regular                | 100.0 ±0.0  | 10.68 - 0.43 |  0.01 |   8.9 |  3.18 |  0.75 | 9.03 / 2.62 | 
+  before                           | 100.0 ±0.0  | 11.44 - 0.53 |  0.72 |  9.76 |  3.37 |  0.73 | 8.93 / 2.66 | 
+  after - before (paired)          | wins +0.0 (±0.0) pp, goal diff -0.66* (±0.25)
+rookie.plan-good                   | 100.0 ±0.0  | 13.29 - 0.35 |  0.00 | 11.18 |  3.13 |  0.66 | 12.41 / 1.45 | 
+  before                           | 100.0 ±0.0  | 13.81 - 0.57 |  0.70 | 11.69 |  3.26 |  0.65 | 12.14 / 1.45 | 
+  after - before (paired)          | wins +0.0 (±0.0) pp, goal diff -0.30 (±0.37)
+pro.regular.x-idle                 |   0.0 ±0.0  | 0.10 - 4.18 |  0.00 |     0 |  0.12 |  0.76 | 0.00 / 3.49 | 
+  before                           |   0.0 ±0.0  | 0.12 - 4.25 |  0.02 |  0.02 |  0.12 |  0.77 | 0.00 / 3.57 | 
+  after - before (paired)          | wins +0.0 (±0.0) pp, goal diff +0.05 (±0.10)
+pro.novice                         |  18.0 ±3.8  | 1.75 - 3.98 |  0.00 |  0.59 |  2.89 |  1.16 | 9.37 / 1.14 | 
+  before                           |  24.0 ±4.3  | 2.20 - 3.82 |  0.34 |  1.25 |  2.99 |  1.13 | 9.48 / 1.17 | 
+  after - before (paired)          | wins -6.0 (±4.0) pp, goal diff -0.61* (±0.23)
+pro.regular                        |  92.0 ±2.7  | 6.18 - 2.17 |  0.00 |  2.17 |  4.36 |  1.01 | 11.02 / 0.48 | 
+  before                           |  92.0 ±2.7  | 6.73 - 2.30 |  0.72 |  3.27 |  4.67 |  1.04 | 10.70 / 0.54 | 
+  after - before (paired)          | wins +0.0 (±3.2) pp, goal diff -0.42 (±0.29)
+pro.good                           | 100.0 ±0.0  | 9.64 - 1.94 |  0.00 |  4.12 |  3.64 |  0.79 | 13.98 / 0.45 | 
+  before                           | 100.0 ±0.0  | 10.23 - 2.10 |  0.97 |  5.48 |  3.95 |  0.79 | 13.77 / 0.42 | 
+  after - before (paired)          | wins +0.0 (±0.0) pp, goal diff -0.43 (±0.35)
+pro.plan-novice                    |  90.0 ±3.0  | 5.12 - 2.26 |  0.00 |  4.27 |  2.64 |   0.7 | 8.04 / 6.64 | 
+  before                           |  96.0 ±2.0  | 5.95 - 2.35 |  1.01 |  5.11 |  2.47 |  0.67 | 7.99 / 7.26 | 
+  after - before (paired)          | wins -6.0 (±3.7) pp, goal diff -0.74* (±0.31)
+pro.plan-regular                   | 100.0 ±0.0  | 8.88 - 2.19 |  0.00 |  7.47 |  3.08 |   0.6 | 12.35 / 4.92 | 
+  before                           |  99.0 ±1.0  | 9.29 - 2.45 |  1.02 |  8.08 |  3.22 |  0.59 | 12.57 / 4.95 | 
+  after - before (paired)          | wins +1.0 (±1.0) pp, goal diff -0.15 (±0.34)
+pro.plan-good                      | 100.0 ±0.0  | 9.53 - 1.98 |  0.00 |  8.25 |  3.34 |  0.57 | 14.91 / 2.57 | 
+  before                           |  99.0 ±1.0  | 10.30 - 2.25 |  1.10 |  9.21 |  3.39 |  0.56 | 14.47 / 2.72 | 
+  after - before (paired)          | wins +1.0 (±1.0) pp, goal diff -0.50 (±0.39)
+all_star.regular.x-idle            |   0.0 ±0.0  | 0.05 - 5.86 |  0.00 |     0 |  0.05 |  0.69 | 0.00 / 3.67 | 
+  before                           |   0.0 ±0.0  | 0.04 - 5.98 |  0.03 |     0 |  0.07 |  0.68 | 0.00 / 3.76 | 
+  after - before (paired)          | wins +0.0 (±0.0) pp, goal diff +0.13 (±0.13)
+all_star.novice                    |   6.0 ±2.4  | 1.13 - 5.49 |  0.00 |  0.34 |  1.08 |  1.22 | 5.11 / 1.30 | 
+  before                           |   2.0 ±1.4  | 1.15 - 5.70 |  0.18 |  0.65 |  1.09 |  1.24 | 4.93 / 1.35 | 
+  after - before (paired)          | wins +4.0 (±2.4) pp, goal diff +0.19 (±0.19)
+all_star.regular                   |  69.0 ±4.6  | 4.87 - 3.31 |  0.00 |  1.96 |  2.19 |  1.04 | 7.63 / 0.74 | 
+  before                           |  68.0 ±4.7  | 4.97 - 3.41 |  0.47 |   2.5 |  2.16 |  1.03 | 7.49 / 0.82 | 
+  after - before (paired)          | wins +1.0 (±4.4) pp, goal diff +0.00 (±0.26)
+all_star.good                      |  90.0 ±3.0  | 7.10 - 3.79 |  0.00 |  2.44 |  2.06 |  0.81 | 10.34 / 0.71 | 
+  before                           |  91.0 ±2.9  | 7.96 - 4.16 |  0.68 |  3.67 |  2.15 |  0.79 | 10.52 / 0.66 | 
+  after - before (paired)          | wins -1.0 (±3.0) pp, goal diff -0.49 (±0.33)
+all_star.plan-novice               |  32.0 ±4.7  | 2.75 - 4.00 |  0.00 |  2.12 |  1.77 |  0.74 | 4.71 / 5.03 | 
+  before                           |  34.0 ±4.7  | 3.06 - 4.15 |  0.60 |  2.49 |  1.74 |  0.74 | 4.49 / 5.01 | 
+  after - before (paired)          | wins -2.0 (±5.3) pp, goal diff -0.16 (±0.26)
+all_star.plan-regular              |  68.0 ±4.7  | 4.56 - 3.62 |  0.00 |  3.88 |  2.16 |  0.65 | 7.68 / 3.76 | 
+  before                           |  75.0 ±4.3  | 5.32 - 3.62 |  0.76 |  4.61 |  2.38 |  0.66 | 7.26 / 3.72 | 
+  after - before (paired)          | wins -7.0 (±5.6) pp, goal diff -0.76* (±0.28)
+all_star.plan-good                 |  85.0 ±3.6  | 6.44 - 3.12 |  0.00 |  5.63 |  2.43 |   0.6 | 9.85 / 2.53 | 
+  before                           |  90.0 ±3.0  | 7.03 - 3.01 |  0.88 |  6.22 |  2.32 |  0.59 | 9.76 / 2.78 | 
+  after - before (paired)          | wins -5.0 (±4.4) pp, goal diff -0.70 (±0.44)
+pro.plan-regular.x-shoot           |  20.0 ±4.0  | 0.93 - 2.47 |  0.00 |   0.3 |  4.63 |  1.04 | 10.27 / 2.68 | -80.0* (±4.0), -8.23* (±0.32)
+  before                           |  68.0 ±4.7  | 4.01 - 2.81 |  2.99 |  3.29 |  4.29 |  0.94 | 10.65 / 3.77 | -31.0* (±4.9), -5.64* (±0.44)
+  after - before (paired)          | wins -48.0* (±6.1) pp, goal diff -2.74* (±0.28)
+pro.regular.x-shoot                |  28.0 ±4.5  | 0.66 - 1.40 |  0.00 |  0.16 |  3.74 |  2.31 | 10.78 / 0.55 | -64.0* (±5.2), -4.75* (±0.31)
+  before                           |  92.0 ±2.7  | 5.14 - 1.83 |  4.50 |   4.6 |  4.42 |   1.3 | 11.55 / 0.47 | +0.0 (±4.0), -1.12* (±0.38)
+  after - before (paired)          | wins -64.0* (±4.8) pp, goal diff -4.05* (±0.25)
+PASS  pack_cells: 23 cells x 100 seeds on both sides, every match reported (2123 s; raw .tl/packcells/robot.soccer-acbb8d55fa70/raw)
+{"tool":"tl.rink.packcells/1","ok":true,"cartridge":"robot.soccer.cartridge.json","rules":"robot.soccer.rules.json","seeds":"1-100","cells":23,"key":"acbb8d55fa70"}
+exit 0

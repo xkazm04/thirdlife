@@ -1,0 +1,13 @@
+== seed 1
+ok=true passed 
+"first 30 s at rookie (newcomer): first touch 111 f (1.9 s), first kick 832 f (13.9 s), first goal of his side none; kicks released 0, kick events 1; score 0:1; hint KICK IT IN none (0 frames shown, 0 times)"
+== seed 2
+ok=false failed bot.ok: first 30 s at rookie (newcomer): first touch 105 f (1.8 s), first kick none, first goal of his side none; kicks released 18, kick events 0; score 0:0; hint KICK IT IN none (0 frames shown, 0 times)
+"first 30 s at rookie (newcomer): first touch 105 f (1.8 s), first kick none, first goal of his side none; kicks released 18, kick events 0; score 0:0; hint KICK IT IN none (0 frames shown, 0 times)"
+== seed 3
+ok=true passed 
+"first 30 s at rookie (newcomer): first touch 108 f (1.8 s), first kick 121 f (2.0 s), first goal of his side none; kicks released 0, kick events 1; score 0:1; hint KICK IT IN none (0 frames shown, 0 times)"
+== seed 4
+ok=false failed bot.ok: first 30 s at rookie (newcomer): first touch 107 f (1.8 s), first kick none, first goal of his side none; kicks released 0, kick events 0; score 0:0; hint KICK IT IN none (0 frames shown, 0 times)
+"first 30 s at rookie (newcomer): first touch 107 f (1.8 s), first kick none, first goal of his side none; kicks released 0, kick events 0; score 0:0; hint KICK IT IN none (0 frames shown, 0 times)"
+exit done

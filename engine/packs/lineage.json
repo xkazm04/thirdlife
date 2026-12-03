@@ -33,7 +33,7 @@
           "forks": [
             {
               "file": "scripts/main.gd",
-              "why": "lane G-robot: the robot switch (data/view.json robots): no hockey hall, gen/pitch.gd's pitch, RobotView and gen/robot_build.gd for the figures, the key-less contact gym action",
+              "why": "lane G-robot: the robot switch (data/view.json robots): no hockey hall, gen/pitch.gd's pitch, RobotView and gen/robot_build.gd for the figures, the key-less contact gym action; WP-01-04 (2 Dec): the KICK IT IN hint at the rivals' goal line (_kick_hint, data/kick_hint.json)",
               "source_sha256": "b17706121ed8d26417915ae4d5e2eadb75c57376ccd7b9e6f1d796fdbde97dc3"
             },
             {
