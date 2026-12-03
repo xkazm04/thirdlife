@@ -1,51 +1,42 @@
-Lane ladder, round 7: WP-05-04c, the kart's flip and the biplane's seed (night of 2-3 Dec, tree at 23e27c0a plus the edits below).
+Lane ladder, round 8: WP-05-06, the kart half (the bot sheet's names and a data check). Tree at 69049a34 plus the edits below.
 
 Change:
-- bumper_kart_football/tests/support/pilot.gd: the flip is `var d := hand.tap_at(&"jump", frame, 3)` (a cue seen now, so a
-  plain reaction), then `flip_second = hand.tap_at(&"jump", d + 8, 3)`. `forward` is pressed on frame flip_second. This
-  replaces two independent hand.tap calls.
-- bumper_kart_football/scripts/main.gd: each bot car's row in pack_state()["cars"] gains `role` (go, support, goalie,
-  from scripts/bot/brain.gd). p1 has no brain, so p1's row omits the key (absent value = absent key).
-- biplane_duel/tests/support/hand_pilot.gd: the pilot's rng seed is `... + 7` for every hand, not hand_profile.length().
-  7 is the regular and perfect stream.
-- pack.json: kart 0.2.1 and kernelApi 1.32; biplane 0.2.1 (it uses no new API, so kernelApi stays 1.31). One README line
-  in each pack.
-- No selftest cases changed. Block 910 (kart) still passes: kart.gym, kart.contact, manifest.
+- scripts/main.gd:
+  - New BOT_KEYS: the 21 keys scripts/bot/brain.gd reads from a level (found by grep of p["..."] and p.get("...")).
+  - New _check_bot_keys(), called right after reading data/bots.json. It push_errors on a level key the brain does not
+    read. `mates` is skipped.
+- data/bots.json: deleted `shadow` and `aerial` from the three levels. Nothing read them.
+- tests/bot_bots.gd: per level, `idle_max_f` (the longest stretch one rival stands under 1 m/s while live) and
+  `verbs_min_per_min` (the rarest given verb a live minute, three rivals together; demolition counts only where
+  demo_chance > 0). The result gains `metrics` with the worst level of each. Reported, not judged: ok is unchanged.
+- README: two lines.
+- kart version unchanged (0.2.1): no play changed.
 
-Red first (a throwaway copy of ablfull_regular logging the frames the game sees `jump` go down; never committed):
-- Before the change: flip gaps 6 to 12 frames over seeds 1-3 (82 flips; plan predicted 6 to 13).
-- After: 6 to 10 (70 flips). That is the plan's target exactly.
+Red first: with the check in place and the keys not yet deleted, `tl.sh smoke --pack=engine/packs/bumper_kart_football
+--frames=60` gives smoke.no_script_errors false, "6 errors in 60 frames". They are "data/bots.json: level '<rookie|pro|
+allstar>' has the key 'shadow'" and the same for 'aerial'. Then I deleted the keys.
 
-Proofs (before files saved before any edit, .tl/lane/{kart,plane}_before_*.json):
-1. Pilots only, perfect cells, seeds 1-2:
-   - kart rookie/pro/allstar_perfect: "unchanged frame for frame".
-   - biplane rookie/pro/ace_perfect: "unchanged frame for frame".
-2. Biplane, all 35 cells, seed 1, against before: exactly the seed line's prediction.
-   - Hash for hash: every perfect, regular and idle cell (19 cells, ablation cells included).
-   - Moved: only the sharp and newcomer cells (16), whose names were not 7 letters. 3 of those kept their results.
-3. Kart, with the role key added, perfect cells seeds 1-2: "same results, state differs". Same result 2, same hash 0 in all three.
-4. Kart, seed 1, all 23 cells (direct runs):
-   - Every cell whose hand may flip shows timed > 0. For example rookie_regular 42 (21 late), allstar_newcomer 16 (8),
-     ablonlyflip 66 (33).
-   - Half of each count is late, by design: the flip's first tap is a reaction to a cue seen now.
-   - The cells that cannot flip (abldriveonly, ablnoflip, ablonlyboost, ablonlyjump) and idle show 0.
-   - The plain held jump (`jump`, 12 frames) still goes through hand.tap (a reaction): the plan leaves it alone.
-5. One-pack gate in place: `tl pack check bumper_kart_football` gives found 11, completed 11, all PASS.
-   `tl pack check biplane_duel` gives found 7, completed 7, all PASS. Both match the plan's counts (11, 7).
-6. Fast tier (slot k=1): exit 0. arch 13/13, assets 4/4, cards 3/3, devx.test 333/333 (332 pass, 1 skipped by the
-   environment), foreman.typecheck, lineage 4/4.
-7. Readers of changed output (your lesson): only the kart's state gained a key. selftest.d reads the kart only in block 910,
-   which I ran (PASS). No devx output changed.
-- Watchdog trips this round: none in 23 + 35 + 6 + 6 + 3 + 18 runs.
+Proofs:
+- One-pack gate in place: `tl pack check bumper_kart_football` gives found 11, completed 11, all PASS. Every hash equals
+  round 7's run at the same main: bot_smoke_match 6d5f26f068ffee8d@19621, bot_bots 86158993c6c9b6bc@23223, smoke and
+  invariants 8014bc8bf99c3228, and the other seven. So the removed keys were never read, and the test only reads.
+- Block 910 (kart.gym, kart.contact, manifest): PASS.
+- Fast tier (slot k=1): exit 0. arch 13/13, devx.test 333/333 (332 pass, 1 skipped by the environment), lineage 4/4,
+  assets, cards, foreman.typecheck.
 
-Changed: engine/packs/bumper_kart_football/{tests/support/pilot.gd, scripts/main.gd, pack.json, README.md},
-engine/packs/biplane_duel/{tests/support/hand_pilot.gd, pack.json, README.md}.
+Figures (bot_bots, one deterministic run, p1 idle, 2 live minutes a level; reported, not judged):
+| level | idle_max_f | verbs_min_per_min (rarest given verb) | still_share |
+|---|---|---|---|
+| rookie | 79 | 1.5 (flip, 0.5 a bot a minute) | 0.075 |
+| pro | 46 | 0.5 (demolition) | 0.019 |
+| allstar | 33 | 0.5 (demolition) | 0.018 |
 
-Behaviour changes:
-- Every kart hash moves once (the role key).
-- The kart's non-perfect ladder cells play differently: the flip's second tap is timed.
-- The biplane's sharp and newcomer cells play differently: one pilot stream for every hand.
-- Neither game nor its bots changed.
+Against the plan's T4 (no rival still more than 120 frames; every given verb at least twice a live minute):
+- Stillness is inside the bound at every level.
+- The rookie flip (1.5) and the pro and allstar demolitions (0.5) are under 2 a minute. These are findings for WP-05-10,
+  not bounds. A bound now would be a red gate with no package to fix it.
 
-WP-05-04 is now complete: a, b and c.
-Next, not tonight (your ruling): the WP-05-05 baselines. Owner decision 3 (the duel's pilot) is still open.
+Changed: engine/packs/bumper_kart_football/{scripts/main.gd, data/bots.json, tests/bot_bots.gd, README.md}.
+Behaviour change: an unknown key in data/bots.json is now a script error at setup. No hash moved.
+Next: the half_court half of WP-05-06 (tests/support/sheet.gd and three bot_sheet_<level>.gd, in the manifest). I am
+starting it now. If it cannot be landable by 06:30, I stop at a clean point and say so.
