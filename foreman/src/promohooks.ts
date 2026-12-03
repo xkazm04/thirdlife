@@ -1,7 +1,9 @@
-// WP-09-02 (plan 09): a seam, no behaviour. Later packages (WP-09-13, the screen read at every promotion) add what a
-// promotion's pictures are checked for here, so they stay out of foreman.ts. Awaited in finish() right after
-// promotionErrors.
+// WP-09-02 (plan 09): the seam awaited in finish() right after promotionErrors, so promotion-time checks stay out of
+// foreman.ts. WP-09-13: the screen is read (screenfacts.ts): a note for a person, never a refusal.
 import type { GateHost } from "./p10gate.js";
+import { readScreen, type ScreenContext } from "./screenfacts.js";
 
-/** What is done with the pictures of the nth promotion (none yet). */
-export async function afterPromotionPictures(_h: GateHost, _nth: number, _shots: string[]): Promise<void> {}
+/** What is done with the pictures of the nth promotion: the screen read. */
+export async function afterPromotionPictures(h: GateHost, nth: number, shots: string[], c?: ScreenContext): Promise<void> {
+  if (c !== undefined) await readScreen(h, nth, shots, c);
+}

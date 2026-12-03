@@ -1177,7 +1177,7 @@ export class Foreman {
     const owner = this.lastReopened();
     const shots = await this.captureSet(`promotion${nth}`, nth > 1 ? owner : undefined, tests[0], fast || nth === 1); // H1e: a first promotion takes ONE picture (the window check), part of the final checks
     const errs = promotionErrors(this.gateHost, `promotion${nth}`); // H1d: the game in a window throws script errors
-    await afterPromotionPictures(this.gateHost, nth, shots); // WP-09-02 seam (none yet)
+    await afterPromotionPictures(this.gateHost, nth, shots, { bot: tests[0], frames: this.captureFramesFor(tests[0]), verbs: this.verbs, fast, owner }); // WP-09-02 seam; WP-09-13: the screen read
     if (errs !== undefined) return this.endJob("failed", clip(`promotion refused: ${errs}. ${nth > 1 ? `Earlier version v${this.s.promoted?.version ?? "?"} stays the one to play.` : "Nothing was promoted."}`, 900), true), false;
     if (nth > 1) {
       for (const n of [...finalLandNotes(this.gateHost), ...earlierUnmade(this.log.events, owner, this.pkg(owner).round)]) this.append(n); // D27 item 4: a move handed on is judged by the final bot run; D27b item 42: an earlier change that ended NOT made is told

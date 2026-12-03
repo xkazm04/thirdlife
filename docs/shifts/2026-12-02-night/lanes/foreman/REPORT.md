@@ -95,3 +95,36 @@ Next three for this area:
 2. WP-09-13: the screen read at every promotion, through the promohooks seam.
 3. WP-09-14: the builder's whole acceptance in one command.
 Then the day-6 proof jobs with the approved budget.
+
+===== ROUND 9: WP-09-13 the screen is read at every promotion (on main e9592083) =====
+- Red first: on main no screen note exists (screen_facts test 2 finds none). Now screen_facts.test.js: 3 pass, 0 fail.
+  quality, fake_parity and explain pass too.
+- New src/screenfacts.ts:
+  - keyTokens is one tokenizer for the design and the screen: W A S D / WASD, arrows, LMB RMB MMB, Space, Shift,
+    Ctrl, Tab, Enter, single letters.
+  - screenFindings lists each design verb whose key no still names, the controls' keys that no verb holds and the
+    screen does not name, and "how to move" when movement_named is false.
+  - readScreen is called through the promohooks seam, with the critic on:
+    - up to 3 HUD-on stills of the first test (frame 60 and the job's capture frames; on the data-only path the one
+      promotion picture), each a verify event;
+    - one generate call, role screen_reader, with new prompts/screen-facts.md (facts only: keys_named,
+      movement_named, win_condition_named, texts, clipped_text);
+    - a report reports/screen-promotion<n>-s<seq>.json (tl.foreman.screen/1);
+    - ONE note on the package re-opened last (the root on a first promotion), "[foreman] screen: the screen does not
+      name move (W A S D), how to move (read from 2 HUD-on still(s) by a model, which can misread; <report>)".
+  - Nothing is refused, no round is sent, and there is no gate.
+  - An engine without capture --hud: the note "screen: screen not read: this engine films without the HUD".
+  - A reader with no usable answer: the note says so. The critic off (--no-critic): nothing at all.
+- foreman.ts: the seam call passes the context (first test, capture frames, runner verbs, data-only, owner); one
+  line. generate.ts: role screen_reader. promohooks.ts: calls readScreen.
+- Behaviour change that moved a test expectation: explain.test STATUS_DONE events 57 -> 58. A CLI run has the critic
+  on, and the fixture engine films without the HUD, so the promotion now writes the one "screen not read" note. Named
+  in the test's comment.
+- Real jobs: one more small model call and up to 3 captures per promotion. The plan accepts this ("a note for a
+  person"). Rollback is to empty the hook.
+- Not proven tonight: what a real model reads from real stills. The proof is the scripted reader on the fake runner
+  only (no Godot, no paid call).
+CHANGED FILES (round 9): foreman/src/screenfacts.ts (new), foreman/prompts/screen-facts.md (new),
+foreman/src/promohooks.ts, foreman/src/generate.ts (role name), foreman/src/foreman.ts (seam call, one line),
+foreman/src/test/screen_facts.test.ts (new), foreman/src/test/explain.test.ts (events 58, with comment).
+GATES (round 9): npm test (slot.sh k=1) 600 tests, 594 pass, 0 fail, 6 skipped (WP-09-11 was 597; +3 screen_facts). tl check --tier fast: PASS, 6 steps, exit 0.
