@@ -687,6 +687,12 @@
 777-home-trophies.sh	home.trophies.judged
 777-home-trophies.sh	home.trophies.unjudged
 777-home-trophies.sh	home.trophies.census
+778-home-stamp-safe.sh	home.stamp-safe.once
+778-home-stamp-safe.sh	home.stamp-safe.cap
+778-home-stamp-safe.sh	home.stamp-safe.newer
+778-home-stamp-safe.sh	home.stamp-safe.read
+778-home-stamp-safe.sh	home.stamp-safe.hostile
+778-home-stamp-safe.sh	home.stamp-safe.figures
 780-create-go.sh	create.go.door
 780-create-go.sh	create.go.started
 780-create-go.sh	create.go.pitch

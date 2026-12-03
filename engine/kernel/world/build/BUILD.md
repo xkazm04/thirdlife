@@ -9,8 +9,9 @@ Build mode (WP2) and the LLM command bar (M4) call the API below. The file forma
 New in the week of 1 Dec (`docs/plans/week-2026-12-01/08-world-sandbox.md`): `../home/home_settings.gd` and
 `../home/settings_case.gd` (WP-08-01, the Home's one `settings.json`; block 769), `trophies_case.gd` (WP-08-02,
 `trophies.gd` `judges` and the card's `judged`; block 777), `../home/home_place.gd`, `../home/place_case.gd`,
-`../../../boot/arrive.gd` and `block_mesh.gd` `step_near` (WP-08-04, arrive where you left; block 772). Each has its
-row at the end of the file table below.
+`../../../boot/arrive.gd` and `block_mesh.gd` `step_near` (WP-08-04, arrive where you left; block 772),
+`stamp_card.gd` and `stamp_safe_case.gd` (WP-08-05, stamps you can trust; block 778). Each has its row at the end of
+the file table below.
 
 | File | What it is |
 |---|---|
@@ -39,6 +40,7 @@ row at the end of the file table below.
 | `seam_lists.gd` | the layers, op kinds, tools and stub lines the frozen cases (754, 757) are held to, in one place |
 | `../home/home_settings.gd`, `../home/settings_case.gd` | WP-08-01: the Home's one settings file, `<home>/settings.json` (`tl.home-settings/1`: `{"schema", "day"?, "llm_calls_per_day"?}`; `day` is the clock's, home/day_cycle.gd; the cap is the command bar's, `command_calls.gd`). `read`, `error_of` (the one verdict both readers give), `write` (merge one part, whole: temporary file, read back, rename; never over a file that does not read). The 26 Nov form `{"llm_calls_per_day": n}` reads and gains the schema at the next write. Case 769 |
 | `../home/home_place.gd`, `../home/place_case.gd`, `engine/boot/arrive.gd` | WP-08-04: `<home>/place.json` (`tl.home-place/1`: `{"schema", "at": [x_cm, y_cm, z_cm], "yaw_cdeg"}`, where the visitor last stood on the ground; never in `build.json`). `arrive.gd` starts a person's walk there (TL_EXE_START still wins; a recorded or replayed walk is untouched); `home_place.gd` (mounted by `home/hook.gd` after the day cycle) builds what is under him (`flush`, or `block_mesh.gd` `step_near` past 256 pending sections), lifts him out of any block of the store, puts him there, and keeps and writes his place. Case 772 |
+| `stamp_card.gd`, `stamp_safe_case.gd` | WP-08-05: stamps you can trust. `stamp_file.gd` `OPS_MAX` (32,768 blocks, pieces, zones and rules in one stamp, counted before any entry is read, at `validate`, `from_code`, `import_item` and `from_region`, with the count in the refusal); a `tl.stamp/<n>` above 2, or an item whose card's `engine.kernelApi` is above this build's, says a newer Third Life made it; the stamp tool builds a held stamp's op list once per cell (`ops_at`, `ops_builds`); while a stamp with rules is current, a side card "What this course does" reads its rules out (`stamp_card.gd` in `rules_tool_card.gd`'s look). Case 778 |
 | `trophies_case.gd` | WP-08-02: `trophies.gd` `judges(holder)` (a TLRules under the pack: only then are wins counted) and the results card's `judged: false` ("played N times", never "won 0"); a census of `boot/dungeons.json`. Case 777 |
 
 ## The API

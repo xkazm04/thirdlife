@@ -33,6 +33,8 @@ const Catalog := preload("res://kernel/world/build/piece_catalog.gd")
 const Bar := preload("res://kernel/world/build/command_bar.gd")
 const StampCode := preload("res://kernel/world/build/stamp_code.gd")
 const ZoneDraw := preload("res://kernel/world/build/zone_draw.gd")
+const StampCard := preload("res://kernel/world/build/stamp_card.gd")
+const RulesCard := preload("res://kernel/world/build/rules_tool_card.gd")
 const NAME_KEYS := [KEY_ENTER, KEY_KP_ENTER, KEY_ESCAPE]
 const PAGE := 9
 const SCAN_UP := 48                     # cells above the box's floor the automatic top looks for content
@@ -68,6 +70,12 @@ var page := 0                           # the page shown while no stamp is curre
 var run_bar: CanvasLayer = null         # command_bar.gd: a placed course's run name (R5)
 var _placing := {}                      # {"ops", "run", "cell"}: a placing waiting for the run name
 var red_ghost := false                  # F2: the block ghost is drawn red now (the stamp would be refused)
+var ops_builds := 0                     # WP-08-05: op lists built by `ops_at` (a case reads it)
+var _ops_key := ""
+var _ops_of: Dictionary = {}
+var _ops: Array = []
+var card: CanvasLayer = null            # WP-08-05: "What this course does" (stamp_card.gd in rules_tool_card.gd's look)
+var _card_of: Variant = null
 var _red: Material = null
 var _reddened := ""
 
@@ -341,9 +349,19 @@ func anchor_for(cell: Vector3i) -> Vector3i:
 	return cell - Vector3i(s.x / 2, 0, s.z / 2)
 
 
-## M6: blocks, pieces, zones and rules, the zones and rules with the Home's next free ids.
+## M6: blocks, pieces, zones and rules, the zones and rules with the Home's next free ids. WP-08-05: built once per
+## (stamp, turn, cell, next ids) and kept while the cursor rests (`ops_builds` counts the builds); callers that apply
+## or dry-run the list take a copy.
 func ops_at(cell: Vector3i) -> Array:
-	return StampFile.placed_ops(host.build, stamp(), anchor_for(cell), turn).ops
+	var d := stamp()
+	var rl: RefCounted = host.build.layer("rules") if d.has("zones") or d.has("rules") else null
+	var k := "%d|%d|%s|%s" % [turn, current, str(cell), "%d,%d" % [rl.next_zone_id(), rl.next_rule_id()] if rl != null else ""]
+	if k != _ops_key or not is_same(d, _ops_of):
+		_ops_key = k
+		_ops_of = d
+		_ops = StampFile.placed_ops(host.build, d, anchor_for(cell), turn).ops
+		ops_builds += 1
+	return _ops
 
 
 func _corner_of(h: Dictionary) -> Vector3i:
@@ -415,7 +433,7 @@ func check_at(cell: Vector3i) -> String:
 	var why := locked_in(stamp())
 	if why != "":
 		return why
-	var r: Dictionary = host.build.preview(ops_at(cell))
+	var r: Dictionary = host.build.preview(ops_at(cell).duplicate(true))
 	StampCode.zone_ghost(self, r)
 	return "" if bool(r.ok) else "%d of %d refused: %s" % [(r.refused as Array).size(), (r.refused as Array).size() + int(r.applied), str(r.reason)]
 
@@ -511,7 +529,7 @@ func place_at(cell: Vector3i) -> String:
 	reason = check_at(cell)
 	if reason != "":
 		return reason
-	var ops := ops_at(cell)
+	var ops := ops_at(cell).duplicate(true)
 	var clash := StampCode.run_clash(host.build, ops)
 	if clash != "":                     # R5: the Home has a run of this name: ask once
 		_placing = {"ops": ops, "run": clash, "cell": cell}
@@ -524,6 +542,7 @@ func _put(ops: Array, cell: Vector3i) -> String:
 	var r: Dictionary = host.build.apply(ops)
 	reason = "" if bool(r.ok) else str(r.reason)
 	_checked = ""
+	_ops_key = ""                       # the Home changed: the next aim builds the list again
 	if host.scripted():
 		print(JSON.stringify({"schema": "tl.view/1", "kind": "build_edit", "frame": host.frames, "op": "stamp %s" % str(stamps[current].slug),
 			"at": str(cell), "ok": bool(r.ok), "applied": int(r.applied), "reason": str(r.reason)}, "", false))
@@ -567,3 +586,10 @@ func tick(_frame: int) -> void:
 		_latched = false
 	if preview != null and is_instance_valid(preview) and (not bool(host.get("active")) or host.call("tool") != self or bool(host.get("looking"))):
 		_hide()
+	if card == null or not is_instance_valid(card):
+		card = RulesCard.new()
+		host.add_child(card)
+	var d: Dictionary = stamp() if bool(host.get("active")) and host.call("tool") == self and not bool(host.get("looking")) else {}
+	if not is_same(d, _card_of):
+		_card_of = d
+		card.show_card(StampCard.card_of(d))
