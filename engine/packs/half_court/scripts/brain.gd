@@ -9,6 +9,10 @@ var sim
 var tune: Dictionary
 var rng := RandomNumberGenerator.new()
 var mem := {}
+## What the minds chose, counted for the bot sheet (WP-05-04a; the duel brain.gd choices): bite (a rival jumps at a
+## fake), fake_seen (a fake within reach of a rival), beaten (a drive past its guard), help (a rival leaves his man to
+## meet a beaten drive). Shown as pack_state()["mind"]. All at zero until the packages that count them (WP-05-07, -08).
+var choices := {"bite": 0, "fake_seen": 0, "beaten": 0, "help": 0}
 const MARK := {"you": "crane", "mags": "pip", "dex": "moss", "crane": "you", "pip": "mags", "moss": "dex"}
 const SPOTS := [[-6.2, 1.6], [6.2, 1.6], [-5.2, 6.6], [5.2, 6.6], [0.0, 8.4], [-2.6, 3.6], [2.6, 3.6]]
 
@@ -417,3 +421,7 @@ func _ball_chase(p) -> Vector2:
 	if rank <= 1:
 		return b
 	return _spot(p)
+
+
+func _note(k: String) -> void:
+	choices[k] = int(choices.get(k, 0)) + 1

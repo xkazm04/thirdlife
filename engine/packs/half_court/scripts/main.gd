@@ -73,5 +73,6 @@ func _pack_state() -> Dictionary:
 	s["level"] = sim.level
 	s["drill"] = sim.drill
 	s["view"] = view.state()
+	s["mind"] = brain.choices.duplicate()
 	s["state"] = "over" if sim.over else "play"
 	return s
