@@ -22,7 +22,10 @@
     "tests/bot_contact_timelines.gd",
     "tests/bot_match_auto.gd",
     "tests/bot_match_rules.gd",
-    "tests/bot_playtest_newcomer.gd"
+    "tests/bot_playtest_newcomer.gd",
+    "tests/bot_sheet_rookie.gd",
+    "tests/bot_sheet_pro.gd",
+    "tests/bot_sheet_allstar.gd"
   ],
   "cameras": [
     "play",
