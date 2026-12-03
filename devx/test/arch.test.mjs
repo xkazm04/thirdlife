@@ -54,7 +54,7 @@ test("clean fixture passes every rule", () => {
   const root = withIndex(base());
   const { results } = runRules({ root, rules });
   for (const r of results) assert.ok(r.ok, `${r.rule.id}: ${msgs(r)}`);
-  assert.equal(results.length, 13);   // 13: tests-reachable (WP-06-03)
+  assert.equal(results.length, 15);   // 13: tests-reachable (WP-06-03); 15: determinism-sources, case-wall (WP-06-11)
 });
 
 test("1 module-walls: kit referencing a kernel class, an outside res:// path, a ../ load", () => {
@@ -353,4 +353,56 @@ test("tests-reachable: every way a bot file is reached passes; an unreached one,
   assert.match(msgs(r), /hand must be one of idle, newcomer, regular, sharp, perfect .*'expert'/);
   assert.match(msgs(r), /extends "support\/gone\.gd", which does not exist/);
   assert.match(msgs(r), /nothing runs this bot/);
+});
+
+// WP-06-11: determinism-sources and case-wall; one positive and one negative fixture per sub-rule.
+test("determinism-sources (a): the global generator in kernel-side code fails; ctx.rng, a receiver and examples/ pass", () => {
+  const ok = withIndex({ ...base(),
+    "engine/kernel/world/w.gd": "extends Node\nfunc f(ctx):\n\tvar r = ctx.rng.randf()\n\tvar s = rng.randi_range(1, 2)\n\t# randf() in a comment\n\tvar t = \"randi() in a string\"\n",
+    "engine/kernel/examples/ex_a/scripts/main.gd": "extends Node\nfunc f():\n\treturn randf()\n" });
+  assert.ok(one(ok, "determinism-sources").ok, msgs(one(ok, "determinism-sources")));
+  const red = withIndex({ ...base(), "engine/cores/c/a.gd": "extends Node\nfunc f(a):\n\tvar x = randf()\n\trandomize()\n\ta.shuffle()\n\treturn a.pick_random()\n" });
+  const r = one(red, "determinism-sources");
+  assert.equal(r.ok, false);
+  assert.deepEqual(r.findings.map((f) => f.line), [3, 4, 5, 6]);
+  assert.match(msgs(r), /randf\( draws from the global random generator/);
+  assert.match(msgs(r), /\.shuffle\(/);
+});
+
+test("determinism-sources (b): the viewport's space in kernel api/world code fails; tl_context.gd and a case are exempt", () => {
+  const Q = "extends Node\nfunc f():\n\treturn get_world_3d().direct_space_state\n";
+  const ok = withIndex({ ...base(), "engine/kernel/api/tl_context.gd": Q, "engine/kernel/world/probe_case.gd": Q, "engine/ui/u.gd": Q });
+  assert.ok(one(ok, "determinism-sources").ok, msgs(one(ok, "determinism-sources")));
+  const red = withIndex({ ...base(), "engine/kernel/feel/f.gd": Q, "engine/kernel/api/tl_x.gd": "extends Node\nfunc g():\n\tvar s = get_world_3d().space\n" });
+  const r = one(red, "determinism-sources");
+  assert.equal(r.ok, false);
+  assert.deepEqual(r.findings.map((f) => `${f.file}:${f.line}`).sort(), ["engine/kernel/api/tl_x.gd:3", "engine/kernel/feel/f.gd:3"]);
+  assert.match(msgs(r), /asks the viewport's physics space/);
+});
+
+test("determinism-sources (c): a RandomNumberGenerator never seeded in its file fails; one seeded (seed or state) passes", () => {
+  const ok = withIndex({ ...base(),
+    "engine/templates/t/scripts/a.gd": "extends Node\nvar rng := RandomNumberGenerator.new()\nfunc _ready():\n\trng.seed = 7\n",
+    "engine/ui/b.gd": "extends Node\nvar r = RandomNumberGenerator.new()\nfunc f(s):\n\tr.state = s\n" });
+  assert.ok(one(ok, "determinism-sources").ok, msgs(one(ok, "determinism-sources")));
+  const red = withIndex({ ...base(), "engine/kits/k.gd": "extends RefCounted\nvar rng = RandomNumberGenerator.new()\nfunc f():\n\treturn rng.seed == 3\n" });
+  const r = one(red, "determinism-sources");
+  assert.equal(r.ok, false);
+  assert.deepEqual(r.findings.map((f) => `${f.file}:${f.line}`), ["engine/kits/k.gd:2"]);
+  assert.match(msgs(r), /never seeded in this file draws from the clock/);
+});
+
+test("case-wall: production code that loads a test case fails; a case loading a case, or production loading production, passes", () => {
+  const ok = withIndex({ ...base(),
+    "engine/kernel/world/build/build_case.gd": "extends Node\nconst O = preload(\"res://kernel/world/build/build_oracle.gd\")\n",
+    "engine/kernel/world/walks/walk_case_b.gd": "extends Node\nconst W = preload(\"res://kernel/world/walks/walk_case.gd\")\n",   // a case in parts
+    "engine/kernel/world/pack.gd": "extends Node\nconst L = preload(\"res://kernel/runner/lint.gd\")\n" });
+  assert.ok(one(ok, "case-wall").ok, msgs(one(ok, "case-wall")));
+  const red = withIndex({ ...base(),
+    "engine/boot/main.gd": "extends Node\nconst C = preload(\"res://kernel/world/build/build_case.gd\")\nvar f = load(\"res://kernel/fixtures/x.gd\")\n",
+    "engine/ui/panel.gd": "extends Node\nvar b = load(\"res://kernel/bugfix_37.gd\")\n" });
+  const r = one(red, "case-wall");
+  assert.equal(r.ok, false);
+  assert.deepEqual(r.findings.map((f) => `${f.file}:${f.line}`).sort(), ["engine/boot/main.gd:2", "engine/boot/main.gd:3", "engine/ui/panel.gd:2"]);
+  assert.match(msgs(r), /production code loads a test case/);
 });
