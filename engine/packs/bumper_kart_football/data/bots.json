@@ -11,7 +11,6 @@
   "kick_dodge": false,
   "rotate": 0.0,
   "pad_low": 0,
-  "shadow": 0.0,
   "wobble": 0.35,
   "save": 0.3,
   "away_per_min": 4,
@@ -20,7 +19,6 @@
    60
   ],
   "offset": 2.6,
-  "aerial": 0.0,
   "demo_chance": 0.0,
   "press_m": 10,
   "kick_boost": false,
@@ -39,7 +37,6 @@
   "kick_dodge": true,
   "rotate": 0.7,
   "pad_low": 30,
-  "shadow": 0.5,
   "wobble": 0.12,
   "save": 0.65,
   "away_per_min": 1.5,
@@ -48,7 +45,6 @@
    40
   ],
   "offset": 2.4,
-  "aerial": 0.0,
   "demo_chance": 0.25,
   "press_m": 18,
   "kick_boost": true,
@@ -66,7 +62,6 @@
   "kick_dodge": true,
   "rotate": 1.0,
   "pad_low": 45,
-  "shadow": 0.8,
   "wobble": 0.04,
   "save": 0.9,
   "away_per_min": 0.5,
@@ -75,7 +70,6 @@
    24
   ],
   "offset": 2.3,
-  "aerial": 0.4,
   "demo_chance": 0.5,
   "press_m": 24,
   "kick_boost": true,

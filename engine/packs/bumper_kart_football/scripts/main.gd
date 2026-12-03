@@ -52,6 +52,7 @@ func _pack_setup(c) -> void:
 	if mode is Dictionary:
 		_apply_mode(mode)
 	levels = ctx.read_json("bots.json")
+	_check_bot_keys()
 	law = Law.new()
 	law.setup(cfg)
 	ball_cam = bool(cfg["camera"]["ball_cam"])
@@ -173,6 +174,22 @@ func set_level(l: String) -> void:
 	for k in cars:
 		if k.brain != null:
 			k.brain.setup(self, k, _level_of(k))
+
+
+## The keys a level of data/bots.json may carry: the ones scripts/bot/brain.gd reads (WP-05-06). A key nothing reads is a
+## number somebody tunes for nothing, so it is an error.
+const BOT_KEYS: Array = ["aim_error", "away_f", "away_per_min", "boost_angle", "boost_min_dist", "boost_top", "demo_chance",
+	"dodge_chance", "jump_chance", "kick_boost", "kick_dodge", "kick_late_f", "offset", "pad_low", "press_m", "reaction_f", "rotate",
+	"save", "steer_gain", "throttle", "wobble"]
+
+
+func _check_bot_keys() -> void:
+	for l: String in levels.keys():
+		if l == "mates":
+			continue
+		for k: String in (levels[l] as Dictionary).keys():
+			if not BOT_KEYS.has(k):
+				push_error("data/bots.json: level '%s' has the key '%s', which the bot brain does not read (known: %s)" % [l, k, ", ".join(BOT_KEYS)])
 
 
 ## The rivals play at the chosen level; the player's mates at data/bots.json "mates": "level" fills both sides at the
