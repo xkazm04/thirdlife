@@ -31,6 +31,7 @@ var bot: Node
 var test: String = ""
 var has_tick: bool = false
 var load_errors: Array = []             # the driver hands in its own list
+var _types_warned: bool = false        # WP-06-08: _pack_state() types checked once
 var warnings: Array = []                # the driver hands in its own list
 var entities_max: int = 0
 var bodies_max: int = 0
@@ -360,7 +361,14 @@ func _census_node(n: Node, counts: Array, f: int) -> void:
 ## generator and the input state (kernel/host/statehash.gd). `bodies_only`: bodies and state alone (the worker's
 ## hash_parts).
 func state_hash(bodies_only: bool = false) -> String:
-	var tail: String = canon(entry.call("_pack_state")) if entry != null and entry.has_method("_pack_state") else ""
+	var st: Variant = entry.call("_pack_state") if entry != null and entry.has_method("_pack_state") else null
+	var tail: String = canon(st) if entry != null and entry.has_method("_pack_state") else ""
+	if not _types_warned and entry != null and entry.has_method("_pack_state"):
+		_types_warned = true    # WP-06-08: once, at the first hash; a warning fails nothing and moves no hash
+		for p: Array in StateHash.call("unreadable", st, "_pack_state()"):
+			var text: String = "%s holds a %s: the state hash reads only its type; return numbers, strings, Vector2, Vector3, arrays or dictionaries" % [p[0], p[1]]
+			warnings.append(text)
+			print("[tl] warning: " + text)
 	if bodies_only:
 		return StateHash.call("hash", pack_node, tail)
 	return StateHash.call("hash", pack_node, tail, ctx.rng, ctx.input, ctx.origin)

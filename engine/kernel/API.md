@@ -930,7 +930,9 @@ What the kernel adds to `contracts/RUNNER.md` (all additive):
 - a bot that is not done within the frame budget: `bot.completed` false, an error of kind `bot` starting with
   `frame_budget:`, outcome `failed`, exit code 1 (exit code 3 is only for a run the watchdog had to stop);
 - fence, beyond the contract's list: `randf_range(`, `randi_range(`, `randfn(`, `.shuffle(`, `.pick_random(`,
-  `WorkerThreadPool` (other doors to the global random generator and to threads).
+  `WorkerThreadPool` (other doors to the global random generator and to threads); since WP-06-08 (2 Dec 2026) also
+  `.randomize(` on any generator, and a `RandomNumberGenerator.new()` in a file that never assigns `.seed` or `.state`
+  (a generator nobody seeds draws from the clock: seed it from `ctx.seed` in that file, or use `ctx.rng`).
 - **fence, since N4 (2026-11-11): lint reads every `.gd` in the pack wherever it sits, and refuses any file that is
   neither a script nor inert** (inert: `.json`, `.md`, `.txt`, `.png`, `.jpg`, `.jpeg`, `.webp`). No scene, resource,
   shader or library file in a pack. It also refuses, with a file and a line each:
@@ -1174,6 +1176,11 @@ would differ in their next random number, or in a key that is held, do not hash 
 pack, `kernel/world/pack.gd`, does not cover the generator and the input yet: `kernel/api/PATCHES-P7.md`.) The
 worker's result file (`--result`) also has `hash_parts`: the bodies-and-state hash alone, the generator's state and
 the number of input frames, for the day two runs differ and one wants to know in what.
+The hash reads numbers, strings, `Vector2`, `Vector3`, arrays and dictionaries of `_pack_state()`; any other value (a
+`Vector2i`, a `Color`, a `Quaternion`, a `Transform3D`, an object) counts only by its type name, so its changes do not move
+the hash. A run warns once per such key path at its first hash (WP-06-08): "_pack_state().cell holds a Vector2i: the state
+hash reads only its type; ...". The warning fails nothing and no hash moved with it. Without a pack context, `TLSpawner`
+and `TLFracture` use a generator with a fixed seed and say so once (`push_warning`), never an unseeded one.
 
 **The fence follows the seam** (lint, since P7): besides everything in section 16, a pack may not
 - read a device past `ctx.input`: `InputEventKey` and its siblings, `_gui_input` / `_unhandled_key_input` /

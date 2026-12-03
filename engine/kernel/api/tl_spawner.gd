@@ -54,7 +54,7 @@ func spawn_now() -> Node3D:
 	var node: Node3D = made
 	if _ctx == null:
 		_ctx = TLContext.of(self)
-	var rng: RandomNumberGenerator = _ctx.rng if _ctx != null else RandomNumberGenerator.new()
+	var rng: RandomNumberGenerator = _ctx.rng if _ctx != null else _fixed_rng()
 	var idx: int = _next_point % points.size()
 	if order == &"random":
 		idx = rng.randi_range(0, points.size() - 1)
@@ -103,3 +103,15 @@ func _physics_process(_delta: float) -> void:
 	_alive = keep
 	if active and every_frames > 0 and _frame > start_delay_frames and (_frame - start_delay_frames - 1) % every_frames == 0:
 		spawn_now()
+
+
+## WP-06-08: without a pack context there is no seeded generator; a fixed seed keeps the run repeatable, and it is said once.
+var _fallback_rng: RandomNumberGenerator = null
+
+
+func _fixed_rng() -> RandomNumberGenerator:
+	if _fallback_rng == null:
+		_fallback_rng = RandomNumberGenerator.new()
+		_fallback_rng.seed = 1
+		push_warning("TLSpawner without a pack context: fixed seed")
+	return _fallback_rng

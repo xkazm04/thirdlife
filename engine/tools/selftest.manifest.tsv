@@ -29,6 +29,8 @@
 020-v0v1.sh	bad.reach_tree
 020-v0v1.sh	bad.reach_alias
 020-v0v1.sh	bad.reach_load
+022-fence-rng.sh	state.types_warned
+022-fence-rng.sh	fence.kernel_fallback
 030-v2.sh	bad.script_error
 030-v2.sh	bad.parse_error
 030-v2.sh	bad.watchdog

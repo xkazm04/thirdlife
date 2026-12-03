@@ -157,6 +157,31 @@ static func canon(v: Variant) -> String:
 	return "\"<" + type_string(typeof(v)) + ">\""
 
 
+## WP-06-08: the key paths of a pack-provided value whose type canon() reads only by its name (a Vector2i, a Color, a
+## Quaternion, a Transform3D ...): those values do not move the state hash. -> [[path, type name], ...], in key order.
+static func unreadable(v: Variant, at: String) -> Array:
+	var out: Array = []
+	match typeof(v):
+		TYPE_NIL, TYPE_BOOL, TYPE_INT, TYPE_FLOAT, TYPE_STRING, TYPE_STRING_NAME, TYPE_NODE_PATH, TYPE_VECTOR2, TYPE_VECTOR3:
+			pass
+		TYPE_DICTIONARY:
+			var keys: Array = []
+			for k: Variant in (v as Dictionary).keys():
+				keys.append(k)
+			keys.sort_custom(func(x: Variant, y: Variant) -> bool: return str(x) < str(y))
+			for k: Variant in keys:
+				out.append_array(unreadable((v as Dictionary)[k], "%s.%s" % [at, str(k)]))
+		TYPE_ARRAY, TYPE_PACKED_FLOAT32_ARRAY, TYPE_PACKED_FLOAT64_ARRAY, TYPE_PACKED_INT32_ARRAY, TYPE_PACKED_INT64_ARRAY, \
+		TYPE_PACKED_STRING_ARRAY, TYPE_PACKED_VECTOR2_ARRAY, TYPE_PACKED_VECTOR3_ARRAY:
+			var i: int = 0
+			for item: Variant in v:
+				out.append_array(unreadable(item, "%s[%d]" % [at, i]))
+				i += 1
+		_:
+			out.append([at, type_string(typeof(v))])
+	return out
+
+
 ## A JSON-safe copy of a pack-provided value (vectors become arrays, objects become their type name).
 static func plain(v: Variant) -> Variant:
 	match typeof(v):

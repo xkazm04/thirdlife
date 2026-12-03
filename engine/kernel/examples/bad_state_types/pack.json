@@ -1,0 +1,10 @@
+{
+  "id": "example.bad_state_types",
+  "version": "0.1.0",
+  "kernelApi": "1.0",
+  "title": "Deliberately bad pack: _pack_state() holds a Vector2i and a Color",
+  "capabilities": [],
+  "entry": "scripts/main.gd",
+  "assets": [],
+  "tests": ["tests/bot_idle.gd"]
+}
