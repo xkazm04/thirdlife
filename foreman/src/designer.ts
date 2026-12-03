@@ -482,13 +482,29 @@ export const DEFAULT_RUBRIC: RubricItem[] = [
  * with the read tools only and the prompt names the files.
  * `context` is free text put in front of the rubric (the brief's mood, which bot was playing).
  */
+/** WP-09-11 (plan 09 F3, decision 3): which rubric items decide a look, as data (foreman/data/critic-gate.json). */
+export const CRITIC_GATE_FILE = path.join(PKG_ROOT, "data", "critic-gate.json");
+export interface CriticGate { threshold: number; notes_only: string[] }
+/** The gate file, checked: schema tl.foreman.critic-gate/1, a threshold in 0..1, notes_only a list of ids; unknown keys are errors. */
+export function readCriticGate(file = CRITIC_GATE_FILE): CriticGate {
+  const g = JSON.parse(fs.readFileSync(file, "utf8")) as Record<string, unknown>;
+  const bad = (why: string): never => { throw new Error(`${file}: ${why}`); };
+  for (const k of Object.keys(g)) if (!["schema", "note", "threshold", "notes_only"].includes(k)) bad(`unknown key "${k}"`);
+  if (g["schema"] !== "tl.foreman.critic-gate/1") bad('schema must be "tl.foreman.critic-gate/1"');
+  const t = g["threshold"];
+  if (typeof t !== "number" || !(t >= 0 && t <= 1)) bad("threshold must be a number from 0 to 1");
+  const n = g["notes_only"];
+  if (!Array.isArray(n) || n.some((x) => typeof x !== "string")) bad("notes_only must be a list of rubric item ids");
+  return { threshold: t as number, notes_only: n as string[] };
+}
+
 export async function critic(
   builder: Builder,
   captures: string[],
   rubric: RubricItem[] = DEFAULT_RUBRIC,
-  opts: GenerateOptions & { threshold?: number; handOff?: "generate" | "readonly-scan"; context?: string; packages?: PackageLine[]; /** L2b: per capture, what it shows (camera, frame, which bot of which package). */ labels?: string[] } = {},
+  opts: GenerateOptions & { threshold?: number; /** WP-09-11: the gate file (default data/critic-gate.json). */ gateFile?: string; handOff?: "generate" | "readonly-scan"; context?: string; packages?: PackageLine[]; /** L2b: per capture, what it shows (camera, frame, which bot of which package). */ labels?: string[] } = {},
 ): Promise<Generated<CritiqueResult>> {
-  const threshold = opts.threshold ?? 0.6;
+  const threshold = opts.threshold ?? readCriticGate(opts.gateFile).threshold;
   const handOff = opts.handOff ?? "generate";
   const dir = captures[0] !== undefined ? path.dirname(path.resolve(captures[0])) : "";
   const res = await generate<CritiqueResult>(
@@ -521,9 +537,12 @@ export async function critic(
     handOff === "generate" ? captures.map((cap) => path.resolve(cap)) : [],
   );
   if (!res.ok) return res;
-  // `ok` is recomputed from the scores: the model's own summary bit is not trusted over its numbers.
-  const allPass = captures.length > 0 && rubric.every((r) => (res.value.scores[r.id] ?? 0) >= threshold);
+  // `ok` is recomputed from the scores: the model's own summary bit is not trusted over its numbers. WP-09-11: only the
+  // items the gate file does not list as notes_only decide it; a listed item is still scored, reported and named.
+  const gate = readCriticGate(opts.gateFile);
+  const allPass = captures.length > 0 && rubric.filter((r) => !gate.notes_only.includes(r.id)).every((r) => (res.value.scores[r.id] ?? 0) >= threshold);
   const notes = [...res.value.notes];
+  for (const r of rubric) if (gate.notes_only.includes(r.id) && (res.value.scores[r.id] ?? 0) < threshold) notes.push(`${r.id} ${res.value.scores[r.id] ?? 0} is under ${threshold}: notes only (data/critic-gate.json), it does not decide the look`);
   if (res.value.ok !== allPass) notes.push(`critic said ok=${res.value.ok}; scores against threshold ${threshold} give ok=${allPass}`);
   if (captures.length === 0) notes.push("no captures were given");
   const named = typeof res.value.package === "string" && res.value.package.trim() !== "" ? res.value.package.trim() : undefined;
