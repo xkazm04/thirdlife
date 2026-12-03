@@ -56,3 +56,25 @@ Findings for the owner and planner 07
 Questions: none new. Decision 4 (is sharing open) still stands; this round hardens what shipped.
 Next three, if wanted: WP-08-09 (trophy stamps; it needs WP-08-05, now done, and WP-08-02); a Q7-style window walk of
 the whole journey; the fence-rail stand for whoever owns the walker.
+
+Round 5: WP-08-09 Each house game unlocks something to build. The Director landed it from my tree as 5e83e242, before
+this report (I missed the 02:21 and 03:03 standup asks; my apologies for the silence).
+- Red first: 783 failed all 6 (no files, no rules, nothing locked, only the 3 starters listed, nothing to place, the
+  card said "Unlocked: bench").
+- After: 783 6/6. The seven stamps are 16 to 40 blocks each, materials 1-9, no pieces. Each is granted for one play of
+  its game. All seven are locked with no trophies (slot "locked", check_at gives "play <game> once") and free after one
+  play each. Placing Goal and boards is one batch (25 of 25 blocks). The card says "Unlocked: bench, goal and boards
+  stamp".
+- Two expectations moved, both because of this package:
+  - 758 home.unlocks.rules: the rule count went from 5 to 12.
+  - 789 stamp-starters.tool: the seven follow the starters, so the first page holds 3 starters and 6 trophies, Tab
+    shows "Trick rail", and your own stamps are one Tab further.
+- Gates after the last code edit: home. 247 passed, 0 failed; tl check --tier fast exit 0, 6/6; case-list rows for 783
+  (+6 manifest rows, +1 weight).
+- tools/stamp_tool.gd is at 599 lines, one under the cap. The next edit there must first move the ghost helpers out
+  (the plan's stamp_ghosts.gd).
+- The sheet, wp0809-sheet.jpg (window, one start per stamp), now shows all seven. The first sheet had Kart ramp and
+  Trick rail buried: my scratch fixture set each stamp on the lowest ground under its box. By eye, the weakest are Goal
+  and boards (small at this distance) and Kart ramp (it reads as a slab with a ramp, not a kart ramp). For the owner
+  and planner 02 to judge; the plan says to drop a weak one rather than ship it.
+- Not done: WP-08-07 Q7 run 1. It was past 06:30 when the tree was free, so it was not started.
