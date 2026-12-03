@@ -22,6 +22,7 @@ var over: bool = false
 var res: Dictionary = {}
 var started: bool = false
 var flip_at: int = -1
+var flip_second: int = -1                ## WP-05-04c: the frame the flip's second jump goes down (forward pressed with it)
 var jump_at: int = -1
 var touches: int = 0
 var goals_by_p1: int = 0
@@ -156,13 +157,15 @@ func _play(s: Dictionary, frame: int) -> void:
 	if bool(me["ground"]) and frame - flip_at > 90 and frame - jump_at > 60 and ahead:
 		if hand_verbs.has("flip") and bp.y < 2.2 and bd < 5.0:
 			flip_at = frame
-			hand.tap(&"jump", 3)
+			# a flip is two jump taps 8 frames apart: the first is a reaction (a cue seen now), the second is timed to the
+			# first one's landing through the hand once (TLHand.tap_at), so the gap is the flip's, not two reactions' (F4)
+			var d: int = hand.tap_at(&"jump", frame, 3)
+			flip_second = hand.tap_at(&"jump", d + 8, 3) if d >= 0 else -1
 		elif hand_verbs.has("jump") and bp.y > 2.8 and bp.y < 5.0 and bd < 6.0:
 			jump_at = frame
 			hand.tap(&"jump", 12)
-	if flip_at >= 0 and frame - flip_at == 8:
+	if flip_second >= 0 and frame == flip_second:
 		hand.press(&"forward")
-		hand.tap(&"jump", 3)
 
 
 ## RL's turning curvature by forward speed (uu): what a player learns of his car's circle by feel.

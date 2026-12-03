@@ -52,7 +52,7 @@ pilot pulls up and away; the brake is a defender's verb.
 | `bot_shot.gd` | 2 object | the shot: flight time, range, lead vs no lead, the roll's dodge window |
 | `bot_contact.gd` | 3 contact | frame timelines of a hit, a shot down, a ram and a ground skid |
 | `bot_verbs.gd` | 5 verbs | the ACE 25 m on your tail: roll, brake and loop each cut her hits against no answer (34 -> 14 / 21 / 5 in 5 s) |
-| `bot_ladder_<level>_<hand>.gd`, `bot_ladder_prono<verb>_regular.gd`, `bot_ladder_proonly<verb>_regular.gd` | 4 bots, 5 ablation | one match through TLHand (idle, newcomer, regular, sharp, perfect) at each level; NOT in the manifest: `tl ladder --pack engine/packs/biplane_duel --seeds N --par K` finds them on disk and runs them in a copy it stages at `.tl/ladder/biplane_duel/` (the ablation cells print apart from the grid; `--against last` gives before -> after) |
+| `bot_ladder_<level>_<hand>.gd`, `bot_ladder_prono<verb>_regular.gd`, `bot_ladder_proonly<verb>_regular.gd` | 4 bots, 5 ablation | one match through TLHand (idle, newcomer, regular, sharp, perfect) at each level; NOT in the manifest: `tl ladder --pack engine/packs/biplane_duel --seeds N --par K` finds them on disk and runs them in a copy it stages at `.tl/ladder/biplane_duel/` (the ablation cells print apart from the grid; `--against last` gives before -> after). The pilot's own draws are seeded without the hand's name, so every hand flies one plan (0.2.1) |
 
 Drills (actions without a key, for tests): `drill_gym`, `drill_ahead`, `drill_far`, `drill_cross`, `drill_tail`,
 `drill_behind`, `drill_merge`, `drill_ram`, `drill_ground`, `drill_down`: each stages one scene (main.gd `_drills`).

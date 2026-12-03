@@ -28,7 +28,9 @@ func _bot_setup(c) -> void:
 	ctx = c
 	if hand_profile != "idle":
 		hand = TLHand.create(ctx, hand_profile)
-	rng.seed = int(ctx.seed) * 7919 + level * 31 + hand_profile.length()
+	# one stream of pilot draws for every hand (WP-05-04c): the hand's name no longer seeds it; 7 is the stream regular and
+	# perfect had (both names have 7 letters), so the perfect cells keep their hashes
+	rng.seed = int(ctx.seed) * 7919 + level * 31 + 7
 	var tune: Dictionary = ctx.read_json("tune.json")
 	world = ctx.load_script("scripts/world.gd").new()
 	world.setup(ctx.read_json("world.json"), float(tune["contact"]["ceiling"]))

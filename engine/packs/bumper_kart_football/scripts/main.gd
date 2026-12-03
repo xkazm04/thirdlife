@@ -531,9 +531,12 @@ func _pack_state() -> Dictionary:
 	s["ball_cam"] = ball_cam
 	var list: Array = []
 	for k in cars:
-		list.append({"id": k.id, "team": k.team, "x": k.pos.x, "y": k.pos.y, "z": k.pos.z, "vx": k.vel.x, "vy": k.vel.y, "vz": k.vel.z,
+		var row: Dictionary = {"id": k.id, "team": k.team, "x": k.pos.x, "y": k.pos.y, "z": k.pos.z, "vx": k.vel.x, "vy": k.vel.y, "vz": k.vel.z,
 			"yaw": k.yaw, "pitch": k.pitch, "ground": k.on_ground, "boost": k.boost, "boosting": k.boosting, "supersonic": k.supersonic,
-			"stun_f": k.stun_f, "demo_f": k.demo_f, "flip_f": k.flip_f, "air_f": k.air_f, "did": k.did.keys(), "touches": k.touches})
+			"stun_f": k.stun_f, "demo_f": k.demo_f, "flip_f": k.flip_f, "air_f": k.air_f, "did": k.did.keys(), "touches": k.touches}
+		if k.brain:
+			row["role"] = k.brain.role             # a bot's role (go, support, goalie: scripts/bot/brain.gd); p1 has none (WP-05-04c)
+		list.append(row)
 	s["cars"] = list
 	var p: Vector3 = ball["pos"]
 	var v: Vector3 = ball["vel"]
