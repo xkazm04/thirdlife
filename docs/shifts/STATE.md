@@ -618,3 +618,4 @@ Owner: "Other dev processes are paused, the PC is yours to proceed with next cha
 - 01:31 standup: 20 packages on main; the sharded kernel gate found a red on main (870, from the night's own WP-05-01) and it was fixed within 30 min; robot R1 under paired measurement.
 - 02:00 standup: 24 packages on main (+09-02 halves, 870 fix, 09-07/08, 06-06); packs gate reads hockey many_budget 1.03 ms on a quiet machine (inherited, owner Q3).
 - 02:21 standup: 27 packages on main; R1 kept (walk-in goals gone, the kick matters to both hands); home asked for status (60 min silent).
+- 03:03 standup: 29 packages on main; foreman lane closed (12); new lane polish (04-08, 10-01/02); home silent 100 min (second ask); 804 balance capped at 2 jobs.
