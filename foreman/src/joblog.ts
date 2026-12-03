@@ -569,6 +569,8 @@ export class JobLog {
     return ev;
   }
 
+  /** WP-09-07: true once the test seam (afterAppend) killed this writer: a dead process writes nothing more. */
+  get isDead(): boolean { return this.dead !== undefined; }
   private closeFd(): void {
     if (this.fd !== undefined) {
       fs.closeSync(this.fd);

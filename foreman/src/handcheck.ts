@@ -60,7 +60,8 @@ export function handsOf(card: Card | undefined): { seeds: number; checks: HandCh
  * Runs the job card's hand checks on pack/. Returns {rows, failure}: failure is "" when every check holds (or the
  * card has none), else the sentence for the job's reason. Each run is a logged `verify` (stem final-hand-<hand>-seed<k>).
  */
-export async function runHandChecks(h: Pick<GateHost, "s" | "dir" | "verifyLogged"> & Partial<Pick<GateHost, "events" | "append">>, packDir: string): Promise<{ rows: HandRow[]; failure: string }> {
+export async function runHandChecks(h: Pick<GateHost, "s" | "dir" | "verifyLogged"> & Partial<Pick<GateHost, "events" | "append">>, packDir: string): Promise<{ rows: HandRow[]; failure: string; inconclusive?: string }> {
+  let inconclusive: string | undefined;
   const card = h.s.card !== undefined ? cardOf(h.dir("ref"), h.s.card) : undefined;
   const hands = handsOf(card);
   if (!hands) return { rows: [], failure: "" };
@@ -85,10 +86,14 @@ export async function runHandChecks(h: Pick<GateHost, "s" | "dir" | "verifyLogge
     let last = hands.seeds;
     for (let seed = 1; seed <= last; seed++) {
       const vr = await h.verifyLogged({ verb: "bot", args: [`--test=${test}`, `--seed=${seed}`] }, packDir, `final-hand-${c.hand}-seed${seed}`, { round: 1 });
-      if ((vr as { inconclusive?: string }).inconclusive !== undefined && vr.flags.includes("never_started") && last < hands.seeds + 3) {
+      // WP-09-08: so is any seed whose run was inconclusive (a machine fault, a busy machine); one still without a verdict
+      // after that makes the whole check inconclusive: the job waits for a free machine, it has not failed
+      const inc = (vr as { inconclusive?: string }).inconclusive;
+      if (inc !== undefined && last < hands.seeds + 3) {
         last += 1;
         continue;
       }
+      if (inc !== undefined) inconclusive ??= inc;
       const bot = (vr.report as { bot?: { done?: boolean; result?: { won?: unknown } } } | undefined)?.bot;
       if (!bot || bot.done !== true) continue;
       completed += 1;
@@ -99,6 +104,7 @@ export async function runHandChecks(h: Pick<GateHost, "s" | "dir" | "verifyLogge
   }
   // Lane C4: the rows of this hand check as one report (reports/hand-checks-s<seq>.json, the seq of the last hand run),
   // so status, explain and the designer panel show them without re-reading every run's report.
+  if (inconclusive !== undefined) return { rows, failure: "", inconclusive }; // WP-09-08: a seed without a verdict: no verdict on the hands, the job waits
   const summary: HandSummary = { schema: HAND_SUMMARY, card: card?.id ?? "", version: card?.version ?? "", title: card?.title ?? "", seeds: hands.seeds, rows: rows.map((r) => ({ ...r, ...boundsOf(hands.checks, r.hand) })) };
   fs.writeFileSync(h.dir("reports", `hand-checks-s${h.s.lastSeq}.json`), JSON.stringify(summary, null, 1) + "\n");
   personAsked(h, rows, hands.checks);

@@ -76,6 +76,7 @@ export class Foreman {
   private mergeChain: Promise<unknown> = Promise.resolve();
   private verbs: RunnerVerbs | undefined;
   private engineApi: string | undefined; // the engine's KERNEL_API (manifest.ts kernelApiFor): every pack.json of the job declares it
+  private ranThisRun = false; // WP-09-07: this run wrote its job_state running (a refusal before that changes nothing)
   /** N3b: packages whose round ended inconclusive (machine busy) in THIS run: not started again until the next run. */
   private readonly busyThisRun = new Set<string>();
   private readonly jobDir: string;
@@ -153,6 +154,14 @@ export class Foreman {
       // for, a change request on the pack it just promoted): the same process goes on with it, as a resume would.
       for (let again = 0; again < 20 && s.jobState?.state !== "cancelled" && this.takeInbox() > 0; again++) s = await this.runOpen();
       return s;
+    } catch (e) {
+      // WP-09-07 (F13): a Foreman that dies of its own error leaves the job paused with the reason, not "running".
+      if (this.ranThisRun && !this.log.isDead) {
+        const n = this.s.lastSeq + 1, file = `reports/foreman-error-s${n}.txt`, msg = e instanceof Error ? e.message : String(e);
+        try { fs.writeFileSync(this.dir(...file.split("/")), `${e instanceof Error ? (e.stack ?? e.message) : String(e)}\n`); } catch { /* the reason below still says it */ }
+        try { this.append({ type: "job_state", state: "paused", reason: `foreman error: ${clip(msg.replace(/\s+/g, " "), 300)}; see ${file}; continue with: foreman resume ${path.basename(this.jobDir)}` }); } catch { /* a writer that cannot write: the error stays on stderr */ }
+      }
+      throw e;
     } finally {
       this.log.close();
     }
@@ -204,6 +213,7 @@ export class Foreman {
     const now = this.o.now ?? (() => new Date());
     const sleep = this.o.sleep ?? ((ms: number) => new Promise<void>((r) => setTimeout(r, ms)));
     const before = this.s.jobState;
+    this.ranThisRun = true; // WP-09-07: from here an error of this run is recorded in the log
     this.append({
       type: "job_state",
       state: "running",
@@ -798,7 +808,7 @@ export class Foreman {
     const packDir = this.dir("pack");
     const candidate = this.dir("ws", `_candidate_${id}`);
     const manifest = this.packManifestText(id);
-    fs.rmSync(candidate, { recursive: true, force: true });
+    fs.rmSync(candidate, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 }); // WP-09-07
     copyDir(packDir, candidate);
     for (const f of files) {
       fs.mkdirSync(path.dirname(path.join(candidate, f)), { recursive: true });
@@ -827,7 +837,7 @@ export class Foreman {
         if (bad !== undefined) return bad;
       }
     } finally {
-      fs.rmSync(candidate, { recursive: true, force: true });
+      fs.rmSync(candidate, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 }); // WP-09-07
     }
     for (const f of files) {
       fs.mkdirSync(path.dirname(path.join(packDir, f)), { recursive: true });
@@ -1159,6 +1169,7 @@ export class Foreman {
       }
     }
     const hands = fast ? { rows: [], failure: "" } : await runHandChecks(this.gateHost, packDir); // lane C2: the card's hand checks (handcheck.ts)
+    if ("inconclusive" in hands && hands.inconclusive !== undefined) return this.append({ type: "job_state", state: "paused", reason: clip(`machine busy: the hand check was inconclusive; resume when the machine is free. ${hands.inconclusive}`, 600) }), false; // WP-09-08
     if (hands.failure) return sendBackHands(this.gateHost, hands.rows) || (this.endJob("failed", clip(hands.failure, 700), true), false);
     // N3: a pack that is promoted AGAIN (after a change request) is photographed first, so that whoever asked for the
     // change can look at it: the declared cameras at the usual frames, into captures/promotion<n>-<cam>-f<frame>.png.

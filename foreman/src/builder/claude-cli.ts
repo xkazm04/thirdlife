@@ -443,7 +443,12 @@ export class ClaudeCliBuilder implements Builder {
     // as 365 tokens out against 30,705 used, and the builder's note in the first result was lost): every result segment
     // counts. Each segment's usage is its own (the second's output 365, the first's 30,340), so they are summed.
     const results = events.filter((e) => e.type === "result");
-    const usages = results.map((r) => r["usage"]).filter((u): u is Record<string, unknown> => u !== null && typeof u === "object");
+    // WP-09-07 (F11): a run killed on its time limit has no result event. Every assistant event carries its message's
+    // usage; the last one of each distinct message id is counted (input matches the result's exactly, output is a
+    // lower bound: the stream's output figure lags), so a killed run is never a run of zero tokens.
+    const lastPerMessage = new Map<string, unknown>();
+    if (results.length === 0) for (const a of assistants) { const m = a["message"] as { id?: unknown; usage?: unknown } | undefined; if (typeof m?.id === "string") lastPerMessage.set(m.id, m.usage); }
+    const usages = (results.length > 0 ? results.map((r) => r["usage"]) : [...lastPerMessage.values()]).filter((u): u is Record<string, unknown> => u !== null && typeof u === "object");
     const num = (v: unknown): number => (typeof v === "number" && Number.isFinite(v) ? v : 0);
     const sum = (k: string): number => usages.reduce((a, u) => a + num(u[k]), 0);
     const tokens =

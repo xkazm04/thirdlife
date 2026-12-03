@@ -9,7 +9,7 @@ import { MANIFEST_FILE } from "./manifest.js";
 import { longerMatch } from "./tofugate.js";
 import { isFakeRunner } from "./verbs.js";
 import { STARVED, isStarved, starvedStalls } from "./p10.js";
-import { MACHINE_BUSY, NOT_LOAD, PACK_STALL, classifyStalls, clockDetail, cpuLoad, diedSilently, frameFigures, medianOverHalfBudget, restsOnAClock, waitForQuiet, type Verified } from "./machine.js";
+import { machineFault, MACHINE_BUSY, NOT_LOAD, PACK_STALL, classifyStalls, clockDetail, cpuLoad, diedSilently, frameFigures, medianOverHalfBudget, restsOnAClock, waitForQuiet, type Verified } from "./machine.js";
 import { FOREMAN_NOTE, clip } from "./conduct.js";
 import { type ForemanHost } from "./host.js";
 
@@ -21,7 +21,12 @@ import { type ForemanHost } from "./host.js";
  * runs are `verify` events, and the second one decides. A real runaway script simply trips twice.
  */
 export async function verifyLogged(h: ForemanHost, a: Pick<Acceptance, "verb" | "args">, packDir: string, stem: string, where: { package?: string; round: number; after?: string }): Promise<Verified> {
-  const vr = await verifyTwice(h, a, packDir, stem, where);
+  let vr: VerifyResult & { firstRun?: VerifyResult } = await verifyTwice(h, a, packDir, stem, where);
+  if (!vr.ok && machineFault(vr) !== undefined) { // WP-09-08: the Foreman's own clock or a failed start is no verdict
+    const m = await afterMachineFault(h, a, packDir, stem, where, vr);
+    if (m.final) return m.result;
+    vr = m.result;
+  }
   const longer = await longerMatch(h.gateHost, a, vr, where, (args) => verifyTwice(h, { ...a, args }, packDir, `${stem}-longer`, where)); // N27 T2: a person's longer matches get the frames
   if (longer !== undefined) return longer;
   if (!vr.ok && vr.flags.includes("never_started")) return { ...vr, inconclusive: NEVER_STARTED }; if (!vr.ok && isStarved(vr)) return starvedVerdict(h, a, packDir, stem, where, vr);
@@ -57,7 +62,7 @@ export async function verifyLogged(h: ForemanHost, a: Pick<Acceptance, "verb" | 
     if (stalls.verdict === "machine_load") figures = `${what}: ${stalls.text}`;
     else {
       const times = frameFigures(runs);
-      const ref = await measureMachine(h, a.verb);
+      const ref = await measureMachine(h, a.verb, where.package ?? where.after);
       if (ref === undefined) return { ...last, summary: `${last.summary}. The machine could not be measured (no reference pack ${toPosix(referencePack(h))}), so this is reported as it was measured` };
       if (!ref.busy) {
         const text = `${NOT_LOAD}: ${a.verb} failed on a clock (${clip(clockDetail(last), 200)}${times ? `; ${times}` : ""}) and the engine's reference pack, run right after it on the same machine, did not (${ref.what}; ${ref.report}). That is evidence about the moment AFTER the failure, not proof that the machine was free during it (${stalls.text}). Nothing else points at the machine, so the failure is reported as it was measured.`;
@@ -123,14 +128,14 @@ export function referencePack(h: ForemanHost): string {
  * Runs `verb` on the engine's reference pack. `busy` is true when that known-good pack breaks a time limit too.
  * Not a `verify` event (it is not about this job's pack); the report stays in reports/ and is named in a note.
  */
-export async function measureMachine(h: ForemanHost, failed: Acceptance["verb"]): Promise<{ busy: boolean; what: string; report: string } | undefined> {
+export async function measureMachine(h: ForemanHost, failed: Acceptance["verb"], who?: string): Promise<{ busy: boolean; what: string; report: string } | undefined> {
   const load = await loadNow(h); // H1b: room.sh's measure first: a processor over the day's ceiling is a busy machine
   if (load !== undefined && load > (h.o.busyCpuPct ?? 70)) return { busy: true, what: `the machine's processor was at ${load} % (the room.sh measure; busy above ${h.o.busyCpuPct ?? 70} %)`, report: "no reference run needed" };
   const pack = referencePack(h);
   if (!fs.existsSync(path.join(pack, MANIFEST_FILE))) return undefined;
   // `smoke` is the gauge whatever verb failed: it is the shortest run that reports frame times and can trip the watchdog.
   const verb: Acceptance["verb"] = "smoke";
-  const r = await h.o.verifier.run({ verb, args: [], packDir: pack, reportFile: h.reportPath(`reference-${verb}-for-${failed}`) });
+  const r = await h.o.verifier.run({ verb, args: [], packDir: pack, reportFile: h.reportPath(`reference-${verb}-for-${failed}-${who ?? "pack"}`) }); // WP-09-08: named with the package (two packages measuring at once keep two reports)
   const report = h.rel(r.reportFile);
   const limit = h.o.referenceBusyP99Ms ?? 2;
   const m = (r.report?.["metrics"] ?? {}) as { frame_ms_p50?: unknown; frame_ms_p99?: unknown; tick_ms_max?: unknown };
@@ -146,8 +151,8 @@ export async function measureMachine(h: ForemanHost, failed: Acceptance["verb"])
   return { busy: false, what: `it failed for another reason: ${clip(r.summary, 160)}`, report };
 }
 
-export async function verifyOnce(h: ForemanHost, a: Pick<Acceptance, "verb" | "args">, packDir: string, stem: string, where: { package?: string; round: number; after?: string }): Promise<VerifyResult> {
-  const vr = await h.o.verifier.run({ verb: a.verb, args: a.args, packDir, reportFile: h.reportPath(stem) });
+export async function verifyOnce(h: ForemanHost, a: Pick<Acceptance, "verb" | "args">, packDir: string, stem: string, where: { package?: string; round: number; after?: string }, timeoutMs?: number): Promise<VerifyResult> {
+  const vr = await h.o.verifier.run({ verb: a.verb, args: a.args, packDir, reportFile: h.reportPath(stem), ...(timeoutMs !== undefined ? { timeoutMs } : {}) });
   countStarved(h, where.package ?? where.after, vr);
   h.append({
     type: "verify",
@@ -206,4 +211,37 @@ export function starvedDetail(h: ForemanHost, id: string): string {
   h.starvedByPackage.delete(id);
   if (!s || s.stalls <= 0) return "";
   return `starved_stalls ${s.stalls}${s.ms > 0 ? ` (${Math.round(s.ms)} ms)` : ""} in ${s.runs} check run(s) of this round: the machine held the processor back; the engine's limits count processor time, so nothing failed for it`;
+}
+
+/**
+ * WP-09-08 (plan 09 F7): the runner was killed on the Foreman's own time limit, or could not be started. Said in a
+ * note, then once more on a quiet machine with twice the time limit. A real report from that run decides (final:
+ * false, the caller judges it as any run). Faulted again: the machine is measured. Busy (or not measurable): the round
+ * is inconclusive, nothing goes to a builder. Quiet, and the engine's reference pack passed: a real hang, reported
+ * to the builder with both runs.
+ */
+export async function afterMachineFault(h: ForemanHost, a: Pick<Acceptance, "verb" | "args">, packDir: string, stem: string, where: { package?: string; round: number; after?: string }, first: VerifyResult): Promise<{ final: boolean; result: Verified }> {
+  const who = where.package ?? where.after ?? (h.s.order[0] as string);
+  const round = h.s.packages[who]?.round ?? 1;
+  const sleep = h.o.sleep ?? ((ms: number) => new Promise<void>((r) => setTimeout(r, ms)));
+  const what = `${a.verb} on ${where.package !== undefined ? `the workspace of ${where.package}` : "the whole pack"}`;
+  const limit = Number(/within (\d+) ms/.exec(first.summary)?.[1] ?? first.durationMs);
+  const how = (vr: VerifyResult): string => (machineFault(vr) === "spawn" ? `could not be started: ${clip(vr.summary, 200)}` : `was stopped by the Foreman's own time limit after ${/within (\d+) ms/.exec(vr.summary)?.[1] ?? vr.durationMs} ms`);
+  h.append({ type: "note", package: who, round, text: `${FOREMAN_NOTE}${MACHINE_BUSY}. ${what} ${how(first)} [${h.rel(first.reportFile)}]; the engine's watchdog did not stop it, so this is no verdict about the pack. Once more on a quiet machine, with twice the time limit.` });
+  await waitForQuiet(() => loadNow(h), sleep, h.o.busyCpuPct ?? 70, h.o.quietWaitMs ?? 600_000);
+  const second = await verifyOnce(h, a, packDir, `${stem}-quiet`, where, limit > 0 ? 2 * limit : undefined);
+  if (second.ok || machineFault(second) === undefined) return { final: false, result: second };
+  const runs = `${h.rel(first.reportFile)}, ${h.rel(second.reportFile)}`;
+  const ref = await measureMachine(h, a.verb, where.package ?? where.after);
+  // As on the clock path: a machine that cannot be measured (no reference pack) is no proof of load; reported as measured.
+  if (ref === undefined) return { final: true, result: { ...second, summary: `${what} ${how(second)} twice; the machine could not be measured (no reference pack ${toPosix(referencePack(h))}), so this is reported as it was measured (both runs: ${runs}). ${second.summary}` } };
+  if (!ref.busy) {
+    const said = machineFault(second) === "spawn" ? "could not be started twice on a quiet machine" : `did not finish within ${limit} ms, then ${2 * limit} ms: twice, on a quiet machine`;
+    const real = `${what} ${said} (reference pack passed: ${ref.report}; both runs: ${runs})`;
+    if (where.package !== undefined) h.append({ type: "note", package: where.package, round: where.round, text: `${FOREMAN_NOTE}${NOT_LOAD}: ${real}. A real hang: the pack's own code did not finish.` }); // the next prompt reads it (buildercall.ts feedback)
+    return { final: true, result: { ...second, summary: `${real}. ${second.summary}` } };
+  }
+  const text = `${MACHINE_BUSY}. ${what} ${how(second)} again [${runs}], and the machine is busy (${ref.what}; ${ref.report}). This is NOT a verdict about the pack: nothing was sent to the builder and no round was spent. Free the machine and run \`foreman resume\`: the same files are verified again.`;
+  h.append({ type: "note", package: who, round, text: `${FOREMAN_NOTE}${text}` });
+  return { final: true, result: { ...second, inconclusive: text, summary: text } };
 }

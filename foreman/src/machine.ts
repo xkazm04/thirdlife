@@ -123,6 +123,16 @@ export function clockDetail(vr: VerifyResult): string {
  * True when the runner exited by itself with NO output at all (not a timeout, not a spawn failure): it was killed
  * from outside or crashed before its first line. That is not a verdict about the pack.
  */
+/**
+ * WP-09-08 (plan 09 F7): a runner the Foreman killed on its own clock ("timeout"), or could not start ("spawn"). The
+ * engine's watchdog did not stop it, so it is no verdict about the pack. report_missing or stdout_not_json alone is
+ * not one: a crashed pack looks like that.
+ */
+// A runner that does not exist (ENOENT) is a setup fault, not the machine: it is reported as measured, at once.
+export function machineFault(vr: VerifyResult): "timeout" | "spawn" | undefined {
+  return vr.flags.includes("runner_timeout") ? "timeout" : vr.flags.includes("spawn_error") && !/ENOENT/.test(vr.summary) ? "spawn" : undefined;
+}
+
 export function diedSilently(vr: VerifyResult): boolean {
   return !vr.ok && vr.flags.includes("stdout_not_json") && !vr.flags.includes("runner_timeout") && !vr.flags.includes("spawn_error") && vr.summary.includes('stdout is not JSON: ""');
 }
