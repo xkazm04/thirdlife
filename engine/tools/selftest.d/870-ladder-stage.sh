@@ -1,5 +1,5 @@
 # challenge-2026-12-01 packs-B (the critic's GUARD): `tl ladder` runs a cell the house manifest leaves out in a copy staged
-# at .tl/ladder/<pack>/<pack> (devx/lib/ladder/cells.mjs). ladder.stage_same_hash: one in-manifest hockey cell on seed 1,
+# at .tl/ladder/<pack>/run-<pid>/<pack> and removed after the run (devx/lib/ladder/cells.mjs; WP-05-01). ladder.stage_same_hash: one in-manifest hockey cell on seed 1,
 # run in place and once forced through the staging (--stage): the same state_hash, wins and goals, so a staged figure is
 # the house game's figure. Two whole hockey matches, one Godot at a time (--par 1). Each tl ladder run writes
 # .tl/ladder/hockey/last.json (the base of --against last): the block copies it aside first and puts it back byte for byte
@@ -22,11 +22,13 @@ if [ -z "$FILTER" ] || [[ "ladder.stage_same_hash" == *"$FILTER"* ]]; then
       if (!b.staged || !/^\.tl\/ladder\/hockey\//.test(b.staged)) why.push("the --stage run did not run under .tl/ladder/hockey");
       if (!x || !y || x.completed !== 1 || y.completed !== 1) why.push("a run did not complete");
       else {
-        if (!x.hashes?.[0] || x.hashes[0] !== y.hashes?.[0]) why.push(`state_hash ${x.hashes?.[0]} in place, ${y.hashes?.[0]} staged`);
+        // since WP-05-01 a cell carries runs: [{seed, won, gf, ga, frames, hash}] (the hash: the first 16 of state_hash)
+        const hx = x.runs?.[0]?.hash, hy = y.runs?.[0]?.hash;
+        if (!hx || hx !== hy) why.push(`state_hash ${hx} in place, ${hy} staged`);
         if (x.wins !== y.wins || x.gf !== y.gf || x.ga !== y.ga) why.push(`won/goals ${x.wins} ${x.gf}:${x.ga} in place, ${y.wins} ${y.gf}:${y.ga} staged`);
       }
     }
-    console.log(why.length ? "FAIL " + why.join("; ") : `OK hash ${a.cells[0].hashes[0]}, ${a.cells[0].gf}:${a.cells[0].ga}`);
+    console.log(why.length ? "FAIL " + why.join("; ") : `OK hash ${a.cells[0].runs[0].hash},${a.cells[0].gf}:${a.cells[0].ga}`);
   ' "$lad_in" "$lad_st")"
   case "$lad_out" in
     OK*) verdict ladder.stage_same_hash "" "${lad_out#OK }";;
