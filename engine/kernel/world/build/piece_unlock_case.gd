@@ -67,7 +67,8 @@ func rules_case() -> void:
 	f.store_string("{\"schema\":\"tl.unlocks/1\",\"rules\":[{\"id\":\"a\",\"when\":{\"pack\":\"*\",\"plays\":1},\"grant\":{\"mats\":[3]}},{\"id\":\"b\",\"when\":{\"pack\":\"*\",\"plays\":1},\"grant\":{\"parts\":[\"bench\"]},\"title\":\"x\"}]}")
 	f.close()
 	var bad: Dictionary = Unlocks.read_rules(bad_path)
-	var ok: bool = u.errors.is_empty() and u.rules.size() == 5 and m1_free and (bad.errors as Array).size() == 2 and (bad.rules as Array).is_empty()
+	# 5 rules of M3, and since WP-08-09 (3 Dec) one per house game granting its trophy stamp: 12
+	var ok: bool = u.errors.is_empty() and u.rules.size() == 12 and m1_free and (bad.errors as Array).size() == 2 and (bad.rules as Array).is_empty()
 	say("rules", ok, "%d rules, errors %s; M1's shapes 1-8 and materials 1-9 free %s; locked with no play: %s; a bad file: %s" % [
 		u.rules.size(), str(u.errors), m1_free, str(u.locks().keys()), str(bad.errors)])
 

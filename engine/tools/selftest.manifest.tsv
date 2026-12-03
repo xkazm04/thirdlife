@@ -698,6 +698,12 @@
 780-create-go.sh	create.go.pitch
 781-create-iterate.sh	create.iterate.path
 782-create-pauses.sh	create.pause.path
+783-home-trophy-stamps.sh	home.trophy-stamps.files
+783-home-trophy-stamps.sh	home.trophy-stamps.rules
+783-home-trophy-stamps.sh	home.trophy-stamps.locked
+783-home-trophy-stamps.sh	home.trophy-stamps.listed
+783-home-trophy-stamps.sh	home.trophy-stamps.batch
+783-home-trophy-stamps.sh	home.trophy-stamps.card
 785-home-command-m6.sh	home.command-m6.ask
 785-home-command-m6.sh	home.command-m6.floating
 785-home-command-m6.sh	home.command-m6.reach

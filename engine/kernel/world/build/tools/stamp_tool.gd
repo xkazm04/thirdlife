@@ -113,7 +113,7 @@ func selected(on: bool) -> void:
 
 func refresh() -> void:
 	var dir := stamps_dir()
-	stamps = (StampFile.list(dir).stamps if dir != "" else []) + StampCode.starters()
+	stamps = (StampFile.list(dir).stamps if dir != "" else []) + StampCode.shipped()
 	if current >= stamps.size():
 		current = stamps.size() - 1
 	_drawn = ""
@@ -129,7 +129,9 @@ func pages() -> Array:
 	var starts := []
 	for i: int in stamps.size():
 		(starts if bool(stamps[i].get("starter", false)) else own).append(i)
-	var out := [] if starts.is_empty() else [starts.slice(0, PAGE)]
+	var out := []
+	for k: int in range(0, starts.size(), PAGE):      # WP-08-09: the shipped stamps fill more than one page
+		out.append(starts.slice(k, k + PAGE))
 	for k: int in range(0, own.size(), PAGE):
 		out.append(own.slice(k, k + PAGE))
 	return out
@@ -158,7 +160,7 @@ func slots() -> Array:
 		if locked_in(stamps[i].stamp) != "":
 			label += "\nlocked"
 		elif bool(stamps[i].get("starter", false)):
-			label += "\nstarter"
+			label += "\ntrophy" if bool(stamps[i].get("trophy", false)) else "\nstarter"
 		out.append({"key": str(j + 1), "label": label, "lit": i == current})
 	return out
 
@@ -327,6 +329,8 @@ func import_inbox() -> int:
 
 ## "" or the condition of the first locked part or material stamp `d` holds.
 func locked_in(d: Dictionary) -> String:
+	if StampCode.shipped_lock(self, d) != "":           # WP-08-09: a shipped stamp a rule grants
+		return StampCode.shipped_lock(self, d)
 	for p: Dictionary in d.get("pieces", []):
 		var why: String = unlocks.locked("parts", str(p.part))
 		if why != "":
