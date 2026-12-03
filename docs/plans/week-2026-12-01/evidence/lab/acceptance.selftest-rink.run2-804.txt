@@ -1,0 +1,10 @@
+[plan] 1 blocks, cases matching 'rink.recipe.stale_lab'
+[block] 804-rink-recipe.sh
+PASS rink.recipe.stale_lab  ({"tool":"tl.rink.check/1","ok":true,"ran":true,"file":"hocke)
+[block] 804-rink-recipe.sh done: 1 passed, 0 failed (18 s, info only, never judged)
+selftest: 1 passed, 0 failed (reports in C:\Users\kazda\AppData\Local\Temp/tl_selftest_7806)
+[plan] 1 blocks, cases matching 'rink.recipe.concurrent'
+[block] 804-rink-recipe.sh
+PASS rink.recipe.concurrent  (1 rebuild(s); both runs measured)
+[block] 804-rink-recipe.sh done: 1 passed, 0 failed (22 s, info only, never judged)
+selftest: 1 passed, 0 failed (reports in C:\Users\kazda\AppData\Local\Temp/tl_selftest_8252)

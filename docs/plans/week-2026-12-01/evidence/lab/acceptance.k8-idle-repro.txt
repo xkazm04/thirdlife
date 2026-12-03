@@ -1,0 +1,12 @@
+sha 5ccd2118 (worktree n1202-robot; pack_cells.mjs uncommitted)
+command: node engine/cores/rink/lab/pack_cells.mjs engine/packs/hokej/data/hockey.regular.cartridge.json --set rookie.regular.x-idle --seeds 1-200 --jobs 1
+play  hockey.regular.cartridge.json: 1 of 1 cells x 200 seeds (1 lab processes)
+done  rookie.regular.x-idle  401 s
+
+hockey.regular.cartridge.json, rinklab.exe, seeds 1-200 (200 a cell)
+hands: novice/regular/good = thirdjam's scripted playtester with sprint; plan-* = K8's planning hand (lab_plan.h); x-idle = no input
+cell                               | win % ±se    | gf - ga a match | walked a match (both sides) | human walk-ins | human knockdowns | carry s | takes key / no key a min | vs full hand: wins pp, goal diff
+rookie.regular.x-idle              |  60.5 ±3.5  | 2.23 - 1.71 |     - | 0.105 |  3.27 |  1.53 | - / - | 
+PASS  pack_cells: 1 cells x 200 seeds, every match reported (401 s; raw .tl/packcells/hockey.regular-ddf99cee3e7a/raw)
+{"tool":"tl.rink.packcells/1","ok":true,"cartridge":"hockey.regular.cartridge.json","seeds":"1-200","cells":1,"key":"ddf99cee3e7a"}
+exit 0
