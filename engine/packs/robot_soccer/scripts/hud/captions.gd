@@ -63,6 +63,7 @@ var seed_: int = 0
 var shown_line: String = ""   # the strip
 var shown_tick: int = -1000000
 var shown_dur: int = 0
+var reworded: bool = false     # WP-04-08: the skin changed the shown line's words (the HUD says so: its voice is not said)
 var picks: int = 0
 var bark_hold_until: int = -1000000
 var bark_at_human: bool = false
@@ -582,5 +583,6 @@ func paint(lay, vw: float, vh: float, tick: int, paused: bool, hidden: bool, hum
 ## A new line on the strip (UpdateCommentary cpp:1470-1478).
 func show(line: Dictionary, tick: int) -> void:
 	shown_line = GameSkin.say(String(line["text"]) if team_names.is_empty() else GameSkin.team_words(String(line["text"]), team_names, team_plural))   # robot soccer: the skin's words
+	reworded = shown_line != String(line["text"])
 	shown_tick = tick
 	shown_dur = int(line["dur"])

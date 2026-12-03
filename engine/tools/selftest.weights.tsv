@@ -177,10 +177,11 @@
 864-create-settle.sh	2
 865-rink-pickups.sh	16
 866-create-rebase.sh	3
-867-rink-voice-none.sh	9
+867-rink-voice-none.sh	11
 868-rink-hint.sh	38
 869-rink-boost-glow.sh	16
 870-ladder-stage.sh	50
+890-ui-census.sh	11
 910-kart.sh	8
 930-shield-wall.sh	7
 950-hand-timed.sh	22

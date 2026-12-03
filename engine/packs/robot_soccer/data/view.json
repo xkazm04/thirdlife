@@ -1,5 +1,6 @@
 {
-  "note": "How the match is drawn (K3 round 6). figures: thirdjam's figure (engine/rigs/skater, lane K2) through thirdjam's pawn (ctx.cores.view_script rink skater_pawn) for every skater; false = the round-3 stand-ins (a capsule and a stick bar), for debugging. Presentation only: the match hash is the same either way. robots: robot soccer's robots on wheels, the ball and the pitch (scripts/robot_view.gd, gen/pitch.gd); presentation only.",
+  "note": "How the match is drawn (K3 round 6). figures: thirdjam's figure (engine/rigs/skater, lane K2) through thirdjam's pawn (ctx.cores.view_script rink skater_pawn) for every skater; false = the round-3 stand-ins (a capsule and a stick bar), for debugging. Presentation only: the match hash is the same either way. robots: robot soccer's robots on wheels, the ball and the pitch (scripts/robot_view.gd, gen/pitch.gd); presentation only. skate_sound: false holds no ice-skate stride, noise or carve (WP-04-08: robots roll).",
   "figures": true,
-  "robots": true
+  "robots": true,
+  "skate_sound": false
 }

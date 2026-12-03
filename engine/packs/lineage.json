@@ -14,7 +14,7 @@
             {
               "file": "scripts/main.gd",
               "why": "lane G-arsenal: the staged scenes of its stair tests (data/scenes.json, proof only, no key), the gym's own cartridge, the poke buffer and shot-release wait (_assist), a refused shot said in the hint slot, the snapshot and drawn figures kept as root meta for its tests; base fix candidates: _assist and _shot_answer are play changes the base does not have",
-              "source_sha256": "b17706121ed8d26417915ae4d5e2eadb75c57376ccd7b9e6f1d796fdbde97dc3"
+              "source_sha256": "0b08c11072269f6f318e66d799823f54adb30f679aa1bf5e91e6db8292ef4531"
             },
             {
               "file": "scripts/match_view.gd",
@@ -34,7 +34,7 @@
             {
               "file": "scripts/main.gd",
               "why": "lane G-robot: the robot switch (data/view.json robots): no hockey hall, gen/pitch.gd's pitch, RobotView and gen/robot_build.gd for the figures, the key-less contact gym action; WP-01-04 (2 Dec): the KICK IT IN hint at the rivals' goal line (_kick_hint, data/kick_hint.json)",
-              "source_sha256": "b17706121ed8d26417915ae4d5e2eadb75c57376ccd7b9e6f1d796fdbde97dc3"
+              "source_sha256": "0b08c11072269f6f318e66d799823f54adb30f679aa1bf5e91e6db8292ef4531"
             },
             {
               "file": "scripts/hud/skin.gd",
@@ -44,7 +44,7 @@
             {
               "file": "scripts/hud/captions.gd",
               "why": "lane G-robot: captions pass through GameSkin.say (the skin's words)",
-              "source_sha256": "4eb2cd7ce76df6007fb8909ceedb9ba6266fc8adbd8441659595592ab16e266b"
+              "source_sha256": "3b0af0ee96bb79cb4fd6636ce9a13a56b3d2097dc59748b367ee8a1133778420"
             },
             {
               "file": "scripts/hud/cards.gd",
@@ -64,7 +64,7 @@
             {
               "file": "scripts/hud/hud.gd",
               "why": "lane G-robot step 5: a tie at the horn reads GOLDEN GOAL and plays on to the next goal",
-              "source_sha256": "14f4668335a751c0c98d39cbb212c496f9c43aa3026ecb225486c03e29e3e697"
+              "source_sha256": "1ecbad1e5eba3f7b1a391c60e46e4d26ecbe6c49f287b733334b72f324b4dbf0"
             },
             {
               "file": "scripts/hud/panel.gd",

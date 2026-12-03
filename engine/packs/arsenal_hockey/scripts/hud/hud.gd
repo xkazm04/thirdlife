@@ -166,6 +166,8 @@ func frame(snap: Dictionary, ui: Dictionary) -> void:
 		if not said.is_empty():
 			captions.show(said, flow.tick)
 			shown["line_started"] = said["id"]          # UpdateGoalBanner runs early in RefreshFromFrame (cpp:950): its state rules the rest
+			if captions.reworded:
+				shown["line_reworded"] = true          # WP-04-08: the core's sound shows it, not says it
 	var banner: bool = bool(fl["banner"])
 
 	# ---- the human's figure box on the screen (UpdateKeepClear's HumanBoxNow: the bounds plus FigurePadCm 14, HUDClearDown.cpp)

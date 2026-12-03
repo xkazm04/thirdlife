@@ -129,3 +129,24 @@ Resume point. Newest entry last. Times are CEST from `date`.
   version}]}, unknown keys refused). create_build.gd `_follow_menu_row` now calls Versions.follow_menu: the row moves to
   the newest promotion unless a pin holds it (the row still on that version, its folder still there); Follow newest
   drops the pin. Read-only on jobs. Checks: create_versions_checks.gd (8, two guards), run by create_checks.gd.
+- 2026-12-02 (night lane polish, WP-10-02): room under the size budget in Create. My games moved out of
+  create_build.gd (599 -> 516 lines) into ui/create/create_games.gd, a RefCounted of static functions drawing on the page
+  as create_juice.gd does; the page keeps one-line forwarders for open_games, _games, games_turn, move_to_base,
+  open_game (and GAMES_PAGE). Node names, words and what the buttons do are unchanged: `selftest.sh create.` gives the
+  same 32 PASS lines before and after.
+- 2026-12-02 (night lane polish, WP-10-01): the screen census, ui/census/ (census.gd pure: scan + judge; screens.gd: 19
+  screens a player of the exe reaches, Create from the fixture logs with a dry door; census_case.gd; baseline.json,
+  schema thirdlife.ui-census/1), selftest block 890 (ui.census.small, .focus, .outside, .overlap, .default_focus, each
+  at 1280x720 and 1920x1080). A headless window is 64 x 64 whatever --resolution says, so the case sets the root to
+  `--view` (the plan said --resolution; the code wins). Day-1 counts, identical at both sizes, from `--baseline=none`:
+    FAIL ui.census.small: 6 of 283 texts (menu key line 14.7 px and build tag 10.7 px at 720p; the results card's
+         "new in the Home's build tools" and key line 13.3 px)
+    FAIL ui.census.focus: 131 of 140 buttons (baseline 0; 1280x720): create.idea Stage/Body/Back; create.idea
+         Stage/Body/MyGames; create.idea Stage/Body/Go; ... (every Create button: create_kit.gd _button sets FOCUS_NONE)
+    PASS ui.census.outside: 0
+    FAIL ui.census.overlap: 9 (8 on create.sheet: the open sheet lies over the pitch's cards, which the census does not
+         know is a cover; 1 on create.games: the full-width page line's box meets Older's). Both are box geometry,
+         not text seen overlapping; a later census may learn covers and text extents and lower the number.
+    FAIL ui.census.default_focus: 16 of 19 screens (baseline 0; 1280x720): create.idea; create.drawer; ... (every
+         Create screen: the page holds the focus itself, nothing on it to press or type)
+  baseline.json holds these counts; a package that fixes screens lowers them in the same commit.

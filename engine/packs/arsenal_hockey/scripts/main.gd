@@ -84,7 +84,7 @@ func _pack_setup(c) -> void:
 	var sound_part = ctx.cores.part("rink", "audio")
 	if sound_part != null:
 		sound = sound_part.new()
-		sound.begin(cart)
+		sound.begin(cart, {"skate": bool(view_cfg.get("skate_sound", true))})   # WP-04-08: a skin whose players do not skate
 	view = View.new(ctx.root, rink_gen, snap, float(g["puck"]["radius_m"]), cart, ctx.cores.view_script("rink", "skater_pawn"), ctx.cores.view_script("rink", "skater_show"), ctx.cores.view_script("rink", "hit_read"), ctx.cores.view_script("rink", "boost_look"), bool(view_cfg.get("figures", true)))
 	ctx.root.set_meta(&"rink_view", view)               # G-arsenal: the drawn figures for the pack's own visual tests (tests/bot_gym.gd)
 	# JamControls::ButtonContext's numbers (InputMapping.cpp:474-486): UJamSim::CarrierReachM = ... [base README: scripts/main.gd §3]
