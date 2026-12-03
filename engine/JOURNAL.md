@@ -1093,3 +1093,5 @@ PASS, `selftest.sh world.` 15 passed 0 failed, `export.sh --commit p14c` built i
 - `StateHash.unreadable`: the key paths of `_pack_state()` whose type the hash reads only by its name; `pack_life`
   warns once per path at the first hash. Example `bad_state_types`, selftest block 022. No hash change intended:
   checked with `tl pack check` on hokej, half_court, robot_soccer and arsenal_hockey against the packs run before.
+
+- 2 Dec 2026, night: WP-08-04 (home lane) a person's visit starts where the last ended, never inside a block (772); WP-08-09 trophy stamps (783). Night of 2 Dec verdict: docs/shifts/2026-12-02-night/VERDICT.md.
