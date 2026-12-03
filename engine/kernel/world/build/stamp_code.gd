@@ -9,16 +9,36 @@ const StampFile := preload("res://kernel/world/build/stamp_file.gd")
 const Check := preload("res://kernel/world/build/rules_check.gd")
 const Bar := preload("res://kernel/world/build/command_bar.gd")
 const STARTERS := "res://kernel/world/build/starters"
+const TROPHIES := "res://kernel/world/build/trophies"     # WP-08-09: one stamp per house game (stamp_trophies_make.gd)
 
 
 ## The starter courses shipped with the game: stamp_file.gd `list` entries with "starter": true, sorted by slug.
 static func starters() -> Array:
+	return shipped([STARTERS])
+
+
+## WP-08-09: every stamp shipped with the game, as the stamp tool lists them first: the starter courses, then the
+## trophy stamps (each with "trophy": true too), each folder sorted by slug.
+static func shipped(folders: Array = [STARTERS, TROPHIES]) -> Array:
 	var out := []
-	for e: Dictionary in StampFile.list(STARTERS).stamps:
-		var s := e.duplicate()
-		s["starter"] = true
-		out.append(s)
+	for folder: String in folders:
+		for e: Dictionary in StampFile.list(folder).stamps:
+			var s := e.duplicate()
+			s["starter"] = true
+			if folder == TROPHIES:
+				s["trophy"] = true
+			out.append(s)
 	return out
+
+
+## WP-08-09 (contracts/BUILD.md "Unlocks from play": `grant.stamps` names stamps): "" or the condition that unlocks
+## shipped stamp `d` (its grant name: the slug with "_", "goal_and_boards"). Your own stamps are never locked.
+static func shipped_lock(t: RefCounted, d: Dictionary) -> String:
+	for e: Dictionary in t.get("stamps"):
+		if is_same(e.stamp, d) and bool(e.get("starter", false)):
+			var why: String = t.get("unlocks").locked("stamps", StampFile.slug_of(str(d.name)).replace("-", "_"))
+			return "" if why == "" else "%s is locked: %s" % [str(d.name), why]
+	return ""
 
 
 ## Ctrl+C: the current stamp's share code to the clipboard (headless: `t.fake_clip`). Returns the code, or "".

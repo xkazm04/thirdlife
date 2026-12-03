@@ -4,8 +4,9 @@ extends SceneTree
 ## "<name> (2)"), headless. Prints `HOME stamp-starters.<case> ok|fail <detail>`, then `HOME stamp-starters ok` (or
 ## fail) and `HOME DONE`; engine/tools/selftest.d/789-home-stamp-starters.sh reads them. Frames, not wall clock.
 ##   stamp-starters.files    three tl.stamp/2 files, valid, each under 4,000 blocks, only the materials 1-9 (never locked)
-##   stamp-starters.tool     the stamp tool lists them first (the Starters page, "starter" on each slot), your own
-##                           stamps after them on their own page; one placed by 1 and LMB is one batch, nothing written
+##   stamp-starters.tool     the stamp tool lists them first (the Starters page, "starter" on each slot), then
+##                           (WP-08-09) the seven trophy stamps, locked in a Home with no trophies (six on the first
+##                           page, "Trick rail" on the next), your own stamps after them on their own page; one placed by 1 and LMB is one batch, nothing written
 ##                           into the starters folder
 ##   stamp-starters.runs     each placed starter finishes by a scripted feet path (rules_run.gd, a recording facade):
 ##                           Tower climb (3 coins), Garden gate (E opens the gate, the message, 3 coins), Pad hop (3
@@ -113,6 +114,8 @@ func tool_case() -> void:
 	var first: Array = (t.call("slots") as Array).map(func(s: Dictionary) -> String: return str(s.label).replace("\n", " "))
 	var info: String = str(t.call("status").info)
 	await tap(KEY_TAB)
+	var trophies: Array = (t.call("slots") as Array).map(func(s: Dictionary) -> String: return str(s.label).replace("\n", " "))
+	await tap(KEY_TAB)                         # WP-08-09: the seven trophy stamps follow the starters (6 on the first page, 1 on the next)
 	var second: Array = (t.call("slots") as Array).map(func(s: Dictionary) -> String: return str(s.label).replace("\n", " "))
 	await tap(KEY_TAB)
 	await tap(KEY_3)
@@ -125,10 +128,11 @@ func tool_case() -> void:
 	await tap(KEY_B)
 	bm.queue_free()
 	await wait(2)
-	var ok: bool = first == ["new box", "Garden gate starter", "Pad hop starter", "Tower climb starter"] and info.contains("Starters") and second == ["new box", "Mine"] \
+	var ok: bool = first.slice(0, 4) == ["new box", "Garden gate starter", "Pad hop starter", "Tower climb starter"] and first.size() == 10 \
+		and trophies == ["new box", "Trick rail locked"] and info.contains("Starters") and second == ["new box", "Mine"] \
 		and picked == "Tower climb" and why == "" and one and untouched and b.layer("rules").zones.size() == 5
 	say("tool", ok, "first page %s ('%s'); Tab: %s; Tab, 3: '%s'; LMB placed it: one batch %s, %d zones, %d blocks; the starters' bytes untouched %s%s" % [
-		str(first), info, str(second), picked, one, b.layer("rules").zones.size(), b.blocks.total, untouched, "" if why == "" else "; refused '%s'" % why])
+		str(first), info, str(trophies) + ", then " + str(second), picked, one, b.layer("rules").zones.size(), b.blocks.total, untouched, "" if why == "" else "; refused '%s'" % why])
 
 
 func _starter_bytes() -> String:

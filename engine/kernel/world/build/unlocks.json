@@ -5,6 +5,13 @@
     {"id": "three_plays", "when": {"pack": "*", "plays": 3}, "grant": {"mats": [12]}},
     {"id": "hockey_win", "when": {"pack": "game.ice_hockey_three_against", "wins": 1}, "grant": {"parts": ["watch_tower"]}},
     {"id": "paddle_five", "when": {"pack": "seed.paddle", "best": 5}, "grant": {"mats": [11], "parts": ["light_mast"]}},
-    {"id": "parkour_win", "when": {"pack": "game.parkour", "wins": 1}, "grant": {"parts": ["house"]}}
+    {"id": "parkour_win", "when": {"pack": "game.parkour", "wins": 1}, "grant": {"parts": ["house"]}},
+    {"id": "hokej_play", "when": {"pack": "game.hokej", "plays": 1}, "grant": {"stamps": ["goal_and_boards"]}},
+    {"id": "robot_soccer_play", "when": {"pack": "game.robot_soccer", "plays": 1}, "grant": {"stamps": ["robot_pen"]}},
+    {"id": "arsenal_hockey_play", "when": {"pack": "game.arsenal_hockey", "plays": 1}, "grant": {"stamps": ["trick_rail"]}},
+    {"id": "half_court_play", "when": {"pack": "game.half_court", "plays": 1}, "grant": {"stamps": ["hoop_wall"]}},
+    {"id": "bumper_kart_football_play", "when": {"pack": "game.bumper_kart_football", "plays": 1}, "grant": {"stamps": ["kart_ramp"]}},
+    {"id": "shield_wall_play", "when": {"pack": "game.shield_wall", "plays": 1}, "grant": {"stamps": ["shield_rack"]}},
+    {"id": "biplane_duel_play", "when": {"pack": "game.biplane_duel", "plays": 1}, "grant": {"stamps": ["hangar_arch"]}}
   ]
 }

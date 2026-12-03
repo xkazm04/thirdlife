@@ -10,8 +10,9 @@ New in the week of 1 Dec (`docs/plans/week-2026-12-01/08-world-sandbox.md`): `..
 `../home/settings_case.gd` (WP-08-01, the Home's one `settings.json`; block 769), `trophies_case.gd` (WP-08-02,
 `trophies.gd` `judges` and the card's `judged`; block 777), `../home/home_place.gd`, `../home/place_case.gd`,
 `../../../boot/arrive.gd` and `block_mesh.gd` `step_near` (WP-08-04, arrive where you left; block 772),
-`stamp_card.gd` and `stamp_safe_case.gd` (WP-08-05, stamps you can trust; block 778). Each has its row at the end of
-the file table below.
+`stamp_card.gd` and `stamp_safe_case.gd` (WP-08-05, stamps you can trust; block 778), `trophies/`,
+`stamp_trophies_make.gd` and `trophy_stamps_case.gd` (WP-08-09, each house game unlocks a stamp; block 783). Each has
+its row at the end of the file table below.
 
 | File | What it is |
 |---|---|
@@ -41,6 +42,7 @@ the file table below.
 | `../home/home_settings.gd`, `../home/settings_case.gd` | WP-08-01: the Home's one settings file, `<home>/settings.json` (`tl.home-settings/1`: `{"schema", "day"?, "llm_calls_per_day"?}`; `day` is the clock's, home/day_cycle.gd; the cap is the command bar's, `command_calls.gd`). `read`, `error_of` (the one verdict both readers give), `write` (merge one part, whole: temporary file, read back, rename; never over a file that does not read). The 26 Nov form `{"llm_calls_per_day": n}` reads and gains the schema at the next write. Case 769 |
 | `../home/home_place.gd`, `../home/place_case.gd`, `engine/boot/arrive.gd` | WP-08-04: `<home>/place.json` (`tl.home-place/1`: `{"schema", "at": [x_cm, y_cm, z_cm], "yaw_cdeg"}`, where the visitor last stood on the ground; never in `build.json`). `arrive.gd` starts a person's walk there (TL_EXE_START still wins; a recorded or replayed walk is untouched); `home_place.gd` (mounted by `home/hook.gd` after the day cycle) builds what is under him (`flush`, or `block_mesh.gd` `step_near` past 256 pending sections), lifts him out of any block of the store, puts him there, and keeps and writes his place. Case 772 |
 | `stamp_card.gd`, `stamp_safe_case.gd` | WP-08-05: stamps you can trust. `stamp_file.gd` `OPS_MAX` (32,768 blocks, pieces, zones and rules in one stamp, counted before any entry is read, at `validate`, `from_code`, `import_item` and `from_region`, with the count in the refusal); a `tl.stamp/<n>` above 2, or an item whose card's `engine.kernelApi` is above this build's, says a newer Third Life made it; the stamp tool builds a held stamp's op list once per cell (`ops_at`, `ops_builds`); while a stamp with rules is current, a side card "What this course does" reads its rules out (`stamp_card.gd` in `rules_tool_card.gd`'s look). Case 778 |
+| `trophies/*.json`, `stamp_trophies_make.gd`, `trophy_stamps_case.gd` | WP-08-09: seven trophy stamps (`tl.stamp/1`, blocks only, materials 1-9, at most 200 blocks), one per house game: Goal and boards (Hokej), Robot pen (Robot soccer), Trick rail (Arsenal hockey), Hoop wall (Half-court), Kart ramp (Bumper-kart football), Shield rack (Shield wall), Hangar arch (Biplane duel). `unlocks.json` grants each for one play of its game (`grant.stamps`: the slug with `_`). The stamp tool honours a stamp grant for shipped stamps only (`stamp_code.gd` `shipped_lock`: a locked slot says "locked", `check_at` gives the condition); `stamp_code.gd` `shipped()` lists the starters, then the trophy stamps ("trophy" on an unlocked slot), before your own stamps; shipped stamps fill as many pages as they need. `stamp_trophies_make.gd` writes the files again. Case 783 |
 | `trophies_case.gd` | WP-08-02: `trophies.gd` `judges(holder)` (a TLRules under the pack: only then are wins counted) and the results card's `judged: false` ("played N times", never "won 0"); a census of `boot/dungeons.json`. Case 777 |
 
 ## The API
