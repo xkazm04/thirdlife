@@ -36,6 +36,39 @@ const UNPACK_MAX := 8 << 20             # bytes a share code may inflate to
 const SIDE_MAX := 128                   # home_build.gd REGION_MAX
 const NAME_MAX := 60
 const FILE := "stamp.json"
+## WP-08-05: what one stamp may hold, blocks, pieces, zones and rules together: the per-chunk block cap (blocks.gd
+## CAP_CHUNK). Counted before any entry is read, at every door (validate: a file, a code, an item; from_region). A
+## house bound: the largest starter places 243 ops, the largest model answer on record a 418-block tower.
+const OPS_MAX := 32768
+const Manifest := preload("res://kernel/runner/manifest.gd")
+
+
+## The sentence for a stamp holding `n` entries over OPS_MAX.
+static func too_many(n: int) -> String:
+	return "a stamp holds at most %d blocks, pieces, zones and rules (this one: %d)" % [OPS_MAX, n]
+
+
+## The sentence for a stamp or an item made by a newer build: `what` names its version, `reads` this build's.
+static func newer(what: String, reads: String) -> String:
+	return "this stamp was made by a newer Third Life (%s; this build %s)" % [what, reads]
+
+
+## How many blocks, pieces, zones and rules `d` holds (lists only; nothing in them is read).
+static func count_of(d: Dictionary) -> int:
+	var n := 0
+	for k: String in ["blocks", "pieces", "zones", "rules"]:
+		if d.get(k) is Array:
+			n += (d[k] as Array).size()
+	return n
+
+
+## True when kernel API `a` ("major.minor") is above `b`.
+static func api_above(a: String, b: String) -> bool:
+	var x := a.split(".")
+	var y := b.split(".")
+	if x.size() != 2 or y.size() != 2 or not (x[0].is_valid_int() and x[1].is_valid_int() and y[0].is_valid_int() and y[1].is_valid_int()):
+		return false
+	return int(x[0]) > int(y[0]) or (int(x[0]) == int(y[0]) and int(x[1]) > int(y[1]))
 
 
 ## The stamp of the cell box `lo`..`hi` (inclusive) of the Home `build` (home_build.gd), called `name`. Returns
@@ -73,6 +106,8 @@ static func from_region(build: RefCounted, lo: Vector3i, hi: Vector3i, name: Str
 			doc["schema"] = SCHEMA_V2
 	if blocks.is_empty() and pieces.is_empty() and not course.has("zones"):
 		return {"ok": false, "reason": "the box holds nothing to stamp", "stamp": {}, "left_out": left}
+	if count_of(doc) > OPS_MAX:
+		return {"ok": false, "reason": too_many(count_of(doc)), "stamp": {}, "left_out": left}
 	return {"ok": true, "reason": "", "stamp": doc, "left_out": left}
 
 
@@ -132,7 +167,12 @@ static func _refs_to(r: Dictionary, zmap: Dictionary) -> void:
 static func validate(d: Variant) -> String:
 	if typeof(d) != TYPE_DICTIONARY:
 		return "a stamp is a JSON object"
-	var v2 := str((d as Dictionary).get("schema", "")) == SCHEMA_V2
+	var sch := str((d as Dictionary).get("schema", ""))
+	if sch.begins_with("tl.stamp/") and sch.substr(9).is_valid_int() and int(sch.substr(9)) > 2:
+		return newer(sch, "reads %s and %s" % [SCHEMA, SCHEMA_V2])
+	if count_of(d) > OPS_MAX:
+		return too_many(count_of(d))
+	var v2 := sch == SCHEMA_V2
 	for k: Variant in d:
 		if not (KEYS if v2 else KEYS_V1).has(k):
 			return "unknown key '%s'" % str(k)
@@ -442,6 +482,11 @@ static func import_item(path: String) -> Dictionary:
 	if not bool(rd.ok):
 		return {"ok": false, "reason": "; ".join(PackedStringArray(rd.errors)), "stamp": {}}
 	var files: Dictionary = rd.files
+	if files.has(Item.CARD):                   # WP-08-05: an item from a newer build says so before anything else
+		var pj: Dictionary = Item.parse_json(files[Item.CARD])
+		var eng: Variant = (pj.data as Dictionary).get("engine") if bool(pj.ok) and pj.data is Dictionary else null
+		if eng is Dictionary and api_above(str((eng as Dictionary).get("kernelApi", "")), Manifest.KERNEL_API):
+			return {"ok": false, "reason": newer("kernel API %s" % str(eng.kernelApi), "is kernel API %s" % Manifest.KERNEL_API), "stamp": {}}
 	var ck: Dictionary = Item.check(files)
 	if not bool(ck.ok):
 		var all: Array = (ck.errors as Array) + (ck.mismatches as Array)

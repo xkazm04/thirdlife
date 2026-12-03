@@ -133,6 +133,7 @@
 775-home-rules-tool.sh	4
 776-home-daynight.sh	8
 777-home-trophies.sh	2
+778-home-stamp-safe.sh	7
 780-create-go.sh	2
 781-create-iterate.sh	26
 782-create-pauses.sh	30
