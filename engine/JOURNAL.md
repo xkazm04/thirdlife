@@ -1115,3 +1115,15 @@ PASS, `selftest.sh world.` 15 passed 0 failed, `export.sh --commit p14c` built i
 - Deviation from plan 10's case text: a pack with neither call shows Resume, Restart and Leave (decision 4 makes
   Restart the frame's own for every pack; the case line said "Resume and Leave only").
 - Selftest `893-dungeon-pause-menu.sh`: `dungeon.pause_menu.card`, `.bindings`, `.level`, `.first_play`, `.counted`.
+
+## Seven dungeons declare their controls and levels (WP-10-05, lane easy, night of 5 Dec 2026)
+
+- `TLHud.set_controls` in bumper-kart football (7 rows), half-court (5), shield wall (10), biplane duel (10), parkour (5),
+  the 3 v 3 hockey (10) and paddle court (2); `ctx.offer_levels` in the four with levels: kart ROOKIE / PRO / ALL-STAR
+  (its key-less `t_level_*` hooks; `set_level` offers again), half-court `level_1..3`, shield wall `level_0..3` named from
+  `data/rivals.json`, biplane `level_1..3` named from `tune.json`. Each `pack.json` says `kernelApi` 1.33. No action, key,
+  sim, bot, camera or data file changed: smoke 300 frames hashes the same before and after in all seven.
+- `dungeon.gd` `controls_now` skips a HUD queued for deletion (the 3 v 3 hockey rebuilds its arena and HUD on a mode change).
+- A person's first play now starts each of the four at its easiest level (the frame's tap on frame 0; WP-10-04).
+- Selftest `894-dungeon-controls.sh`: `dungeon.controls` (7 of 7 from the counted dungeon's result line) and
+  `dungeon.levels_take` (4 of 4 games report the hardest level within 5 frames of that start tap).
