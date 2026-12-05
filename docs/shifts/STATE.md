@@ -4,6 +4,8 @@ The campaign memory for `/shift` (`.claude/skills/shift/SKILL.md`). Read in full
 writes it back. Newest shift-log entry last.
 
 ## Now
+- Since 3 Dec 06:00 (night of 2 Dec, docs/shifts/2026-12-02-night/VERDICT.md): the week plans of 1 Dec (docs/plans/week-2026-12-01, ten areas, 147 packages) are the work list; about 42 packages are on main (gate with a sharded kernel suite, tl ladder on every pack, Foreman ledger and verdict fixes, robot soccer R1 "a goal needs a kick", a Home you return to, UX instruments). Pushed. Unplayed; its 6 asks are open.
+- Night of 5 Dec (docs/shifts/2026-12-05-night/PLAN.md): easy start in every game (10-04/05, 01-10/11), the sound bank (04), the house look (02), the hash ledger (06-07), half-court rivals (05-07/08), the old hockey's budget fix (time-boxed). Land and push by 08:00.
 - Since 30 Nov 05:45 (night of 29 Nov, docs/shifts/2026-11-29-night/VERDICT.md): the six games (robot soccer, half-court, bumper-kart football, shield wall, Arsenal hockey, biplane duel) are house games at step 5 of hockey's stair, all in the exe (build 20147ee). Unplayed by a person: the owner plays each at the easy level and answers the asks; that decides whether the project goes on.
 - Focus (owner, 18 Nov): make the game playable and fun before measuring anything. The walking figure, camera and terrain
   immersion, the parkour course, and the minigame editor as the backbone of player-made games. Hockey decisions and win
@@ -45,6 +47,7 @@ writes it back. Newest shift-log entry last.
   after changes, a rebased game's new tests not listed, a builder note's last segment only).
 
 ## Open owner verdicts
+Asks from the night of 2 Dec (docs/shifts/2026-12-02-night/VERDICT.md): 1 robot soccer's knockdown bar (3 a match at pro; 4.4 now); 2 hockey's budget (5 Dec: "Fix it, time-boxed", lane hockey); 3 foreman/data/houses.json in his words; 4 the critic's gate (notes_only); 5 contract lines (PACK.md, JOB.md, BUILD.md, tl.ladder/1); 6 WP-09-13 cost per promotion. For his eye: the two trophy stamps (Goal and boards small, Kart ramp a slab).
 Asks from the night of 29 Nov (docs/shifts/2026-11-29-night/VERDICT.md, page https://claude.ai/artifact/X8HfvMNpMAqntuuFvfZvvk): two per game (robot camera/kick; court mates shoot, all-star rebounds; kart idle at rookie, flip; shield duel pilot, shared camera rule; arsenal poke cue, boost marker; plane roll/brake worth, ACE bait). Plus: any of the 28 dropped exe menu rows back?
 Asks from the day of 27 Nov (Home M6, docs/shifts/2026-11-27-day/VERDICT.md): 1 land F1; 2 street lamp free; 3 drop
 layers.ground_refused; 4 door opens its foundation cell; 5 rename runs on paste; 6 steppable pieces, "best 0", shore.
@@ -622,3 +625,6 @@ Owner: "Other dev processes are paused, the PC is yours to proceed with next cha
 - 03:57 standup: ~37 packages on main; robot soccer: R1 kept, R2 and R3 rejected by paired reads; home lane stopped (Director landed 08-09); polish on 10-03.
 - 04:23 standup: ladder and robot lanes closed; 06-08 and 10-03 landed; the gate tree's full tier had every judged step green for the first time.
 - 05:58 verdict: 36 lane merges (~42 packages) on main, nothing pushed. Full tier on main 15/16 PASS (kernel 931/931 in shards, world 15/15, perf 2/2); the red is hockey many_budget, inherited (A/B pre-shift 1.050 vs main 1.069 ms p50). Robot soccer: R1 kept, R2 and R3 rejected. VERDICT: docs/shifts/2026-12-02-night/VERDICT.md.
+
+### 2026-12-05 night: plan (the chapters a person sees and hears)
+Handshake ~22:00: all four offered lanes (easy start in every game; sound and feel 04; graphics 02; gate ledger and half-court rivals 06/05), one Opus lane per scope, land and push by 08:00, hockey's many_budget "Fix it, time-boxed". Ladder baselines (05-05) held by ruling 4 (gtai is loading the machine). Governor: 4 slots, CPU gate 62 %. Before launch: the 8 finished worktrees of 1-2 Dec removed (18 GB; all clean and merged). Plan: docs/shifts/2026-12-05-night/PLAN.md.

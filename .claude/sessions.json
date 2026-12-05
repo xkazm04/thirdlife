@@ -1,3 +1,5 @@
 {
-  "sessions": []
+  "sessions": [
+    {"id": "n1205", "scope": ["engine/**", "devx/**", "foreman/**", "docs/shifts/**"], "note": "/shift night of 5 Dec (Director + lanes easy, sound, look, gate, hockey, rivals in .claude/worktrees/n1205-*); until 08:00 on 6 Dec"}
+  ]
 }
