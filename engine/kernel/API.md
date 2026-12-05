@@ -1,9 +1,9 @@
-# Third Life kernel API (kernelApi 1.35)
+# Third Life kernel API (kernelApi 1.37)
 
-**Version 1.35 (major 1 frozen by P7 on 2026-11-11; minors are additions).** The version is the `KERNEL_API` constant of
+**Version 1.37 (major 1 frozen by P7 on 2026-11-11; minors are additions).** The version is the `KERNEL_API` constant of
 `kernel/runner/manifest.gd`. Every class, method, signal, property and constant a pack may use is written down by a
-machine in `docs/generated/API-V1.json` and `tl arch` guards it: section 22. `"kernelApi": "1.35"` in `pack.json` (any
-`"1.x"` up to 1.35 runs; `"0.1"`, the name the 1.0 surface had before, still runs).
+machine in `docs/generated/API-V1.json` and `tl arch` guards it: section 22. `"kernelApi": "1.37"` in `pack.json` (any
+`"1.x"` up to 1.37 runs; `"0.1"`, the name the 1.0 surface had before, still runs).
 
 What a pack may use. A pack is a directory (`contracts/PACK.md`); the kernel loads it, runs it at a fixed 60 physics
 frames per second and verifies it (`contracts/RUNNER.md`). Everything a pack needs is a global class starting with
@@ -707,10 +707,16 @@ With the style installed each preset is drawn by the style layer (`TLStyleFx.pre
 colours, additive sparks and flames, inked chips for debris); without it by plain stand-in particles. An effect lasts
 the same number of frames either way. Fire effects on events that mean something, not on every contact.
 
-**`TLAudio`** (presets with stand-in synthesised tones; silent headless, but every call is recorded):
-`TLAudio.play(preset, position = null, volume_db = 0.0)`, `TLAudio.count(preset) -> int`, `TLAudio.events`,
-`TLAudio.presets()`. Presets: `whistle`, `horn`, `beep`, `cheer`, `engine`, `nitro`, `skate`, `score`, `break`, and
-`hit_<sound set>` for every material. Contact sounds play by themselves when the pack declares `audio`.
+**`TLAudio`** (cues of the kernel's sound bank, 1.37, section 35; silent headless, but every call is recorded):
+`TLAudio.play(cue, position = null, volume_db = 0.0, opts = {})` (`opts`: `strength` 0..1, `pitch`),
+`TLAudio.loop(name, cue, opts = {})`, `set_loop(name, opts)`, `stop_loop(name, fade_frames = 0)`,
+`TLAudio.count(cue) -> int`, `TLAudio.events`, `TLAudio.cues()`, `TLAudio.cue_info(cue)`, `TLAudio.presets()`.
+Old names: `whistle`, `horn`, `beep`, `cheer`, `engine`, `nitro`, `skate`, `score`, `break`, and `hit_<sound set>` for
+every material; the bank's moments: `impact_body`, `impact_big`, `impact_block`, `impact_parry`, `whoosh_light`,
+`whoosh_heavy`, `bump`, `wall_crash`, `crowd_cheer`, `crowd_groan`, `crowd_ooh`, `crowd_roar`, `bed_crowd` (loop),
+`sting_win`, `sting_lose`, `buzzer`, `tick`, `ui_ok`, `ui_take`, `power_on`, `power_off`, `boost`, `cannon`, and the
+kernel's synthesised `engine_hum`, `prop_drone`, `wind` (loops), `ball_bounce`, `net_swish`, `sneaker`, `step`, `gun`.
+Contact sounds play by themselves when the pack declares `audio`.
 
 ## 14. Kits, rigs, style, and the stand-ins
 
@@ -1479,3 +1485,33 @@ The frame's rules:
 - A row's frame is `ctx.frame` of the pack when the call was made. `TLAudio.events` is unchanged.
 - Example `engine/kernel/examples/ex_feel_ledger` (one call of every channel at a fixed frame); selftest
   `721-feel-ledger.sh`.
+
+## 35. The sound bank behind `TLAudio` (1.37)
+
+- Addition in 1.37 (night of 5 Dec, lane sound, WP-04-03 / 04): every `TLAudio` call plays a cue of the kernel's sound
+  bank, `res://kernel/data/sounds.json` (files under `res://kernel/audio/`): real takes (thirdjam's renders, each row
+  naming its source file) or a kernel synth recipe, with a pitch spread, a gap and a voice limit per cue, on the `sfx`,
+  `crowd` or `ambience` channel (the buses `TLSound` uses), behind a hard limiter at -1 dBFS on `Master`. A pack names
+  cues, never files.
+
+| Call | What |
+|---|---|
+| `TLAudio.play(cue, position = null, volume_db = 0.0, opts = {})` | `opts`: `strength` (0..1: the soft / mid / hard takes of a cue with tiers, under 1/3, from 2/3, between; and a gain of -26..0 dB as a contact's impulse); `pitch` (1.0: a factor on the cue's own spread). Unknown keys are errors |
+| `TLAudio.loop(name, cue, opts = {})` | holds the loop `name` on a cue (always looped; a running loop of that name is replaced; the names are the pack's `TLSound` loops). `opts`: `db`, `pitch`. Recorded as `{frame, preset, kind: "loop"}` |
+| `TLAudio.set_loop(name, opts)` | `db`, `pitch`, `ramp_frames` (as `TLSound.set_loop`). Not recorded: call it every frame |
+| `TLAudio.stop_loop(name, fade_frames = 0)` | stops it, fading out over frames. Not recorded |
+| `TLAudio.cues() -> PackedStringArray` | every name `play` and `loop` know, sorted |
+| `TLAudio.cue_info(cue) -> Dictionary` | a copy of the cue's bank row (`channel`, `takes`, `tiers`, `loop`, `synth`, `heard`, `source`, ...); {} for an old name without a row |
+| `TLAudio.user_db(channel, db)` | a person's gain on a channel in every pack: the hook a settings menu calls (no capability) |
+
+- The take and the pitch of a call come from `hash([frame, cue, nth call of the cue this frame])`, never the pack's
+  generator: sound is never state. A cue with two takes or more never plays the same take twice running in a pack.
+- A call inside a cue's `gap` (frames between two starts) or over its `voices` (players alive at once) is recorded
+  (record and ledger) and not played. So is an unplaced call, or a loop, of a pack off stage (`ctx.on_stage` false).
+- A take that does not load (a checkout not imported yet) logs once and falls back: a cue with a `synth` recipe to its
+  synthesis, an old preset name to its old tone (byte for byte the wave TLAudio played before the bank). Empty a cue's takes to go back.
+- `TLAudio.events` keeps its rows, keys and window: `{frame, preset, position?}` per `play`, also for a call not
+  played. The ledger (section 32) has one `sound` row per `play`, one `loop` row per `loop`.
+- `"heard": false` in a row means the owner has not kept the cue yet; the sound board shows it. No builder can hear.
+- The sound board: example `engine/kernel/examples/ex_soundboard` (every cue on a key; in the exe's Dungeons menu as
+  "Sound board"). Selftest `722-sound-bank.sh`; figures of a file: `engine/tools/audio/pick.py`.

@@ -11,16 +11,22 @@ Classes: 52
 
 `engine/kernel/api/tl_audio.gd` extends `RefCounted`
 
-> Sound presets by name, with stand-in implementations: short synthesised tones (no audio files exist yet).
+> Sound by cue name, from the kernel's sound bank (kernel 1.37, WP-04-03): `res://kernel/data/sounds.json` names each
 
-Consts: `MAX_EVENTS`, `PRESETS`
+Consts: `LOOP_KEYS`, `MAX_EVENTS`, `PLAY_KEYS`, `PRESETS`, `SET_KEYS`
 
 Properties: `static events: Array`
 
 - `static func contact(struck_material: String, impulse: float, position: Vector3, of_pack: TLContext = null) -> void`
 - `static func count(preset: StringName) -> int`
-- `static func play(preset: StringName, position: Variant = null, volume_db: float = 0.0) -> void`
+- `static func cue_info(cue: StringName) -> Dictionary`
+- `static func cues() -> PackedStringArray`
+- `static func loop(name: StringName, cue: StringName, opts: Dictionary = {}) -> void`
+- `static func play(preset: StringName, position: Variant = null, volume_db: float = 0.0, opts: Dictionary = {}) -> void`
 - `static func presets() -> PackedStringArray`
+- `static func set_loop(name: StringName, opts: Dictionary) -> void`
+- `static func stop_loop(name: StringName, fade_frames: int = 0) -> void`
+- `static func user_db(channel: String, db: float) -> void`
 
 ## TLBall
 
@@ -754,7 +760,7 @@ Properties: `best_lap_frames: Dictionary`, `checkpoints: int`, `clock_frames: in
 
 > Sound from files (kernel 1.27; capability `audio`). `TLAudio` plays synthesised presets by name; this plays the
 
-Consts: `BUS_PREFIX`, `CHANNELS`, `LOOP_KEYS`, `NODE_NAME`, `PLAY_KEYS`, `SAY_KEYS`, `SET_KEYS`, `SILENT_DB`
+Consts: `BUS_PREFIX`, `CHANNELS`, `LIMITER_CEILING_DB`, `LOOP_KEYS`, `NODE_NAME`, `PLAY_KEYS`, `SAY_KEYS`, `SET_KEYS`, `SILENT_DB`
 
 - `static func channel_db(channel: String, db: float) -> void`
 - `static func count(path: String) -> int`
