@@ -68,6 +68,7 @@ static var _ghost: Dictionary = {}      # global shader parameters this process 
 static var _shaders: Dictionary = {}
 static var _stub: ShaderMaterial        # headless: a ShaderMaterial with no shader (answers set_shader_parameter, costs nothing)
 static var _flat: Dictionary = {}       # WP5: flat-colour toon materials by "rrggbb|metal" (flat_material)
+static var _asked: Dictionary = {}      # WP-02-01: colours asked of flat_material ("rrggbb" -> calls), for the look audit
 ## P12: the lazily filled tables above are written by the main thread and by the world's build queue (a worker thread
 ## that builds layouts and rigs ahead). One lock (Godot's Mutex is recursive) around every lazy fill.
 static var _lock: Mutex = Mutex.new()
@@ -251,9 +252,15 @@ static func _material(key: StringName) -> Material:
 static func flat_material(c: Color, metal: float = 0.0) -> Material:
 	ensure()
 	_lock.lock()
+	_asked[c.to_html(false)] = int(_asked.get(c.to_html(false), 0)) + 1    # WP-02-01: the look audit's flat_colors
 	var m: Material = _flat_material(c, metal)
 	_lock.unlock()
 	return m
+
+
+## WP-02-01: every colour asked of flat_material in this process ("rrggbb" -> calls), headless too. Not API (leading _).
+static func _asked_colors() -> Dictionary:
+	return _asked.duplicate()
 
 
 static func _flat_material(c: Color, metal: float) -> Material:

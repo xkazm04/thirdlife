@@ -1,0 +1,9 @@
+[plan] 1 blocks
+[block] 721-feel-ledger.sh
+FAIL feel.ledger_lint: exit code 1, expected 0
+FAIL feel.ledger_bot: exit code 2, expected 0; report lacks /"id":"bot.ok","ok":true/; report lacks /"id":"bot.completed","ok":true/; report lacks /"row_count":14/; report lacks /"failed":\[\]/
+FAIL feel.ledger_invariants: exit code 2, expected 0; report lacks /"id":"invariants.bot_deterministic","ok":true/
+[block] 721-feel-ledger.sh done: 0 passed, 3 failed (2 s, info only, never judged)
+FAIL selftest.manifest.unlisted: 3 case(s) ran and are not in selftest.manifest.tsv: feel.ledger_lint (721-feel-ledger.sh), feel.ledger_bot (721-feel-ledger.sh), feel.ledger_invariants (721-feel-ledger.sh); to add them, run their blocks alone: bash engine/tools/selftest.sh --blocks=721-feel-ledger.sh --write-manifest
+selftest: 0 passed, 4 failed (reports in C:\Users\kazda\AppData\Local\Temp/tl_selftest_53932)
+selftest: rerun only the failed blocks: bash engine/tools/selftest.sh --failed
