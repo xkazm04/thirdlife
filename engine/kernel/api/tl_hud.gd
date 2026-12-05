@@ -39,6 +39,8 @@ var _layout: GDScript
 var _layout_dirty := true
 var _inks := {"ink": INK, "paper": Color.WHITE, "marker": Color.WHITE}
 var _village_hud := false
+var _input: TLInput = null         # 1.33: the pack's input at create(), for controls()
+var _controls: Array = []          # 1.33: [[actions: Array[StringName], is_list: bool, word: String]]
 
 
 func _init() -> void:
@@ -56,6 +58,7 @@ static func create() -> TLHud:
 		TLContext.current.huds.append(h)
 		h.visible = TLContext.current.on_stage      # N7 (N5b patch 2): in a world only the stage pack's HUD is shown
 		h._village_hud = not TLContext.current.instance.is_empty()
+		h._input = TLContext.current.input
 	return h
 
 
@@ -261,6 +264,49 @@ func on_paused(handler: Callable) -> void:
 func _paused_tick(frame: int) -> void:
 	if _paused_handler.is_valid():
 		_paused_handler.call(frame)
+
+
+## 1.33 (WP-10-04). The pack's controls by action, for the frame's pause card in the exe: rows `[actions, word]`, where
+## `actions` is one declared action or a list of them and `word` says what it does ("jump", "move"). Nothing is drawn by
+## the HUD itself. `opts` knows no key in this version. A bad row, an undeclared action or an unknown key is an error and
+## the call does nothing. Call it after `ctx.input.declare`.
+func set_controls(rows: Array, opts: Dictionary = {}) -> void:
+	if not opts.is_empty():
+		push_error("TLHud.set_controls: unknown option '%s'" % str(opts.keys()[0]))
+		return
+	var keep: Array = []
+	for r: Variant in rows:
+		if not (r is Array) or (r as Array).size() != 2 or not ((r as Array)[1] is String):
+			push_error("TLHud.set_controls: a row is [action or [actions], word]: %s" % str(r))
+			return
+		var list: bool = (r as Array)[0] is Array
+		var names: Array[StringName] = []
+		for a: Variant in ((r as Array)[0] as Array if list else [(r as Array)[0]]):
+			if not (a is StringName or a is String) or (_input != null and not _input.declared().has(String(a))):
+				push_error("TLHud.set_controls: '%s' is not a declared action (ctx.input.declare)" % str(a))
+				return
+			names.append(StringName(a))
+		keep.append([names, list, str((r as Array)[1])])
+	_controls = keep
+
+
+## 1.33. The controls as a person reads them now, `[[cap, word]]`, resolved from the live bindings at the call: one action
+## gives its bindings joined by " / " ("Space / LMB"); a list gives the first binding of each joined by spaces ("W A S D").
+## A row with nothing bound is left out.
+func controls() -> Array:
+	var out: Array = []
+	for r: Array in _controls:
+		var caps: PackedStringArray = PackedStringArray()
+		for a: StringName in (r[0] as Array):
+			var c: PackedStringArray = _input.caps_of(a) if _input != null else PackedStringArray()
+			if bool(r[1]):
+				if not c.is_empty():
+					caps.append(c[0])
+			else:
+				caps.append_array(c)
+		if not caps.is_empty():
+			out.append([(" " if bool(r[1]) else " / ").join(caps), str(r[2])])
+	return out
 
 
 ## Remove an anchored text widget or a tag and release its label.

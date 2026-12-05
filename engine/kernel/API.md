@@ -1,9 +1,9 @@
-# Third Life kernel API (kernelApi 1.33)
+# Third Life kernel API (kernelApi 1.34)
 
-**Version 1.33 (major 1 frozen by P7 on 2026-11-11; minors are additions).** The version is the `KERNEL_API` constant of
+**Version 1.34 (major 1 frozen by P7 on 2026-11-11; minors are additions).** The version is the `KERNEL_API` constant of
 `kernel/runner/manifest.gd`. Every class, method, signal, property and constant a pack may use is written down by a
-machine in `docs/generated/API-V1.json` and `tl arch` guards it: section 22. `"kernelApi": "1.33"` in `pack.json` (any
-`"1.x"` up to 1.33 runs; `"0.1"`, the name the 1.0 surface had before, still runs).
+machine in `docs/generated/API-V1.json` and `tl arch` guards it: section 22. `"kernelApi": "1.34"` in `pack.json` (any
+`"1.x"` up to 1.34 runs; `"0.1"`, the name the 1.0 surface had before, still runs).
 
 What a pack may use. A pack is a directory (`contracts/PACK.md`); the kernel loads it, runs it at a fixed 60 physics
 frames per second and verifies it (`contracts/RUNNER.md`). Everything a pack needs is a global class starting with
@@ -1335,7 +1335,8 @@ part of the indexed surface of style and rigs.
 
 Lane K5 (the hockey port's screen). In the exe a dungeon frame (`kernel/dungeon/dungeon.gd`) owns Esc: it freezes the
 pack's tick (`SceneTree.paused`) and draws its own card (Resume, Leave). A game whose own pause card is part of what a
-player meets (thirdjam's) takes the card over; the frame keeps the freeze. Every other pack keeps the frame's card unchanged.
+player meets (thirdjam's) takes the card over; the frame keeps the freeze. Every other pack keeps the frame's card (since 1.33
+it holds Restart, the pack's levels and its controls: section 31).
 
 | Member | Does |
 |---|---|
@@ -1411,9 +1412,40 @@ core's part (`ctx.cores.part("rink", "audio")`, section 24).
   `timed_error_frames`, `mean_timed_error_frames`); details in section 15, `TLHand`. No member changed what it draws
   or does. Example `engine/kernel/examples/ex_timed`; selftest `950-hand-timed.sh`.
 
-## 31. The feedback ledger: `TLFeel` (1.33)
+## 31. The keys, the level and Restart on the dungeon frame's pause card (1.33)
 
-- Addition in 1.33 (night of 5 Dec, lane sound, WP-04-01): every feedback call a pack makes is one row
+Additions in 1.33 (night of 5 Dec, lane easy, WP-10-04). In the exe Esc opens one card in every dungeon whose pack does
+not own its pause (section 27): Resume, Restart, the Level the pack offers, the pack's controls read from the live
+bindings, and Leave (`kernel/dungeon/cards.gd`). A pack tells the kernel its controls by action and its levels by action;
+the kernel never reads a key for a level and never prints fixed key text.
+
+| Member | Does |
+|---|---|
+| `ctx.input.caps_of(action) -> PackedStringArray` | what is bound to a declared action now, as a person reads it: keys first (`OS.get_keycode_string`: "W", "Space", "Enter"), then mouse buttons ("LMB", "RMB", "MMB", "Mouse 4", "Mouse 5"). Empty for a key-less action and for a name that is not declared. Reads declarations only |
+| `TLHud.set_controls(rows: Array, opts: Dictionary = {})` | the pack's controls: rows `[actions, word]`; `actions` one declared action or a list of them, `word` what it does ("jump", "move"). `opts` knows no key in this version. A bad row, an undeclared action or an unknown key is an error and the call does nothing. Call it after `ctx.input.declare`. Nothing is drawn by the HUD itself |
+| `TLHud.controls() -> Array` | `[[cap, word]]` resolved at the call: one action gives its bindings joined by " / " ("Space / LMB"); a list gives the first binding of each joined by spaces ("W A S D"). A row with nothing bound is left out |
+| `ctx.offer_levels(rows: Array, current: int = 0)` | the levels a person can pick: rows `[label, action]`, easiest first; `action` is the pack's own declared action that sets that level (key-less is fine) and must be honored on frame 0; `current` the index in force. Call it again when the level changes. A bad row, an undeclared action or a `current` outside the rows is an error and the call does nothing |
+
+The frame's rules:
+- **Restart** is the frame's own: it ends the dungeon with `left("restart")` (no trophy is recorded) and the exe opens
+  the same folder again with the same options. With levels offered it restarts at the level in force.
+- **A level pick** is a restart plus one tap: `result.start_tap` names the action, the exe reopens with
+  `{"start_tap": <action>}` and the frame calls `ctx.input.tap(action)` just before the first `_pack_tick` (sampled on
+  frame 0, as the hockey family's HOME taps its level). The pick is kept in `user://dungeon_prefs.json`
+  (`{"schema": "thirdlife.prefs/1", "levels": {"<pack id>": "<action>"}}`; `TL_DUNGEON_PREFS` names another file; a file
+  with an unknown key is refused and replaced at the next save).
+- **A person's first play** of a pack that offered levels starts with the tap of the hub's `start_tap`, else the stored
+  pick, else the easiest row. A counted run (`--frames=N`, every verify run) gets no tap and reads no prefs: its state
+  hash is the pack's alone, as before (`dungeon.hash_alone`).
+- The dungeon's result line (`thirdlife.dungeon/1`) gains `controls` (`[[cap, word]]`), and `levels` and `level` (the
+  label in force) when levels were offered.
+- Outside a dungeon (verify runs, `tl play`, a world) the calls only keep what they were given.
+- Selftest `893-dungeon-pause-menu.sh` (`dungeon.pause_menu.card`, `.bindings`, `.level`, `.first_play`, `.counted`); the
+  census of the cards: `ui.census` (`card.load`, `card.pause`, `card.refuse`).
+
+## 32. The feedback ledger: `TLFeel` (1.34)
+
+- Addition in 1.34 (night of 5 Dec, lane sound, WP-04-01): every feedback call a pack makes is one row
   `[frame, channel, name, amount]` in the pack's context (`ctx.feel_rows`), also headless, so a bot counts what
   answered a press or a hit and how fast. Capability: none. The ledger is never state: nothing hashed reads it, and a
   pack's state must not carry it.

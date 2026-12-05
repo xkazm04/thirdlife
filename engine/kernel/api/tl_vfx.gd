@@ -59,7 +59,7 @@ static func _make(preset: StringName, opts: Dictionary, one_shot: bool) -> TLVfx
 	for k: String in opts.keys():
 		if not ["direction", "scale", "color"].has(k):
 			push_error("TLVfx: unknown option '%s' (direction, scale, color)" % k)
-	TLFeel._row(TLContext.current, &"burst", preset, float(opts.get("scale", 1.0)))     # the ledger (1.33)
+	TLFeel._row(TLContext.current, &"burst", preset, float(opts.get("scale", 1.0)))     # the ledger (1.34)
 	var p: Dictionary = PRESETS[preset]
 	var fx: TLVfxNode = TLVfxNode.new()
 	fx.name = "Vfx_" + String(preset)

@@ -1,6 +1,6 @@
 class_name TLFeel
 extends RefCounted
-## The feedback ledger (kernel 1.33, WP-04-01): every feedback call a pack makes is one row `[frame, channel, name,
+## The feedback ledger (kernel 1.34, WP-04-01): every feedback call a pack makes is one row `[frame, channel, name,
 ## amount]` in its context, also headless, so a bot can count what answered a press or a hit and how fast.
 ## Capability: none (reading the ledger and `note` work in every pack).
 ##

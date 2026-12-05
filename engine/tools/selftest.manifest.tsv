@@ -911,6 +911,11 @@
 892-create-wait.sh	create.wait.pause
 892-create-wait.sh	create.wait.launch
 892-create-wait.sh	create.wait.door
+893-dungeon-pause-menu.sh	dungeon.pause_menu.card
+893-dungeon-pause-menu.sh	dungeon.pause_menu.bindings
+893-dungeon-pause-menu.sh	dungeon.pause_menu.level
+893-dungeon-pause-menu.sh	dungeon.pause_menu.first_play
+893-dungeon-pause-menu.sh	dungeon.pause_menu.counted
 910-kart.sh	kart.gym
 910-kart.sh	kart.contact
 930-shield-wall.sh	rig.optin.gym

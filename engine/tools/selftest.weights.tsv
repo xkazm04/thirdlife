@@ -187,6 +187,7 @@
 890-ui-census.sh	11
 891-rink-card-words.sh	1
 892-create-wait.sh	1
+893-dungeon-pause-menu.sh	3
 910-kart.sh	8
 930-shield-wall.sh	7
 950-hand-timed.sh	22

@@ -88,7 +88,7 @@ static func impact(attacker: TLBiped, victim: TLBiped, frames: int) -> int:
 		_state(attacker).freeze(n, Vector3.ZERO, attacker)
 	if victim != null:
 		_state(victim).freeze(n, along, victim)
-	TLFeel._row(TLContext.of(victim if victim != null else attacker), &"stop", &"", float(n))     # the ledger (1.33)
+	TLFeel._row(TLContext.of(victim if victim != null else attacker), &"stop", &"", float(n))     # the ledger (1.34)
 	return n
 
 
