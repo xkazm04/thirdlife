@@ -174,6 +174,7 @@ Properties: `audio_events: Array`, `ball_group: StringName`, `cameras: TLCameras
 - `func leave_game() -> void`
 - `func load_script(rel: String) -> GDScript`
 - `static func of(node: Node) -> TLContext`
+- `func offer_levels(rows: Array, current: int = 0) -> void`
 - `func own_pause(on: bool = true) -> void`
 - `func pack_state() -> Dictionary`
 - `func pause() -> void`
@@ -301,12 +302,14 @@ Properties: `font_size: int`
 - `func add_speed(source: Callable, unit: String = "km/h", anchor: StringName = &"bottom_right") -> void`
 - `func add_tag(id: StringName, node: Node3D, text: String = "", offset: Vector3 = Vector3(0, 2.3, 0)) -> void`
 - `func configure_widgets(catalog: Variant, layout: Variant) -> bool`
+- `func controls() -> Array`
 - `static func create() -> TLHud`
 - `static func hide_all(of_pack: TLContext = null) -> void`
 - `func on_paused(handler: Callable) -> void`
 - `func remove_widget(id: StringName) -> void`
 - `func set_align(id: StringName, align: StringName) -> void`
 - `func set_color(id: StringName, color: Variant) -> void`
+- `func set_controls(rows: Array, opts: Dictionary = {}) -> void`
 - `func set_phase(phase: StringName) -> void`
 - `func set_plate(id: StringName, on: bool = true) -> void`
 - `func set_readout(id: StringName, reading: Dictionary) -> void`
@@ -358,6 +361,7 @@ Properties: `accept_devices: bool`
 - `func aim_pixel(action: StringName) -> Vector2`
 - `func aim_valid(action: StringName) -> bool`
 - `func axis(negative: StringName, positive: StringName) -> float`
+- `func caps_of(action: StringName) -> PackedStringArray`
 - `func clear_aim(action: StringName) -> void`
 - `func declare(action: StringName, keys: Array = [], buttons: Array = []) -> void`
 - `func declare_aim(action: StringName, height: float = 0.0, reach: float = 200.0) -> void`
