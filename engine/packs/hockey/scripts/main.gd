@@ -257,6 +257,7 @@ func _build(mid: String, warm_kits: bool = false) -> void:
 				made.set_body_scale(float(tune["contact_body_scale"]) * drawn / float(opts["body_scale"]))
 				if made.rig != null:
 					made.rig.scale = Vector3.ONE * drawn
+				made.pose_rig = not ctx.headless or str(ctx.mode) == "bot"   # 5 Dec: the pose is drawing only (nothing hashed reads it: api.pose_sticks); a headless run with no bot skips it (budget: frame p50)
 				pool[pid + suffix] = made
 		var sk: TLBiped = pool[pid + skin]
 		ctx.root.add_child(sk)
