@@ -96,6 +96,7 @@
     "var ledge_top: Vector3",
     "var mantle_progress: float",
     "var mode: StringName",
+    "var pose_rig: bool",
     "var push_strength: float",
     "var rig: Node3D",
     "var run_speed: float",
