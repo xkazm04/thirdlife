@@ -102,6 +102,9 @@ var _was_on_held: bool = false
 var _kept_platform: Array = []         # the platform settings to give back when he steps off it
 var _feel = null                       # K8: hit-stop, stun, push-back (kernel/feel/hit_state.gd), made by TLHit
 var _clock = null                      # E1: the rig clip's timeline (kernel/feel/clip_clock.gd), made by play_clip
+## 1.33: false = the rig is not posed each tick (no locomotion, clip clock, tick or grip fit; clips still start). For a run
+## nobody sees, when nothing the game reads comes from the pose (a headless idle run): the pose is drawing only there.
+var pose_rig: bool = true
 
 
 ## Options: rig (a rig node; default: TLRigs when installed, else the stand-in), rig_params, mode, position,
@@ -579,7 +582,7 @@ func _physics_process(delta: float) -> void:
 
 
 func _tick_rig(on_ground: bool) -> void:
-	if rig != null:
+	if rig != null and pose_rig:
 		rig.call("set_locomotion", global_transform.basis.inverse() * velocity, on_ground)
 		if _ctx == null:
 			_ctx = TLContext.of(self)        # N2: the pack this biped belongs to, not "the pack of the process"
