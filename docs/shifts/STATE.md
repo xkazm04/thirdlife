@@ -628,3 +628,4 @@ Owner: "Other dev processes are paused, the PC is yours to proceed with next cha
 
 ### 2026-12-05 night: plan (the chapters a person sees and hears)
 Handshake ~22:00: all four offered lanes (easy start in every game; sound and feel 04; graphics 02; gate ledger and half-court rivals 06/05), one Opus lane per scope, land and push by 08:00, hockey's many_budget "Fix it, time-boxed". Ladder baselines (05-05) held by ruling 4 (gtai is loading the machine). Governor: 4 slots, CPU gate 62 %. Before launch: the 8 finished worktrees of 1-2 Dec removed (18 GB; all clean and merged). Plan: docs/shifts/2026-12-05-night/PLAN.md.
+- 22:14 launched easy, sound, look, gate and the hockey task from 039df917 (five Opus agents); rivals follows hockey.
