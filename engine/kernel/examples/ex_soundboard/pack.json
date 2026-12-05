@@ -1,0 +1,20 @@
+{
+  "id": "example.soundboard",
+  "version": "0.1.0",
+  "kernelApi": "1.37",
+  "title": "Sound board",
+  "capabilities": [
+    "audio",
+    "camera",
+    "input",
+    "ui"
+  ],
+  "entry": "scripts/main.gd",
+  "assets": [],
+  "tests": [
+    "tests/bot_board.gd"
+  ],
+  "cameras": [
+    "play"
+  ]
+}

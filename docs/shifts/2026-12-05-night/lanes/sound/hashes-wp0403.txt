@@ -1,0 +1,25 @@
+WP-04-03/04 hash proof: base = git archive bc2fe503 (main with WP-04-01, imported), branch = snapshot of the lane tree with the bank; equal state_hash@frames:
+seed_wall smoke 89e54c51968a58ce@3600
+seed_wall bot_knock.gd 5896844ee2a7bb24@1221
+seed_wall bot_hand_idle.gd 7f359bfb8afa37f2@3601
+seed_wall bot_hand_perfect.gd 5896844ee2a7bb24@1221
+hokej smoke 3b762bc25ee35dbc@3600
+hokej bot_match_hand.gd fd162294891897fc@9072
+hokej bot_rule_signals.gd db66e2a271264059@183
+hokej bot_first_match.gd fe4dd45844ce33de@6596
+half_court smoke 415040573cdf5cd4@3600
+half_court bot_ball_scenes.gd 4184ed3283b77e7e@9140
+half_court bot_contact_timelines.gd 2be785f4c938e702@668
+half_court bot_playtest_newcomer.gd b6a35330f05e9edb@6293
+shield_wall smoke 805cc728915e323c@3600
+shield_wall bot_gym.gd c60d248dbb38ab71@1167
+shield_wall bot_contact_light_hit.gd 429735f384379c64@139
+shield_wall bot_contact_heavy_hit.gd ed6c360ac8fd5ce9@155
+shield_wall bot_contact_light_block.gd a20825fd53f599a4@146
+shield_wall bot_contact_light_parried.gd e5b0c57c4f5ccceb@141
+shield_wall bot_contact_clash.gd 5de6328738806b0d@141
+shield_wall bot_contact_bash_wall.gd 6d62aa5c689ac4ec@123
+shield_wall bot_contact_ko.gd ec85f4eac4ba5466@225
+shield_wall bot_shield_parry.gd 3af487d2aec840c8@148
+shield_wall bot_first30.gd 40010da6de0eb8d3@1893
+shield_wall bot_verbs.gd e58b4d861c1ea2c6@6184

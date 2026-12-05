@@ -29,6 +29,9 @@ const NODE_NAME: String = "TLSound"
 const BUS_PREFIX: String = "TL_"
 
 static var _streams: Dictionary = {}     # path -> AudioStream (shared, read-only once loaded)
+static var _user_db: Dictionary = {}     # channel -> a person's gain (TLAudio.user_db), every pack
+static var _bus_db: Dictionary = {}      # channel -> the gain the last pack set (channel_db + duck), before the user's
+const LIMITER_CEILING_DB: float = -1.0
 
 
 ## Plays a file once. Options: `channel` ("sfx"), `db` (0), `pitch` (1), `position` (a Vector3 in the pack's space:
@@ -165,6 +168,31 @@ static func _record(ctx: TLContext, clip: String, channel: String, db: float, ki
 		TLFeel._row(ctx, &"sound" if kind == "play" else (&"loop" if kind == "loop" else &"voice"), StringName(clip), db)
 
 
+## TLAudio.user_db: a person's gain on a channel's bus, in every pack (1.37).
+static func _set_user_db(channel: String, db: float) -> void:
+	_user_db[channel] = db
+	var i: int = AudioServer.get_bus_index(BUS_PREFIX + channel)
+	if i >= 0:
+		AudioServer.set_bus_volume_db(i, float(_bus_db.get(channel, 0.0)) + db)
+
+
+## Master's limiter (1.37): a hard limiter at LIMITER_CEILING_DB, added once (marked by its resource name).
+static func _limit_master() -> void:
+	var m: int = AudioServer.get_bus_index(&"Master")
+	for k: int in AudioServer.get_bus_effect_count(m):
+		if AudioServer.get_bus_effect(m, k).resource_name == "TL_limiter":
+			return
+	var lim: AudioEffect
+	if ClassDB.class_exists(&"AudioEffectHardLimiter"):
+		lim = ClassDB.instantiate(&"AudioEffectHardLimiter")
+		lim.set(&"ceiling_db", LIMITER_CEILING_DB)
+	else:
+		lim = AudioEffectLimiter.new()
+		(lim as AudioEffectLimiter).ceiling_db = LIMITER_CEILING_DB
+	lim.resource_name = "TL_limiter"
+	AudioServer.add_bus_effect(m, lim)
+
+
 ## The pack's sound node (made on first use under the pack's root), or null headless.
 static func _node(ctx: TLContext) -> TLSoundNode:
 	if ctx == null or ctx.headless or ctx.root == null:
@@ -207,6 +235,7 @@ class TLSoundNode extends Node:
 	var _voice_fade: Array = [0, 0, 0.0]     # [frames left, frames, the line's db]: a line fading out
 	var _duck: Dictionary = {"db": 0.0, "g": 1.0, "to": 1.0, "step": 0.0, "amount": 1.0}   # the music's duck, as a gain
 	var _channel_db: Dictionary = {}
+	var _cue: Dictionary = {}        # 1.37, TLAudio's cues: name -> {start, calls: [frame, n], last take, players}
 
 	func _ready() -> void:
 		process_physics_priority = 90
@@ -218,19 +247,22 @@ class TLSoundNode extends Node:
 			var i: int = AudioServer.bus_count - 1
 			AudioServer.set_bus_name(i, bname)
 			AudioServer.set_bus_send(i, &"Master")
+			AudioServer.set_bus_volume_db(i, float(TLSound._user_db.get(channel, 0.0)))
+			TLSound._limit_master()
 		return StringName(bname)
 
 	func _apply_channel(channel: String) -> void:
 		var db: float = float(_channel_db.get(channel, 0.0)) + (float(_duck["db"]) if channel == "music" else 0.0)
-		AudioServer.set_bus_volume_db(AudioServer.get_bus_index(_bus(channel)), db)
+		TLSound._bus_db[channel] = db
+		AudioServer.set_bus_volume_db(AudioServer.get_bus_index(_bus(channel)), db + float(TLSound._user_db.get(channel, 0.0)))
 
 	func channel_db(channel: String, db: float) -> void:
 		_channel_db[channel] = db
 		_apply_channel(channel)
 
-	func play(stream: AudioStream, channel: String, db: float, pitch: float, position: Variant, delay_frames: int, unit_size: float) -> void:
+	func play(stream: AudioStream, channel: String, db: float, pitch: float, position: Variant, delay_frames: int, unit_size: float) -> Node:
 		if stream == null:
-			return
+			return null
 		var p: Node
 		if position == null:
 			var p2 := AudioStreamPlayer.new()
@@ -256,6 +288,40 @@ class TLSoundNode extends Node:
 			_delayed.append([delay_frames, p])
 		else:
 			p.call(&"play")
+		return p
+
+	## 1.37: one TLAudio call on a bank cue. Inside the cue's gap or over its voices: not played (the call is recorded).
+	func play_cue(cue: StringName, position: Variant, db: float, opts: Dictionary, frame: int) -> void:
+		var r: Dictionary = TLAudio._Bank.row(cue)
+		var c: Dictionary = _cue.get(cue, {"start": -1000000, "calls": [-1, 0], "last": -1, "players": []})
+		_cue[cue] = c
+		var gap: int = int(r.get("gap", 0))
+		if gap > 0 and frame - int(c["start"]) < gap and frame >= int(c["start"]):
+			return
+		var alive: Array = (c["players"] as Array).filter(func(x: Variant) -> bool: return is_instance_valid(x))
+		c["players"] = alive
+		if int(r.get("voices", 0)) > 0 and alive.size() >= int(r.get("voices", 0)):
+			return
+		var nth: int = int(c["calls"][1]) if int(c["calls"][0]) == frame else 0
+		c["calls"] = [frame, nth + 1]
+		var strength: float = float(opts.get("strength", -1.0))
+		var res: Dictionary = TLAudio._Bank.resolve(cue, frame, nth, int(c["last"]), strength, TLAudio.PRESETS.get(cue, {}))
+		if res["stream"] == null:
+			return
+		var gain: float = db + float(res["db"])
+		if strength >= 0.0:
+			gain += clampf(linear_to_db(clampf(strength, 0.05, 1.0)), -26.0, 0.0)
+		var p: Node = play(res["stream"], TLAudio._Bank.channel_of(cue), gain, float(res["pitch"]) * float(opts.get("pitch", 1.0)),
+			position, 0, float(r.get("unit_size", 8.0)))
+		c["start"] = frame
+		c["last"] = int(res["take"])
+		if p != null:
+			(c["players"] as Array).append(p)
+
+	## 1.37: TLAudio.loop: the loop `lname` on a bank cue (always looped, whatever the row says).
+	func loop_cue(lname: StringName, cue: StringName, db: float, pitch: float, frame: int) -> void:
+		var res: Dictionary = TLAudio._Bank.resolve(cue, frame, 0, -1, -1.0, TLAudio.PRESETS.get(cue, {}), true)
+		loop(lname, res["stream"], TLAudio._Bank.channel_of(cue), db + float(res["db"]), pitch * float(res["pitch"]))
 
 	func loop(lname: StringName, stream: AudioStream, channel: String, db: float, pitch: float) -> void:
 		if _loops.has(lname):

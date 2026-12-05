@@ -1126,3 +1126,10 @@ PASS, `selftest.sh world.` 15 passed 0 failed, `export.sh --commit p14c` built i
   row `[frame, channel, name, amount]` per feedback call in `ctx.feel_rows` (TLAudio, TLSound, cameras.shake, TLVfx
   burst / squash / trail, TLHit.impact, and `TLFeel.note` for word / hold / lens). Never state; `TLAudio.events`
   unchanged. Example `ex_feel_ledger`, selftest 721.
+
+- 5 Dec 2026, night (lane sound): WP-04-03 / 04 the sound bank behind `TLAudio` (kernel API 1.37, API.md section 35):
+  `kernel/feel/sound_bank.gd`, `kernel/data/sounds.json` (54 cues: every old preset name and the moments of plan 04),
+  49 of thirdjam's renders copied into `kernel/audio/` (about 1.1 MB, each row names its source), 8 kernel synth cues
+  (unheard); takes, pitch spread, gap and voices per cue, the old tone as fallback, a hard limiter at -1 dBFS on Master,
+  `TLAudio.user_db`. The record is unchanged. The sound board `ex_soundboard` (exe: Dungeons, "Sound board"); 722.
+
