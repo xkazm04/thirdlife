@@ -30,6 +30,18 @@ func _pack_setup(c) -> void:
 	for d in sim.DRILLS:
 		ctx.input.declare(StringName("drill_" + d), [])
 	ctx.input.declare(&"autopilot", [])
+	# WP-10-04/05: the exe's pause card shows these from the live bindings and offers the three levels
+	view.hud.set_controls([[[&"up", &"left", &"down", &"right"], "move"], [&"turbo", "turbo"],
+		[&"shoot", "shoot, jump; with turbo at the rim: dunk"], [&"pass", "pass, call, steal; with turbo: shove"],
+		[&"rematch", "play again, after the match"]])
+	ctx.offer_levels(_level_rows(), clampi(sim.level, 0, 2))
+
+
+func _level_rows() -> Array:
+	var rows: Array = []
+	for i in 3:
+		rows.append([String(tune["levels"][i]["name"]), StringName("level_%d" % (i + 1))])
+	return rows
 
 
 func _pack_start() -> void:
@@ -53,6 +65,7 @@ func _pack_tick(frame: int) -> void:
 		if inp.just_pressed(StringName("level_%d" % (i + 1))) and (sim.over or sim.clock < 120 or sim.drill != ""):
 			sim.level = i
 			sim.restart()
+			ctx.offer_levels(_level_rows(), clampi(sim.level, 0, 2))
 	if inp.just_pressed(&"rematch") and sim.over:
 		sim.restart()
 	var intents := {}

@@ -340,6 +340,9 @@ func _new_rules() -> void:
 	arena.add_child(rules)
 	hud = TLHud.create()
 	arena.add_child(hud)
+	hud.set_controls([[[&"up", &"left", &"down", &"right"], "skate"], [&"shoot", "shoot (hold to charge)"], [&"pass", "pass"],
+		[&"cross", "cross-check, without the puck"], [&"check", "body check, without the puck"], [&"poke", "poke the puck loose"],
+		[&"sprint", "sprint"], [&"dial", "rule dial, once a period"], [&"restart", "play again, after a match"], [&"view", "top view"]])   # WP-10-05
 	hud.add_score(rules, "blue", &"top_left", "BLUE")
 	hud.add_score(rules, "red", &"top_right", "RED")
 	hud.add_clock(rules, &"top")

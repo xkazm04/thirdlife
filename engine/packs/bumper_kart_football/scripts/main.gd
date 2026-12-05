@@ -97,6 +97,11 @@ func _pack_setup(c) -> void:
 		hud.add_label(l[0], "", l[1])
 	hud.set_color(&"score_red", Color(str(cfg["look"]["red"])))
 	hud.set_color(&"score_mint", Color(str(cfg["look"]["mint"])))
+	# WP-10-04/05: the exe's pause card shows these from the live bindings and offers the levels (key-less hooks)
+	hud.set_controls([[[&"forward", &"back"], "drive"], [[&"left", &"right"], "steer"], [&"boost", "boost"],
+		[&"jump", "jump; again with a direction: flip"], [&"ball_cam", "ball camera"], [&"restart", "new match, after the whistle"],
+		[&"keys", "key lines on and off"]])
+	ctx.offer_levels(LEVEL_ROWS, maxi(0, ["rookie", "pro", "allstar"].find(level)))
 	cam = Cam.new()
 	cam.setup(ctx, self)
 	view.dress()
@@ -169,8 +174,12 @@ func _pack_start() -> void:
 	_kickoff()
 
 
+const LEVEL_ROWS: Array = [["ROOKIE", &"t_level_rookie"], ["PRO", &"t_level_pro"], ["ALL-STAR", &"t_level_allstar"]]
+
+
 func set_level(l: String) -> void:
 	level = l
+	ctx.offer_levels(LEVEL_ROWS, maxi(0, ["rookie", "pro", "allstar"].find(level)))
 	for k in cars:
 		if k.brain != null:
 			k.brain.setup(self, k, _level_of(k))
