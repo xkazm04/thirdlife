@@ -69,6 +69,32 @@ func own_pause(on: bool = true) -> void:
 	owns_pause = on
 
 
+## 1.33 (WP-10-04). The levels a person can pick on the frame's pause card: rows `[label, action]`, easiest first, where
+## `action` is the pack's own declared action that sets that level (key-less is fine; a game honors it on its frame 0);
+## `current` is the index of the level in force. Call it again when the level changes. In the exe a person's first play
+## starts with a tap of the stored pick, else the easiest level's action, before frame 0; a counted run never gets one.
+## A bad row, an undeclared action or a `current` outside the rows is an error and the call does nothing.
+func offer_levels(rows: Array, current: int = 0) -> void:
+	var keep: Array = []
+	for r: Variant in rows:
+		if not (r is Array) or (r as Array).size() != 2 or not ((r as Array)[0] is String) or not ((r as Array)[1] is StringName or (r as Array)[1] is String):
+			push_error("ctx.offer_levels: a row is [label, action]: %s" % str(r))
+			return
+		if input != null and not input.declared().has(String((r as Array)[1])):
+			push_error("ctx.offer_levels: '%s' is not a declared action (ctx.input.declare)" % str((r as Array)[1]))
+			return
+		keep.append([str((r as Array)[0]), String((r as Array)[1])])
+	if not keep.is_empty() and (current < 0 or current >= keep.size()):
+		push_error("ctx.offer_levels: current %d is not a row (0..%d)" % [current, keep.size() - 1])
+		return
+	_levels = keep
+	_level_now = current if not keep.is_empty() else 0
+
+
+var _levels: Array = []                ## 1.33, kernel side: [[label, action]] (Strings), easiest first
+var _level_now: int = 0                ## 1.33, kernel side: the index of the level in force
+
+
 ## True where a frame can pause this pack (a dungeon of the exe).
 func can_pause() -> bool:
 	return _pause_hook.is_valid()

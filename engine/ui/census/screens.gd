@@ -3,13 +3,14 @@ extends RefCounted
 ## (ui/census/census_case.gd). `ids()` lists them; `build(id, tree, tmp)` adds that screen to the tree, opened as a person
 ## meets it, and returns its root (the case waits two frames, scans and frees it). Create is built from the fixture job
 ## logs (ui/fixtures/create) with a dry door, as ui/create/create_checks.gd `_page` builds it; jobs it needs that no
-## fixture holds are written under `tmp`. Not here: the panel, the workbench and the village board (not in the exe); the
-## frame's load, pause and refuse cards join with WP-10-04.
+## fixture holds are written under `tmp`. Not here: the panel, the workbench and the village board (not in the exe).
+## WP-10-04: the dungeon frame's load, pause and refuse cards (kernel/dungeon/cards.gd), built as the frame builds them.
 
 const Menu: GDScript = preload("res://boot/menu.gd")
 const Card: GDScript = preload("res://kernel/dungeon/results_card.gd")
 const CreateScene = preload("res://ui/create/create.tscn")
 const IterateChecks = preload("res://ui/create/create_iterate_checks.gd")
+const Cards: GDScript = preload("res://kernel/dungeon/cards.gd")
 
 const FIXTURES: String = "res://ui/fixtures/create"
 const STUB: String = "res://seeds/seed_wall"
@@ -19,6 +20,8 @@ const TAG: String = "build 2026-12-02 03:00 · 1a2b3c4d"
 const SCREENS: Dictionary = {
 	"menu.main": "the main menu", "menu.dungeons": "the Dungeons list: 12 games, a long title, a game with three variations",
 	"card.results": "the results card after a won game, six things unlocked",
+	"card.load": "the dungeon's load card", "card.pause": "the dungeon's pause card: three levels, nine controls",
+	"card.refuse": "the card of a game that cannot be opened",
 	"create.idea": "Create: the sentence box", "create.drawer": "Create: the sentence box, More open",
 	"create.designing": "c1", "create.pitch": "c2", "create.sheet": "c2, the orca's sheet open",
 	"create.building": "c5", "create.phase_done": "c6", "create.hold": "c6, the hold note open", "create.done": "c9",
@@ -52,6 +55,11 @@ static func build(id: String, tree: SceneTree, tmp: String) -> Node:
 			c.call("open", {"trophies": {"title": "Penguin Push", "plays": 3, "wins": 2, "best": 5, "won": true,
 				"unlocked": ["parts:bench", "parts:light_mast", "parts:brick_wall", "stamps:star", "shapes:1", "mats:12"]}})
 			return c
+		"card.load", "card.pause", "card.refuse":
+			var layer: CanvasLayer = CanvasLayer.new()
+			tree.root.add_child(layer)
+			layer.add_child(_frame_card(id, layer))
+			return layer
 	if not id.begins_with("create."):
 		return null
 	var jobs: String = tmp.path_join("jobs")
@@ -95,6 +103,24 @@ static func build(id: String, tree: SceneTree, tmp: String) -> Node:
 			FileAccess.open(d.path_join("job.jsonl"), FileAccess.WRITE).close()
 			page.call("show_job", d)
 	return page
+
+
+## WP-10-04: one of the dungeon frame's cards, with the words a person meets in bumper-kart football.
+static func _frame_card(id: String, layer: CanvasLayer) -> Control:
+	match id:
+		"card.load":
+			var l: Control = Cards.loading("Bumper-kart football", "")
+			(l.find_child("Step", true, false) as Label).text = "building its parts  (2 of 5: gen/art_hook.gd)"
+			return l
+		"card.pause":
+			var c: RefCounted = Cards.new()
+			layer.set_meta(&"cards", c)                # the card's buttons call into it: keep it alive with the layer
+			return c.call("pause", {"title": "Bumper-kart football", "back": "Leave", "level": 0,
+				"levels": [["ROOKIE", "t_level_rookie"], ["PRO", "t_level_pro"], ["ALL-STAR", "t_level_allstar"]],
+				"controls": [["W S", "drive"], ["A D", "steer"], ["Shift", "boost"], ["Space", "jump; again with a direction: flip"],
+					["C", "ball camera"], ["R", "new match, after the whistle"], ["1 2 3", "level"], ["H", "hints"], ["Tab", "score"]]}, {})
+	return Cards.message("Penguin Push", "Penguin Push cannot be opened as a dungeon: it does not pass lint (3 finding(s)); first: scripts/main.gd uses a class the kernel does not offer",
+		"refused", "Leave", Callable())
 
 
 ## Twelve games for the Dungeons list: one title of 80 characters, one game with three variations.
