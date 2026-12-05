@@ -1,0 +1,10 @@
+{
+  "id": "example.bad_sky",
+  "version": "0.1.0",
+  "kernelApi": "1.0",
+  "title": "Look audit fixture: a sky wall and off-palette colours lint cannot see",
+  "capabilities": ["kit", "style"],
+  "entry": "scripts/main.gd",
+  "assets": ["gen/sky.gd"],
+  "tests": ["tests/bot_idle.gd"]
+}

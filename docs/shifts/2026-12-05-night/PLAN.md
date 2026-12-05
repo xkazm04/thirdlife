@@ -63,7 +63,7 @@ cases reread alone), `tl arch --index`, export + `export.sh check` after the las
 | look | `.claude/worktrees/n1205-look` | afb05b20907f3e9e6 | 22:14 |
 | gate | `.claude/worktrees/n1205-gate` | a1b5ef7fe3fc49bf5 | 22:14 |
 | hockey | `.claude/worktrees/n1205-hockey` | ae6a247b65777f1e5 | 22:14 |
-| rivals | (cut when hockey ends) | | |
+| rivals | `.claude/worktrees/n1205-rivals` | a89754b9e0aaf5090 | 23:49 |
 
 All trees cut from `039df917` and prepared by `tools/prep-tree.sh` (two class-cache imports crashed at exit 139 and
 reran clean). Preflight: fast tier on main 6/6 PASS; sleep off; disk 239 GB free; RAM 28.8 GB free; CPU 59 % (gtai).

@@ -1,0 +1,15 @@
+{
+  "board": "docs/shifts/2026-11-20-night/target/2-crisp-cel.jpg",
+  "rows": [
+    {"pack": "packs/hokej", "cam": "follow", "test": "tests/bot_match_hand.gd", "frames": [600, 1500], "seed": 1, "kind": "hall"},
+    {"pack": "packs/robot_soccer", "cam": "follow", "test": "tests/bot_match_hand.gd", "frames": [600, 1500], "seed": 1, "kind": "cel"},
+    {"pack": "packs/arsenal_hockey", "cam": "follow", "test": "tests/bot_match_hand.gd", "frames": [600, 1500], "seed": 1, "kind": "hall"},
+    {"pack": "packs/half_court", "cam": "play", "test": "tests/bot_match_auto.gd", "frames": [600, 1500], "seed": 1, "kind": "cel"},
+    {"pack": "packs/bumper_kart_football", "cam": "play", "test": "tests/bot_smoke_match.gd", "frames": [600, 1500], "seed": 1, "kind": "cel"},
+    {"pack": "packs/shield_wall", "cam": "duel", "test": "tests/bot_gym.gd", "frames": [600, 1500], "seed": 1, "kind": "cel"},
+    {"pack": "packs/biplane_duel", "cam": "chase", "test": "tests/bot_verbs.gd", "frames": [600, 1500], "seed": 1, "kind": "cel"},
+    {"pack": "packs/hockey", "cam": "chase", "test": "tests/bot_hockey.gd", "frames": [600, 1500], "seed": 1, "kind": "cel"},
+    {"pack": "packs/parkour", "cam": "orbit", "test": "tests/bot_course.gd", "frames": [600, 1500], "seed": 1, "kind": "cel"},
+    {"pack": "seeds/seed_paddle", "cam": "court", "test": "tests/bot_win.gd", "frames": [600, 1500], "seed": 1, "kind": "cel"}
+  ]
+}

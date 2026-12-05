@@ -15,6 +15,7 @@ const Session: GDScript = preload("res://kernel/runner/session.gd")   # P7: the 
 const PackLife = preload("res://kernel/runner/pack_life.gd")   # the lifecycle this worker shares with a world's holder
 const CamYaw: GDScript = preload("res://kernel/runner/camyaw.gd")   # H1g: how much the game camera turns (metrics only)
 const Trace: GDScript = preload("res://kernel/runner/trace.gd")   # the hash trace, and the determinism locator's stops
+const LookAudit: GDScript = preload("res://kernel/runner/look_audit.gd")   # WP-02-01: TL_LOOK_AUDIT=1 prints what the picture is made of
 
 const TICK_LIMIT_MS: int = 250          # RUNNER.md: one _pack_tick or _bot_tick
 const SETUP_LIMIT_MS: int = 10000       # kernel addition: generators, _pack_setup, _pack_start, _bot_setup, teardown
@@ -459,6 +460,8 @@ func _end_run() -> void:
 		parts = {"bodies_and_state": life.state_hash(true).substr(0, 16),
 			"rng_state": str(ctx.rng.state), "input_frames": int(ctx.input.get("_ticks"))}
 		pack_state = life.pack_state()
+		if OS.get_environment("TL_LOOK_AUDIT") != "":
+			print("[look] audit " + JSON.stringify(LookAudit.call("of", ctx.root)))
 		life.teardown()
 	var sorted: PackedInt64Array = frame_usec.duplicate()
 	sorted.sort()
