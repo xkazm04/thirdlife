@@ -1,0 +1,6 @@
+# Lane sound: standup (night of 5 Dec)
+
+22:15 | state: working | did: read brief, plan 04, week README; KERNEL_API on the tree is already 1.32 (plan said 1.31->1.32), so WP-04-01 takes 1.33 | next: WP-04-01 red-first bot + block 721 | gates: -
+22:42 | state: working | did: WP-04-01 built: TLFeel (API 1.33), rows from TLAudio/TLSound/shake/TLVfx/TLHit.impact, ex_feel_ledger, block 721 PASS 3/3; 712 PASS (case_count 12, contact_count 13); fast tier 6/6 PASS; 30 of 31 neighbour blocks PASS (pushbox many_budget p50 1.19 ms under load: measuring base vs branch) | next: hash proof base vs branch (seed_wall, hokej, half_court, shield_wall); WP-03/04 staged in .tl/hold | gates: PASS check --tier fast 6/6
+23:03 | state: working | did: pushbox many_budget base vs branch interleaved: base p50 0.871 / 1.181, branch 0.916 / 1.145 ms (same within load noise; both fail 1.0 under this load) | next: hash proof running (governor waits: machine 70-100 % CPU from a non-lane game) | gates: PASS check --tier fast 6/6
+23:29 | state: done | did: WP-04-01 LANDABLE: 721 3/3, 712 4/4 (12/13 unchanged), arch PASS, fast tier 6/6 (twice), hash proof 24/24 equal vs 039df917, pushbox budget same as base within noise | next: WP-04-03+04 (staged in .tl/hold) on the Director's word | gates: PASS check --tier fast 6/6

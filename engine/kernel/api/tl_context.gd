@@ -39,6 +39,7 @@ var origin: Vector3 = Vector3.ZERO     ## where the pack stands in the world (ct
 var on_stage: bool = true              ## false for a pack of a world the player is not in: its views do not take the viewport's camera
 var space: RID = RID()                 ## the pack's own physics space; an invalid RID means the viewport's default space
 var audio_events: Array = []           ## TLAudio's record of this pack: [{frame, preset, position?}]
+var feel_rows: Array = []              ## TLFeel's ledger of this pack: [frame, channel, name, amount] (1.34; never state)
 var huds: Array = []                   ## the TLHud layers this pack made
 var ball_group: StringName = &"tl_ball"   ## the scene-tree group of this pack's TLBalls (unique per pack in a world)
 var _warned: Dictionary = {}           ## warn-once keys of the kernel primitives ("audio|preset", "laws|id", ...)
@@ -67,6 +68,32 @@ var _leave_hook: Callable = Callable() ## the frame's: func()
 ## The pack draws its own pause card; the frame keeps the freeze and hands Esc to the pack (call it in _pack_setup).
 func own_pause(on: bool = true) -> void:
 	owns_pause = on
+
+
+## 1.33 (WP-10-04). The levels a person can pick on the frame's pause card: rows `[label, action]`, easiest first, where
+## `action` is the pack's own declared action that sets that level (key-less is fine; a game honors it on its frame 0);
+## `current` is the index of the level in force. Call it again when the level changes. In the exe a person's first play
+## starts with a tap of the stored pick, else the easiest level's action, before frame 0; a counted run never gets one.
+## A bad row, an undeclared action or a `current` outside the rows is an error and the call does nothing.
+func offer_levels(rows: Array, current: int = 0) -> void:
+	var keep: Array = []
+	for r: Variant in rows:
+		if not (r is Array) or (r as Array).size() != 2 or not ((r as Array)[0] is String) or not ((r as Array)[1] is StringName or (r as Array)[1] is String):
+			push_error("ctx.offer_levels: a row is [label, action]: %s" % str(r))
+			return
+		if input != null and not input.declared().has(String((r as Array)[1])):
+			push_error("ctx.offer_levels: '%s' is not a declared action (ctx.input.declare)" % str((r as Array)[1]))
+			return
+		keep.append([str((r as Array)[0]), String((r as Array)[1])])
+	if not keep.is_empty() and (current < 0 or current >= keep.size()):
+		push_error("ctx.offer_levels: current %d is not a row (0..%d)" % [current, keep.size() - 1])
+		return
+	_levels = keep
+	_level_now = current if not keep.is_empty() else 0
+
+
+var _levels: Array = []                ## 1.33, kernel side: [[label, action]] (Strings), easiest first
+var _level_now: int = 0                ## 1.33, kernel side: the index of the level in force
 
 
 ## True where a frame can pause this pack (a dungeon of the exe).

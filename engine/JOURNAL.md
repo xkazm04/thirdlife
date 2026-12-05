@@ -1095,3 +1095,34 @@ PASS, `selftest.sh world.` 15 passed 0 failed, `export.sh --commit p14c` built i
   checked with `tl pack check` on hokej, half_court, robot_soccer and arsenal_hockey against the packs run before.
 
 - 2 Dec 2026, night: WP-08-04 (home lane) a person's visit starts where the last ended, never inside a block (772); WP-08-09 trophy stamps (783). Night of 2 Dec verdict: docs/shifts/2026-12-02-night/VERDICT.md.
+
+## The frame's pause card: the keys, the level and Restart (WP-10-04, lane easy, night of 5 Dec 2026; kernel 1.33)
+
+- API 1.33: `ctx.input.caps_of(action)` (the bindings of now as a person reads them), `TLHud.set_controls(rows, opts)` and
+  `TLHud.controls()` (controls by action, resolved at the call), `ctx.offer_levels(rows, current)` (levels by action,
+  easiest first). API.md section 31.
+- `kernel/dungeon/cards.gd`: the load, message and pause cards moved out of `dungeon.gd` (575 -> 555 lines) and drawn on
+  a 1920 x 1080 design scaled with the window both ways, every text 24 or more at 1080 (16 px at 720). The pause card:
+  Resume, Restart, Level (Left / Right pick, Enter plays it: "Play at PRO"), the Controls block, Leave, a hint row;
+  the frame hands it every key but Esc while it is up. Built again at every pause (the level and bindings of now).
+- Restart and a level pick end with `left("restart")` and `result.start_tap`; `boot/hub.gd` opens the same folder again
+  with the same options and that tap, which the frame gives just before frame 0. No trophy on a restart.
+- `kernel/dungeon/prefs.gd`: the pick is kept in `user://dungeon_prefs.json` (`thirdlife.prefs/1`, `TL_DUNGEON_PREFS`).
+  A person's first play of a pack with levels taps the stored pick, else the easiest row (`FIRST_PLAY_EASIEST`).
+  A counted run gets no tap and reads no prefs: no state hash of a verify run moves.
+- The dungeon result line gains `controls`, `levels`, `level`. The census takes `card.load`, `card.pause`,
+  `card.refuse`; its `no_focus` rule no longer counts a screen with nothing a person acts on (the load card).
+- Deviation from plan 10's case text: a pack with neither call shows Resume, Restart and Leave (decision 4 makes
+  Restart the frame's own for every pack; the case line said "Resume and Leave only").
+- Selftest `893-dungeon-pause-menu.sh`: `dungeon.pause_menu.card`, `.bindings`, `.level`, `.first_play`, `.counted`.
+
+- 5 Dec 2026, night (look lane, plan 02 WP-02-01): the look audit. `TL_LOOK_AUDIT=1` makes the worker print `[look] audit <json>` at
+  the end of a run (`kernel/runner/look_audit.gd`: pack meshes, far meshes, sky walls, flat colours against the palette, kit parts,
+  crowd, triangles, mood); `TLStyle.flat_material` counts the colours it is asked (`_asked_colors`). `tools/lookaudit.sh` + the ratchet
+  `tools/look/audit_baseline.json`, selftest block 880, fixture `kernel/examples/bad_sky` (lint passes it with no bypass). No hash change:
+  the worker reads the environment once at the end of the run and the counter only records.
+
+- 5 Dec 2026, night (lane sound): WP-04-01 the feedback ledger, `TLFeel` (kernel API 1.34, API.md section 32). One
+  row `[frame, channel, name, amount]` per feedback call in `ctx.feel_rows` (TLAudio, TLSound, cameras.shake, TLVfx
+  burst / squash / trail, TLHit.impact, and `TLFeel.note` for word / hold / lens). Never state; `TLAudio.events`
+  unchanged. Example `ex_feel_ledger`, selftest 721.

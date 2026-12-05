@@ -10,14 +10,17 @@ extends RefCounted
 ##   outside      a text whose rectangle is not inside the window grown by 1 px
 ##   overlap      two texts, neither an ancestor of the other, whose rectangles share more than a quarter of the smaller
 ##   no_focus     the screen opened with no control a person acts on holding the focus (a page that holds the focus
-##                itself, with nothing to press or type in it, counts as none)
+##                itself, with nothing to press or type in it, counts as none). WP-10-04: a screen with nothing at all a
+##                person acts on (a wait: the dungeon's load card) has nothing to focus and is not counted
 
 
-## What `root` shows: {texts: [{path, text, px, rect}], buttons: [{path, focusable}], focus: path or ""}.
+## What `root` shows: {texts: [{path, text, px, rect}], buttons: [{path, focusable}], focus: path or "", acts: the number
+## of visible controls a person acts on}.
 static func scan(root: Node) -> Dictionary:
 	var texts: Array = []
 	var buttons: Array = []
 	var stack: Array = [root]
+	var acts: int = 0
 	while not stack.is_empty():
 		var n: Node = stack.pop_back()
 		if n is CanvasItem and not (n as CanvasItem).is_visible_in_tree():
@@ -35,13 +38,15 @@ static func scan(root: Node) -> Dictionary:
 			var px: float = float(c.get_theme_font_size(size_key)) * xf.get_scale().y
 			var r: Rect2 = xf * Rect2(Vector2.ZERO, c.size.max(c.get_minimum_size()))
 			texts.append({"path": _path(root, c), "text": t, "px": px, "rect": r})
+		if _acts(c):
+			acts += 1
 		if c is BaseButton and not (c as BaseButton).disabled and c.mouse_filter != Control.MOUSE_FILTER_IGNORE:
 			buttons.append({"path": _path(root, c), "focusable": c.focus_mode == Control.FOCUS_ALL})
 	var owner: Control = root.get_viewport().gui_get_focus_owner() if root.is_inside_tree() else null
 	var focus: String = ""
 	if owner != null and _acts(owner) and owner.is_visible_in_tree() and (owner == root or root.is_ancestor_of(owner)):
 		focus = _path(root, owner)
-	return {"texts": texts, "buttons": buttons, "focus": focus}
+	return {"texts": texts, "buttons": buttons, "focus": focus, "acts": acts}
 
 
 ## The five lists for a window of size `view` (each entry a short string: the node's path and, for texts, its words).
@@ -75,7 +80,7 @@ static func judge(s: Dictionary, view: Vector2) -> Dictionary:
 		if not bool(b["focusable"]):
 			unfocusable.append(str(b["path"]))
 	return {"small": small, "unfocusable": unfocusable, "outside": outside, "overlap": overlap,
-		"no_focus": [] if not str(s["focus"]).is_empty() else ["no focus"]}
+		"no_focus": [] if not str(s["focus"]).is_empty() or int(s.get("acts", 1)) == 0 else ["no focus"]}
 
 
 ## The words a person reads on a control (a line edit's text, else its placeholder).

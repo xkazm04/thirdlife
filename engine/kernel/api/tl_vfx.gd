@@ -59,6 +59,7 @@ static func _make(preset: StringName, opts: Dictionary, one_shot: bool) -> TLVfx
 	for k: String in opts.keys():
 		if not ["direction", "scale", "color"].has(k):
 			push_error("TLVfx: unknown option '%s' (direction, scale, color)" % k)
+	TLFeel._row(TLContext.current, &"burst", preset, float(opts.get("scale", 1.0)))     # the ledger (1.34)
 	var p: Dictionary = PRESETS[preset]
 	var fx: TLVfxNode = TLVfxNode.new()
 	fx.name = "Vfx_" + String(preset)
@@ -102,6 +103,8 @@ static func _make(preset: StringName, opts: Dictionary, one_shot: bool) -> TLVfx
 ## helper (`TLStyleFx.squash`). Visual only; frame-counted. Without the style layer nothing happens.
 static func squash(visual: Node3D, amount: float = 0.25, frames: int = 18, axis: Vector3 = Vector3.UP) -> void:
 	TLContext.require("vfx", "TLVfx.squash")
+	if visual != null:
+		TLFeel._row(TLContext.of(visual), &"squash", &"", amount)
 	var fxs: GDScript = TLStandin.ext("TLStyleFx")
 	if visual == null or fxs == null or not TLStandin.script_has(fxs, "squash"):
 		return
@@ -112,6 +115,8 @@ static func squash(visual: Node3D, amount: float = 0.25, frames: int = 18, axis:
 ## `frames`, `color`, `offset`. Returns the trail node (free it to stop), or null without a target or the style layer.
 static func trail(target: Node3D, opts: Dictionary = {}) -> Node3D:
 	TLContext.require("vfx", "TLVfx.trail")
+	if target != null:
+		TLFeel._row(TLContext.of(target), &"trail", &"", float(opts.get("width", 0.0)))
 	var fxs: GDScript = TLStandin.ext("TLStyleFx")
 	if target == null or fxs == null or not TLStandin.script_has(fxs, "trail"):
 		return null

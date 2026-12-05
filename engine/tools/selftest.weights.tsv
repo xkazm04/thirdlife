@@ -105,6 +105,7 @@
 718-hud-tag.sh	2
 719-ball-gain.sh	2
 720-duel.sh	19
+721-feel-ledger.sh	6
 730-hockey-play.sh	71
 740-land.sh	12
 750-home-a.sh	5
@@ -183,9 +184,11 @@
 868-rink-hint.sh	38
 869-rink-boost-glow.sh	16
 870-ladder-stage.sh	50
+880-look-audit.sh	58
 890-ui-census.sh	11
 891-rink-card-words.sh	1
 892-create-wait.sh	1
+893-dungeon-pause-menu.sh	3
 910-kart.sh	8
 930-shield-wall.sh	7
 950-hand-timed.sh	22
