@@ -183,6 +183,7 @@
 868-rink-hint.sh	38
 869-rink-boost-glow.sh	16
 870-ladder-stage.sh	50
+880-look-audit.sh	58
 890-ui-census.sh	11
 891-rink-card-words.sh	1
 892-create-wait.sh	1

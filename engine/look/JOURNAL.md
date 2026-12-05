@@ -144,3 +144,38 @@ Start 2026-11-11 10:25 (time-box ends 12:15; gates and report from 11:55). Workt
 - Final set: `look/p3/after/`, `look/p3/clips_after/`, `look/p3/sheet_before_after.png` (the N1 sheet layout, my before and after), `look/p3/sheet_p3_concept.jpg`
   (concept, hero before, hero after, village before, village after, hockey after), `look/p3/pair_hockey_before_after.png`, `look/p3/crop_crane_before_after.png`.
   Three captures failed once under load (`FAIL` line of look.sh shots) and were retaken alone.
+
+# House look sheet: the BEFORE of the week (WP-02-01 + 02, night of 5 Dec 2026, lane look)
+
+`bash engine/tools/looksheet.sh sheet .tl/look/house-before` (play camera, HUD off, 1280x720, seed 1, frames 600 and 1500)
+-> `engine/look/house/2026-12-05-before/` (`sheet.jpg`, `sheet.txt`, `stats.json`). Board 2 through the same line: YAVG
+146.7, SATAVG 56.0. Bands (mean of the two shots over the board's):
+
+| Game | Kind | Luma | Sat | Band |
+|---|---|---|---|---|
+| hokej | hall | 0.92 | 0.17 | none (hall) |
+| robot_soccer | cel | 0.93 | 1.04 | PASS |
+| arsenal_hockey | hall | 0.95 | 0.18 | none (hall) |
+| half_court | cel | 0.60 | 0.75 | FAIL (red first holds with the HUD off) |
+| bumper_kart_football | cel | 0.89 | 1.00 | PASS |
+| shield_wall | cel | 1.10 | 1.02 | PASS |
+| biplane_duel | cel | 0.95 | 0.77 | FAIL (saturation) |
+| hockey | cel | 1.38 | 0.47 | FAIL (a white ice sheet fills the frame) |
+| parkour | cel | 0.94 | 1.04 | PASS |
+| seed_paddle | cel | 1.22 | 0.92 | FAIL (luma: ice and white boards) |
+
+What the eye sees, two worst things per game (sheet opened by the builder):
+- hokej: the hall reads warm and whole; the camera at frame 600 frames a fallen skater against an empty middle of ice.
+- robot_soccer: a bare field to the horizon, no stands, no crowd, nothing beyond the wall; the steel wall reads plum and
+  a cloud shadow puts half the field in the dark band (plan 02 F5, F11, F12).
+- arsenal_hockey: as hokej; the far half of the frame is ice with tiny figures at frame 1500.
+- half_court: the dark apron is the lower third of the frame; the worn patches read as dark rectangles on the court.
+- bumper_kart_football: pink and purple walls stand in the sky with a hard corner in front of the style's own sky and
+  clouds; the two teams' karts are the same red and white stripes.
+- shield_wall: seven stands of empty seats; the concrete towers behind are blank slabs.
+- biplane_duel: the valley washes to a grey-violet haze toward the horizon (low saturation); the fields are pale.
+- hockey: the white ice and the low sun's highlights burn the frame; the stands are empty.
+- parkour: frame 600 is a tangle of scaffold poles in front of the figure; frame 1500 looks into an empty meadow.
+- seed_paddle: the ice court is a white plate filling the frame; one stand of empty seats.
+
+The four FAIL rows are findings, not tuned away: the bands stay as the plan set them (no row band without a decision).

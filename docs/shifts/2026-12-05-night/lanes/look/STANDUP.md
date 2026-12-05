@@ -1,0 +1,4 @@
+22:24 | state: working | did: read brief, plan 02, README; bad_sky fixture + look_audit.gd + worker hook written (WP-02-01) | next: lookaudit.sh, block 880, baseline | gates: -
+22:43 | state: working | did: WP-02-01 audit tool, block 880, API.md/JOURNAL; WP-02-02 looksheet.sh + house.json written; first Godot run waiting on the governor (CPU 75-100 %) | next: fixture run, baseline, BEFORE sheet | gates: -
+23:18 | state: working | did: WP-02-01 audit runs: 11 packs measured (kart sky_walls 15, far colours kart 15 / court 6 / biplane 8; robot 0 kit parts), baseline written; fixture counts sky_walls 1 far 2 | next: block 880 + BEFORE sheet (both queued on the governor) | gates: -
+23:47 | state: done | did: WP-02-01 + WP-02-02 landable: look.audit 13/13, --targets exit 1 (unmet targets listed), bad. 30/30, ex. 18/18, BEFORE sheet engine/look/house/2026-12-05-before | next: WP-02-03 TLStyleMood on the Director's word | gates: PASS fast tier 6/6 steps, 363/363 units

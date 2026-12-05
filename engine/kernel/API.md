@@ -960,6 +960,17 @@ clock variable while `rules` is declared; and, primitive `style`, any `StandardM
 `BoxMesh.new()` or other `*Mesh.new()` and `MeshInstance3D.new()` in `scripts/` or `tests/` (geometry built in a
 generator under `gen/` is counted once, in `kit_parts_added`).
 
+**What a picture is made of (`TL_LOOK_AUDIT`, WP-02-01, night of 5 Dec 2026).** The bypass counter cannot see a sky
+built of walls, scenery in colours of a pack's own or a kernel body stripped for its mesh. `TL_LOOK_AUDIT=1` in the
+environment of any verb makes the worker print one line at the end of the run, `[look] audit <json>`
+(`kernel/runner/look_audit.gd`): `mesh_nodes`, `kit_parts`, `kit_kinds`, `pack_meshes` (meshes outside kit parts,
+layouts and rigs), `far_meshes` (pack meshes 60 m or more from the origin and 3 m or more tall), `sky_walls` (far
+meshes 200 m or more across), `flat_colors` `{asked, exact, near, far}` (the colours asked of `TLStyle.flat_material`
+against the palette, CIE76 below or at 12 or more), `crowd`, `triangles`, `mood`. Figures only: nothing fails a run and
+the `tl.verify/1` report does not change. `bash engine/tools/lookaudit.sh audit [--targets] [pack ...]` runs it on the
+house games against `engine/tools/look/audit_baseline.json` (a ratchet, selftest block 880); the fixture
+`kernel/examples/bad_sky` is what lint passes and the audit counts.
+
 Lint reads text only (comments and string contents are blanked first) and reports a file and a line for each
 finding. A capability counts as used when a script names one of its classes (`TLBall` -> `ball`, `TLBodies`,
 `TLTrigger`, `TLLaws`, `TLContact`, `TLDamage` -> `physics`, `.input` -> `input`, `.cameras`, `TLChaseCam`,
