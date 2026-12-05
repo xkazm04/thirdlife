@@ -496,6 +496,9 @@
 720-duel.sh	duel.replay_bot
 720-duel.sh	duel.replay_replay
 720-duel.sh	duel.replay_same
+721-feel-ledger.sh	feel.ledger_lint
+721-feel-ledger.sh	feel.ledger_bot
+721-feel-ledger.sh	feel.ledger_invariants
 730-hockey-play.sh	hockeyplay.bot_poke_bot
 730-hockey-play.sh	hockeyplay.bot_poke_replay
 730-hockey-play.sh	hockeyplay.bot_poke_same

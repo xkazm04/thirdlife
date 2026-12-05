@@ -161,6 +161,8 @@ static func _record(ctx: TLContext, clip: String, channel: String, db: float, ki
 	record.append(e)
 	if record.size() > TLAudio.MAX_EVENTS:
 		record.pop_front()
+	if kind != "stop":     # the ledger (TLFeel, 1.33): play -> sound, loop -> loop, say -> voice
+		TLFeel._row(ctx, &"sound" if kind == "play" else (&"loop" if kind == "loop" else &"voice"), StringName(clip), db)
 
 
 ## The pack's sound node (made on first use under the pack's root), or null headless.

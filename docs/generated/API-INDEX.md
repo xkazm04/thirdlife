@@ -5,7 +5,7 @@ Public surface of the kernel API, kits, rigs and style, read from the GDScript s
 `tl arch` fails (rule `api-index-fresh`) when this file is stale. Members are sorted by name; `static` marks a class-level function; names starting with `_` are omitted. Hand-written reference: `engine/kernel/API.md`.
 The same surface as a contract a machine checks (kernel API version, rule `api-v1`): `docs/generated/API-V1.json`.
 
-Classes: 51
+Classes: 52
 
 ## TLAudio
 
@@ -162,7 +162,7 @@ Properties: `body: RigidBody3D`, `material: String`, `min_hit_speed: float`, `su
 
 > The kernel's context object, handed to `_pack_setup(ctx)`, `generate(ctx)` and `_bot_setup(ctx)`.
 
-Properties: `audio_events: Array`, `ball_group: StringName`, `cameras: TLCameras`, `cores: TLCores`, `static current: TLContext`, `frame: int`, `headless: bool`, `holder: Node`, `huds: Array`, `input: TLInput`, `instance: String`, `manifest: Dictionary`, `max_frames: int`, `mode: String`, `on_stage: bool`, `origin: Vector3`, `owns_pause: bool`, `pack_dir: String`, `pack_id: String`, `paused: bool`, `rng: RandomNumberGenerator`, `root: Node3D`, `scenery: String`, `seed: int`, `space: RID`
+Properties: `audio_events: Array`, `ball_group: StringName`, `cameras: TLCameras`, `cores: TLCores`, `static current: TLContext`, `feel_rows: Array`, `frame: int`, `headless: bool`, `holder: Node`, `huds: Array`, `input: TLInput`, `instance: String`, `manifest: Dictionary`, `max_frames: int`, `mode: String`, `on_stage: bool`, `origin: Vector3`, `owns_pause: bool`, `pack_dir: String`, `pack_id: String`, `paused: bool`, `rng: RandomNumberGenerator`, `root: Node3D`, `scenery: String`, `seed: int`, `space: RID`
 
 - `func can_pause() -> bool`
 - `static func enter(ctx: TLContext) -> TLContext`
@@ -214,6 +214,20 @@ Properties: `hp: float`, `is_broken: bool`, `last_impulse: float`, `max_hp: floa
 - `func impact(impulse: float, by: Node = null, material_id: String = "") -> void`
 - `static func of(collider: Node) -> TLDamage`
 - `static func report(collider: Node, impulse: float, by: Node) -> void`
+
+## TLFeel
+
+`engine/kernel/api/tl_feel.gd` extends `RefCounted`
+
+> The feedback ledger (kernel 1.33, WP-04-01): every feedback call a pack makes is one row `[frame, channel, name,
+
+Consts: `CHANNELS`, `MAX_ROWS`, `NOTE_CHANNELS`
+
+- `static func answers(frame: int, window: int = 2) -> Dictionary`
+- `static func count(channel: StringName, name: String = "") -> int`
+- `static func first_answer(frame: int, max_wait: int = 12) -> int`
+- `static func note(channel: StringName, name: String = "", amount: float = 0.0) -> void`
+- `static func rows(from_frame: int = 0, to_frame: int = -1) -> Array`
 
 ## TLFracture
 
