@@ -92,6 +92,7 @@ static func _play(preset: StringName, position: Variant, volume_db: float, of_pa
 	record.append(e)
 	if record.size() > MAX_EVENTS:
 		record.pop_front()
+	TLFeel._row(ctx, &"sound", preset, volume_db)
 	if ctx == null or ctx.headless or ctx.root == null:
 		return
 	var stream: AudioStreamWAV = _stream(preset)

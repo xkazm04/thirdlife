@@ -1,9 +1,9 @@
-# Third Life kernel API (kernelApi 1.33)
+# Third Life kernel API (kernelApi 1.34)
 
-**Version 1.33 (major 1 frozen by P7 on 2026-11-11; minors are additions).** The version is the `KERNEL_API` constant of
+**Version 1.34 (major 1 frozen by P7 on 2026-11-11; minors are additions).** The version is the `KERNEL_API` constant of
 `kernel/runner/manifest.gd`. Every class, method, signal, property and constant a pack may use is written down by a
-machine in `docs/generated/API-V1.json` and `tl arch` guards it: section 22. `"kernelApi": "1.33"` in `pack.json` (any
-`"1.x"` up to 1.33 runs; `"0.1"`, the name the 1.0 surface had before, still runs).
+machine in `docs/generated/API-V1.json` and `tl arch` guards it: section 22. `"kernelApi": "1.34"` in `pack.json` (any
+`"1.x"` up to 1.34 runs; `"0.1"`, the name the 1.0 surface had before, still runs).
 
 What a pack may use. A pack is a directory (`contracts/PACK.md`); the kernel loads it, runs it at a fixed 60 physics
 frames per second and verifies it (`contracts/RUNNER.md`). Everything a pack needs is a global class starting with
@@ -1453,3 +1453,28 @@ The frame's rules:
 - Outside a dungeon (verify runs, `tl play`, a world) the calls only keep what they were given.
 - Selftest `893-dungeon-pause-menu.sh` (`dungeon.pause_menu.card`, `.bindings`, `.level`, `.first_play`, `.counted`); the
   census of the cards: `ui.census` (`card.load`, `card.pause`, `card.refuse`).
+
+## 32. The feedback ledger: `TLFeel` (1.34)
+
+- Addition in 1.34 (night of 5 Dec, lane sound, WP-04-01): every feedback call a pack makes is one row
+  `[frame, channel, name, amount]` in the pack's context (`ctx.feel_rows`), also headless, so a bot counts what
+  answered a press or a hit and how fast. Capability: none. The ledger is never state: nothing hashed reads it, and a
+  pack's state must not carry it.
+
+| Call | What |
+|---|---|
+| `TLFeel.rows(from_frame = 0, to_frame = -1) -> Array` | the rows of those frames (both included; -1 = to the end), oldest first |
+| `TLFeel.answers(frame, window = 2) -> Dictionary` | channel -> count of rows in `frame .. frame + window`; a channel with none is absent |
+| `TLFeel.first_answer(frame, max_wait = 12) -> int` | frames from `frame` to the first row at or after it; -1 when none came in `max_wait` |
+| `TLFeel.count(channel, name = "") -> int` | rows of a channel (of one name when given) |
+| `TLFeel.note(channel, name = "", amount = 0.0)` | a row for feedback only the pack knows: `word` (a banner, a caption), `hold` (a held picture; amount = frames), `lens` (a zoom or kick of its own). Another channel is an error |
+| `TLFeel.CHANNELS`, `MAX_ROWS` (20000) | `sound`, `loop`, `voice`, `stop`, `shake`, `burst`, `squash`, `trail`, `word`, `hold`, `lens`; rows past MAX_ROWS are dropped |
+
+- The kernel writes the rows of its own calls: `TLAudio.play` and a contact sound (`sound`: the preset, the dB),
+  `TLSound.play` / `loop` / `say` (`sound` / `loop` / `voice`: the clip, the dB; a stop is not a row),
+  `ctx.cameras.shake` (`shake`: metres; every call, also one a stronger running shake overrides), `TLVfx.burst` /
+  `attach` (`burst`: the preset, the scale), `TLVfx.squash` (`squash`: the amount), `TLVfx.trail` and so
+  `TLHit.swing_trail` (`trail`: the width), `TLHit.impact` (`stop`: the frames set). `set_loop` writes none.
+- A row's frame is `ctx.frame` of the pack when the call was made. `TLAudio.events` is unchanged.
+- Example `engine/kernel/examples/ex_feel_ledger` (one call of every channel at a fixed frame); selftest
+  `721-feel-ledger.sh`.
