@@ -328,7 +328,7 @@ func controls_now() -> Array:
 	var out: Array = []
 	if ctx != null:
 		for h: Variant in ctx.huds:
-			if is_instance_valid(h) and h is TLHud:
+			if is_instance_valid(h) and h is TLHud and not (h as Node).is_queued_for_deletion():   # a HUD on its way out (a rebuilt arena) is not shown twice
 				out.append_array((h as TLHud).controls())
 	return out
 

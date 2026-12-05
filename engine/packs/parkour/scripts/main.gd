@@ -78,6 +78,8 @@ func _pack_setup(c: TLContext) -> void:
 	hud = TLHud.create()
 	ctx.root.add_child(hud)
 	hud_ready = hud.configure_widgets(ctx.read_json("hud-widgets.json"), ctx.read_json("hud.json"))
+	hud.set_controls([[[&"forward", &"left", &"back", &"right"], "move"], [&"run", "run"], [&"jump", "jump, mantle, let go of a bar"],
+		[&"slide", "slide, drop from a ledge or bar"], [&"restart", "restart the race"]])   # WP-10-05: the exe's pause card
 
 
 func _view(id: StringName, station: float, offset: Vector3, above: float) -> void:

@@ -1,32 +1,31 @@
-LANDABLE: WP-10-04 (lane easy, night of 5 Dec 2026), kernel API 1.33
+LANDABLE: WP-10-05 (lane easy, night of 5 Dec 2026). No new API members: no KERNEL_API bump (packs say 1.33).
 
-Acceptance (plan 10, WP-10-04)
-- selftest dungeon.pause_menu: 5 PASS (card, bindings, level, first_play, counted). New block 893-dungeon-pause-menu.sh,
-  case engine/kernel/dungeon/pause_case.gd; manifest rows written (selftest.manifest PASS, 5 cases).
-- dungeon.: list, bypass, refused, hash_alone, trips, watchdog PASS (hash_alone hashes as before).
-- hokej.pause_own, hokej.pause_frame PASS. menu.pages/.versions/.variants PASS.
-- ui.census: 5 PASS with card.load, card.pause, card.refuse added (22 screens; counts 6/131/0/9/16 = the baseline, none raised).
-- tl arch: api-v1 (1.33, 800 members), api-index-fresh, size-ratchet, uid-orphans PASS. Fast tier 6 of 6 PASS.
-- Real input path, window: Esc, Down, Down, Right, Enter -> "restart at t_pro" -> the hub reopened -> "starts at t_pro";
-  Restart again kept t_pro; prefs file holds it; no trophy on either restart (one on the final quit).
-- Full tier NOT RUN: the machine sat at 75-97 % CPU all round. Ask: run it now, or at the Director's landing?
+Acceptance (plan 10, WP-10-05)
+- dungeon.controls PASS "7 of 7": kart 7 controls / 3 levels, half-court 5/3, shield wall 10/4, biplane 10/3, parkour 5/0,
+  hockey 3v3 10/0, paddle 2/0 (from each counted dungeon's result line). Red first: main's kart result has no controls, no levels.
+- dungeon.levels_take PASS "4 of 4": start tap of the hardest level -> kart allstar, half-court 2, shield wall 3, biplane 2 by frame 5.
+- New block 894-dungeon-controls.sh; manifest rows written (selftest.manifest PASS).
+- lint and smoke --frames=300: exit 0 for all seven. Smoke hashes are equal to a copy of main (83f91c60) for all seven.
+- tl pack check: kart, half_court, shield_wall, biplane_duel, parkour, seed_paddle PASS. hockey 58 of 59: invariants NOT RUN
+  (many_budget clock check, machine busy; the gate lane's run on main says the same). Every bot hash equals the gate
+  lane's records of main tonight (kart 11, half-court 12, shield wall 52, biplane 7, parkour 21, hockey 58); paddle
+  bot_win_regular 1dbba8e42b601971 as recorded on 2 Dec.
+- Regression: dungeon. 6/6 (hash_alone as before), dungeon.pause_menu 5/5. Fast tier 6 of 6 PASS.
+- Full tier: the Director's, at the verdict, as you said.
 
 Behaviour
-- Esc in the 7 non-rink dungeons: Resume, Restart, Level (packs that offer levels), Controls (packs that declare them), Leave.
-  Until WP-10-05 no pack calls the new members, so a person sees Resume, Restart, Leave.
-- A person's first play of a pack with levels starts at the stored pick, else the easiest. Counted runs: no tap, no prefs.
-- Load, refuse and pause cards now scale with the window (designed at 1080, every text 24 or more there; it was 20-22, unscaled).
-- Census rule: no_focus does not count a screen with nothing to act on (the load card).
-- Deviation: a pack with neither call shows Resume, Restart and Leave (decision 4 makes Restart every pack's); the plan's case line said Resume and Leave only.
-- State hashes moved: none (counted runs untouched; dungeon.hash_alone PASS).
+- Esc in these seven games shows their controls (from the live bindings) and, in four, the Level row. A person's first play
+  starts the kart, half-court, shield wall and biplane at their easiest level (ROOKIE / ROOKIE / level 0 / ROOKIE).
+- No action, key, sim, bot, camera or data file changed; each game's own key line stays until WP-10-11.
+- dungeon.gd controls_now skips a HUD queued for deletion (the 3v3 hockey rebuilds its HUD on a mode change).
+- State hashes moved: none.
 
-Files: engine/kernel/api/{tl_input,tl_hud,tl_context}.gd, engine/kernel/runner/manifest.gd (1.33), engine/kernel/API.md (section 31),
-engine/kernel/dungeon/{dungeon.gd (575->555), cards.gd, prefs.gd, pause_case.gd} + uids, engine/boot/hub.gd, engine/ui/census/{census,screens}.gd,
-engine/tools/selftest.d/893-dungeon-pause-menu.sh, selftest.manifest.tsv, selftest.weights.tsv, engine/JOURNAL.md,
-docs/generated/{API-INDEX.md, API-V1.json, REPORTS.md} (tl arch --index).
+Files: scripts/main.gd and pack.json (kernelApi 1.33) of bumper_kart_football, half_court, shield_wall (597 lines),
+biplane_duel, parkour, hockey, seeds/seed_paddle; engine/kernel/dungeon/dungeon.gd (1 line);
+engine/tools/selftest.d/894-dungeon-controls.sh; selftest.manifest.tsv, selftest.weights.tsv; engine/JOURNAL.md.
+Pack versions not bumped (no content change); say if you want patch bumps.
 
-Stills (lane folder): wp10-04-pause-card-levels-keys.jpg (a scratch pack under .tl with 7 controls and 3 levels, Play at PRO picked by keys),
-wp10-04-pause-biplane.jpg (a real game, no declarations yet), wp10-04-pause-hokej-own-card.jpg (the rink game's own card, unchanged, ROOKIE).
-Note: the first two capture runs recorded a play in the dev user dir's Home (app_userdata/Third Life Engine/home: biplane 1 play, hokej 1 play) before I set TL_HOME_BUILD_DIR; the exe's save was not touched.
+Stills: wp10-05-pause-kart.jpg (BOTS ROOKIE: first play at rookie), wp10-05-pause-shield-wall.jpg (10 controls, a level
+picked; the scripted window lost focus so the held keys were pressed again: three Rights, not two).
 
-Next: WP-10-05 (seven dungeons declare), WP-01-10, WP-01-11.
+Next: WP-01-10 half-court first match, then WP-01-11.
