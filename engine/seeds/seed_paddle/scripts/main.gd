@@ -80,6 +80,7 @@ func _pack_setup(c) -> void:
 
 	ctx.input.declare(&"left", [KEY_A, KEY_LEFT])
 	ctx.input.declare(&"right", [KEY_D, KEY_RIGHT])
+	hud.set_controls([[&"left", "paddle left"], [&"right", "paddle right"]])   # the exe's pause card shows them (kernel 1.33)
 	for cam: String in built["cams"]:
 		var v: Dictionary = built["cams"][cam]
 		ctx.cameras.add_view(StringName(cam), v["pos"], v["look"], float(v["fov"]))

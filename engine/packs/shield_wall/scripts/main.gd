@@ -105,6 +105,10 @@ func _pack_setup(c) -> void:
 	_line_up()
 	show = ctx.load_script("scripts/show.gd").new()
 	show.setup(self)
+	show.hud.set_controls([[[&"up", &"left", &"down", &"right"], "move"], [&"light", "light strike"], [&"heavy", "heavy strike (hold: red)"],
+		[&"block", "shield (tap: parry)"], [&"bash", "bash"], [&"roll", "roll"], [&"lock", "change foe"], [&"view", "camera"],
+		[&"restart", "new match"], [&"next", "next level, after a won match"]])   # WP-10-05: the exe's pause card
+	_offer_levels()
 	probe = ctx.load_script("scripts/probe.gd").new()
 	probe.setup(self)
 
@@ -279,6 +283,7 @@ func _restart_match(lv: int) -> void:
 	if lv != level or was:
 		level = lv
 		_line_up()
+		_offer_levels()
 	wins = {"crew": 0, "raiders": 0}
 	ctx.root.remove_child(match_rules)
 	match_rules.queue_free()
@@ -586,3 +591,7 @@ func _pack_state() -> Dictionary:
 			"close_share": snappedf(float(spacing.get("close", 0)) / maxf(1.0, float(spacing.get("frames", 1))), 0.001), "min": snappedf(float(spacing.get("min", 0.0)), 0.01)},
 		"metrics_feed": metrics.duplicate(), "probe": probe.snapshot() if probe != null else {},
 		"screen": _screen()}
+
+
+func _offer_levels() -> void:   # WP-10-05: the levels of data/rivals.json on the exe's pause card (key-less level_0..3)
+	ctx.offer_levels(range(rivals["levels"].size()).map(func(i: int) -> Array: return [str(rivals["levels"][i]["name"]), StringName("level_%d" % i)]), level)
