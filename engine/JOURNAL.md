@@ -1115,3 +1115,9 @@ PASS, `selftest.sh world.` 15 passed 0 failed, `export.sh --commit p14c` built i
 - Deviation from plan 10's case text: a pack with neither call shows Resume, Restart and Leave (decision 4 makes
   Restart the frame's own for every pack; the case line said "Resume and Leave only").
 - Selftest `893-dungeon-pause-menu.sh`: `dungeon.pause_menu.card`, `.bindings`, `.level`, `.first_play`, `.counted`.
+
+- 5 Dec 2026, night (look lane, plan 02 WP-02-01): the look audit. `TL_LOOK_AUDIT=1` makes the worker print `[look] audit <json>` at
+  the end of a run (`kernel/runner/look_audit.gd`: pack meshes, far meshes, sky walls, flat colours against the palette, kit parts,
+  crowd, triangles, mood); `TLStyle.flat_material` counts the colours it is asked (`_asked_colors`). `tools/lookaudit.sh` + the ratchet
+  `tools/look/audit_baseline.json`, selftest block 880, fixture `kernel/examples/bad_sky` (lint passes it with no bypass). No hash change:
+  the worker reads the environment once at the end of the run and the counter only records.
