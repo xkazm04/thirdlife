@@ -66,7 +66,7 @@ detail: "<what is missing>" }`. A step never returns `ok: true` for something it
 | `item.selftest` | full | `item.sh` trailer `item selftest: N passed, M failed` | **passed as "SKIPPED, not judged"** without the marble job (every worktree) | no input = could not run (exit 2); counts against the trailer | "item.selftest without its input ... could not run" |
 | `ui.selftest` | full | `ui/selftest.gd` trailer `[selftest] N passed, M failed` | as item.selftest | as item.selftest | (same path as item.selftest) |
 | `perf` | full | scenarios judged against a quiet baseline | **passed** with no quiet baseline and **passed** on a busy machine, judging nothing | both = could not run (exit 2); judged scenarios are found/completed | "perf with no quiet baseline judged nothing: could not run" |
-| `packs` | full | found = verb runs (lint, smoke, each manifest bot, invariants of every `engine/packs/*` game: 257 or more), completed = runs that printed `ok:true` and exited 0; the detail keeps the game count | it counted games (10), so a bot dropped from a manifest was invisible to the count-drop law; a clock check had no handling | a unit whose verify line is clock-only (`clockOnlyReport`) runs once more (both outputs kept, `.retry.log`): green = done, `flaky-retry-passed`; clock-only again on a busy machine = that unit is not judged and the step could not run; on a quiet one = FAIL; any other failure is FAIL with no rerun. `tl pack check <name>` runs the same units for one game (no history row) | `devx/test/packs.test.mjs`, `devx/test/pack-cmd.test.mjs` |
+| `packs` | full | found = verb runs (lint, smoke, each manifest bot, invariants of every `engine/packs/*` game: 257 or more), completed = runs that printed `ok:true` and exited 0; the detail keeps the game count | it counted games (10), so a bot dropped from a manifest was invisible to the count-drop law; a clock check had no handling | a unit whose verify line is clock-only (`clockOnlyReport`) runs once more (both outputs kept, `.retry.log`): green = done, `flaky-retry-passed`; clock-only again on a busy machine = that unit is not judged and the step could not run; on a quiet one = FAIL; any other failure is FAIL with no rerun. `tl pack check <name>` runs the same units for one game (no history row) ; every run's hash rows are compared with the committed ledger `devx/hashes/<pack>.json` (WP-06-07): a moved row = FAIL (see "Hash moves") | `devx/test/packs.test.mjs`, `devx/test/pack-cmd.test.mjs`, `devx/test/hashes.test.mjs` |
 | `lineage` (packs-A, new) | both | found = pack entries of `engine/packs/lineage.json`, completed = those compared (pack and source dirs read) | (new step) | no ledger, a malformed one or 0 families = found 0 = FAIL; a missing pack or source dir is not completed | `devx/test/lineage.test.mjs` |
 | `world` (K7, new) | full | found = the games of `engine/boot/games.json`, completed = games whose row of `world.sh alone` says "same" | (new step) | fewer rows than games, no trailer line, a row that differs, our timeout: FAIL; a kill from outside: could not run | `devx/test/world.test.mjs` |
 
@@ -91,6 +91,34 @@ so a step can tell "timed out" from "killed" from "failed" (test: "ctx.run names
   where a history exists: a fresh worktree has none (`no earlier count`), and each tier keeps its own baseline.
 - A Windows timeout kills `bash` / `cmd.exe`; a grandchild (Godot, node) can outlive it. The verdict is still FAIL "timed out".
 - The gate process itself killed: no JSON line is printed. A reader that finds no JSON last line must treat the run as failed.
+
+## Hash moves (WP-06-07)
+
+Determinism is a law, and until 5 Dec the `packs` step printed every bot's `state_hash` and compared none: "hashes equal base"
+was read by hand at each landing. Now every manifest bot, the smoke run and the invariants run of every house game has a row in
+a committed ledger, one file per game so lanes on different games never touch the same file:
+`devx/hashes/<pack>.json` (schema `tl.hashes/1`: `machine`, `kernelApi` (information only), `why` (the reason for the current
+rows), `rows` (`"<unit>": "<first 16 hex of the state hash>@<frames>"`, units `smoke`, `bot:<test>`, `invariants`,
+`invariants.bot`), and `unstable` (rows two recordings saw differ, with both values: a determinism defect, never compared)).
+
+- Every packs run (the gate's `packs` step, `tl pack check <name>`) writes what it saw to `.tl/gate-packs/hashes.observed.json`.
+  A row comes from a unit that passed, or whose last run failed on clock checks only (the hash does not read the clock).
+- **moved** (a row that differs, same machine) fails `packs` and `tl pack check` whatever else passed: "hashes moved: hockey
+  bot:bot_match 1a2b3c4d..@600 -> 3c4d5e6f..@600 (+3 more); if intended: node devx/bin/tl.mjs hashes accept ...".
+- **new** (a run with no row) and **gone** (a row no complete run gave) are notes, not failures: the count-drop law already
+  fails a bot dropped from a manifest. A pack with no ledger is a note ("no ledger"), never a pass of its rows.
+- **Another machine**: no comparison, the detail says "hashes not compared: the ledger is for <machine>". Hashes are compared
+  only where they were recorded.
+
+What a lane runs when its landing moves a hash on purpose (a game change, a kernel change):
+```
+node devx/bin/tl.mjs pack check <name>          # whole and green: a --test / --verbs run or a failed run is refused below
+node devx/bin/tl.mjs hashes diff --pack <name>  # read every moved row and say why each moved
+node devx/bin/tl.mjs hashes accept --pack <name> --why "<why the hash moved>"
+```
+and commit `devx/hashes/<name>.json` with the same reason in the message. A kernel change accepts every game it moved
+(`--pack a,b,c`). Never accept a move whose cause you have not read; a row that differs between two runs of the same tree is
+a determinism finding, not a move.
 
 ## Removing a worktree: `tl trees`
 

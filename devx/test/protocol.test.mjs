@@ -104,6 +104,7 @@ const ROWS = {
   cards: { args: ["bogus"], exit: 2 },
   check: { args: ["--bogus"], exit: 2 },
   doctor: { args: [] },
+  hashes: { args: ["bogus"], exit: 2 },
   hook: { args: ["bogus"], exit: 2 },
   ladder: { args: ["--bogus"], exit: 2 },
   ledger: { args: [], env: () => ({ TL_SITE_DIR: tmp("tlsite_") }), exit: 0 },
