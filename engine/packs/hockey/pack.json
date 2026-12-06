@@ -1,7 +1,7 @@
 {
   "id": "game.ice_hockey_three_against",
   "version": "0.1.1",
-  "kernelApi": "1.13",
+  "kernelApi": "1.35",
   "title": "Ice hockey, three against three",
   "capabilities": [
     "physics",

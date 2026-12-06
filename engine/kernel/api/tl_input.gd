@@ -332,6 +332,21 @@ func _declares_key(keycode: int) -> bool:
 	return false
 
 
+## 1.33 (WP-10-04). What is bound to `action` now, as a person reads it: its keys first (`OS.get_keycode_string`: "W",
+## "Space", "Enter"), then its mouse buttons ("LMB", "RMB", "MMB", "Mouse 4", "Mouse 5"). Empty for a key-less action and
+## for a name that is not a declared action. Reads declarations only, never a device (the frame's pause card shows it).
+func caps_of(action: StringName) -> PackedStringArray:
+	var out: PackedStringArray = PackedStringArray()
+	if not _actions.has(action) or (_actions[action] as Dictionary).has("analog"):
+		return out
+	var a: Dictionary = _actions[action]
+	for k: Variant in (a["keys"] as Array):
+		out.append(OS.get_keycode_string(int(k)))
+	for b: Variant in (a.get("buttons", []) as Array):
+		out.append(str({1: "LMB", 2: "RMB", 3: "MMB", 8: "Mouse 4", 9: "Mouse 5"}.get(int(b), "Mouse %d" % int(b))))
+	return out
+
+
 ## True while a text field has the keyboard (the designer panel's fields): the game sees no key then.
 func keys_taken() -> bool:
 	var vp: Viewport = get_viewport() if is_inside_tree() else null

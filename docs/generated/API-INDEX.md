@@ -5,22 +5,28 @@ Public surface of the kernel API, kits, rigs and style, read from the GDScript s
 `tl arch` fails (rule `api-index-fresh`) when this file is stale. Members are sorted by name; `static` marks a class-level function; names starting with `_` are omitted. Hand-written reference: `engine/kernel/API.md`.
 The same surface as a contract a machine checks (kernel API version, rule `api-v1`): `docs/generated/API-V1.json`.
 
-Classes: 51
+Classes: 52
 
 ## TLAudio
 
 `engine/kernel/api/tl_audio.gd` extends `RefCounted`
 
-> Sound presets by name, with stand-in implementations: short synthesised tones (no audio files exist yet).
+> Sound by cue name, from the kernel's sound bank (kernel 1.37, WP-04-03): `res://kernel/data/sounds.json` names each
 
-Consts: `MAX_EVENTS`, `PRESETS`
+Consts: `LOOP_KEYS`, `MAX_EVENTS`, `PLAY_KEYS`, `PRESETS`, `SET_KEYS`
 
 Properties: `static events: Array`
 
 - `static func contact(struck_material: String, impulse: float, position: Vector3, of_pack: TLContext = null) -> void`
 - `static func count(preset: StringName) -> int`
-- `static func play(preset: StringName, position: Variant = null, volume_db: float = 0.0) -> void`
+- `static func cue_info(cue: StringName) -> Dictionary`
+- `static func cues() -> PackedStringArray`
+- `static func loop(name: StringName, cue: StringName, opts: Dictionary = {}) -> void`
+- `static func play(preset: StringName, position: Variant = null, volume_db: float = 0.0, opts: Dictionary = {}) -> void`
 - `static func presets() -> PackedStringArray`
+- `static func set_loop(name: StringName, opts: Dictionary) -> void`
+- `static func stop_loop(name: StringName, fade_frames: int = 0) -> void`
+- `static func user_db(channel: String, db: float) -> void`
 
 ## TLBall
 
@@ -59,7 +65,7 @@ Consts: `OPTIONS`, `WALKER_HEIGHT`, `WALKER_SLIDE_HEIGHT`
 
 Signals: `downed()`, `got_up()`, `mode_changed(mode: StringName)`, `pushed(body: RigidBody3D, impulse: float)`
 
-Properties: `accel: float`, `bar_axis: Vector3`, `bar_omega: float`, `bar_point: Vector3`, `bar_theta: float`, `blade_material: String`, `body_mass: float`, `fly_scale: float`, `get_up_frames: int`, `grounded: bool`, `jump_speed: float`, `ledge_top: Vector3`, `mantle_progress: float`, `mode: StringName`, `push_strength: float`, `rig: Node3D`, `run_speed: float`, `skate_accel: float`, `skate_brake: float`, `skate_lateral_grip: float`, `skate_speed: float`, `skate_turn_rate: float`, `sole_material: String`, `surface: String`, `turn_rate: float`, `walk_speed: float`, `wall_normal: Vector3`
+Properties: `accel: float`, `bar_axis: Vector3`, `bar_omega: float`, `bar_point: Vector3`, `bar_theta: float`, `blade_material: String`, `body_mass: float`, `fly_scale: float`, `get_up_frames: int`, `grounded: bool`, `jump_speed: float`, `ledge_top: Vector3`, `mantle_progress: float`, `mode: StringName`, `pose_rig: bool`, `push_strength: float`, `rig: Node3D`, `run_speed: float`, `skate_accel: float`, `skate_brake: float`, `skate_lateral_grip: float`, `skate_speed: float`, `skate_turn_rate: float`, `sole_material: String`, `surface: String`, `turn_rate: float`, `walk_speed: float`, `wall_normal: Vector3`
 
 - `func body_radius() -> float`
 - `func brake(on: bool = true) -> void`
@@ -162,7 +168,7 @@ Properties: `body: RigidBody3D`, `material: String`, `min_hit_speed: float`, `su
 
 > The kernel's context object, handed to `_pack_setup(ctx)`, `generate(ctx)` and `_bot_setup(ctx)`.
 
-Properties: `audio_events: Array`, `ball_group: StringName`, `cameras: TLCameras`, `cores: TLCores`, `static current: TLContext`, `frame: int`, `headless: bool`, `holder: Node`, `huds: Array`, `input: TLInput`, `instance: String`, `manifest: Dictionary`, `max_frames: int`, `mode: String`, `on_stage: bool`, `origin: Vector3`, `owns_pause: bool`, `pack_dir: String`, `pack_id: String`, `paused: bool`, `rng: RandomNumberGenerator`, `root: Node3D`, `scenery: String`, `seed: int`, `space: RID`
+Properties: `audio_events: Array`, `ball_group: StringName`, `cameras: TLCameras`, `cores: TLCores`, `static current: TLContext`, `feel_rows: Array`, `frame: int`, `headless: bool`, `holder: Node`, `huds: Array`, `input: TLInput`, `instance: String`, `manifest: Dictionary`, `max_frames: int`, `mode: String`, `on_stage: bool`, `origin: Vector3`, `owns_pause: bool`, `pack_dir: String`, `pack_id: String`, `paused: bool`, `rng: RandomNumberGenerator`, `root: Node3D`, `scenery: String`, `seed: int`, `space: RID`
 
 - `func can_pause() -> bool`
 - `static func enter(ctx: TLContext) -> TLContext`
@@ -174,6 +180,7 @@ Properties: `audio_events: Array`, `ball_group: StringName`, `cameras: TLCameras
 - `func leave_game() -> void`
 - `func load_script(rel: String) -> GDScript`
 - `static func of(node: Node) -> TLContext`
+- `func offer_levels(rows: Array, current: int = 0) -> void`
 - `func own_pause(on: bool = true) -> void`
 - `func pack_state() -> Dictionary`
 - `func pause() -> void`
@@ -214,6 +221,20 @@ Properties: `hp: float`, `is_broken: bool`, `last_impulse: float`, `max_hp: floa
 - `func impact(impulse: float, by: Node = null, material_id: String = "") -> void`
 - `static func of(collider: Node) -> TLDamage`
 - `static func report(collider: Node, impulse: float, by: Node) -> void`
+
+## TLFeel
+
+`engine/kernel/api/tl_feel.gd` extends `RefCounted`
+
+> The feedback ledger (kernel 1.34, WP-04-01): every feedback call a pack makes is one row `[frame, channel, name,
+
+Consts: `CHANNELS`, `MAX_ROWS`, `NOTE_CHANNELS`
+
+- `static func answers(frame: int, window: int = 2) -> Dictionary`
+- `static func count(channel: StringName, name: String = "") -> int`
+- `static func first_answer(frame: int, max_wait: int = 12) -> int`
+- `static func note(channel: StringName, name: String = "", amount: float = 0.0) -> void`
+- `static func rows(from_frame: int = 0, to_frame: int = -1) -> Array`
 
 ## TLFracture
 
@@ -301,12 +322,14 @@ Properties: `font_size: int`
 - `func add_speed(source: Callable, unit: String = "km/h", anchor: StringName = &"bottom_right") -> void`
 - `func add_tag(id: StringName, node: Node3D, text: String = "", offset: Vector3 = Vector3(0, 2.3, 0)) -> void`
 - `func configure_widgets(catalog: Variant, layout: Variant) -> bool`
+- `func controls() -> Array`
 - `static func create() -> TLHud`
 - `static func hide_all(of_pack: TLContext = null) -> void`
 - `func on_paused(handler: Callable) -> void`
 - `func remove_widget(id: StringName) -> void`
 - `func set_align(id: StringName, align: StringName) -> void`
 - `func set_color(id: StringName, color: Variant) -> void`
+- `func set_controls(rows: Array, opts: Dictionary = {}) -> void`
 - `func set_phase(phase: StringName) -> void`
 - `func set_plate(id: StringName, on: bool = true) -> void`
 - `func set_readout(id: StringName, reading: Dictionary) -> void`
@@ -358,6 +381,7 @@ Properties: `accept_devices: bool`
 - `func aim_pixel(action: StringName) -> Vector2`
 - `func aim_valid(action: StringName) -> bool`
 - `func axis(negative: StringName, positive: StringName) -> float`
+- `func caps_of(action: StringName) -> PackedStringArray`
 - `func clear_aim(action: StringName) -> void`
 - `func declare(action: StringName, keys: Array = [], buttons: Array = []) -> void`
 - `func declare_aim(action: StringName, height: float = 0.0, reach: float = 200.0) -> void`
@@ -736,7 +760,7 @@ Properties: `best_lap_frames: Dictionary`, `checkpoints: int`, `clock_frames: in
 
 > Sound from files (kernel 1.27; capability `audio`). `TLAudio` plays synthesised presets by name; this plays the
 
-Consts: `BUS_PREFIX`, `CHANNELS`, `LOOP_KEYS`, `NODE_NAME`, `PLAY_KEYS`, `SAY_KEYS`, `SET_KEYS`, `SILENT_DB`
+Consts: `BUS_PREFIX`, `CHANNELS`, `LIMITER_CEILING_DB`, `LOOP_KEYS`, `NODE_NAME`, `PLAY_KEYS`, `SAY_KEYS`, `SET_KEYS`, `SILENT_DB`
 
 - `static func channel_db(channel: String, db: float) -> void`
 - `static func count(path: String) -> int`

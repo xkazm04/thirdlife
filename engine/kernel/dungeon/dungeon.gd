@@ -21,13 +21,17 @@ extends Node
 ##
 ## The person's side: a load screen with the title; the load runs in steps (each asset generator, then the entry and its
 ## _pack_setup: PackLife.load_steps) with a drawn frame between them, so its bar moves; the pack's nodes do not run and
-## the physics server is off until the load is done (a step-wise load is still the worker's one-frame load). Esc opens the pause card (Resume, and Leave or the caller's `back` label), which freezes the tree
-## (SceneTree.paused also stops the physics server). Leaving keeps a small still of the last frame the person saw in
-## user://dungeon_stills/<pack id>.png, for the menu.
+## the physics server is off until the load is done (a step-wise load is still the worker's one-frame load). Esc opens the
+## pause card, which freezes the tree (SceneTree.paused also stops the physics server). Leaving keeps a small still of the
+## last frame the person saw in user://dungeon_stills/<pack id>.png, for the menu.
+## WP-10-04 (1.33): the pause card (kernel/dungeon/cards.gd) holds Resume, Restart, the Level the pack offers
+## (ctx.offer_levels), its controls read from the live bindings (TLHud.set_controls) and Leave. Restart and a level pick
+## end with left("restart") and result.start_tap; the hub opens the same folder again with that tap, given before frame 0.
+## A person's first play of a pack with levels starts at the stored pick (kernel/dungeon/prefs.gd), else the easiest.
 ##
 ##   var d = load("res://kernel/dungeon/dungeon.gd").new(); parent.add_child(d)
-##   var ok: bool = await d.open(<pack dir>, {title?, look?, seed?, frames?, back?})
-##   d.left -> (why: "leave" | "frames" | "error" | "refused" | "tripped");  d.result: {pack, seed, frames, state_hash?, ...}
+##   var ok: bool = await d.open(<pack dir>, {title?, look?, seed?, frames?, back?, start_tap?})
+##   d.left -> (why: "leave" | "frames" | "error" | "refused" | "tripped" | "restart");  d.result: {pack, seed, frames, state_hash?, ...}
 ##   d.open_tripped(<record file>, {back?})   the card of a dungeon the watchdog stopped (in the process started for it)
 
 signal left(why: String)
@@ -42,6 +46,9 @@ const Watch: GDScript = preload("res://kernel/dungeon/watch.gd")
 const Trophies: GDScript = preload("res://kernel/world/build/trophies.gd")   # spark world-sandbox M3: the Home's trophies
 const Unlocks: GDScript = preload("res://kernel/world/build/unlocks.gd")
 const Results: GDScript = preload("res://kernel/dungeon/results_card.gd")   # M5 lane K: the card after a dungeon
+const Cards: GDScript = preload("res://kernel/dungeon/cards.gd")            # WP-10-04: the load, message and pause cards
+const Prefs: GDScript = preload("res://kernel/dungeon/prefs.gd")            # WP-10-04: a person's level picks
+const FIRST_PLAY_EASIEST: bool = true   # WP-10-04: a person's first play of a pack with levels starts at the easiest
 
 const CENSUS_EVERY: int = 10            # as the worker (kernel/runner/worker.gd)
 const MAX_ERRORS: int = 20              # RUNNER.md: more than this stops a run
@@ -82,6 +89,9 @@ var _load_bar: ColorRect = null         # the load screen's moving bar
 var _load_step: Label = null
 var _load_frames: int = 0
 var _pause_asked: bool = false           # K5 (1.25): the pack paused itself during its load: the pause starts with frame 0
+var _cards: RefCounted = null            # WP-10-04: the pause card's state (cards.gd)
+var _start_tap: String = ""              # WP-10-04: the hub's start_tap (Restart, a level pick)
+var _first_tap: String = ""              # the level action tapped before frame 0 ("" none)
 
 
 func _init() -> void:
@@ -101,6 +111,7 @@ func open(dir: String, o: Dictionary = {}) -> bool:
 	back_label = str(o.get("back", "Leave"))
 	seed_value = int(o.get("seed", 1))
 	frames_target = maxi(0, int(o.get("frames", 0)))
+	_start_tap = str(o.get("start_tap", ""))
 	result = {"schema": "thirdlife.dungeon/1", "kind": "dungeon", "pack_dir": pack_dir if not pack_dir.is_empty() else dir, "seed": seed_value}
 	_layer = CanvasLayer.new()
 	_layer.name = "DungeonCards"
@@ -185,6 +196,7 @@ func open(dir: String, o: Dictionary = {}) -> bool:
 		TLStandin.install_default_ground(run, ctx.root)
 	life.find_idle_scripts()
 	loaded = true
+	_first_tap = _first_play_tap()
 	print("[dungeon] %s (%s) runs: look %s, seed %d, %s" % [title, str(m["id"]), look_used, seed_value,
 		("%d frames" % frames_target) if frames_target > 0 else "until the person leaves"])
 	_hide_loading()
@@ -223,6 +235,9 @@ func _physics_process(_delta: float) -> void:
 	if not started:
 		started = true
 		life.start()
+		if not _first_tap.is_empty():
+			ctx.input.tap(StringName(_first_tap))      # WP-10-04: sampled on frame 0, as HOME's PLAY NOW taps a level
+			print("[dungeon] starts at %s" % _first_tap)
 	if frames_target > 0 and frame >= frames_target:
 		close("frames")
 		return
@@ -252,6 +267,8 @@ func _input(event: InputEvent) -> void:
 			ctx.input._menu_key(menu)
 		return
 	if k.keycode != KEY_ESCAPE:
+		if paused and _cards != null and _refused == null and _pause != null and _pause.visible and _cards.call("pause_key", k.keycode):
+			get_viewport().set_input_as_handled()    # WP-10-04: the frame's card takes the keys itself (no double move by the GUI)
 		return
 	get_viewport().set_input_as_handled()
 	if _refused != null or not loaded:
@@ -283,10 +300,13 @@ func pause() -> void:
 		ctx.input.menu_keys()                      # K5: a fresh list for the pack's card (the Esc that opened it is not on it)
 		print("[dungeon] paused at frame %d (the pack's own card)" % frame)
 		return
-	if _pause == null:
-		_pause = _make_pause()
-		_layer.add_child(_pause)
-	_pause.visible = true
+	if _pause != null:
+		_pause.free()                              # WP-10-04: built again at every pause: the level and the bindings of now
+	_cards = Cards.new()
+	_pause = _cards.call("pause", {"title": title, "back": back_label, "controls": controls_now(), "levels": ctx._levels,
+		"level": ctx._level_now}, {"resume": resume, "restart": restart.bind(""), "level": restart, "leave": close.bind("leave")})
+	_layer.add_child(_pause)
+	_resume = _pause.find_child("Resume", true, false)
 	_resume.grab_focus()
 	print("[dungeon] paused at frame %d" % frame)
 
@@ -301,6 +321,43 @@ func resume() -> void:
 	Input.mouse_mode = _mouse_before as Input.MouseMode
 	get_tree().paused = false
 	print("[dungeon] resumed at frame %d" % frame)
+
+
+## WP-10-04: the controls of every HUD of the pack, resolved from the live bindings now ([[cap, word]]).
+func controls_now() -> Array:
+	var out: Array = []
+	if ctx != null:
+		for h: Variant in ctx.huds:
+			if is_instance_valid(h) and h is TLHud and not (h as Node).is_queued_for_deletion():   # a HUD on its way out (a rebuilt arena) is not shown twice
+				out.append_array((h as TLHud).controls())
+	return out
+
+
+## WP-10-04: a person's run (never a counted one) of a pack that offered levels starts with one tap of a level action
+## before frame 0: the hub's start_tap (Restart, a pick on the card), else the stored pick, else the easiest.
+func _first_play_tap() -> String:
+	if frames_target > 0 or ctx._levels.is_empty():
+		return ""
+	var acts: Array = ctx._levels.map(func(r: Array) -> String: return str(r[1]))
+	if acts.has(_start_tap):
+		return _start_tap
+	var kept: String = Prefs.level_of(str(result.get("pack", "")))
+	if acts.has(kept):
+		return kept
+	return str(acts[0]) if FIRST_PLAY_EASIEST else ""
+
+
+## WP-10-04: Restart (`action` "": the level in force again) or a level pick (a restart plus one tap of `action`, kept
+## for the next play). Ends with left("restart") and result.start_tap; the hub opens the same folder again.
+func restart(action: String = "") -> void:
+	if action.is_empty() and not ctx._levels.is_empty():
+		action = str((ctx._levels[clampi(ctx._level_now, 0, ctx._levels.size() - 1)] as Array)[1])
+	elif not action.is_empty() and frames_target == 0:
+		Prefs.set_level(str(result.get("pack", "")), action)
+	if not action.is_empty():
+		result["start_tap"] = action
+	print("[dungeon] restart%s" % ((" at " + action) if not action.is_empty() else ""))
+	close("restart")
 
 
 ## Ends the dungeon: the hash of a loaded run, the pack's teardown, every node of the pack freed, the default look back.
@@ -318,11 +375,17 @@ func close(why: String) -> void:
 		var snap: Dictionary = _logger.call("snapshot")
 		result["script_errors"] = int(snap.get("script_errors", 0))
 		result["engine_errors"] = int(snap.get("engine_errors", 0))
+		var ctl: Array = controls_now()                # WP-10-04: what the card showed, in the result line
+		if not ctl.is_empty():
+			result["controls"] = ctl
+		if not ctx._levels.is_empty():
+			result["levels"] = ctx._levels.duplicate(true)
+			result["level"] = str((ctx._levels[clampi(ctx._level_now, 0, ctx._levels.size() - 1)] as Array)[0])
 		# M3: a person's play -> trophies.json (TLRules winner, scores); M5 lane K: what it newly unlocked, for the card
 		var home: String = Trophies.home_dir()
 		var u: RefCounted = Unlocks.new(home) if frames_target == 0 and not home.is_empty() else null
 		var judged: bool = Trophies.judges(run)          # WP-08-02: no TLRules, no win count on the card
-		var entry: Dictionary = Trophies.record(run, result, frames_target)
+		var entry: Dictionary = Trophies.record(run, result, frames_target) if why != "restart" else {}   # WP-10-04: none on Restart
 		if not entry.is_empty() and u != null:
 			result["trophies"] = Results.of_play(title, entry, u.locks(), Unlocks.new(home).locks(), u.of(str(result.get("pack", ""))), judged)
 		life.teardown()
@@ -385,8 +448,7 @@ func _halt(why: String) -> void:
 	set_physics_process(false)
 	get_tree().paused = true
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-	_refused = _make_card(problem, "error")
-	_layer.add_child(_refused)
+	_refused = _message("error")
 
 
 ## L4b: the process started by the watchdog for a dungeon it stopped (boot.gd --tripped=<record>): the card that says
@@ -410,8 +472,7 @@ func open_tripped(record_file: String, o: Dictionary = {}) -> void:
 	problem = "%s was stopped by the watchdog: %s did not return within %s of processor time." % [title, what,
 		"250 ms" if str(r.get("phase", "")).ends_with("_tick") else "10 s"] if not r.is_empty() else "the game was stopped by the watchdog (no record at %s)" % record_file
 	print("[dungeon] card: %s | button: %s" % [problem, back_label])
-	_refused = _make_card(problem, "tripped")
-	_layer.add_child(_refused)
+	_refused = _message("tripped")
 
 
 func _refuse(why: String) -> bool:
@@ -421,8 +482,7 @@ func _refuse(why: String) -> bool:
 	if _headless:
 		close.call_deferred("refused")
 		return false
-	_refused = _make_card(problem, "refused")
-	_layer.add_child(_refused)
+	_refused = _message("refused")
 	return false
 
 
@@ -444,43 +504,10 @@ static func still_path(pack_id: String) -> String:
 
 
 # ------------------------------------------------------------------------------------------------ the cards
-func _full() -> Control:
-	var c: Control = Control.new()
-	c.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	c.process_mode = Node.PROCESS_MODE_ALWAYS
-	return c
-
-
-func _centered(card: Control) -> CenterContainer:
-	var cc: CenterContainer = CenterContainer.new()
-	cc.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	cc.add_child(card)
-	return cc
-
-
 func _show_loading() -> void:
-	_loading = _full()
-	_loading.name = "Loading"
-	_loading.add_child(UI.sky_backdrop())
-	var card: PanelContainer = UI.card()
-	var v: VBoxContainer = VBoxContainer.new()
-	v.add_theme_constant_override("separation", 10)
-	v.add_child(UI.label("Entering", 26))
-	v.add_child(UI.label(title, 56))
-	v.add_child(UI.label("look: %s" % (look if not look.is_empty() else "default"), 22))
-	var track: ColorRect = ColorRect.new()                  # the bar moves every drawn frame, also between the load's steps
-	track.color = Color(UI.colors()["ink"], 0.15)
-	track.custom_minimum_size = Vector2(560, 14)
-	track.clip_contents = true
-	_load_bar = ColorRect.new()
-	_load_bar.color = UI.colors()["accent"]
-	_load_bar.size = Vector2(120, 14)
-	track.add_child(_load_bar)
-	v.add_child(track)
-	_load_step = UI.label("checking the game", 20)
-	v.add_child(_load_step)
-	card.add_child(v)
-	_loading.add_child(_centered(card))
+	_loading = Cards.loading(title, look)
+	_load_bar = _loading.find_child("Bar", true, false)
+	_load_step = _loading.find_child("Step", true, false)
 	_layer.add_child(_loading)
 
 
@@ -499,71 +526,24 @@ func _process(_delta: float) -> void:
 		return
 	_load_frames += 1
 	var w: float = (_load_bar.get_parent() as Control).size.x
-	_load_bar.position.x = fmod(float(_load_frames) * 16.0, w + 120.0) - 120.0
+	_load_bar.position.x = fmod(float(_load_frames) * 16.0, w + 160.0) - 160.0
 
 
 func _hide_loading() -> void:
 	if _loading != null:
 		_loading.free()
 		_loading = null
+		_load_bar = null
+		_load_step = null
 
 
-func _make_pause() -> Control:
-	var root: Control = _full()
-	root.name = "Pause"
-	var dim: ColorRect = ColorRect.new()
-	dim.color = Color(UI.colors()["ink"], 0.55)
-	dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	root.add_child(dim)
-	var card: PanelContainer = UI.card()
-	var v: VBoxContainer = VBoxContainer.new()
-	v.add_theme_constant_override("separation", 14)
-	v.custom_minimum_size = Vector2(520, 0)
-	v.add_child(UI.label(title, 40))
-	v.add_child(UI.label("paused", 22))
-	_resume = UI.button("Resume")
-	_resume.name = "Resume"
-	_resume.pressed.connect(resume)
-	v.add_child(_resume)
-	var leave: Button = UI.button(back_label)
-	leave.name = "Leave"
-	leave.pressed.connect(func() -> void: close("leave"))
-	v.add_child(leave)
-	v.add_child(UI.label("Esc  resume", 20))
-	card.add_child(v)
-	root.add_child(_centered(card))
-	return root
-
-
-## A card with the title, why, and one button (Leave or the caller's `back`). `kind`: refused, error (the game stands
-## still behind it) or tripped. Leave ends the dungeon with `left(kind)`.
-func _make_card(text: String, kind: String) -> Control:
-	var root: Control = _full()
-	root.name = "Card_" + kind
-	if kind == "error":
-		var dim: ColorRect = ColorRect.new()
-		dim.color = Color(UI.colors()["ink"], 0.55)
-		dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-		root.add_child(dim)
-	else:
-		root.add_child(UI.sky_backdrop())
-	var card: PanelContainer = UI.card()
-	var v: VBoxContainer = VBoxContainer.new()
-	v.add_theme_constant_override("separation", 14)
-	v.custom_minimum_size = Vector2(760, 0)
-	v.add_child(UI.label(title if not title.is_empty() else "This game", 40))
-	var why: Label = UI.label(text, 22)
-	why.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	v.add_child(why)
-	var back: Button = UI.button(back_label)
-	back.name = "Leave"
+## The card with the title, `problem`, and Leave (or the caller's `back`). `kind`: refused, error (the game stands still
+## behind it) or tripped. Leave ends the dungeon with `left(kind)`.
+func _message(kind: String) -> Control:
 	_card_kind = kind
-	back.pressed.connect(_card_leave)
-	v.add_child(back)
-	card.add_child(v)
-	root.add_child(_centered(card))
-	back.grab_focus.call_deferred()
-	return root
+	var c: Control = Cards.message(title, problem, kind, back_label, _card_leave)
+	_layer.add_child(c)
+	return c
 
 
 var _card_kind: String = "refused"

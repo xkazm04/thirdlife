@@ -1,0 +1,29 @@
+# hockey invariants A/B, night of 5 Dec (lane hockey). One slot (slot.sh k=1), main and this tree alternating, one Godot at a time.
+# columns: time, round, run, tree, cpu % before/after the run, exit, frame p50 ms, frame p99 ms, idle state hash, bot_hockey state hash, many_budget ok, determinism ok
+# ab1: value-identical rig hoists only (set aside; ab1 run 4 tree ran while files were being swapped: void)
+22:53:54	ab1	1	main	cpu=86/82	rc=1	1.363	2.889	d3398e69321487bc	bcc1f5dc0fa482d9	many_budget=false	det=true
+22:54:49	ab1	1	tree	cpu=79/82	rc=1	1.349	2.864	d3398e69321487bc	bcc1f5dc0fa482d9	many_budget=false	det=true
+22:55:37	ab1	2	main	cpu=82/94	rc=1	1.368	2.822	d3398e69321487bc	bcc1f5dc0fa482d9	many_budget=false	det=true
+22:56:22	ab1	2	tree	cpu=85/90	rc=1	1.322	2.77	d3398e69321487bc	bcc1f5dc0fa482d9	many_budget=false	det=true
+22:57:08	ab1	3	main	cpu=80/60	rc=1	1.241	2.638	d3398e69321487bc	bcc1f5dc0fa482d9	many_budget=false	det=true
+22:57:54	ab1	3	tree	cpu=62/68	rc=1	1.348	2.818	d3398e69321487bc	bcc1f5dc0fa482d9	many_budget=false	det=true
+22:58:43	ab1	4	main	cpu=74/83	rc=1	1.394	2.91	d3398e69321487bc	bcc1f5dc0fa482d9	many_budget=false	det=true
+22:59:34	ab1	4	tree	cpu=76/66	rc=1	1.343	2.808	d3398e69321487bc	bcc1f5dc0fa482d9	many_budget=false	det=true
+# ab2: the landed change (TLBiped.pose_rig false in a headless run with no bot)
+23:03:18	ab2	1	main	cpu=71/82	rc=1	1.335	2.812	d3398e69321487bc	bcc1f5dc0fa482d9	many_budget=false	det=true
+23:04:05	ab2	1	tree	cpu=68/55	rc=0	0.937	2.415	d3398e69321487bc	bcc1f5dc0fa482d9	many_budget=true	det=true
+23:04:52	ab2	2	main	cpu=52/71	rc=1	1.303	2.778	d3398e69321487bc	bcc1f5dc0fa482d9	many_budget=false	det=true
+23:05:58	ab2	2	tree	cpu=80/79	rc=1	1.089	3.937	d3398e69321487bc	bcc1f5dc0fa482d9	many_budget=false	det=true
+23:06:51	ab2	3	main	cpu=100/82	rc=1	1.357	2.88	d3398e69321487bc	bcc1f5dc0fa482d9	many_budget=false	det=true
+23:07:36	ab2	3	tree	cpu=62/73	rc=0	0.952	2.556	d3398e69321487bc	bcc1f5dc0fa482d9	many_budget=true	det=true
+23:08:27	ab2	4	main	cpu=96/77	rc=1	1.14	2.472	d3398e69321487bc	bcc1f5dc0fa482d9	many_budget=false	det=true
+23:09:37	ab2	4	tree	cpu=65/100	rc=0	0.971	2.534	d3398e69321487bc	bcc1f5dc0fa482d9	many_budget=true	det=true
+# ab3: the landed change again, 23:31-23:36
+23:31:50	ab3	1	main	cpu=87/59	rc=1	1.176	2.512	d3398e69321487bc	bcc1f5dc0fa482d9	many_budget=false	det=true
+23:32:34	ab3	1	tree	cpu=67/100	rc=0	0.829	2.01	d3398e69321487bc	bcc1f5dc0fa482d9	many_budget=true	det=true
+23:33:21	ab3	2	main	cpu=100/90	rc=1	1.128	2.377	d3398e69321487bc	bcc1f5dc0fa482d9	many_budget=false	det=true
+23:33:57	ab3	2	tree	cpu=71/65	rc=0	0.788	2.005	d3398e69321487bc	bcc1f5dc0fa482d9	many_budget=true	det=true
+23:34:39	ab3	3	main	cpu=80/73	rc=1	1.059	2.244	d3398e69321487bc	bcc1f5dc0fa482d9	many_budget=false	det=true
+23:35:14	ab3	3	tree	cpu=83/97	rc=0	0.78	1.97	d3398e69321487bc	bcc1f5dc0fa482d9	many_budget=true	det=true
+23:35:52	ab3	4	main	cpu=72/76	rc=1	1.111	2.396	d3398e69321487bc	bcc1f5dc0fa482d9	many_budget=false	det=true
+23:36:30	ab3	4	tree	cpu=94/90	rc=0	0.801	2.077	d3398e69321487bc	bcc1f5dc0fa482d9	many_budget=true	det=true

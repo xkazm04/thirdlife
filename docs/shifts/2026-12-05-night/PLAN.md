@@ -54,5 +54,17 @@ fast-forwarded to `main`. A lane silent for 60 minutes gets a status ask, at the
 Standups hourly at :17 (first 23:17). Verdict list 06:45: final landings, full tier on a quiet machine (clock
 cases reread alone), `tl arch --index`, export + `export.sh check` after the last commit, push, VERDICT.md and its page.
 
-## Launched
-(filled at launch)
+## Launched (22:14)
+
+| Lane | Worktree | Agent | Started |
+|---|---|---|---|
+| easy | `.claude/worktrees/n1205-easy` | a9137923a3b6d0d4d | 22:14 |
+| sound | `.claude/worktrees/n1205-sound` | aa5f1b03a2a05d573 | 22:14 |
+| look | `.claude/worktrees/n1205-look` | afb05b20907f3e9e6 | 22:14 |
+| gate | `.claude/worktrees/n1205-gate` | a1b5ef7fe3fc49bf5 | 22:14 |
+| hockey | `.claude/worktrees/n1205-hockey` | ae6a247b65777f1e5 | 22:14 |
+| rivals | `.claude/worktrees/n1205-rivals` | a89754b9e0aaf5090 | 23:49 |
+
+All trees cut from `039df917` and prepared by `tools/prep-tree.sh` (two class-cache imports crashed at exit 139 and
+reran clean). Preflight: fast tier on main 6/6 PASS; sleep off; disk 239 GB free; RAM 28.8 GB free; CPU 59 % (gtai).
+Timers: standup hourly at :17 (job 829db830), verdict list 06:45 (job 1fa60dab).

@@ -219,6 +219,7 @@ func shake(amount: float, frames: int) -> void:
 	TLContext.require("camera", "ctx.cameras")
 	if frames <= 0 or amount <= 0.0:
 		return
+	TLFeel._row(TLContext.of(self), &"shake", &"", amount)      # every call, also one a stronger running shake overrides
 	if _shake_left > 0 and _shake_amount * float(_shake_left) / float(maxi(_shake_frames, 1)) > amount:
 		return               # a stronger shake is still running
 	_shake_amount = amount

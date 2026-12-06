@@ -1,0 +1,138 @@
+{
+  "packs": {
+    "arsenal_hockey": {
+      "max": {
+        "sky_walls": 0,
+        "flat_colors.far": 0,
+        "pack_meshes": 30
+      },
+      "target": {
+        "sky_walls": 0
+      },
+      "note": "hall look (owner ruling of 1 Dec): figures recorded, no target"
+    },
+    "biplane_duel": {
+      "max": {
+        "sky_walls": 0,
+        "flat_colors.far": 8,
+        "pack_meshes": 150
+      },
+      "target": {
+        "sky_walls": 0,
+        "flat_colors.far": 0
+      },
+      "note": "day 1: 36 flat colours asked (WP-02-11)"
+    },
+    "bumper_kart_football": {
+      "max": {
+        "sky_walls": 15,
+        "flat_colors.far": 15,
+        "pack_meshes": 688
+      },
+      "target": {
+        "sky_walls": 0,
+        "flat_colors.far": 0,
+        "pack_meshes": 528
+      },
+      "note": "day 1: sky bands, sun, pier silhouettes built as geometry (WP-02-06 takes them out); far colours include the karts' own paint (counted, plan 02 T2)"
+    },
+    "duel": {
+      "max": {
+        "sky_walls": 0,
+        "flat_colors.far": 0,
+        "pack_meshes": 0
+      },
+      "target": {
+        "sky_walls": 0,
+        "crowd": {
+          "min": 1
+        }
+      },
+      "note": "day 1: seven empty stands (WP-02-10)"
+    },
+    "half_court": {
+      "max": {
+        "sky_walls": 0,
+        "flat_colors.far": 6,
+        "pack_meshes": 383
+      },
+      "target": {
+        "sky_walls": 0,
+        "flat_colors.far": 0
+      },
+      "note": "day 1: scenery through TLBodies.make + remove_child (WP-02-09)"
+    },
+    "hockey": {
+      "max": {
+        "sky_walls": 0,
+        "flat_colors.far": 0,
+        "pack_meshes": 18
+      },
+      "target": {
+        "sky_walls": 0
+      }
+    },
+    "hokej": {
+      "max": {
+        "sky_walls": 0,
+        "flat_colors.far": 0,
+        "pack_meshes": 24
+      },
+      "target": {
+        "sky_walls": 0
+      },
+      "note": "hall look (owner ruling of 1 Dec): figures recorded, no target"
+    },
+    "parkour": {
+      "max": {
+        "sky_walls": 0,
+        "flat_colors.far": 0,
+        "pack_meshes": 0
+      },
+      "target": {
+        "sky_walls": 0
+      }
+    },
+    "robot_soccer": {
+      "max": {
+        "sky_walls": 0,
+        "flat_colors.far": 0,
+        "pack_meshes": 45
+      },
+      "target": {
+        "sky_walls": 0,
+        "kit_parts": {
+          "min": 16
+        },
+        "crowd": {
+          "min": 400
+        }
+      },
+      "note": "day 1: a bare field, no kit part, no crowd (WP-02-07)"
+    },
+    "shield_wall": {
+      "max": {
+        "sky_walls": 0,
+        "flat_colors.far": 0,
+        "pack_meshes": 0
+      },
+      "target": {
+        "sky_walls": 0,
+        "crowd": {
+          "min": 1
+        }
+      },
+      "note": "day 1: seven empty stands (WP-02-10)"
+    },
+    "seed_paddle": {
+      "max": {
+        "sky_walls": 0,
+        "flat_colors.far": 0,
+        "pack_meshes": 0
+      },
+      "target": {
+        "sky_walls": 0
+      }
+    }
+  }
+}

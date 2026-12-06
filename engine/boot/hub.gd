@@ -5,7 +5,8 @@ extends RefCounted
 ## A person's start with no arguments (and no TL_EXE_* instrument in the environment) shows the main menu (boot/menu.gd):
 ##   World     the village, as before; Esc there ends the walk and returns to the menu (the world and its viewer freed)
 ##   Dungeons  engine/boot/dungeons.json: one pack alone (kernel/dungeon/dungeon.gd) with its own camera, HUD and look;
-##             no world is loaded; Esc opens the pause card (Resume, Leave: back to the menu, the default look again);
+##             no world is loaded; Esc opens the pause card (Resume, Restart, Level, the controls, Leave: back to the
+##             menu, the default look again; Restart and a level pick open the same dungeon again: WP-10-04);
 ##             M5 lane K: when the play was recorded (trophies.json), a results card first (plays, wins, best, what this
 ##             end newly unlocked for building; kernel/dungeon/results_card.gd), closed by any key or a click
 ##   Create    res://ui/create/create.tscn when it is in the build (its root: open(), signal closed); else "coming tonight"
@@ -48,6 +49,8 @@ var census: Array = []                  # the census lines (and the trips' world
 var _menus_shown: int = 0
 var _trips_left: int = 0
 var _trip_n: int = 0
+var _last_dir: String = ""              # WP-10-04: the dungeon open now, for its card's Restart (and a level pick)
+var _last_opts: Dictionary = {}
 
 
 func _init(boot: Node) -> void:
@@ -282,6 +285,8 @@ func _on_create_closed() -> void:
 ## No world is loaded when a dungeon opens (the menu is between them); the dungeon brings its own camera, HUD and look.
 ## The boot node keeps running while the dungeon's pause card pauses the tree (the scripted keys, the capture, the quit).
 func open_dungeon(dir: String, o: Dictionary) -> void:
+	_last_dir = dir
+	_last_opts = o.duplicate()
 	b.process_mode = Node.PROCESS_MODE_ALWAYS
 	dungeon = (load(DUNGEON_SCRIPT) as GDScript).new()
 	b.add_child(dungeon)
@@ -343,6 +348,14 @@ func _on_dungeon_left(why: String) -> void:
 	if d != null and is_instance_valid(d):
 		d.queue_free()
 	b.process_mode = Node.PROCESS_MODE_INHERIT
+	if why == "restart" and not _last_dir.is_empty():
+		var again: Dictionary = _last_opts.duplicate()   # WP-10-04: the same folder, the same options, the card's start tap
+		again.erase("start_tap")
+		if res.has("start_tap"):
+			again["start_tap"] = str(res["start_tap"])
+		print("[boot] the dungeon restarts%s" % ((" at " + str(res["start_tap"])) if res.has("start_tap") else ""))
+		open_dungeon(_last_dir, again)
+		return
 	if b.dungeon_only:
 		var code: int = 0
 		if why == "refused":

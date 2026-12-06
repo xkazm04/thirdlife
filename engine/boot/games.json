@@ -16,6 +16,7 @@
     {"name": "half_court", "from": "engine/packs/half_court"},
     {"name": "bumper_kart_football", "from": "engine/packs/bumper_kart_football"},
     {"name": "shield_wall", "from": "engine/packs/shield_wall"},
-    {"name": "biplane_duel", "from": "engine/packs/biplane_duel"}
+    {"name": "biplane_duel", "from": "engine/packs/biplane_duel"},
+    {"name": "ex_soundboard", "from": "engine/kernel/examples/ex_soundboard"}
   ]
 }

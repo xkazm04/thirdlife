@@ -85,7 +85,18 @@ func _pack_setup(c) -> void:
 	# drills: no key; a test presses them to stage a scene (README.md, "Tests")
 	for d: String in ["drill_gym", "drill_ahead", "drill_cross", "drill_tail", "drill_merge", "drill_ram", "drill_ground", "drill_down", "drill_behind", "drill_far"]:
 		ctx.input.declare(StringName(d))
+	# WP-10-05: the exe's pause card shows these from the live bindings and offers the three levels
+	hud_art.hud.set_controls([[&"up", "climb"], [&"down", "dive"], [&"left", "turn left"], [&"right", "turn right"], [&"fire", "guns"],
+		[&"boost", "boost"], [&"brake", "brake"], [&"roll", "roll"], [&"loop", "loop"], [&"restart", "new match"]])
+	_offer_levels()
 	_new_match()
+
+
+func _offer_levels() -> void:
+	var rows: Array = []
+	for k: int in 3:
+		rows.append([String(tune["levels"][k]["name"]), StringName("level_%d" % (k + 1))])
+	ctx.offer_levels(rows, clampi(level, 0, 2))
 
 
 func _pack_start() -> void:
@@ -207,6 +218,7 @@ func _pack_tick(f: int) -> void:
 	for k: int in 3:
 		if ctx.input.just_pressed(StringName("level_%d" % (k + 1))):
 			level = k
+			_offer_levels()
 			_new_match()
 	if ctx.input.just_pressed(&"restart") or (phase == "match_over" and phase_f > 90 and ctx.input.just_pressed(&"fire")):
 		_new_match()

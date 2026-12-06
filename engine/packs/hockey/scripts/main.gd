@@ -257,6 +257,7 @@ func _build(mid: String, warm_kits: bool = false) -> void:
 				made.set_body_scale(float(tune["contact_body_scale"]) * drawn / float(opts["body_scale"]))
 				if made.rig != null:
 					made.rig.scale = Vector3.ONE * drawn
+				made.pose_rig = not ctx.headless or str(ctx.mode) == "bot"   # 5 Dec: the pose is drawing only (nothing hashed reads it: api.pose_sticks); a headless run with no bot skips it (budget: frame p50)
 				pool[pid + suffix] = made
 		var sk: TLBiped = pool[pid + skin]
 		ctx.root.add_child(sk)
@@ -340,6 +341,9 @@ func _new_rules() -> void:
 	arena.add_child(rules)
 	hud = TLHud.create()
 	arena.add_child(hud)
+	hud.set_controls([[[&"up", &"left", &"down", &"right"], "skate"], [&"shoot", "shoot (hold to charge)"], [&"pass", "pass"],
+		[&"cross", "cross-check, without the puck"], [&"check", "body check, without the puck"], [&"poke", "poke the puck loose"],
+		[&"sprint", "sprint"], [&"dial", "rule dial, once a period"], [&"restart", "play again, after a match"], [&"view", "top view"]])   # WP-10-05
 	hud.add_score(rules, "blue", &"top_left", "BLUE")
 	hud.add_score(rules, "red", &"top_right", "RED")
 	hud.add_clock(rules, &"top")
