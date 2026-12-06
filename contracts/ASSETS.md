@@ -72,3 +72,20 @@ is a policy number until real imports exist, tightening engine, pack, player_pac
   a file that is already in place. It refuses a duplicate id, reports same-hash duplicates, validates the whole result
   and leaves the manifest untouched on any problem of the new entry.
 - `tl assets list [--kind k] [--owner o]`.
+
+## Amendment of 2026-12-07 (owner's ruling of 6 Dec): sound under `engine/**/audio/`
+
+The owner ruled that every sound file the engine ships is registered, where it lies today. So, for audio only:
+- An entry with `owner` `engine` and `kind` `audio` may have an `origin` under any `engine/**/audio/` folder (the
+  kernel's sound bank `engine/kernel/audio/`, the rink core's `engine/cores/rink/audio/**`) as well as under
+  `assets/engine/`. Hygiene applies there as it does in `assets/<owner>/`: the path rules, the audio extension list, no
+  links, no executable content, and **a sound file in such a folder that the manifest does not list is a failure**.
+  Godot's `.import` sidecars beside them are not assets and are not listed.
+- `license` and `provenance` of these files, as the owner stated: thirdjam's renders and voice lines are the owner's
+  own work: `source` `imported`, `license` `owner`, `provenance.author` `thirdjam`. A file the kernel synthesised
+  offline: `source` `imported`, `license` `owner`, `provenance.tool` the script that rendered it. Nothing here was made
+  by a model; a later model-made sound is `generated` with `provenance.model` and `prompt_hash` as above.
+- Ids are namespaced by place: `engine.audio.<bank name>` for the kernel bank, `engine.rink.<folder>.<name>` for the
+  rink core (lower case, `[a-z0-9_.]`).
+- Audio budgets (bytes per file, total per owner) stay policy numbers in `assets/budgets.json`; the first registration
+  sets them from the measured files with a `derivation` line, and the engine owner's total covers what ships today.
