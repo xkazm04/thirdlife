@@ -37,7 +37,7 @@ code=0
 for p in "${packs[@]}"; do
   case "$p" in */*) dir="$(tl_win_path "$E/$p")"; [ -d "$dir" ] || dir="$(tl_win_path "$p")";; *) dir="$(tl_pack "$p")";; esac
   name="$(basename "$dir")"
-  line="$(TL_LOOK_AUDIT=1 bash "$HERE/tl.sh" smoke "--pack=$dir" "--frames=$FRAMES" 2>/dev/null | tr -d '\015' | grep -a -o '\[look\] audit .*' | tail -1)"
+  line="$(env -u TL_QUIET TL_LOOK_AUDIT=1 bash "$HERE/tl.sh" smoke "--pack=$dir" "--frames=$FRAMES" 2>/dev/null | tr -d '\015' | grep -a -o '\[look\] audit .*' | tail -1)"
   if [ -z "$line" ]; then echo "FAIL audit $name no [look] audit line (smoke of $dir)"; code=2; continue; fi
   json="${line#\[look\] audit }"
   echo "figures $name $json"

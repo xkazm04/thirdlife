@@ -1138,3 +1138,10 @@ PASS, `selftest.sh world.` 15 passed 0 failed, `export.sh --commit p14c` built i
 - A person's first play now starts each of the four at its easiest level (the frame's tap on frame 0; WP-10-04).
 - Selftest `894-dungeon-controls.sh`: `dungeon.controls` (7 of 7 from the counted dungeon's result line) and
   `dungeon.levels_take` (4 of 4 games report the hardest level within 5 frames of that start tap).
+
+- 5 Dec 2026, night (lane sound): WP-04-03 / 04 the sound bank behind `TLAudio` (kernel API 1.37, API.md section 35):
+  `kernel/feel/sound_bank.gd`, `kernel/data/sounds.json` (54 cues: every old preset name and the moments of plan 04),
+  49 of thirdjam's renders copied into `kernel/audio/` (about 1.1 MB, each row names its source), 8 kernel synth cues
+  (unheard); takes, pitch spread, gap and voices per cue, the old tone as fallback, a hard limiter at -1 dBFS on Master,
+  `TLAudio.user_db`. The record is unchanged. The sound board `ex_soundboard` (exe: Dungeons, "Sound board"); 722.
+

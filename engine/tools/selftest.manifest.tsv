@@ -499,6 +499,15 @@
 721-feel-ledger.sh	feel.ledger_lint
 721-feel-ledger.sh	feel.ledger_bot
 721-feel-ledger.sh	feel.ledger_invariants
+722-sound-bank.sh	sound.bank_table
+722-sound-bank.sh	sound.bank_takes
+722-sound-bank.sh	sound.bank_gap
+722-sound-bank.sh	sound.bank_loop
+722-sound-bank.sh	sound.bank_fallback
+722-sound-bank.sh	sound.bank_record
+722-sound-bank.sh	sound.bank_files
+722-sound-bank.sh	sound.board_lint
+722-sound-bank.sh	sound.board_smoke
 730-hockey-play.sh	hockeyplay.bot_poke_bot
 730-hockey-play.sh	hockeyplay.bot_poke_replay
 730-hockey-play.sh	hockeyplay.bot_poke_same

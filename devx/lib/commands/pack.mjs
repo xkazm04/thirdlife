@@ -2,10 +2,12 @@ export const summary = "gate one game: tl pack check <dir|name> [--verbs lint,sm
 // WP-06-06: the units of the gate's `packs` step for one pack, through the same core (gatePacks): one PASS / FAIL / NOT RUN line
 // per unit and the tl.devx/1 line last. Outputs under .tl/pack-check/<pack>/. No gate history row: a partial run must never
 // become a count baseline. A bare name resolves to engine/packs/<name>, then engine/seeds/<name>.
+// WP-06-07: the run's hash rows go to .tl/gate-packs/hashes.observed.json and one `hashes:<pack>` line compares them with
+// devx/hashes/<pack>.json (a moved row is a FAIL; accept a reasoned move with `tl hashes accept --pack <name> --why ...`).
 import fs from "node:fs";
 import path from "node:path";
 import * as realCtx from "../ctx.mjs";
-import { gatePacks, machineNow, unitsOf } from "../gate/steps/packs.mjs";
+import { compareHashes, gatePacks, machineNow, unitsOf } from "../gate/steps/packs.mjs";
 import { couldNotRun, emit, usage } from "../verdict.mjs";
 
 const VERBS = ["lint", "smoke", "bot", "invariants"];
@@ -71,7 +73,12 @@ export async function execute(args, deps = {}) {
     console.log(`${f ? "FAIL" : nj ? "NOT RUN" : "PASS"}  ${`${name} ${u.verb}`.padEnd(40)} ${detail}`.trimEnd());
     return { id: `${name}.${u.verb}`, ok: !f && !nj, ...(nj ? { not_run: true } : {}), detail };
   });
-  const exit = res.failures.length ? 1 : res.notJudged.length ? 2 : 0;
+  const h = compareHashes(ctx.REPO, res.observed, deps.machineId ?? ctx.machineId);
+  const hj = h.judged[0], hashOk = !h.errors.length && hj?.j.status !== "moved";
+  const hashLine = h.errors.length ? { status: "FAIL", text: `hash ledger unreadable: ${h.errors[0]}` } : hj.line;
+  console.log(`${hashLine.status}  ${`hashes:${name}`.padEnd(40)} ${hashLine.text}`);
+  steps.push({ id: `hashes:${name}`, ok: hashOk, detail: hashLine.text });
+  const exit = res.failures.length || !hashOk ? 1 : res.notJudged.length ? 2 : 0;
   return emit("pack", exit, { pack: path.relative(ctx.REPO, dir).split(path.sep).join("/"), found: res.found, completed: res.completed, steps,
     output: path.relative(ctx.REPO, out).split(path.sep).join("/") });
 }

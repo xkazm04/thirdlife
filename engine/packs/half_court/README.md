@@ -65,3 +65,15 @@ WINS"; drills stage their rivals at PRO (`drill_level`) whatever the match level
 | `bot_ladder_<level>_<hand>.gd` | 4-5 | one match through a person's hand (`tests/support/pilot.gd` through `TLHand`): `tl ladder --pack engine/packs/half_court` (not in the manifest: tl ladder finds them on disk and stages a copy at `.tl/ladder/half_court/`; `--against last` gives before -> after). The pilot plays one plan for every hand: its own draws are seeded without the hand's name, and it lets go of a jump shot once, timed to the top it sees coming from the gather, through `hand.release_at` (0.2.1; before, it let go early by a table of its own, `LATE`) |
 
 Drills for the tests are input actions with no key (`drill_<kind>`, `autopilot`; `sim.gd` DRILLS).
+
+## The ladder (baseline, WP-05-05)
+
+Printed by `tl ladder --pack engine/packs/half_court --print docs/ladders/half_court.json`; no figure typed by hand. Read through scripted hands (`TLHand`): the newcomer figure is an upper bound on a real newcomer. Re-read with `--compare`.
+
+game.half_court 0.2.1 at 63c87f95, pack tree e86b400b89; 20/40 seeds a cell; wins of n (Wilson 95 %)
+
+| level | idle | newcomer | regular | sharp | perfect |
+|---|---|---|---|---|---|
+| rookie | 0 of 40 (0..9) | 30 of 40 (60..86) | 18 of 20 (70..97) | 19 of 20 (76..99) | 20 of 20 (84..100) |
+| pro | 0 of 40 (0..9) | 8 of 20 (22..61) | 20 of 40 (35..65) | 17 of 20 (64..95) | 14 of 20 (48..85) |
+| allstar | 0 of 40 (0..9) | 2 of 20 (3..30) | 1 of 20 (1..24) | 2 of 40 (1..17) | 4 of 20 (8..42) |

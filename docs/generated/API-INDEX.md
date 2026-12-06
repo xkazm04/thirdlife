@@ -11,16 +11,22 @@ Classes: 52
 
 `engine/kernel/api/tl_audio.gd` extends `RefCounted`
 
-> Sound presets by name, with stand-in implementations: short synthesised tones (no audio files exist yet).
+> Sound by cue name, from the kernel's sound bank (kernel 1.37, WP-04-03): `res://kernel/data/sounds.json` names each
 
-Consts: `MAX_EVENTS`, `PRESETS`
+Consts: `LOOP_KEYS`, `MAX_EVENTS`, `PLAY_KEYS`, `PRESETS`, `SET_KEYS`
 
 Properties: `static events: Array`
 
 - `static func contact(struck_material: String, impulse: float, position: Vector3, of_pack: TLContext = null) -> void`
 - `static func count(preset: StringName) -> int`
-- `static func play(preset: StringName, position: Variant = null, volume_db: float = 0.0) -> void`
+- `static func cue_info(cue: StringName) -> Dictionary`
+- `static func cues() -> PackedStringArray`
+- `static func loop(name: StringName, cue: StringName, opts: Dictionary = {}) -> void`
+- `static func play(preset: StringName, position: Variant = null, volume_db: float = 0.0, opts: Dictionary = {}) -> void`
 - `static func presets() -> PackedStringArray`
+- `static func set_loop(name: StringName, opts: Dictionary) -> void`
+- `static func stop_loop(name: StringName, fade_frames: int = 0) -> void`
+- `static func user_db(channel: String, db: float) -> void`
 
 ## TLBall
 
@@ -59,7 +65,7 @@ Consts: `OPTIONS`, `WALKER_HEIGHT`, `WALKER_SLIDE_HEIGHT`
 
 Signals: `downed()`, `got_up()`, `mode_changed(mode: StringName)`, `pushed(body: RigidBody3D, impulse: float)`
 
-Properties: `accel: float`, `bar_axis: Vector3`, `bar_omega: float`, `bar_point: Vector3`, `bar_theta: float`, `blade_material: String`, `body_mass: float`, `fly_scale: float`, `get_up_frames: int`, `grounded: bool`, `jump_speed: float`, `ledge_top: Vector3`, `mantle_progress: float`, `mode: StringName`, `push_strength: float`, `rig: Node3D`, `run_speed: float`, `skate_accel: float`, `skate_brake: float`, `skate_lateral_grip: float`, `skate_speed: float`, `skate_turn_rate: float`, `sole_material: String`, `surface: String`, `turn_rate: float`, `walk_speed: float`, `wall_normal: Vector3`
+Properties: `accel: float`, `bar_axis: Vector3`, `bar_omega: float`, `bar_point: Vector3`, `bar_theta: float`, `blade_material: String`, `body_mass: float`, `fly_scale: float`, `get_up_frames: int`, `grounded: bool`, `jump_speed: float`, `ledge_top: Vector3`, `mantle_progress: float`, `mode: StringName`, `pose_rig: bool`, `push_strength: float`, `rig: Node3D`, `run_speed: float`, `skate_accel: float`, `skate_brake: float`, `skate_lateral_grip: float`, `skate_speed: float`, `skate_turn_rate: float`, `sole_material: String`, `surface: String`, `turn_rate: float`, `walk_speed: float`, `wall_normal: Vector3`
 
 - `func body_radius() -> float`
 - `func brake(on: bool = true) -> void`
@@ -754,7 +760,7 @@ Properties: `best_lap_frames: Dictionary`, `checkpoints: int`, `clock_frames: in
 
 > Sound from files (kernel 1.27; capability `audio`). `TLAudio` plays synthesised presets by name; this plays the
 
-Consts: `BUS_PREFIX`, `CHANNELS`, `LOOP_KEYS`, `NODE_NAME`, `PLAY_KEYS`, `SAY_KEYS`, `SET_KEYS`, `SILENT_DB`
+Consts: `BUS_PREFIX`, `CHANNELS`, `LIMITER_CEILING_DB`, `LOOP_KEYS`, `NODE_NAME`, `PLAY_KEYS`, `SAY_KEYS`, `SET_KEYS`, `SILENT_DB`
 
 - `static func channel_db(channel: String, db: float) -> void`
 - `static func count(path: String) -> int`
