@@ -1,9 +1,9 @@
-# Third Life kernel API (kernelApi 1.33)
+# Third Life kernel API (kernelApi 1.38)
 
-**Version 1.33 (major 1 frozen by P7 on 2026-11-11; minors are additions).** The version is the `KERNEL_API` constant of
+**Version 1.38 (major 1 frozen by P7 on 2026-11-11; minors are additions).** The version is the `KERNEL_API` constant of
 `kernel/runner/manifest.gd`. Every class, method, signal, property and constant a pack may use is written down by a
-machine in `docs/generated/API-V1.json` and `tl arch` guards it: section 22. `"kernelApi": "1.33"` in `pack.json` (any
-`"1.x"` up to 1.33 runs; `"0.1"`, the name the 1.0 surface had before, still runs).
+machine in `docs/generated/API-V1.json` and `tl arch` guards it: section 22. `"kernelApi": "1.38"` in `pack.json` (any
+`"1.x"` up to 1.38 runs; `"0.1"`, the name the 1.0 surface had before, still runs).
 
 What a pack may use. A pack is a directory (`contracts/PACK.md`); the kernel loads it, runs it at a fixed 60 physics
 frames per second and verifies it (`contracts/RUNNER.md`). Everything a pack needs is a global class starting with
@@ -1453,3 +1453,27 @@ The frame's rules:
 - Outside a dungeon (verify runs, `tl play`, a world) the calls only keep what they were given.
 - Selftest `893-dungeon-pause-menu.sh` (`dungeon.pause_menu.card`, `.bindings`, `.level`, `.first_play`, `.counted`); the
   census of the cards: `ui.census` (`card.load`, `card.pause`, `card.refuse`).
+
+## 36. The light a game is played in: `TLStyleMood` (capability `style`, 1.38)
+
+Addition in 1.38 (night of 5 Dec, lane look, WP-02-03). One call at a pack's frame 0 chooses its light from the loaded
+style: the time of day (the style's `day` section), how strongly the lamps burn, whether cloud shadows drift over the
+venue and how far the sun's shadows reach. No shader, global or style file changes: it writes what the Home's clock
+writes, once. Do not build a sky of walls or switch lamp boxes on and off: ask for a mood. Details: `style/STYLE.md`
+"The light a game is played in".
+
+| Member | Does |
+|---|---|
+| `TLStyleMood.names() -> PackedStringArray` | `noon`, `dawn`, `dusk`, `night`, `hall` |
+| `TLStyleMood.apply(anchor: Node, mood: String, opt: Dictionary = {}) -> bool` | the mood's light (night 0.0, dawn 0.25, noon 0.5, dusk 0.75 of the style's day; `hall` is `TLStyleHall.apply(anchor, opt.hall)` with no cloud shadows). Options: `clouds` 0..1, `lamps` 0..3 (the lamp factor), `reach` 40..500 m (the sun's shadow distance), `plum` 0..1 (the grade's plum wash), `hall` (a dictionary, mood hall only). An unknown mood or option, or a value out of range, is an error: false and nothing changes |
+| `TLStyleMood.clock(anchor: Node, t: float, opt: Dictionary = {}) -> bool` | the same at a clock value, 0..1 of a day (0.5 = the style's own look) |
+| `TLStyleMood.clear(anchor: Node) -> void` | the style's own sun, globals, grade and lamps back |
+| `TLStyleMood.asked() -> String` | the last mood asked in this process (`"dusk"`, `"clock:0.68"`), `""` = none; the look audit reports it |
+| `TLStyleMood.plan(mood_or_t: Variant, opt: Dictionary = {}) -> Dictionary` | pure: `{t, clouds, lamps_k, reach, plum, errors}` (-1 = the style's own value) |
+
+- Lamps: every `Light3D` under `anchor` (kit `light_mast`, `house`, `street_lamp`) keeps its first energy and burns at
+  that times k, k = 1 + the look's `lamps` (crisp: noon 1.0, dawn 1.25, dusk 1.7, night 2.4); option `lamps` sets k.
+- Headless, or with no installed style rig, the call records the name for `asked()` and returns false: a verify run's
+  state hash never depends on it (light is drawing only). A rig with meta `tl_style_shared` (a world) refuses.
+- Whole-process, like `TLStyleHall`: meant for a game alone (a dungeon, `tl play`, a capture).
+- Selftest block 881 (`style.mood.names`, `.plan`, `.refuse`, `.headless`, `.noon`).

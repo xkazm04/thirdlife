@@ -907,6 +907,11 @@
 880-look-audit.sh	look.audit.robot_soccer
 880-look-audit.sh	look.audit.shield_wall
 880-look-audit.sh	look.audit.seed_paddle
+881-style-mood.sh	style.mood.names
+881-style-mood.sh	style.mood.plan
+881-style-mood.sh	style.mood.refuse
+881-style-mood.sh	style.mood.headless
+881-style-mood.sh	style.mood.noon
 890-ui-census.sh	ui.census.small
 890-ui-census.sh	ui.census.focus
 890-ui-census.sh	ui.census.outside
