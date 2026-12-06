@@ -220,3 +220,16 @@ critic read them (`foreman/src/house.ts`, `foreman/src/shots.ts`); the gate does
   run saw.
 - The house hockey reports its moments at `metrics.raw.moments`; readers accept the top level, `metrics.moments` and
   `metrics.raw.moments` (`foreman/src/shots.ts` `resultMoments`) until it moves them to the top level.
+
+## Amendment of 2026-12-07 (owner's ruling of 6 Dec): a new game says its keys and its levels
+
+A **game** is a pack whose `id` starts with `game.` (house games and the games Foreman builds). Every game added from
+this date, by a person, a lane or a Foreman job:
+- calls `TLHud.set_controls(rows)` with at least one row: the keys a person needs, by action (kernel API 1.33, section
+  31 of `engine/kernel/API.md`);
+- calls `ctx.offer_levels(rows, current)` with its levels, easiest first; a game with one level offers one row (that
+  is how it says it has one).
+Both calls are made by the end of frame 1 of a run. Lint fails a game that does not make them, with a message naming
+the missing call. Games that existed before this date are listed by id in the lint's own grandfather list and are
+reported, not failed; the list only shrinks. Foreman's builders are told the rule (the job's builder instructions and
+the rink-game base call both).
