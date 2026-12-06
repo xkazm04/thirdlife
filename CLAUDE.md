@@ -18,6 +18,7 @@ tl assets        asset manifest: list | check | scan | add
 tl ledger        what Foreman jobs cost and how they ended
 tl cards         recipe cards per kind of game: list | check | show | brief (engine/cards, contracts/CARDS.md)
 tl pack check   one game through the packs gate's units: lint, smoke, every manifest bot, invariants (no history row)
+tl hashes        every bot's state hash against devx/hashes/<pack>.json: diff | accept --pack <name> --why "<reason>" | show
 tl ladder        a pack's difficulty ladder: wins per level and per hand over N seeds (tests/bot_ladder_<level>_<hand>.gd)
 tl trees         worktrees: list (size, branch, merged, processes, links) | remove <name> (dry run unless --apply)
 tl hook install  pre-push gate
@@ -29,7 +30,7 @@ New command = new file in `devx/lib/commands/`; new gate step = new file in `dev
 ## Laws that bite (details in the contracts)
 
 - **Time is physics frames** (60 Hz). Tests, bots, captures, watchdogs count frames, never wall clock.
-- **Determinism**: same pack + seed + frames = same `state_hash`. Randomness only from the kernel's seeded generator.
+- **Determinism**: same pack + seed + frames = same `state_hash`. Randomness only from the kernel's seeded generator. A hash that moved fails `packs` and `tl pack check` until accepted with its reason (`tl hashes accept`).
 - **Unknown keys are errors** in every JSON schema. **Absent value = omit the key** (never `null`, never `0`).
 - **Lists, not singletons** for anything a game may have more than one of.
 - **Class names**: `TL*` belongs to the kernel except `TLKit`, `TLRig`, `TLStyle`, `TLMesh` (kit/rigs/style). Packs never declare `class_name`.

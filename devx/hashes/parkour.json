@@ -1,0 +1,29 @@
+{
+  "schema": "tl.hashes/1",
+  "machine": "AMD Ryzen 7 7800X3D 8-Core Processor/16t/win32",
+  "kernelApi": "1.32",
+  "why": "first ledger: rows equal in two recordings of each pack (tl pack check, 5 Dec 2026, main 039df917)",
+  "rows": {
+    "bot:bot_beam_recovery": "80e9288d132302a3@1276",
+    "bot:bot_course": "f7abac006a45bd43@988",
+    "bot:bot_geometry": "001fef91b4e590e0@1",
+    "bot:bot_grips": "dc4d66ed21b09258@1306",
+    "bot:bot_headwall": "05423333add817e2@1118",
+    "bot:bot_ladder_course_newcomer": "6a1ba659475b67b2@1970",
+    "bot:bot_ladder_course_regular": "0a197e78f4e9bed4@1141",
+    "bot:bot_ladder_course_sharp": "195a0ee82746ca2b@1236",
+    "bot:bot_ladder_retry_newcomer": "a56a7bf5baf9ef4f@2225",
+    "bot:bot_ladder_retry_regular": "b4f6fa004b53d0ac@1650",
+    "bot:bot_ladder_retry_sharp": "6c2ad4a9b9da1fe2@1075",
+    "bot:bot_landing_recovery": "ba6979f80b36c524@1082",
+    "bot:bot_obstacles": "0541aa250b206d0b@455",
+    "bot:bot_return_controls": "1916b0d97a81b7fd@5161",
+    "bot:bot_runway_recovery": "9d9520e2c80c7e97@1216",
+    "bot:bot_splits": "c6c78914a3ce6fb3@2097",
+    "bot:bot_swing_phases": "0777fb739790eeee@25277",
+    "bot:bot_wall": "3ab3707d270c4e1f@1147",
+    "invariants": "ddd6406508628e98@3600",
+    "invariants.bot": "f7abac006a45bd43@988",
+    "smoke": "ddd6406508628e98@3600"
+  }
+}
