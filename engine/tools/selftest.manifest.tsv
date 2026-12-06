@@ -496,6 +496,18 @@
 720-duel.sh	duel.replay_bot
 720-duel.sh	duel.replay_replay
 720-duel.sh	duel.replay_same
+721-feel-ledger.sh	feel.ledger_lint
+721-feel-ledger.sh	feel.ledger_bot
+721-feel-ledger.sh	feel.ledger_invariants
+722-sound-bank.sh	sound.bank_table
+722-sound-bank.sh	sound.bank_takes
+722-sound-bank.sh	sound.bank_gap
+722-sound-bank.sh	sound.bank_loop
+722-sound-bank.sh	sound.bank_fallback
+722-sound-bank.sh	sound.bank_record
+722-sound-bank.sh	sound.bank_files
+722-sound-bank.sh	sound.board_lint
+722-sound-bank.sh	sound.board_smoke
 730-hockey-play.sh	hockeyplay.bot_poke_bot
 730-hockey-play.sh	hockeyplay.bot_poke_replay
 730-hockey-play.sh	hockeyplay.bot_poke_same
@@ -931,6 +943,8 @@
 893-dungeon-pause-menu.sh	dungeon.pause_menu.level
 893-dungeon-pause-menu.sh	dungeon.pause_menu.first_play
 893-dungeon-pause-menu.sh	dungeon.pause_menu.counted
+894-dungeon-controls.sh	dungeon.controls
+894-dungeon-controls.sh	dungeon.levels_take
 910-kart.sh	kart.gym
 910-kart.sh	kart.contact
 930-shield-wall.sh	rig.optin.gym

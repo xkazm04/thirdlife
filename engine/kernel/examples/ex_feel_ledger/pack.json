@@ -1,0 +1,21 @@
+{
+  "id": "example.feel_ledger",
+  "version": "0.1.0",
+  "kernelApi": "1.34",
+  "title": "Feedback ledger",
+  "capabilities": [
+    "physics",
+    "biped",
+    "camera",
+    "vfx",
+    "audio"
+  ],
+  "entry": "scripts/main.gd",
+  "assets": [],
+  "tests": [
+    "tests/bot_ledger.gd"
+  ],
+  "cameras": [
+    "play"
+  ]
+}

@@ -1,0 +1,57 @@
+WP-04-04: the bank's 54 cues by figures (engine/tools/audio/pick.py); nobody has heard any of them as these cues.
+cue | channel | takes (tiers) | seconds | attack ms | centroid Hz | source | heard
+
+impact_body | sfx |  tiers 3/3/3 | 0.22-0.42 | 1-10 | 334-3215 | thirdjam: check_v0_s000_t0, check_v0_s000_t1, check_v0_s025_t0, check_v0_s050_t2, dive_block_hit_v0_s100_t0, mallet_bonk_v0_s100_t0 | no
+impact_big | sfx | 2 | 1.59-1.87 | 8-125 | 2488-3500 | thirdjam: knockdown_v0_s000_t0, knockdown_v0_s100_t2 | no
+impact_block | sfx |  tiers 2/2/2 | 0.24-0.48 | 1-9 | 429-607 | thirdjam: board_v0_s050_t0, board_v0_s075_t0, shot_blocked_v0_s100_t0, shot_blocked_v1_s025_t0, shot_blocked_v1_s050_t0, shot_blocked_v1_s100_t0 | no
+impact_parry | sfx |  tiers 1/1/1 | 0.55-0.55 | 9-9 | 1049-1074 | thirdjam: post_v0_s025_t0, post_v0_s075_t0, post_v0_s100_t0 | no
+whoosh_light | sfx | 3 | 0.24-0.31 | 47-69 | 3992-4610 | thirdjam: dash_start_v0_s100_t0, deke_v0_s100_t0, poke_v1_s100_t0 | no
+whoosh_heavy | sfx | 3 | 0.39-0.55 | 102-202 | 3685-4350 | thirdjam: giant_sweep_v0_s100_t0, mallet_swing_v0_s100_t0, slide_tackle_v0_s100_t0 | no
+bump | sfx | 1 | 0.43-0.43 | 4-4 | 3117-3117 | thirdjam: bump_v0_s100_t0 | no
+wall_crash | sfx | 1 | 0.61-0.61 | 5-5 | 5184-5184 | thirdjam: board_v1_s100_t0 | no
+crowd_cheer | crowd | 3 | 3.95-3.97 | 115-230 | 1711-2259 | thirdjam: goal_v0_s100_t0, goal_v0_s100_t1, goal_v0_s100_t2 | no
+crowd_groan | crowd | 1 | 2.93-2.93 | 230-230 | 2209-2209 | thirdjam: goal_v1_s100_t0 | no
+crowd_ooh | crowd | 1 | 1.99-1.99 | 7-7 | 2653-2653 | thirdjam: save_v0_s100_t0 | no
+crowd_roar | crowd | 2 | 3.93-3.95 | 161-267 | 1717-2274 | thirdjam: goal_v0_s050_t0, goal_v0_s050_t2 | no
+bed_crowd | crowd | 1 | 9.00-9.00 | 7148-7148 | 1973-1973 | thirdjam: CRD_Bed_b_lp3000 | no
+sting_win | sfx | 1 | 5.95-5.95 | 139-139 | 2725-2725 | thirdjam: win_v0_s100_t0 | no
+sting_lose | sfx | 1 | 1.31-1.31 | 11-11 | 924-924 | thirdjam: lose_v0_s100_t0 | no
+buzzer | sfx | 1 | 2.99-2.99 | 99-99 | 3104-3104 | thirdjam: period_end_v0_s100_t0 | no
+tick | sfx | 1 | 0.15-0.15 | 0-0 | 1058-1058 | thirdjam: signal_v3_s000_t0 | no
+ui_ok | sfx | 1 | 0.15-0.15 | 0-0 | 541-541 | thirdjam: signal_v0_s100_t0 | no
+ui_take | sfx | 1 | 0.66-0.66 | 3-3 | 997-997 | thirdjam: pickup_take_v0_s100_t0 | no
+power_on | sfx | 1 | 0.53-0.53 | 17-17 | 2058-2058 | thirdjam: effect_start_v0_s100_t0 | no
+power_off | sfx | 1 | 0.38-0.38 | 0-0 | 877-877 | thirdjam: effect_end_v0_s100_t0 | no
+boost | sfx | 1 | 0.27-0.27 | 4-4 | 4203-4203 | thirdjam: boost_take_v0_s100_t0 | no
+cannon | sfx | 1 | 0.49-0.49 | 4-4 | 980-980 | thirdjam: cannon_fire_v0_s100_t0 | no
+engine_hum | sfx |  | 2.0 | ~3 | - | kernel synth (loop) | no
+prop_drone | sfx |  | 2.0 | ~3 | - | kernel synth (loop) | no
+wind | ambience |  | 4.0 | ~3 | - | kernel synth (loop) | no
+ball_bounce | sfx |  | 0.14 | 1.0 | - | kernel synth | no
+net_swish | sfx |  | 0.38 | 40.0 | - | kernel synth | no
+sneaker | sfx |  | 0.12 | 10.0 | - | kernel synth | no
+step | sfx |  | 0.09 | 2.0 | - | kernel synth | no
+gun | sfx |  | 0.16 | 0.5 | - | kernel synth | no
+whistle | sfx | 1 | 0.50-0.50 | 8-8 | 2995-2995 | thirdjam: foul_v0_s100_t0 | no
+horn | sfx | 1 | 2.99-2.99 | 99-99 | 3104-3104 | thirdjam: period_end_v0_s100_t0 | no
+beep | sfx | 1 | 0.15-0.15 | 0-0 | 541-541 | thirdjam: signal_v0_s100_t0 | no
+cheer | crowd | 3 | 3.95-3.97 | 115-230 | 1711-2259 | thirdjam: goal_v0_s100_t0, goal_v0_s100_t1, goal_v0_s100_t2 | no
+engine | sfx |  | 0.4 | ~3 | - | kernel synth | no
+nitro | sfx | 1 | 0.27-0.27 | 4-4 | 4203-4203 | thirdjam: boost_take_v0_s100_t0 | no
+skate | sfx | 1 | 0.34-0.34 | 78-78 | 2824-2824 | thirdjam: dash_skid_v0_s100_t0 | no
+score | sfx | 1 | 0.72-0.72 | 0-0 | 1220-1220 | thirdjam: pickup_spawn_v0_s100_t0 | no
+break | sfx | 1 | 0.73-0.73 | 311-311 | 1991-1991 | thirdjam: dash_wipeout_v0_s100_t0 | no
+hit_ice | sfx | 2 | 0.61-0.64 | 3-7 | 5110-5276 | thirdjam: check_v0_s100_t0, check_v2_s100_t2 | no
+hit_concrete | sfx |  tiers 2/2/2 | 0.24-0.48 | 1-9 | 429-607 | thirdjam: board_v0_s050_t0, board_v0_s075_t0, shot_blocked_v0_s100_t0, shot_blocked_v1_s025_t0, shot_blocked_v1_s050_t0, shot_blocked_v1_s100_t0 | no
+hit_asphalt | sfx |  tiers 2/2/2 | 0.24-0.48 | 1-9 | 429-607 | thirdjam: board_v0_s050_t0, board_v0_s075_t0, shot_blocked_v0_s100_t0, shot_blocked_v1_s025_t0, shot_blocked_v1_s050_t0, shot_blocked_v1_s100_t0 | no
+hit_stone | sfx |  tiers 2/2/2 | 0.24-0.48 | 1-9 | 429-607 | thirdjam: board_v0_s050_t0, board_v0_s075_t0, shot_blocked_v0_s100_t0, shot_blocked_v1_s025_t0, shot_blocked_v1_s050_t0, shot_blocked_v1_s100_t0 | no
+hit_wood | sfx |  tiers 2/2/2 | 0.24-0.48 | 1-9 | 429-607 | thirdjam: board_v0_s050_t0, board_v0_s075_t0, shot_blocked_v0_s100_t0, shot_blocked_v1_s025_t0, shot_blocked_v1_s050_t0, shot_blocked_v1_s100_t0 | no
+hit_plastic | sfx |  tiers 2/2/2 | 0.24-0.48 | 1-9 | 429-607 | thirdjam: board_v0_s050_t0, board_v0_s075_t0, shot_blocked_v0_s100_t0, shot_blocked_v1_s025_t0, shot_blocked_v1_s050_t0, shot_blocked_v1_s100_t0 | no
+hit_metal | sfx |  tiers 1/1/1 | 0.55-0.55 | 9-9 | 1049-1074 | thirdjam: post_v0_s025_t0, post_v0_s075_t0, post_v0_s100_t0 | no
+hit_glass | sfx | 1 | 0.61-0.61 | 5-5 | 5184-5184 | thirdjam: board_v1_s100_t0 | no
+hit_rubber | sfx | 1 | 0.43-0.43 | 4-4 | 3117-3117 | thirdjam: bump_v0_s100_t0 | no
+hit_grass | sfx |  tiers 3/3/3 | 0.22-0.36 | 1-10 | 975-3215 | thirdjam: check_v0_s000_t0, check_v0_s000_t1, check_v0_s025_t0, check_v0_s050_t2, dive_block_hit_v0_s100_t0 | no
+hit_dirt | sfx |  tiers 3/3/3 | 0.22-0.36 | 1-10 | 975-3215 | thirdjam: check_v0_s000_t0, check_v0_s000_t1, check_v0_s025_t0, check_v0_s050_t2, dive_block_hit_v0_s100_t0 | no
+hit_snow | sfx |  tiers 3/3/3 | 0.22-0.36 | 1-10 | 975-3215 | thirdjam: check_v0_s000_t0, check_v0_s000_t1, check_v0_s025_t0, check_v0_s050_t2, dive_block_hit_v0_s100_t0 | no
+hit_fabric | sfx |  tiers 3/3/3 | 0.22-0.36 | 1-10 | 975-3215 | thirdjam: check_v0_s000_t0, check_v0_s000_t1, check_v0_s025_t0, check_v0_s050_t2, dive_block_hit_v0_s100_t0 | no
+hit_water | sfx |  tiers 3/3/3 | 0.22-0.36 | 1-10 | 975-3215 | thirdjam: check_v0_s000_t0, check_v0_s000_t1, check_v0_s025_t0, check_v0_s050_t2, dive_block_hit_v0_s100_t0 | no

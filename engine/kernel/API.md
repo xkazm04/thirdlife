@@ -268,6 +268,7 @@ default `TLRigs.build("biped")` when installed, else the stand-in), `rig_params`
 | `shove(impulse: Vector3)` | moves him without a fall: `impulse` (N s) / `body_mass` is added to his velocity, also while down |
 | `stumble(frames: int, lean: float = 0.7)`, `is_stumbling() -> bool` | a short loss of control: a third of the intent reaches the legs, no brake, the rig leans to the side (`lean` -1 left .. 1 right, fading out). TLRigs biped: a side lean of the whole locomotion pose; the stand-in: nothing visible. Ignored while down |
 | `TLHit.react(who: TLBiped, from_dir: Vector3, strength: float)`, `TLHit.down(who: TLBiped, frames: int, from_dir := Vector3.ZERO)` (1.12) | **K7: how a figure takes a hit**, one call for every pack so the look of a hit can change without changing packs. `from_dir` points from the victim toward where the blow came from (world; zero = unknown); `strength` about 0.3 a tap, 0.7 solid, 1.2+ big. v1 stand-in: `react` = `stumble(8 + 10*strength)` from 0.4 up, leaning away from a side blow, nothing below 0.4; `down` = `down(frames)` (direction not yet shown). The falls experiment of 21 Nov replaces the bodies; the signatures stay. Use these instead of calling `stumble`/`down` for a hit |
+| `pose_rig: bool` (1.35, default true) | **The pose is drawing only here.** False: the rig is not posed each tick (no `set_locomotion`, clip clock, `tick` or grip fit; clips still start, and the hit-stop and fall tips still move the rig node). For a run nobody sees when nothing the game reads comes from the pose: hockey sets it in a headless run with no bot (`not ctx.headless or ctx.mode == "bot"`), and its idle frame p50 fell from 1.14-1.36 ms to 0.94-1.09 ms (A/B on a loaded machine, 5 Dec; budget 1.0). It makes that run cheaper, not the windowed game. A game whose bots or checks read limbs, sockets or contacts from the pose (the duel's fight rigs, `example.kit`'s leg pose) keeps it true |
 | `set_body_scale(scale: float)`, `body_radius() -> float`; create option `body_scale` | **K2: the body follows the figure.** The capsule is the rig's metrics (radius 0.3, height 2.0 for the TLRigs biped at scale 1) times the scale; give it the scale you give the rig (`rig.scale`). Default 1: the body every pack had |
 | tuning | `get_up_frames` 24, `walk_speed` 2.3, `run_speed` 6.0, `accel` 28, `turn_rate` 10, `skate_speed` 9.5, `skate_accel` 6.5, `skate_lateral_grip` 2.2, `skate_turn_rate` 2.8, `skate_brake` 9, `jump_speed` 4.5, `body_mass` 80, `push_strength` 1, `sole_material` rubber, `blade_material` steel |
 
@@ -706,10 +707,16 @@ With the style installed each preset is drawn by the style layer (`TLStyleFx.pre
 colours, additive sparks and flames, inked chips for debris); without it by plain stand-in particles. An effect lasts
 the same number of frames either way. Fire effects on events that mean something, not on every contact.
 
-**`TLAudio`** (presets with stand-in synthesised tones; silent headless, but every call is recorded):
-`TLAudio.play(preset, position = null, volume_db = 0.0)`, `TLAudio.count(preset) -> int`, `TLAudio.events`,
-`TLAudio.presets()`. Presets: `whistle`, `horn`, `beep`, `cheer`, `engine`, `nitro`, `skate`, `score`, `break`, and
-`hit_<sound set>` for every material. Contact sounds play by themselves when the pack declares `audio`.
+**`TLAudio`** (cues of the kernel's sound bank, 1.37, section 35; silent headless, but every call is recorded):
+`TLAudio.play(cue, position = null, volume_db = 0.0, opts = {})` (`opts`: `strength` 0..1, `pitch`),
+`TLAudio.loop(name, cue, opts = {})`, `set_loop(name, opts)`, `stop_loop(name, fade_frames = 0)`,
+`TLAudio.count(cue) -> int`, `TLAudio.events`, `TLAudio.cues()`, `TLAudio.cue_info(cue)`, `TLAudio.presets()`.
+Old names: `whistle`, `horn`, `beep`, `cheer`, `engine`, `nitro`, `skate`, `score`, `break`, and `hit_<sound set>` for
+every material; the bank's moments: `impact_body`, `impact_big`, `impact_block`, `impact_parry`, `whoosh_light`,
+`whoosh_heavy`, `bump`, `wall_crash`, `crowd_cheer`, `crowd_groan`, `crowd_ooh`, `crowd_roar`, `bed_crowd` (loop),
+`sting_win`, `sting_lose`, `buzzer`, `tick`, `ui_ok`, `ui_take`, `power_on`, `power_off`, `boost`, `cannon`, and the
+kernel's synthesised `engine_hum`, `prop_drone`, `wind` (loops), `ball_bounce`, `net_swish`, `sneaker`, `step`, `gun`.
+Contact sounds play by themselves when the pack declares `audio`.
 
 ## 14. Kits, rigs, style, and the stand-ins
 
@@ -1453,6 +1460,61 @@ The frame's rules:
 - Outside a dungeon (verify runs, `tl play`, a world) the calls only keep what they were given.
 - Selftest `893-dungeon-pause-menu.sh` (`dungeon.pause_menu.card`, `.bindings`, `.level`, `.first_play`, `.counted`); the
   census of the cards: `ui.census` (`card.load`, `card.pause`, `card.refuse`).
+
+## 32. The feedback ledger: `TLFeel` (1.34)
+
+- Addition in 1.34 (night of 5 Dec, lane sound, WP-04-01): every feedback call a pack makes is one row
+  `[frame, channel, name, amount]` in the pack's context (`ctx.feel_rows`), also headless, so a bot counts what
+  answered a press or a hit and how fast. Capability: none. The ledger is never state: nothing hashed reads it, and a
+  pack's state must not carry it.
+
+| Call | What |
+|---|---|
+| `TLFeel.rows(from_frame = 0, to_frame = -1) -> Array` | the rows of those frames (both included; -1 = to the end), oldest first |
+| `TLFeel.answers(frame, window = 2) -> Dictionary` | channel -> count of rows in `frame .. frame + window`; a channel with none is absent |
+| `TLFeel.first_answer(frame, max_wait = 12) -> int` | frames from `frame` to the first row at or after it; -1 when none came in `max_wait` |
+| `TLFeel.count(channel, name = "") -> int` | rows of a channel (of one name when given) |
+| `TLFeel.note(channel, name = "", amount = 0.0)` | a row for feedback only the pack knows: `word` (a banner, a caption), `hold` (a held picture; amount = frames), `lens` (a zoom or kick of its own). Another channel is an error |
+| `TLFeel.CHANNELS`, `MAX_ROWS` (20000) | `sound`, `loop`, `voice`, `stop`, `shake`, `burst`, `squash`, `trail`, `word`, `hold`, `lens`; rows past MAX_ROWS are dropped |
+
+- The kernel writes the rows of its own calls: `TLAudio.play` and a contact sound (`sound`: the preset, the dB),
+  `TLSound.play` / `loop` / `say` (`sound` / `loop` / `voice`: the clip, the dB; a stop is not a row),
+  `ctx.cameras.shake` (`shake`: metres; every call, also one a stronger running shake overrides), `TLVfx.burst` /
+  `attach` (`burst`: the preset, the scale), `TLVfx.squash` (`squash`: the amount), `TLVfx.trail` and so
+  `TLHit.swing_trail` (`trail`: the width), `TLHit.impact` (`stop`: the frames set). `set_loop` writes none.
+- A row's frame is `ctx.frame` of the pack when the call was made. `TLAudio.events` is unchanged.
+- Example `engine/kernel/examples/ex_feel_ledger` (one call of every channel at a fixed frame); selftest
+  `721-feel-ledger.sh`.
+
+## 35. The sound bank behind `TLAudio` (1.37)
+
+- Addition in 1.37 (night of 5 Dec, lane sound, WP-04-03 / 04): every `TLAudio` call plays a cue of the kernel's sound
+  bank, `res://kernel/data/sounds.json` (files under `res://kernel/audio/`): real takes (thirdjam's renders, each row
+  naming its source file) or a kernel synth recipe, with a pitch spread, a gap and a voice limit per cue, on the `sfx`,
+  `crowd` or `ambience` channel (the buses `TLSound` uses), behind a hard limiter at -1 dBFS on `Master`. A pack names
+  cues, never files.
+
+| Call | What |
+|---|---|
+| `TLAudio.play(cue, position = null, volume_db = 0.0, opts = {})` | `opts`: `strength` (0..1: the soft / mid / hard takes of a cue with tiers, under 1/3, from 2/3, between; and a gain of -26..0 dB as a contact's impulse); `pitch` (1.0: a factor on the cue's own spread). Unknown keys are errors |
+| `TLAudio.loop(name, cue, opts = {})` | holds the loop `name` on a cue (always looped; a running loop of that name is replaced; the names are the pack's `TLSound` loops). `opts`: `db`, `pitch`. Recorded as `{frame, preset, kind: "loop"}` |
+| `TLAudio.set_loop(name, opts)` | `db`, `pitch`, `ramp_frames` (as `TLSound.set_loop`). Not recorded: call it every frame |
+| `TLAudio.stop_loop(name, fade_frames = 0)` | stops it, fading out over frames. Not recorded |
+| `TLAudio.cues() -> PackedStringArray` | every name `play` and `loop` know, sorted |
+| `TLAudio.cue_info(cue) -> Dictionary` | a copy of the cue's bank row (`channel`, `takes`, `tiers`, `loop`, `synth`, `heard`, `source`, ...); {} for an old name without a row |
+| `TLAudio.user_db(channel, db)` | a person's gain on a channel in every pack: the hook a settings menu calls (no capability) |
+
+- The take and the pitch of a call come from `hash([frame, cue, nth call of the cue this frame])`, never the pack's
+  generator: sound is never state. A cue with two takes or more never plays the same take twice running in a pack.
+- A call inside a cue's `gap` (frames between two starts) or over its `voices` (players alive at once) is recorded
+  (record and ledger) and not played. So is an unplaced call, or a loop, of a pack off stage (`ctx.on_stage` false).
+- A take that does not load (a checkout not imported yet) logs once and falls back: a cue with a `synth` recipe to its
+  synthesis, an old preset name to its old tone (byte for byte the wave TLAudio played before the bank). Empty a cue's takes to go back.
+- `TLAudio.events` keeps its rows, keys and window: `{frame, preset, position?}` per `play`, also for a call not
+  played. The ledger (section 32) has one `sound` row per `play`, one `loop` row per `loop`.
+- `"heard": false` in a row means the owner has not kept the cue yet; the sound board shows it. No builder can hear.
+- The sound board: example `engine/kernel/examples/ex_soundboard` (every cue on a key; in the exe's Dungeons menu as
+  "Sound board"). Selftest `722-sound-bank.sh`; figures of a file: `engine/tools/audio/pick.py`.
 
 ## 36. The light a game is played in: `TLStyleMood` (capability `style`, 1.38)
 

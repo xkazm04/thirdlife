@@ -61,3 +61,16 @@ is fixed (the duel's rung-2 tier): a level is harder by the raiders' skill, neve
 | `tests/bot_first30.gd` | step 5: a newcomer's first 30 seconds: the keys on screen, a blow landed, one stopped by the shield, a cue, no pop |
 | `tests/bot_ladder_ablno<verb>_regular.gd`, `bot_ladder_ablonly<verb>_regular.gd` | step 5: the mechanic matrix (level 1, regular hand without one verb, or with only one) |
 | `tests/bot_ladder_l<level>_<hand>.gd` | step 4: a match through a TLHand (`tl ladder --pack engine/packs/shield_wall`: the cells are not in the manifest; tl ladder finds them on disk, stages a copy at `.tl/ladder/shield_wall/` and prints the ablation cells apart from the l0..l3 grid; `--against last` gives before -> after) |
+
+## The ladder (baseline, WP-05-05)
+
+Printed by `tl ladder --pack engine/packs/shield_wall --print docs/ladders/shield_wall.json`; no figure typed by hand. Read through scripted hands (`TLHand`): the newcomer figure is an upper bound on a real newcomer. Re-read with `--compare`.
+
+game.shield_wall 0.1.1 at 63c87f95, pack tree eb59354e4f; 12/20/32/40 seeds a cell; wins of n (Wilson 95 %)
+
+| level | idle | newcomer | regular | sharp | perfect |
+|---|---|---|---|---|---|
+| l0 | 0 of 40 (0..9) | 40 of 40 (91..100) | 20 of 20 (84..100) | 20 of 20 (84..100) | 20 of 20 (84..100) |
+| l1 | 0 of 40 (0..9) | 15 of 20 (53..89) | 37 of 40 (80..97) | 20 of 20 (84..100) | 20 of 20 (84..100) |
+| l2 | 0 of 12 (0..24) | 11 of 12 (65..99) | 12 of 12 (76..100) | 12 of 12 (76..100) | 12 of 12 (76..100) |
+| l3 | 0 of 32 (0..11) | 6 of 12 (25..75) | 10 of 12 (55..95) | 31 of 32 (84..99) | 11 of 12 (65..99) |

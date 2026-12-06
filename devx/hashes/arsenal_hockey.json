@@ -1,0 +1,28 @@
+{
+  "schema": "tl.hashes/1",
+  "machine": "AMD Ryzen 7 7800X3D 8-Core Processor/16t/win32",
+  "kernelApi": "1.32",
+  "why": "first ledger: rows equal in two recordings of each pack (tl pack check, 5 Dec 2026, main 039df917)",
+  "rows": {
+    "bot:bot_contact": "f537eabfc4e5aff2@4381",
+    "bot:bot_first30": "801039dfc64bfea2@1801",
+    "bot:bot_first_match": "a422fd76535db42f@3976",
+    "bot:bot_gym": "c8c1dc455e37d5b8@1553",
+    "bot:bot_match_hand": "01ab9c772fcd7b71@9411",
+    "bot:bot_obj_boost": "a1022a0b2e001f7a@601",
+    "bot:bot_obj_carry_pass": "156813a33614877e@421",
+    "bot:bot_obj_shot": "eba1dbb86e0084e8@421",
+    "bot:bot_obj_shot_crease": "b417aa36a6b93098@421",
+    "bot:bot_skin": "bdf5845618554969@2",
+    "bot:bot_toys": "862c88a2c728f124@2401",
+    "bot:bot_trick_hip": "c2976f3cc1c16b41@301",
+    "bot:bot_trick_hip_plain": "0dc0d458115a944f@301",
+    "bot:bot_trick_shield": "5eced23c7d261af4@421",
+    "bot:bot_trick_shield_none": "27fd371a74484ac3@421",
+    "bot:bot_trick_shotgun": "1579c0ca487bb699@241",
+    "bot:bot_trick_slow": "aca5b2daf3e57f22@361",
+    "invariants": "dc1b84ce8d02a6ba@3600",
+    "invariants.bot": "01ab9c772fcd7b71@9411",
+    "smoke": "dc1b84ce8d02a6ba@3600"
+  }
+}

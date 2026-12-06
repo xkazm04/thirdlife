@@ -39,6 +39,7 @@ var origin: Vector3 = Vector3.ZERO     ## where the pack stands in the world (ct
 var on_stage: bool = true              ## false for a pack of a world the player is not in: its views do not take the viewport's camera
 var space: RID = RID()                 ## the pack's own physics space; an invalid RID means the viewport's default space
 var audio_events: Array = []           ## TLAudio's record of this pack: [{frame, preset, position?}]
+var feel_rows: Array = []              ## TLFeel's ledger of this pack: [frame, channel, name, amount] (1.34; never state)
 var huds: Array = []                   ## the TLHud layers this pack made
 var ball_group: StringName = &"tl_ball"   ## the scene-tree group of this pack's TLBalls (unique per pack in a world)
 var _warned: Dictionary = {}           ## warn-once keys of the kernel primitives ("audio|preset", "laws|id", ...)

@@ -1,0 +1,19 @@
+{
+  "schema": "tl.hashes/1",
+  "machine": "AMD Ryzen 7 7800X3D 8-Core Processor/16t/win32",
+  "kernelApi": "1.32",
+  "why": "first ledger: rows equal in two recordings of each pack (tl pack check, 5 Dec 2026, main 039df917)",
+  "rows": {
+    "bot:bot_bots": "86158993c6c9b6bc@23223",
+    "bot:bot_camera": "ddb57888bbd00d5d@10819",
+    "bot:bot_contact": "e5602793261451f7@690",
+    "bot:bot_first_match": "c3ee9da7a712c422@19982",
+    "bot:bot_gym": "5443bba13bfcb7f4@2190",
+    "bot:bot_object": "97ed8404583db70c@1394",
+    "bot:bot_round_film": "ddb57888bbd00d5d@10819",
+    "bot:bot_smoke_match": "6d5f26f068ffee8d@19621",
+    "invariants": "8014bc8bf99c3228@3600",
+    "invariants.bot": "5443bba13bfcb7f4@2190",
+    "smoke": "8014bc8bf99c3228@3600"
+  }
+}
