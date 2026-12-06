@@ -363,6 +363,8 @@ func _rim_and_events(frame: int) -> void:
 				_say("OUT", 45)
 			"match_end":
 				_say("%s WINS" % String(ev["data"]["winner"]).to_upper(), 600)
+			"sudden":
+				_say("NEXT BASKET WINS", 120)            # WP-01-10: a tie at the horn says what happens
 	if shown.size() > 400:
 		shown.clear()
 	if rim_shake > 0:
@@ -383,7 +385,9 @@ func legend() -> String:
 	# the meaning each key has NOW (a context key never hides what it does)
 	var you = sim.p_of("you")
 	if sim.over:
-		return "R: PLAY AGAIN    1 2 3: ROOKIE PRO ALL-STAR"
+		if sim.winner == "crew" and sim.level < 2:     # WP-01-10: a win offers the next level
+			return "ENTER: NEXT LEVEL (%s)   R: PLAY AGAIN   1 2 3: LEVEL" % String(tune["levels"][sim.level + 1]["name"])
+		return "R: PLAY AGAIN   1 2 3: LEVEL"
 	if sim.owner == "you" and sim.ball_state == "held":
 		if not sim.cleared:
 			return "TAKE IT PAST THE ARC    Q: PASS    SHIFT: TURBO"
@@ -400,7 +404,8 @@ func _hud(frame: int) -> void:
 	var shot := ceili(maxf(0.0, sim.shot_clock) / 60.0)
 	_text(&"clock", "%d:%02d   SHOT %s" % [left / 60, left % 60, str(shot) if sim.ball_state in ["held", "pass"] else "--"])
 	var you = sim.p_of("you")
-	_text(&"level", "%s   FIRST TO %d" % [String(tune["levels"][clampi(sim.level, 0, 2)]["name"]), int(tune["rules"]["to"])])
+	_text(&"level", "%s   FIRST TO %d%s" % [String(tune["levels"][clampi(sim.level, 0, 2)]["name"]), int(tune["rules"]["to"]),
+		"\n1 2 3: LEVEL" if sim.levels_open() and sim.drill == "" else ""])   # WP-01-10: said while the keys work (own line: the score sits beside it)
 	_text(&"turbo", "TURBO " + "|".repeat(int(round(you.energy * 20.0))) + ".".repeat(20 - int(round(you.energy * 20.0))))
 	var l := legend()
 	if l != legend_shown:

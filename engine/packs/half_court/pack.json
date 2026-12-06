@@ -1,6 +1,6 @@
 {
   "id": "game.half_court",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "kernelApi": "1.33",
   "title": "Half-court 3 v 3: street basketball under the viaduct arches",
   "capabilities": [
@@ -25,7 +25,8 @@
     "tests/bot_playtest_newcomer.gd",
     "tests/bot_sheet_rookie.gd",
     "tests/bot_sheet_pro.gd",
-    "tests/bot_sheet_allstar.gd"
+    "tests/bot_sheet_allstar.gd",
+    "tests/bot_first_level.gd"
   ],
   "cameras": [
     "play",
