@@ -39,3 +39,24 @@ and you bump him off the line; at supersonic speed (boost to the top) nose first
 | `tests/bot_ladder_<level>_<hand>.gd` | 4: the hand ladder: rookie, pro, allstar x idle, newcomer, regular, sharp, perfect. Not in the manifest (the gate would play 23 more matches): `tl ladder --pack engine/packs/bumper_kart_football --seeds N --par K` finds them on disk and runs them in a copy it stages at `.tl/ladder/bumper_kart_football/` (through the governor with k = K); `--against last` prints each cell before -> after. The night's lane tools (`docs/shifts/2026-11-29-night/lanes/G-kart/tools/run.sh`, `table.py`) still keep each run's touches and goals. The pilot's flip is two jump taps through `TLHand.tap_at`: the first a reaction, the second timed 8 frames after the first one lands (0.2.1; before, two independent taps each drew a reaction) |
 | `tests/bot_ladder_abl<cell>_regular.gd` | 5: the mechanic matrix by ablation, 1 v 1 against an allstar rival through the regular hand: the hand without boost, jump or flip, or with only one of them (the same tool) |
 | `tests/bot_smoke_match.gd` | the bots alone play a whole match to its end |
+
+## The ladder (baseline, WP-05-05)
+
+Printed by `tl ladder --pack engine/packs/bumper_kart_football --print docs/ladders/bumper_kart_football.json`; no figure typed by hand. Read through scripted hands (`TLHand`): the newcomer figure is an upper bound on a real newcomer. Re-read with `--compare`.
+
+game.bumper_kart_football 0.2.1 at 63c87f95, pack tree 4f027a5502; 12/20/40 seeds a cell; wins of n (Wilson 95 %)
+
+| level | idle | newcomer | regular | sharp | perfect |
+|---|---|---|---|---|---|
+| rookie | 15 of 40 (24..53) | 29 of 40 (57..84) | 13 of 20 (43..82) | 19 of 20 (76..99) | 19 of 20 (76..99) |
+| pro | 16 of 40 (26..55) | 7 of 20 (18..57) | 30 of 40 (60..86) | 15 of 20 (53..89) | 19 of 20 (76..99) |
+| allstar | 21 of 40 (37..67) | 11 of 20 (34..74) | 12 of 20 (39..78) | 29 of 40 (57..84) | 13 of 20 (43..82) |
+
+- abldriveonly_regular: 6 of 12 (25..75)
+- ablfull_regular: 4 of 12 (14..61)
+- ablnoboost_regular: 2 of 12 (5..45)
+- ablnoflip_regular: 8 of 12 (39..86)
+- ablnojump_regular: 9 of 12 (47..91)
+- ablonlyboost_regular: 10 of 12 (55..95)
+- ablonlyflip_regular: 9 of 12 (47..91)
+- ablonlyjump_regular: 8 of 12 (39..86)
