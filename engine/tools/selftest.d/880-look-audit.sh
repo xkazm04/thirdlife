@@ -5,7 +5,7 @@
 #   look.audit.<pack>    each of the eleven audited packs within its `max` (one smoke run of 120 frames each)
 la_packs="arsenal_hockey biplane_duel bumper_kart_football duel half_court hockey hokej parkour robot_soccer shield_wall seed_paddle"
 if [ -z "$FILTER" ] || [[ "look.audit.fixture" == *"$FILTER"* ]]; then
-  la_line="$(TL_LOOK_AUDIT=1 bash "$TL" smoke "--pack=$EX/bad_sky" --frames=120 2>/dev/null | tr -d '\015' | grep -a -o '\[look\] audit .*' | tail -1)"
+  la_line="$(env -u TL_QUIET TL_LOOK_AUDIT=1 bash "$TL" smoke "--pack=$EX/bad_sky" --frames=120 2>/dev/null | tr -d '\015' | grep -a -o '\[look\] audit .*' | tail -1)"
   la_why=""
   if [ -z "$la_line" ]; then la_why="no [look] audit line"
   else

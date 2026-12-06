@@ -1,0 +1,3892 @@
+{
+  "schema": "tl.ladder/1",
+  "pack": "game.shield_wall",
+  "folder": "engine/packs/shield_wall",
+  "version": "0.1.1",
+  "head": "63c87f95",
+  "pack_tree": "eb59354e4ffa502e798dea896634c02af86b3009",
+  "dirty": false,
+  "par": 2,
+  "cells": [
+    {
+      "cell": "l0_idle",
+      "level": "l0",
+      "hand": "idle",
+      "found": 40,
+      "completed": 40,
+      "wins": 0,
+      "pct": 0,
+      "lo": 0,
+      "hi": 9,
+      "draws": 0,
+      "gf": 0.45,
+      "ga": 3,
+      "frames": 10173,
+      "seconds": 1163.46,
+      "runs": [
+        {
+          "seed": 1,
+          "won": false,
+          "gf": 0,
+          "ga": 3,
+          "frames": 9980,
+          "hash": "681c7fcab733e2cf"
+        },
+        {
+          "seed": 2,
+          "won": false,
+          "gf": 0,
+          "ga": 3,
+          "frames": 6926,
+          "hash": "8673b324216cf5aa"
+        },
+        {
+          "seed": 3,
+          "won": false,
+          "gf": 0,
+          "ga": 3,
+          "frames": 5657,
+          "hash": "7d003977c1aaa11d"
+        },
+        {
+          "seed": 4,
+          "won": false,
+          "gf": 1,
+          "ga": 3,
+          "frames": 12876,
+          "hash": "92a9df33fd9dafe6"
+        },
+        {
+          "seed": 5,
+          "won": false,
+          "gf": 0,
+          "ga": 3,
+          "frames": 7478,
+          "hash": "036f2b59884c69b8"
+        },
+        {
+          "seed": 6,
+          "won": false,
+          "gf": 1,
+          "ga": 3,
+          "frames": 14117,
+          "hash": "8831b50058f230d4"
+        },
+        {
+          "seed": 7,
+          "won": false,
+          "gf": 0,
+          "ga": 3,
+          "frames": 10608,
+          "hash": "d61475ce84a7b7ea"
+        },
+        {
+          "seed": 8,
+          "won": false,
+          "gf": 1,
+          "ga": 3,
+          "frames": 13304,
+          "hash": "1e3cefc0f42eee2c"
+        },
+        {
+          "seed": 9,
+          "won": false,
+          "gf": 0,
+          "ga": 3,
+          "frames": 7251,
+          "hash": "e5976487797d623a"
+        },
+        {
+          "seed": 10,
+          "won": false,
+          "gf": 0,
+          "ga": 3,
+          "frames": 9108,
+          "hash": "30995c772c819ad1"
+        },
+        {
+          "seed": 11,
+          "won": false,
+          "gf": 0,
+          "ga": 3,
+          "frames": 6948,
+          "hash": "cdf2920e4bf0c206"
+        },
+        {
+          "seed": 12,
+          "won": false,
+          "gf": 0,
+          "ga": 3,
+          "frames": 6829,
+          "hash": "3aac2a807ce76291"
+        },
+        {
+          "seed": 13,
+          "won": false,
+          "gf": 1,
+          "ga": 3,
+          "frames": 11933,
+          "hash": "71ad3db34ecdac79"
+        },
+        {
+          "seed": 14,
+          "won": false,
+          "gf": 0,
+          "ga": 3,
+          "frames": 11957,
+          "hash": "143dd1b986dccc0a"
+        },
+        {
+          "seed": 15,
+          "won": false,
+          "gf": 0,
+          "ga": 3,
+          "frames": 7593,
+          "hash": "a09d8c97b64a4a1f"
+        },
+        {
+          "seed": 16,
+          "won": false,
+          "gf": 1,
+          "ga": 3,
+          "frames": 11965,
+          "hash": "ac26743d1a6196ee"
+        },
+        {
+          "seed": 17,
+          "won": false,
+          "gf": 0,
+          "ga": 3,
+          "frames": 5500,
+          "hash": "87af8db88b43a283"
+        },
+        {
+          "seed": 18,
+          "won": false,
+          "gf": 0,
+          "ga": 3,
+          "frames": 12706,
+          "hash": "a8b67ce2400b5c1d"
+        },
+        {
+          "seed": 19,
+          "won": false,
+          "gf": 0,
+          "ga": 3,
+          "frames": 7373,
+          "hash": "3fa4a2de3432abdc"
+        },
+        {
+          "seed": 20,
+          "won": false,
+          "gf": 0,
+          "ga": 3,
+          "frames": 9535,
+          "hash": "a92f873f378d0308"
+        },
+        {
+          "seed": 21,
+          "won": false,
+          "gf": 2,
+          "ga": 3,
+          "frames": 14811,
+          "hash": "a1fb4f7bd6275d4d"
+        },
+        {
+          "seed": 22,
+          "won": false,
+          "gf": 1,
+          "ga": 3,
+          "frames": 12994,
+          "hash": "af8bd642bd29d2df"
+        },
+        {
+          "seed": 23,
+          "won": false,
+          "gf": 1,
+          "ga": 3,
+          "frames": 10822,
+          "hash": "7c5e86393b8c35ba"
+        },
+        {
+          "seed": 24,
+          "won": false,
+          "gf": 0,
+          "ga": 3,
+          "frames": 6213,
+          "hash": "e692034ded452677"
+        },
+        {
+          "seed": 25,
+          "won": false,
+          "gf": 0,
+          "ga": 3,
+          "frames": 7428,
+          "hash": "af225a30db3bf72a"
+        },
+        {
+          "seed": 26,
+          "won": false,
+          "gf": 0,
+          "ga": 3,
+          "frames": 7724,
+          "hash": "f26a4c6838ec4d09"
+        },
+        {
+          "seed": 27,
+          "won": false,
+          "gf": 0,
+          "ga": 3,
+          "frames": 7518,
+          "hash": "e5b34a97d68198fc"
+        },
+        {
+          "seed": 28,
+          "won": false,
+          "gf": 1,
+          "ga": 3,
+          "frames": 12347,
+          "hash": "c14e73a1f08fb6a9"
+        },
+        {
+          "seed": 29,
+          "won": false,
+          "gf": 1,
+          "ga": 3,
+          "frames": 12193,
+          "hash": "c03149238dcab75c"
+        },
+        {
+          "seed": 30,
+          "won": false,
+          "gf": 2,
+          "ga": 3,
+          "frames": 13677,
+          "hash": "acfddef0eb5ecb3e"
+        },
+        {
+          "seed": 31,
+          "won": false,
+          "gf": 1,
+          "ga": 3,
+          "frames": 11716,
+          "hash": "fc9e1b5ac2b7a1b0"
+        },
+        {
+          "seed": 32,
+          "won": false,
+          "gf": 0,
+          "ga": 3,
+          "frames": 10681,
+          "hash": "787a9cca185a558a"
+        },
+        {
+          "seed": 33,
+          "won": false,
+          "gf": 1,
+          "ga": 3,
+          "frames": 15197,
+          "hash": "ae61f0100104e49b"
+        },
+        {
+          "seed": 34,
+          "won": false,
+          "gf": 0,
+          "ga": 3,
+          "frames": 9119,
+          "hash": "95139c85dae79340"
+        },
+        {
+          "seed": 35,
+          "won": false,
+          "gf": 1,
+          "ga": 3,
+          "frames": 14679,
+          "hash": "edb064bdb034adc7"
+        },
+        {
+          "seed": 36,
+          "won": false,
+          "gf": 0,
+          "ga": 3,
+          "frames": 8416,
+          "hash": "610f56c3ae2fc549"
+        },
+        {
+          "seed": 37,
+          "won": false,
+          "gf": 0,
+          "ga": 3,
+          "frames": 7665,
+          "hash": "2e6e07ad7d224243"
+        },
+        {
+          "seed": 38,
+          "won": false,
+          "gf": 2,
+          "ga": 3,
+          "frames": 16117,
+          "hash": "5dbe1fb7afd4e3a3"
+        },
+        {
+          "seed": 39,
+          "won": false,
+          "gf": 0,
+          "ga": 3,
+          "frames": 7092,
+          "hash": "98a6ed38f7c4475a"
+        },
+        {
+          "seed": 40,
+          "won": false,
+          "gf": 0,
+          "ga": 3,
+          "frames": 10868,
+          "hash": "8873c90b92a94686"
+        }
+      ]
+    },
+    {
+      "cell": "l0_newcomer",
+      "level": "l0",
+      "hand": "newcomer",
+      "found": 40,
+      "completed": 40,
+      "wins": 40,
+      "pct": 100,
+      "lo": 91,
+      "hi": 100,
+      "draws": 0,
+      "gf": 3,
+      "ga": 0.6,
+      "frames": 8732,
+      "seconds": 1043.81,
+      "runs": [
+        {
+          "seed": 1,
+          "won": true,
+          "gf": 3,
+          "ga": 0,
+          "frames": 7484,
+          "hash": "ebc006890c49efac"
+        },
+        {
+          "seed": 2,
+          "won": true,
+          "gf": 3,
+          "ga": 0,
+          "frames": 6081,
+          "hash": "6f0e5fbbc33c06b0"
+        },
+        {
+          "seed": 3,
+          "won": true,
+          "gf": 3,
+          "ga": 1,
+          "frames": 9155,
+          "hash": "5fe6349cb819bc5f"
+        },
+        {
+          "seed": 4,
+          "won": true,
+          "gf": 3,
+          "ga": 1,
+          "frames": 9619,
+          "hash": "805e25ae295cef50"
+        },
+        {
+          "seed": 5,
+          "won": true,
+          "gf": 3,
+          "ga": 2,
+          "frames": 12456,
+          "hash": "b5a96859dd4fd1a9"
+        },
+        {
+          "seed": 6,
+          "won": true,
+          "gf": 3,
+          "ga": 0,
+          "frames": 6281,
+          "hash": "9acc56f80e6dddf9"
+        },
+        {
+          "seed": 7,
+          "won": true,
+          "gf": 3,
+          "ga": 2,
+          "frames": 12338,
+          "hash": "46b08fabc95065b7"
+        },
+        {
+          "seed": 8,
+          "won": true,
+          "gf": 3,
+          "ga": 2,
+          "frames": 11483,
+          "hash": "fe264f34d6d41514"
+        },
+        {
+          "seed": 9,
+          "won": true,
+          "gf": 3,
+          "ga": 0,
+          "frames": 7440,
+          "hash": "a9c1b827864d87b1"
+        },
+        {
+          "seed": 10,
+          "won": true,
+          "gf": 3,
+          "ga": 0,
+          "frames": 7413,
+          "hash": "27edf693ce8e05fc"
+        },
+        {
+          "seed": 11,
+          "won": true,
+          "gf": 3,
+          "ga": 0,
+          "frames": 7460,
+          "hash": "686210714aa14def"
+        },
+        {
+          "seed": 12,
+          "won": true,
+          "gf": 3,
+          "ga": 2,
+          "frames": 14667,
+          "hash": "31eb4db538ec6e76"
+        },
+        {
+          "seed": 13,
+          "won": true,
+          "gf": 3,
+          "ga": 0,
+          "frames": 6520,
+          "hash": "3efe56899c6200c6"
+        },
+        {
+          "seed": 14,
+          "won": true,
+          "gf": 3,
+          "ga": 0,
+          "frames": 6306,
+          "hash": "74fac8cb49265fb1"
+        },
+        {
+          "seed": 15,
+          "won": true,
+          "gf": 3,
+          "ga": 1,
+          "frames": 8537,
+          "hash": "07f08b422b262e64"
+        },
+        {
+          "seed": 16,
+          "won": true,
+          "gf": 3,
+          "ga": 1,
+          "frames": 9884,
+          "hash": "bd2b12ad8538c141"
+        },
+        {
+          "seed": 17,
+          "won": true,
+          "gf": 3,
+          "ga": 0,
+          "frames": 5998,
+          "hash": "943d92478c4100b7"
+        },
+        {
+          "seed": 18,
+          "won": true,
+          "gf": 3,
+          "ga": 0,
+          "frames": 6583,
+          "hash": "cadebc8d8dd09775"
+        },
+        {
+          "seed": 19,
+          "won": true,
+          "gf": 3,
+          "ga": 1,
+          "frames": 10357,
+          "hash": "50202082623cfe99"
+        },
+        {
+          "seed": 20,
+          "won": true,
+          "gf": 3,
+          "ga": 0,
+          "frames": 6785,
+          "hash": "9ad2db8e08c72a77"
+        },
+        {
+          "seed": 21,
+          "won": true,
+          "gf": 3,
+          "ga": 1,
+          "frames": 10970,
+          "hash": "1306f0c7a7c85747"
+        },
+        {
+          "seed": 22,
+          "won": true,
+          "gf": 3,
+          "ga": 0,
+          "frames": 6849,
+          "hash": "2b8e66ba96374d39"
+        },
+        {
+          "seed": 23,
+          "won": true,
+          "gf": 3,
+          "ga": 2,
+          "frames": 12604,
+          "hash": "ea4d0774a81927d9"
+        },
+        {
+          "seed": 24,
+          "won": true,
+          "gf": 3,
+          "ga": 0,
+          "frames": 8374,
+          "hash": "811e9c4e5daac1bc"
+        },
+        {
+          "seed": 25,
+          "won": true,
+          "gf": 3,
+          "ga": 0,
+          "frames": 6435,
+          "hash": "9dda654af4716eb6"
+        },
+        {
+          "seed": 26,
+          "won": true,
+          "gf": 3,
+          "ga": 1,
+          "frames": 9597,
+          "hash": "7ca8486917f77c80"
+        },
+        {
+          "seed": 27,
+          "won": true,
+          "gf": 3,
+          "ga": 1,
+          "frames": 10735,
+          "hash": "bba4ca54d1df2199"
+        },
+        {
+          "seed": 28,
+          "won": true,
+          "gf": 3,
+          "ga": 0,
+          "frames": 7523,
+          "hash": "3c7bf0cf98412202"
+        },
+        {
+          "seed": 29,
+          "won": true,
+          "gf": 3,
+          "ga": 2,
+          "frames": 12994,
+          "hash": "d451496217ba6468"
+        },
+        {
+          "seed": 30,
+          "won": true,
+          "gf": 3,
+          "ga": 0,
+          "frames": 7641,
+          "hash": "896f9e29debd9d62"
+        },
+        {
+          "seed": 31,
+          "won": true,
+          "gf": 3,
+          "ga": 0,
+          "frames": 7353,
+          "hash": "4e8e24899e6ed50e"
+        },
+        {
+          "seed": 32,
+          "won": true,
+          "gf": 3,
+          "ga": 1,
+          "frames": 9338,
+          "hash": "c896c99a5b44bec3"
+        },
+        {
+          "seed": 33,
+          "won": true,
+          "gf": 3,
+          "ga": 0,
+          "frames": 7397,
+          "hash": "1567d8ed11b97337"
+        },
+        {
+          "seed": 34,
+          "won": true,
+          "gf": 3,
+          "ga": 1,
+          "frames": 10861,
+          "hash": "edb565b246bdaa06"
+        },
+        {
+          "seed": 35,
+          "won": true,
+          "gf": 3,
+          "ga": 0,
+          "frames": 6865,
+          "hash": "70a3c8dbb86cf994"
+        },
+        {
+          "seed": 36,
+          "won": true,
+          "gf": 3,
+          "ga": 0,
+          "frames": 7061,
+          "hash": "0afc28b8b179cbc0"
+        },
+        {
+          "seed": 37,
+          "won": true,
+          "gf": 3,
+          "ga": 0,
+          "frames": 7758,
+          "hash": "1c0c08d2b43d2a29"
+        },
+        {
+          "seed": 38,
+          "won": true,
+          "gf": 3,
+          "ga": 2,
+          "frames": 13206,
+          "hash": "1171c5ddab484ea2"
+        },
+        {
+          "seed": 39,
+          "won": true,
+          "gf": 3,
+          "ga": 0,
+          "frames": 6364,
+          "hash": "98169f420bc5c352"
+        },
+        {
+          "seed": 40,
+          "won": true,
+          "gf": 3,
+          "ga": 0,
+          "frames": 6527,
+          "hash": "986a304be011f60d"
+        }
+      ]
+    },
+    {
+      "cell": "l0_perfect",
+      "level": "l0",
+      "hand": "perfect",
+      "found": 20,
+      "completed": 20,
+      "wins": 20,
+      "pct": 100,
+      "lo": 84,
+      "hi": 100,
+      "draws": 0,
+      "gf": 3,
+      "ga": 0.1,
+      "frames": 6662,
+      "seconds": 402.62,
+      "runs": [
+        {
+          "seed": 1,
+          "won": true,
+          "gf": 3,
+          "ga": 0,
+          "frames": 5471,
+          "hash": "bc142606eec18ad4"
+        },
+        {
+          "seed": 2,
+          "won": true,
+          "gf": 3,
+          "ga": 1,
+          "frames": 9749,
+          "hash": "4e60cf708c195c0f"
+        },
+        {
+          "seed": 3,
+          "won": true,
+          "gf": 3,
+          "ga": 1,
+          "frames": 8598,
+          "hash": "dd9b1617438a52ad"
+        },
+        {
+          "seed": 4,
+          "won": true,
+          "gf": 3,
+          "ga": 0,
+          "frames": 5533,
+          "hash": "c0ec35e6e89fd81d"
+        },
+        {
+          "seed": 5,
+          "won": true,
+          "gf": 3,
+          "ga": 0,
+          "frames": 5703,
+          "hash": "75b3e6928d61c9ad"
+        },
+        {
+          "seed": 6,
+          "won": true,
+          "gf": 3,
+          "ga": 0,
+          "frames": 6420,
+          "hash": "063ec1318dda5655"
+        },
+        {
+          "seed": 7,
+          "won": true,
+          "gf": 3,
+          "ga": 0,
+          "frames": 6057,
+          "hash": "b815d0278457c5e7"
+        },
+        {
+          "seed": 8,
+          "won": true,
+          "gf": 3,
+          "ga": 0,
+          "frames": 6273,
+          "hash": "e4a31f64b8214e59"
+        },
+        {
+          "seed": 9,
+          "won": true,
+          "gf": 3,
+          "ga": 0,
+          "frames": 6512,
+          "hash": "e2c173e634447bdf"
+        },
+        {
+          "seed": 10,
+          "won": true,
+          "gf": 3,
+          "ga": 0,
+          "frames": 7000,
+          "hash": "9ea1a4c671818a3e"
+        },
+        {
+          "seed": 11,
+          "won": true,
+          "gf": 3,
+          "ga": 0,
+          "frames": 7015,
+          "hash": "d1b6549b30cb2f01"
+        },
+        {
+          "seed": 12,
+          "won": true,
+          "gf": 3,
+          "ga": 0,
+          "frames": 7076,
+          "hash": "e484c30f81bec3cd"
+        },
+        {
+          "seed": 13,
+          "won": true,
+          "gf": 3,
+          "ga": 0,
+          "frames": 6992,
+          "hash": "5ec62a9fde0e1ca2"
+        },
+        {
+          "seed": 14,
+          "won": true,
+          "gf": 3,
+          "ga": 0,
+          "frames": 7548,
+          "hash": "0e85eb92dd3d3e7d"
+        },
+        {
+          "seed": 15,
+          "won": true,
+          "gf": 3,
+          "ga": 0,
+          "frames": 5558,
+          "hash": "8a06b0ed67a99f83"
+        },
+        {
+          "seed": 16,
+          "won": true,
+          "gf": 3,
+          "ga": 0,
+          "frames": 5580,
+          "hash": "dd1a8b628854a0fc"
+        },
+        {
+          "seed": 17,
+          "won": true,
+          "gf": 3,
+          "ga": 0,
+          "frames": 6643,
+          "hash": "334984e39985768e"
+        },
+        {
+          "seed": 18,
+          "won": true,
+          "gf": 3,
+          "ga": 0,
+          "frames": 6348,
+          "hash": "7fcd2d110d534912"
+        },
+        {
+          "seed": 19,
+          "won": true,
+          "gf": 3,
+          "ga": 0,
+          "frames": 5976,
+          "hash": "15dedd20f399944e"
+        },
+        {
+          "seed": 20,
+          "won": true,
+          "gf": 3,
+          "ga": 0,
+          "frames": 7192,
+          "hash": "10ace1902ba75764"
+        }
+      ]
+    },
+    {
+      "cell": "l0_regular",
+      "level": "l0",
+      "hand": "regular",
+      "found": 20,
+      "completed": 20,
+      "wins": 20,
+      "pct": 100,
+      "lo": 84,
+      "hi": 100,
+      "draws": 0,
+      "gf": 3,
+      "ga": 0.05,
+      "frames": 6819,
+      "seconds": 411.53,
+      "runs": [
+        {
+          "seed": 1,
+          "won": true,
+          "gf": 3,
+          "ga": 0,
+          "frames": 6364,
+          "hash": "31e0d0afa413fa5a"
+        },
+        {
+          "seed": 2,
+          "won": true,
+          "gf": 3,
+          "ga": 0,
+          "frames": 8292,
+          "hash": "fb3f8ac7aaaab458"
+        },
+        {
+          "seed": 3,
+          "won": true,
+          "gf": 3,
+          "ga": 0,
+          "frames": 6259,
+          "hash": "20d37ee72af0b59b"
+        },
+        {
+          "seed": 4,
+          "won": true,
+          "gf": 3,
+          "ga": 0,
+          "frames": 5614,
+          "hash": "98cefc8718ff5868"
+        },
+        {
+          "seed": 5,
+          "won": true,
+          "gf": 3,
+          "ga": 0,
+          "frames": 6124,
+          "hash": "b9a20f395cc30d5d"
+        },
+        {
+          "seed": 6,
+          "won": true,
+          "gf": 3,
+          "ga": 0,
+          "frames": 6143,
+          "hash": "ce7f379355d4b01f"
+        },
+        {
+          "seed": 7,
+          "won": true,
+          "gf": 3,
+          "ga": 0,
+          "frames": 6911,
+          "hash": "d8207f02b8951a35"
+        },
+        {
+          "seed": 8,
+          "won": true,
+          "gf": 3,
+          "ga": 0,
+          "frames": 7236,
+          "hash": "5ad43939c6ccb073"
+        },
+        {
+          "seed": 9,
+          "won": true,
+          "gf": 3,
+          "ga": 0,
+          "frames": 6459,
+          "hash": "c0c82ef1bb67ffe3"
+        },
+        {
+          "seed": 10,
+          "won": true,
+          "gf": 3,
+          "ga": 0,
+          "frames": 7391,
+          "hash": "886e05a35003d244"
+        },
+        {
+          "seed": 11,
+          "won": true,
+          "gf": 3,
+          "ga": 0,
+          "frames": 6089,
+          "hash": "358473375ecfc300"
+        },
+        {
+          "seed": 12,
+          "won": true,
+          "gf": 3,
+          "ga": 0,
+          "frames": 7692,
+          "hash": "435425fb172ade30"
+        },
+        {
+          "seed": 13,
+          "won": true,
+          "gf": 3,
+          "ga": 0,
+          "frames": 7755,
+          "hash": "e7b2867ee900eedc"
+        },
+        {
+          "seed": 14,
+          "won": true,
+          "gf": 3,
+          "ga": 0,
+          "frames": 5774,
+          "hash": "f9ebe12c7526efed"
+        },
+        {
+          "seed": 15,
+          "won": true,
+          "gf": 3,
+          "ga": 0,
+          "frames": 7394,
+          "hash": "f7c5215788bd8610"
+        },
+        {
+          "seed": 16,
+          "won": true,
+          "gf": 3,
+          "ga": 0,
+          "frames": 5876,
+          "hash": "b5004e1c14468e8a"
+        },
+        {
+          "seed": 17,
+          "won": true,
+          "gf": 3,
+          "ga": 0,
+          "frames": 5391,
+          "hash": "0fd6ed3f2cf91bf2"
+        },
+        {
+          "seed": 18,
+          "won": true,
+          "gf": 3,
+          "ga": 0,
+          "frames": 6405,
+          "hash": "e6e6659f0526c6e1"
+        },
+        {
+          "seed": 19,
+          "won": true,
+          "gf": 3,
+          "ga": 1,
+          "frames": 10771,
+          "hash": "2591b9dc4870a105"
+        },
+        {
+          "seed": 20,
+          "won": true,
+          "gf": 3,
+          "ga": 0,
+          "frames": 6433,
+          "hash": "548eae372ecbe5d3"
+        }
+      ]
+    },
+    {
+      "cell": "l0_sharp",
+      "level": "l0",
+      "hand": "sharp",
+      "found": 20,
+      "completed": 20,
+      "wins": 20,
+      "pct": 100,
+      "lo": 84,
+      "hi": 100,
+      "draws": 0,
+      "gf": 3,
+      "ga": 0.1,
+      "frames": 6941,
+      "seconds": 406.58,
+      "runs": [
+        {
+          "seed": 1,
+          "won": true,
+          "gf": 3,
+          "ga": 1,
+          "frames": 8829,
+          "hash": "f0ab404c04e0c1ac"
+        },
+        {
+          "seed": 2,
+          "won": true,
+          "gf": 3,
+          "ga": 0,
+          "frames": 5913,
+          "hash": "c152a611127bd07f"
+        },
+        {
+          "seed": 3,
+          "won": true,
+          "gf": 3,
+          "ga": 0,
+          "frames": 5815,
+          "hash": "3dc8e8a2ff5c7242"
+        },
+        {
+          "seed": 4,
+          "won": true,
+          "gf": 3,
+          "ga": 0,
+          "frames": 7496,
+          "hash": "e07e7cdb187b51cb"
+        },
+        {
+          "seed": 5,
+          "won": true,
+          "gf": 3,
+          "ga": 0,
+          "frames": 7426,
+          "hash": "a65e4332aca48d41"
+        },
+        {
+          "seed": 6,
+          "won": true,
+          "gf": 3,
+          "ga": 0,
+          "frames": 5813,
+          "hash": "6e56a54232397937"
+        },
+        {
+          "seed": 7,
+          "won": true,
+          "gf": 3,
+          "ga": 0,
+          "frames": 7124,
+          "hash": "f55fba7d54e5f826"
+        },
+        {
+          "seed": 8,
+          "won": true,
+          "gf": 3,
+          "ga": 0,
+          "frames": 6766,
+          "hash": "0d2c0ff09bdd7f15"
+        },
+        {
+          "seed": 9,
+          "won": true,
+          "gf": 3,
+          "ga": 0,
+          "frames": 8283,
+          "hash": "5b238f93002c1997"
+        },
+        {
+          "seed": 10,
+          "won": true,
+          "gf": 3,
+          "ga": 0,
+          "frames": 6651,
+          "hash": "0a3999bd6a386efb"
+        },
+        {
+          "seed": 11,
+          "won": true,
+          "gf": 3,
+          "ga": 0,
+          "frames": 6213,
+          "hash": "008de6426fdc54d0"
+        },
+        {
+          "seed": 12,
+          "won": true,
+          "gf": 3,
+          "ga": 1,
+          "frames": 9283,
+          "hash": "364a78ab0614d02d"
+        },
+        {
+          "seed": 13,
+          "won": true,
+          "gf": 3,
+          "ga": 0,
+          "frames": 7235,
+          "hash": "3f3fc2c709366bce"
+        },
+        {
+          "seed": 14,
+          "won": true,
+          "gf": 3,
+          "ga": 0,
+          "frames": 7027,
+          "hash": "8bdbe18e86044215"
+        },
+        {
+          "seed": 15,
+          "won": true,
+          "gf": 3,
+          "ga": 0,
+          "frames": 8272,
+          "hash": "d081fbae09727c1f"
+        },
+        {
+          "seed": 16,
+          "won": true,
+          "gf": 3,
+          "ga": 0,
+          "frames": 6000,
+          "hash": "aea2fb54c8b2cfd1"
+        },
+        {
+          "seed": 17,
+          "won": true,
+          "gf": 3,
+          "ga": 0,
+          "frames": 6325,
+          "hash": "95c83c4667ea24ec"
+        },
+        {
+          "seed": 18,
+          "won": true,
+          "gf": 3,
+          "ga": 0,
+          "frames": 6190,
+          "hash": "7253fd574f655ae0"
+        },
+        {
+          "seed": 19,
+          "won": true,
+          "gf": 3,
+          "ga": 0,
+          "frames": 5297,
+          "hash": "423f7a0b3238f921"
+        },
+        {
+          "seed": 20,
+          "won": true,
+          "gf": 3,
+          "ga": 0,
+          "frames": 6864,
+          "hash": "09a3c37de5587bb5"
+        }
+      ]
+    },
+    {
+      "cell": "l1_idle",
+      "level": "l1",
+      "hand": "idle",
+      "found": 40,
+      "completed": 40,
+      "wins": 0,
+      "pct": 0,
+      "lo": 0,
+      "hi": 9,
+      "draws": 0,
+      "gf": 0.05,
+      "ga": 3,
+      "frames": 7348,
+      "seconds": 850.87,
+      "runs": [
+        {
+          "seed": 1,
+          "won": false,
+          "gf": 0,
+          "ga": 3,
+          "frames": 7093,
+          "hash": "8e5e7d74ef1862d9"
+        },
+        {
+          "seed": 2,
+          "won": false,
+          "gf": 0,
+          "ga": 3,
+          "frames": 7316,
+          "hash": "83b3470f38af9f86"
+        },
+        {
+          "seed": 3,
+          "won": false,
+          "gf": 0,
+          "ga": 3,
+          "frames": 6249,
+          "hash": "721699bf9d05384a"
+        },
+        {
+          "seed": 4,
+          "won": false,
+          "gf": 0,
+          "ga": 3,
+          "frames": 8034,
+          "hash": "5e5410d8ecd36cbe"
+        },
+        {
+          "seed": 5,
+          "won": false,
+          "gf": 0,
+          "ga": 3,
+          "frames": 6381,
+          "hash": "739b476af8b67938"
+        },
+        {
+          "seed": 6,
+          "won": false,
+          "gf": 0,
+          "ga": 3,
+          "frames": 5664,
+          "hash": "a7904fc1f891f4b8"
+        },
+        {
+          "seed": 7,
+          "won": false,
+          "gf": 0,
+          "ga": 3,
+          "frames": 7412,
+          "hash": "35b7590b0a712e5a"
+        },
+        {
+          "seed": 8,
+          "won": false,
+          "gf": 0,
+          "ga": 3,
+          "frames": 8708,
+          "hash": "52794ff61fbad777"
+        },
+        {
+          "seed": 9,
+          "won": false,
+          "gf": 0,
+          "ga": 3,
+          "frames": 6349,
+          "hash": "055e37098858da9c"
+        },
+        {
+          "seed": 10,
+          "won": false,
+          "gf": 0,
+          "ga": 3,
+          "frames": 6285,
+          "hash": "673fa279ada23ad3"
+        },
+        {
+          "seed": 11,
+          "won": false,
+          "gf": 0,
+          "ga": 3,
+          "frames": 6035,
+          "hash": "a487f5bde071b516"
+        },
+        {
+          "seed": 12,
+          "won": false,
+          "gf": 0,
+          "ga": 3,
+          "frames": 9573,
+          "hash": "c38789294a320b13"
+        },
+        {
+          "seed": 13,
+          "won": false,
+          "gf": 0,
+          "ga": 3,
+          "frames": 6447,
+          "hash": "8369c333d9371bda"
+        },
+        {
+          "seed": 14,
+          "won": false,
+          "gf": 0,
+          "ga": 3,
+          "frames": 8612,
+          "hash": "2a0f41a9edece91b"
+        },
+        {
+          "seed": 15,
+          "won": false,
+          "gf": 0,
+          "ga": 3,
+          "frames": 6558,
+          "hash": "ec1393bfd67f4230"
+        },
+        {
+          "seed": 16,
+          "won": false,
+          "gf": 0,
+          "ga": 3,
+          "frames": 4670,
+          "hash": "a5509140e220f612"
+        },
+        {
+          "seed": 17,
+          "won": false,
+          "gf": 0,
+          "ga": 3,
+          "frames": 6996,
+          "hash": "956463a9647c927e"
+        },
+        {
+          "seed": 18,
+          "won": false,
+          "gf": 0,
+          "ga": 3,
+          "frames": 8836,
+          "hash": "aeb0dfe39c5d2399"
+        },
+        {
+          "seed": 19,
+          "won": false,
+          "gf": 0,
+          "ga": 3,
+          "frames": 6582,
+          "hash": "7bcd88d56ee3d465"
+        },
+        {
+          "seed": 20,
+          "won": false,
+          "gf": 0,
+          "ga": 3,
+          "frames": 6620,
+          "hash": "9048fa8523921aa1"
+        },
+        {
+          "seed": 21,
+          "won": false,
+          "gf": 0,
+          "ga": 3,
+          "frames": 7226,
+          "hash": "aa814b89a04ba871"
+        },
+        {
+          "seed": 22,
+          "won": false,
+          "gf": 0,
+          "ga": 3,
+          "frames": 6329,
+          "hash": "fa4839bc335444a5"
+        },
+        {
+          "seed": 23,
+          "won": false,
+          "gf": 0,
+          "ga": 3,
+          "frames": 7331,
+          "hash": "352f10f601589600"
+        },
+        {
+          "seed": 24,
+          "won": false,
+          "gf": 0,
+          "ga": 3,
+          "frames": 5854,
+          "hash": "295bc48455d1fb8c"
+        },
+        {
+          "seed": 25,
+          "won": false,
+          "gf": 0,
+          "ga": 3,
+          "frames": 6327,
+          "hash": "2ac7ceb5668170de"
+        },
+        {
+          "seed": 26,
+          "won": false,
+          "gf": 0,
+          "ga": 3,
+          "frames": 5200,
+          "hash": "63588b67bab0c2cb"
+        },
+        {
+          "seed": 27,
+          "won": false,
+          "gf": 0,
+          "ga": 3,
+          "frames": 6634,
+          "hash": "7050c8f69115d0e0"
+        },
+        {
+          "seed": 28,
+          "won": false,
+          "gf": 0,
+          "ga": 3,
+          "frames": 6415,
+          "hash": "3bc811167a2c4610"
+        },
+        {
+          "seed": 29,
+          "won": false,
+          "gf": 0,
+          "ga": 3,
+          "frames": 6599,
+          "hash": "becd36cde3e7a163"
+        },
+        {
+          "seed": 30,
+          "won": false,
+          "gf": 0,
+          "ga": 3,
+          "frames": 10897,
+          "hash": "7160cf3a77be8fe0"
+        },
+        {
+          "seed": 31,
+          "won": false,
+          "gf": 0,
+          "ga": 3,
+          "frames": 7017,
+          "hash": "6da206cbbbbc57bd"
+        },
+        {
+          "seed": 32,
+          "won": false,
+          "gf": 0,
+          "ga": 3,
+          "frames": 7621,
+          "hash": "ccf96165f9b2950c"
+        },
+        {
+          "seed": 33,
+          "won": false,
+          "gf": 0,
+          "ga": 3,
+          "frames": 9101,
+          "hash": "e5fed5bd0e652fd3"
+        },
+        {
+          "seed": 34,
+          "won": false,
+          "gf": 0,
+          "ga": 3,
+          "frames": 7883,
+          "hash": "86ca64158fbe783e"
+        },
+        {
+          "seed": 35,
+          "won": false,
+          "gf": 0,
+          "ga": 3,
+          "frames": 6285,
+          "hash": "9af6fb72e348d153"
+        },
+        {
+          "seed": 36,
+          "won": false,
+          "gf": 0,
+          "ga": 3,
+          "frames": 6851,
+          "hash": "380f04f88b5012dc"
+        },
+        {
+          "seed": 37,
+          "won": false,
+          "gf": 0,
+          "ga": 3,
+          "frames": 8489,
+          "hash": "4e5cdab2a9596558"
+        },
+        {
+          "seed": 38,
+          "won": false,
+          "gf": 1,
+          "ga": 3,
+          "frames": 13605,
+          "hash": "d61030f56fad8f3c"
+        },
+        {
+          "seed": 39,
+          "won": false,
+          "gf": 1,
+          "ga": 3,
+          "frames": 11543,
+          "hash": "4c423e284564e86e"
+        },
+        {
+          "seed": 40,
+          "won": false,
+          "gf": 0,
+          "ga": 3,
+          "frames": 6289,
+          "hash": "b250e5b52454d029"
+        }
+      ]
+    },
+    {
+      "cell": "l1_newcomer",
+      "level": "l1",
+      "hand": "newcomer",
+      "found": 20,
+      "completed": 20,
+      "wins": 15,
+      "pct": 75,
+      "lo": 53,
+      "hi": 89,
+      "draws": 0,
+      "gf": 2.55,
+      "ga": 1.3,
+      "frames": 9548,
+      "seconds": 541.57,
+      "runs": [
+        {
+          "seed": 1,
+          "won": true,
+          "gf": 3,
+          "ga": 0,
+          "frames": 8158,
+          "hash": "ce948269d9776f17"
+        },
+        {
+          "seed": 2,
+          "won": true,
+          "gf": 3,
+          "ga": 0,
+          "frames": 6840,
+          "hash": "8b656500fe809a72"
+        },
+        {
+          "seed": 3,
+          "won": true,
+          "gf": 3,
+          "ga": 2,
+          "frames": 12879,
+          "hash": "b5bca2a9e6305e33"
+        },
+        {
+          "seed": 4,
+          "won": false,
+          "gf": 1,
+          "ga": 3,
+          "frames": 9620,
+          "hash": "0c01e0235184641d"
+        },
+        {
+          "seed": 5,
+          "won": true,
+          "gf": 3,
+          "ga": 0,
+          "frames": 6329,
+          "hash": "947a639fa651e189"
+        },
+        {
+          "seed": 6,
+          "won": true,
+          "gf": 3,
+          "ga": 2,
+          "frames": 12289,
+          "hash": "04dea16deb08315d"
+        },
+        {
+          "seed": 7,
+          "won": true,
+          "gf": 3,
+          "ga": 2,
+          "frames": 13203,
+          "hash": "db354c80e123af2f"
+        },
+        {
+          "seed": 8,
+          "won": true,
+          "gf": 3,
+          "ga": 1,
+          "frames": 10920,
+          "hash": "d83734a76532498c"
+        },
+        {
+          "seed": 9,
+          "won": true,
+          "gf": 3,
+          "ga": 1,
+          "frames": 9216,
+          "hash": "18dd834cf1a22a83"
+        },
+        {
+          "seed": 10,
+          "won": false,
+          "gf": 0,
+          "ga": 3,
+          "frames": 8216,
+          "hash": "9af69c472b9eb664"
+        },
+        {
+          "seed": 11,
+          "won": false,
+          "gf": 1,
+          "ga": 3,
+          "frames": 10082,
+          "hash": "1612bf2993022212"
+        },
+        {
+          "seed": 12,
+          "won": true,
+          "gf": 3,
+          "ga": 0,
+          "frames": 6683,
+          "hash": "0282ea3bc55287a2"
+        },
+        {
+          "seed": 13,
+          "won": true,
+          "gf": 3,
+          "ga": 0,
+          "frames": 7460,
+          "hash": "f63cf27eee053cfd"
+        },
+        {
+          "seed": 14,
+          "won": false,
+          "gf": 2,
+          "ga": 3,
+          "frames": 13086,
+          "hash": "0a646bffa7326a80"
+        },
+        {
+          "seed": 15,
+          "won": true,
+          "gf": 3,
+          "ga": 0,
+          "frames": 7659,
+          "hash": "e800951b22544830"
+        },
+        {
+          "seed": 16,
+          "won": false,
+          "gf": 2,
+          "ga": 3,
+          "frames": 10714,
+          "hash": "0ab02ee976d33296"
+        },
+        {
+          "seed": 17,
+          "won": true,
+          "gf": 3,
+          "ga": 1,
+          "frames": 9055,
+          "hash": "7a460949208554ee"
+        },
+        {
+          "seed": 18,
+          "won": true,
+          "gf": 3,
+          "ga": 1,
+          "frames": 10340,
+          "hash": "ba8218da692ccd80"
+        },
+        {
+          "seed": 19,
+          "won": true,
+          "gf": 3,
+          "ga": 1,
+          "frames": 11423,
+          "hash": "8ec8c0931cbe6f03"
+        },
+        {
+          "seed": 20,
+          "won": true,
+          "gf": 3,
+          "ga": 0,
+          "frames": 6782,
+          "hash": "4f865df4463bc839"
+        }
+      ]
+    },
+    {
+      "cell": "l1_perfect",
+      "level": "l1",
+      "hand": "perfect",
+      "found": 20,
+      "completed": 20,
+      "wins": 20,
+      "pct": 100,
+      "lo": 84,
+      "hi": 100,
+      "draws": 0,
+      "gf": 3,
+      "ga": 0.45,
+      "frames": 8388,
+      "seconds": 483,
+      "runs": [
+        {
+          "seed": 1,
+          "won": true,
+          "gf": 3,
+          "ga": 0,
+          "frames": 7544,
+          "hash": "bf07a01633e2d739"
+        },
+        {
+          "seed": 2,
+          "won": true,
+          "gf": 3,
+          "ga": 0,
+          "frames": 7119,
+          "hash": "a719f3190f015603"
+        },
+        {
+          "seed": 3,
+          "won": true,
+          "gf": 3,
+          "ga": 1,
+          "frames": 8707,
+          "hash": "8658db55d34a2039"
+        },
+        {
+          "seed": 4,
+          "won": true,
+          "gf": 3,
+          "ga": 0,
+          "frames": 6217,
+          "hash": "b89fc07a5c447a54"
+        },
+        {
+          "seed": 5,
+          "won": true,
+          "gf": 3,
+          "ga": 2,
+          "frames": 12974,
+          "hash": "3d210ebef76ea6db"
+        },
+        {
+          "seed": 6,
+          "won": true,
+          "gf": 3,
+          "ga": 0,
+          "frames": 6563,
+          "hash": "b4fee834760e7ad7"
+        },
+        {
+          "seed": 7,
+          "won": true,
+          "gf": 3,
+          "ga": 2,
+          "frames": 11398,
+          "hash": "06eb6fdd2bf4bbc0"
+        },
+        {
+          "seed": 8,
+          "won": true,
+          "gf": 3,
+          "ga": 0,
+          "frames": 7272,
+          "hash": "bed6900368edb1ec"
+        },
+        {
+          "seed": 9,
+          "won": true,
+          "gf": 3,
+          "ga": 0,
+          "frames": 8315,
+          "hash": "ade89fb08de8d7d1"
+        },
+        {
+          "seed": 10,
+          "won": true,
+          "gf": 3,
+          "ga": 0,
+          "frames": 6346,
+          "hash": "af5585b150d9fee2"
+        },
+        {
+          "seed": 11,
+          "won": true,
+          "gf": 3,
+          "ga": 0,
+          "frames": 8629,
+          "hash": "d3b16970df650df5"
+        },
+        {
+          "seed": 12,
+          "won": true,
+          "gf": 3,
+          "ga": 0,
+          "frames": 7072,
+          "hash": "dc264f885ca76fb6"
+        },
+        {
+          "seed": 13,
+          "won": true,
+          "gf": 3,
+          "ga": 0,
+          "frames": 6195,
+          "hash": "e1fc0cf1035c5ca3"
+        },
+        {
+          "seed": 14,
+          "won": true,
+          "gf": 3,
+          "ga": 0,
+          "frames": 7150,
+          "hash": "29c885e7753e3678"
+        },
+        {
+          "seed": 15,
+          "won": true,
+          "gf": 3,
+          "ga": 0,
+          "frames": 5762,
+          "hash": "1131a1f882f1963d"
+        },
+        {
+          "seed": 16,
+          "won": true,
+          "gf": 3,
+          "ga": 1,
+          "frames": 10809,
+          "hash": "3b4b49b1c9884587"
+        },
+        {
+          "seed": 17,
+          "won": true,
+          "gf": 3,
+          "ga": 1,
+          "frames": 12671,
+          "hash": "8b1bcadadc3bdd54"
+        },
+        {
+          "seed": 18,
+          "won": true,
+          "gf": 3,
+          "ga": 2,
+          "frames": 15201,
+          "hash": "3c294e8532d84d47"
+        },
+        {
+          "seed": 19,
+          "won": true,
+          "gf": 3,
+          "ga": 0,
+          "frames": 6202,
+          "hash": "7f9eb230e40f4da7"
+        },
+        {
+          "seed": 20,
+          "won": true,
+          "gf": 3,
+          "ga": 0,
+          "frames": 5617,
+          "hash": "961fc53e4d65a8a9"
+        }
+      ]
+    },
+    {
+      "cell": "l1_regular",
+      "level": "l1",
+      "hand": "regular",
+      "found": 40,
+      "completed": 40,
+      "wins": 37,
+      "pct": 93,
+      "lo": 80,
+      "hi": 97,
+      "draws": 0,
+      "gf": 2.9,
+      "ga": 0.72,
+      "frames": 8428,
+      "seconds": 1008.16,
+      "runs": [
+        {
+          "seed": 1,
+          "won": true,
+          "gf": 3,
+          "ga": 0,
+          "frames": 6183,
+          "hash": "e58b4d861c1ea2c6"
+        },
+        {
+          "seed": 2,
+          "won": true,
+          "gf": 3,
+          "ga": 0,
+          "frames": 9125,
+          "hash": "c47d297a468bd9d0"
+        },
+        {
+          "seed": 3,
+          "won": true,
+          "gf": 3,
+          "ga": 0,
+          "frames": 7450,
+          "hash": "82213a1beb9e84aa"
+        },
+        {
+          "seed": 4,
+          "won": true,
+          "gf": 3,
+          "ga": 1,
+          "frames": 9923,
+          "hash": "9344f4d902d5458f"
+        },
+        {
+          "seed": 5,
+          "won": false,
+          "gf": 1,
+          "ga": 3,
+          "frames": 9316,
+          "hash": "4a4ade8af031af0a"
+        },
+        {
+          "seed": 6,
+          "won": true,
+          "gf": 3,
+          "ga": 1,
+          "frames": 9393,
+          "hash": "ad1114dfdcdf48f2"
+        },
+        {
+          "seed": 7,
+          "won": true,
+          "gf": 3,
+          "ga": 0,
+          "frames": 5311,
+          "hash": "0ff5a3664c73b8a8"
+        },
+        {
+          "seed": 8,
+          "won": true,
+          "gf": 3,
+          "ga": 0,
+          "frames": 6559,
+          "hash": "1525db47df7463f6"
+        },
+        {
+          "seed": 9,
+          "won": true,
+          "gf": 3,
+          "ga": 1,
+          "frames": 10509,
+          "hash": "b3b7f84a212d0218"
+        },
+        {
+          "seed": 10,
+          "won": true,
+          "gf": 3,
+          "ga": 1,
+          "frames": 9753,
+          "hash": "8bd7967ca6b9d36f"
+        },
+        {
+          "seed": 11,
+          "won": true,
+          "gf": 3,
+          "ga": 0,
+          "frames": 5582,
+          "hash": "2de3f2c2ea7acc18"
+        },
+        {
+          "seed": 12,
+          "won": true,
+          "gf": 3,
+          "ga": 1,
+          "frames": 9885,
+          "hash": "b623b8d1a4f15ddc"
+        },
+        {
+          "seed": 13,
+          "won": true,
+          "gf": 3,
+          "ga": 1,
+          "frames": 9857,
+          "hash": "2bb1536672f37993"
+        },
+        {
+          "seed": 14,
+          "won": true,
+          "gf": 3,
+          "ga": 2,
+          "frames": 13382,
+          "hash": "a5764a73c2ca6362"
+        },
+        {
+          "seed": 15,
+          "won": true,
+          "gf": 3,
+          "ga": 0,
+          "frames": 7315,
+          "hash": "13e1bb7e2b8fecc5"
+        },
+        {
+          "seed": 16,
+          "won": true,
+          "gf": 3,
+          "ga": 0,
+          "frames": 6776,
+          "hash": "c1a4529b314d32bb"
+        },
+        {
+          "seed": 17,
+          "won": true,
+          "gf": 3,
+          "ga": 1,
+          "frames": 8774,
+          "hash": "4f3473fc93499f49"
+        },
+        {
+          "seed": 18,
+          "won": true,
+          "gf": 3,
+          "ga": 1,
+          "frames": 9121,
+          "hash": "f4e8851ccdb12d59"
+        },
+        {
+          "seed": 19,
+          "won": true,
+          "gf": 3,
+          "ga": 0,
+          "frames": 6688,
+          "hash": "bb40b83de5c3ae1d"
+        },
+        {
+          "seed": 20,
+          "won": true,
+          "gf": 3,
+          "ga": 0,
+          "frames": 6072,
+          "hash": "2487b10eee907153"
+        },
+        {
+          "seed": 21,
+          "won": false,
+          "gf": 2,
+          "ga": 3,
+          "frames": 14400,
+          "hash": "2bb3c747c33751d8"
+        },
+        {
+          "seed": 22,
+          "won": true,
+          "gf": 3,
+          "ga": 0,
+          "frames": 7275,
+          "hash": "f631d7f3f7a81e62"
+        },
+        {
+          "seed": 23,
+          "won": true,
+          "gf": 3,
+          "ga": 1,
+          "frames": 8829,
+          "hash": "b7691706d728b2ec"
+        },
+        {
+          "seed": 24,
+          "won": true,
+          "gf": 3,
+          "ga": 1,
+          "frames": 8631,
+          "hash": "927080a27127652b"
+        },
+        {
+          "seed": 25,
+          "won": true,
+          "gf": 3,
+          "ga": 0,
+          "frames": 6519,
+          "hash": "7b6308f79f545205"
+        },
+        {
+          "seed": 26,
+          "won": true,
+          "gf": 3,
+          "ga": 0,
+          "frames": 6940,
+          "hash": "d571de229cd3c82d"
+        },
+        {
+          "seed": 27,
+          "won": true,
+          "gf": 3,
+          "ga": 2,
+          "frames": 10185,
+          "hash": "3fde183ce7b41914"
+        },
+        {
+          "seed": 28,
+          "won": true,
+          "gf": 3,
+          "ga": 1,
+          "frames": 9808,
+          "hash": "4952beb58561a700"
+        },
+        {
+          "seed": 29,
+          "won": true,
+          "gf": 3,
+          "ga": 1,
+          "frames": 7584,
+          "hash": "cb5b458780597b95"
+        },
+        {
+          "seed": 30,
+          "won": true,
+          "gf": 3,
+          "ga": 0,
+          "frames": 5958,
+          "hash": "e519b9a2af3bac06"
+        },
+        {
+          "seed": 31,
+          "won": true,
+          "gf": 3,
+          "ga": 1,
+          "frames": 8971,
+          "hash": "0240adaed884eb8b"
+        },
+        {
+          "seed": 32,
+          "won": true,
+          "gf": 3,
+          "ga": 0,
+          "frames": 5186,
+          "hash": "c802fbdbc8e28cbf"
+        },
+        {
+          "seed": 33,
+          "won": true,
+          "gf": 3,
+          "ga": 0,
+          "frames": 6784,
+          "hash": "446624ea19a3db29"
+        },
+        {
+          "seed": 34,
+          "won": true,
+          "gf": 3,
+          "ga": 0,
+          "frames": 7336,
+          "hash": "8d622d6d160b427e"
+        },
+        {
+          "seed": 35,
+          "won": true,
+          "gf": 3,
+          "ga": 0,
+          "frames": 6512,
+          "hash": "b65608173b788070"
+        },
+        {
+          "seed": 36,
+          "won": false,
+          "gf": 2,
+          "ga": 3,
+          "frames": 13179,
+          "hash": "ef455db9b91b25ba"
+        },
+        {
+          "seed": 37,
+          "won": true,
+          "gf": 3,
+          "ga": 0,
+          "frames": 8848,
+          "hash": "6e32430e9d5d8879"
+        },
+        {
+          "seed": 38,
+          "won": true,
+          "gf": 3,
+          "ga": 2,
+          "frames": 11943,
+          "hash": "9689b1750ecbb7eb"
+        },
+        {
+          "seed": 39,
+          "won": true,
+          "gf": 3,
+          "ga": 1,
+          "frames": 9052,
+          "hash": "5597720669558d1d"
+        },
+        {
+          "seed": 40,
+          "won": true,
+          "gf": 3,
+          "ga": 0,
+          "frames": 6194,
+          "hash": "b5ca828db9fd2a63"
+        }
+      ]
+    },
+    {
+      "cell": "l1_sharp",
+      "level": "l1",
+      "hand": "sharp",
+      "found": 20,
+      "completed": 20,
+      "wins": 20,
+      "pct": 100,
+      "lo": 84,
+      "hi": 100,
+      "draws": 0,
+      "gf": 3,
+      "ga": 0.3,
+      "frames": 7629,
+      "seconds": 449.46,
+      "runs": [
+        {
+          "seed": 1,
+          "won": true,
+          "gf": 3,
+          "ga": 0,
+          "frames": 7373,
+          "hash": "62d28878669aab8a"
+        },
+        {
+          "seed": 2,
+          "won": true,
+          "gf": 3,
+          "ga": 0,
+          "frames": 6908,
+          "hash": "35b79e61eec159b0"
+        },
+        {
+          "seed": 3,
+          "won": true,
+          "gf": 3,
+          "ga": 1,
+          "frames": 7910,
+          "hash": "e08a5a3f50924e51"
+        },
+        {
+          "seed": 4,
+          "won": true,
+          "gf": 3,
+          "ga": 0,
+          "frames": 8068,
+          "hash": "b2be1592eed2a3d5"
+        },
+        {
+          "seed": 5,
+          "won": true,
+          "gf": 3,
+          "ga": 1,
+          "frames": 8364,
+          "hash": "5c628d07b24c623a"
+        },
+        {
+          "seed": 6,
+          "won": true,
+          "gf": 3,
+          "ga": 0,
+          "frames": 5928,
+          "hash": "b7399d2d58cd56c2"
+        },
+        {
+          "seed": 7,
+          "won": true,
+          "gf": 3,
+          "ga": 0,
+          "frames": 7261,
+          "hash": "c9373038b7037b73"
+        },
+        {
+          "seed": 8,
+          "won": true,
+          "gf": 3,
+          "ga": 0,
+          "frames": 7166,
+          "hash": "03bc8fe74493b60f"
+        },
+        {
+          "seed": 9,
+          "won": true,
+          "gf": 3,
+          "ga": 0,
+          "frames": 9360,
+          "hash": "15143d5229c7ab0f"
+        },
+        {
+          "seed": 10,
+          "won": true,
+          "gf": 3,
+          "ga": 0,
+          "frames": 8096,
+          "hash": "3569b3d13195a225"
+        },
+        {
+          "seed": 11,
+          "won": true,
+          "gf": 3,
+          "ga": 2,
+          "frames": 10527,
+          "hash": "e0442b6b47caaf63"
+        },
+        {
+          "seed": 12,
+          "won": true,
+          "gf": 3,
+          "ga": 0,
+          "frames": 7075,
+          "hash": "3cf71d9e18c9b690"
+        },
+        {
+          "seed": 13,
+          "won": true,
+          "gf": 3,
+          "ga": 0,
+          "frames": 6855,
+          "hash": "3cbfae91591a98b2"
+        },
+        {
+          "seed": 14,
+          "won": true,
+          "gf": 3,
+          "ga": 1,
+          "frames": 7943,
+          "hash": "56ebde06e280cc83"
+        },
+        {
+          "seed": 15,
+          "won": true,
+          "gf": 3,
+          "ga": 0,
+          "frames": 7168,
+          "hash": "2adfed560108cd87"
+        },
+        {
+          "seed": 16,
+          "won": true,
+          "gf": 3,
+          "ga": 0,
+          "frames": 7133,
+          "hash": "6f2182428e1ea427"
+        },
+        {
+          "seed": 17,
+          "won": true,
+          "gf": 3,
+          "ga": 0,
+          "frames": 6096,
+          "hash": "9d2811c156de8f21"
+        },
+        {
+          "seed": 18,
+          "won": true,
+          "gf": 3,
+          "ga": 1,
+          "frames": 10188,
+          "hash": "689156025a21f7ca"
+        },
+        {
+          "seed": 19,
+          "won": true,
+          "gf": 3,
+          "ga": 0,
+          "frames": 7410,
+          "hash": "7415f88056950e82"
+        },
+        {
+          "seed": 20,
+          "won": true,
+          "gf": 3,
+          "ga": 0,
+          "frames": 5746,
+          "hash": "373b72f1c35b8ad8"
+        }
+      ]
+    },
+    {
+      "cell": "l2_idle",
+      "level": "l2",
+      "hand": "idle",
+      "found": 12,
+      "completed": 12,
+      "wins": 0,
+      "pct": 0,
+      "lo": 0,
+      "hi": 24,
+      "draws": 0,
+      "gf": 0,
+      "ga": 3,
+      "frames": 6564,
+      "seconds": 213.63,
+      "runs": [
+        {
+          "seed": 1,
+          "won": false,
+          "gf": 0,
+          "ga": 3,
+          "frames": 5197,
+          "hash": "4431a9fdcbd07701"
+        },
+        {
+          "seed": 2,
+          "won": false,
+          "gf": 0,
+          "ga": 3,
+          "frames": 5672,
+          "hash": "88dd005f2bc5d48c"
+        },
+        {
+          "seed": 3,
+          "won": false,
+          "gf": 0,
+          "ga": 3,
+          "frames": 6674,
+          "hash": "4adc33d9bf9329dc"
+        },
+        {
+          "seed": 4,
+          "won": false,
+          "gf": 0,
+          "ga": 3,
+          "frames": 6595,
+          "hash": "ba0687c3f35a2de2"
+        },
+        {
+          "seed": 5,
+          "won": false,
+          "gf": 0,
+          "ga": 3,
+          "frames": 7115,
+          "hash": "b94f9f37e418f012"
+        },
+        {
+          "seed": 6,
+          "won": false,
+          "gf": 0,
+          "ga": 3,
+          "frames": 5860,
+          "hash": "5edc67a9cbc5cec9"
+        },
+        {
+          "seed": 7,
+          "won": false,
+          "gf": 0,
+          "ga": 3,
+          "frames": 5413,
+          "hash": "cdfe65f6fdabf793"
+        },
+        {
+          "seed": 8,
+          "won": false,
+          "gf": 0,
+          "ga": 3,
+          "frames": 10156,
+          "hash": "accd5a01001ecbed"
+        },
+        {
+          "seed": 9,
+          "won": false,
+          "gf": 0,
+          "ga": 3,
+          "frames": 6163,
+          "hash": "c93b67841b346989"
+        },
+        {
+          "seed": 10,
+          "won": false,
+          "gf": 0,
+          "ga": 3,
+          "frames": 6798,
+          "hash": "ca629b3435a332fb"
+        },
+        {
+          "seed": 11,
+          "won": false,
+          "gf": 0,
+          "ga": 3,
+          "frames": 6723,
+          "hash": "aa64b06726087e33"
+        },
+        {
+          "seed": 12,
+          "won": false,
+          "gf": 0,
+          "ga": 3,
+          "frames": 6401,
+          "hash": "3625d3a8ffe4bb38"
+        }
+      ]
+    },
+    {
+      "cell": "l2_newcomer",
+      "level": "l2",
+      "hand": "newcomer",
+      "found": 12,
+      "completed": 12,
+      "wins": 11,
+      "pct": 92,
+      "lo": 65,
+      "hi": 99,
+      "draws": 0,
+      "gf": 2.92,
+      "ga": 1,
+      "frames": 9439,
+      "seconds": 308.47,
+      "runs": [
+        {
+          "seed": 1,
+          "won": true,
+          "gf": 3,
+          "ga": 0,
+          "frames": 7980,
+          "hash": "19f94730d72d0277"
+        },
+        {
+          "seed": 2,
+          "won": true,
+          "gf": 3,
+          "ga": 0,
+          "frames": 6603,
+          "hash": "ec9896b93575a7be"
+        },
+        {
+          "seed": 3,
+          "won": true,
+          "gf": 3,
+          "ga": 0,
+          "frames": 7141,
+          "hash": "34d604d11128a526"
+        },
+        {
+          "seed": 4,
+          "won": true,
+          "gf": 3,
+          "ga": 2,
+          "frames": 11850,
+          "hash": "9ea98e671e7da462"
+        },
+        {
+          "seed": 5,
+          "won": true,
+          "gf": 3,
+          "ga": 1,
+          "frames": 11430,
+          "hash": "7508df3d950083ac"
+        },
+        {
+          "seed": 6,
+          "won": true,
+          "gf": 3,
+          "ga": 0,
+          "frames": 6094,
+          "hash": "fe9f732af1144b61"
+        },
+        {
+          "seed": 7,
+          "won": false,
+          "gf": 2,
+          "ga": 3,
+          "frames": 12564,
+          "hash": "92297366aa079f5b"
+        },
+        {
+          "seed": 8,
+          "won": true,
+          "gf": 3,
+          "ga": 1,
+          "frames": 9638,
+          "hash": "e316caf7af3f8a8f"
+        },
+        {
+          "seed": 9,
+          "won": true,
+          "gf": 3,
+          "ga": 1,
+          "frames": 9461,
+          "hash": "41032c2c84a54f54"
+        },
+        {
+          "seed": 10,
+          "won": true,
+          "gf": 3,
+          "ga": 2,
+          "frames": 12887,
+          "hash": "03d6f76f7396794e"
+        },
+        {
+          "seed": 11,
+          "won": true,
+          "gf": 3,
+          "ga": 2,
+          "frames": 12365,
+          "hash": "0071c135f846204e"
+        },
+        {
+          "seed": 12,
+          "won": true,
+          "gf": 3,
+          "ga": 0,
+          "frames": 5260,
+          "hash": "08a3d4dcd3eda8b0"
+        }
+      ]
+    },
+    {
+      "cell": "l2_perfect",
+      "level": "l2",
+      "hand": "perfect",
+      "found": 12,
+      "completed": 12,
+      "wins": 12,
+      "pct": 100,
+      "lo": 76,
+      "hi": 100,
+      "draws": 0,
+      "gf": 3,
+      "ga": 0.17,
+      "frames": 6801,
+      "seconds": 226.06,
+      "runs": [
+        {
+          "seed": 1,
+          "won": true,
+          "gf": 3,
+          "ga": 1,
+          "frames": 8633,
+          "hash": "d4a5e1f8d5957f4b"
+        },
+        {
+          "seed": 2,
+          "won": true,
+          "gf": 3,
+          "ga": 0,
+          "frames": 6086,
+          "hash": "511228d0469d6858"
+        },
+        {
+          "seed": 3,
+          "won": true,
+          "gf": 3,
+          "ga": 0,
+          "frames": 7820,
+          "hash": "a8a92658dc1fe9d7"
+        },
+        {
+          "seed": 4,
+          "won": true,
+          "gf": 3,
+          "ga": 0,
+          "frames": 5971,
+          "hash": "053c3fbedc669cf5"
+        },
+        {
+          "seed": 5,
+          "won": true,
+          "gf": 3,
+          "ga": 0,
+          "frames": 7138,
+          "hash": "ee60d3647c426c65"
+        },
+        {
+          "seed": 6,
+          "won": true,
+          "gf": 3,
+          "ga": 1,
+          "frames": 9359,
+          "hash": "228eba7d2924f8d0"
+        },
+        {
+          "seed": 7,
+          "won": true,
+          "gf": 3,
+          "ga": 0,
+          "frames": 6363,
+          "hash": "e87e03d48229d987"
+        },
+        {
+          "seed": 8,
+          "won": true,
+          "gf": 3,
+          "ga": 0,
+          "frames": 6335,
+          "hash": "56fe3aa7bde1443f"
+        },
+        {
+          "seed": 9,
+          "won": true,
+          "gf": 3,
+          "ga": 0,
+          "frames": 7184,
+          "hash": "77a952c3308a10e3"
+        },
+        {
+          "seed": 10,
+          "won": true,
+          "gf": 3,
+          "ga": 0,
+          "frames": 6401,
+          "hash": "bb39ebc559a0b8cb"
+        },
+        {
+          "seed": 11,
+          "won": true,
+          "gf": 3,
+          "ga": 0,
+          "frames": 5248,
+          "hash": "71b1fe7c1fe5ace5"
+        },
+        {
+          "seed": 12,
+          "won": true,
+          "gf": 3,
+          "ga": 0,
+          "frames": 5075,
+          "hash": "16061e66bbdda790"
+        }
+      ]
+    },
+    {
+      "cell": "l2_regular",
+      "level": "l2",
+      "hand": "regular",
+      "found": 12,
+      "completed": 12,
+      "wins": 12,
+      "pct": 100,
+      "lo": 76,
+      "hi": 100,
+      "draws": 0,
+      "gf": 3,
+      "ga": 0.58,
+      "frames": 7283,
+      "seconds": 240.19,
+      "runs": [
+        {
+          "seed": 1,
+          "won": true,
+          "gf": 3,
+          "ga": 0,
+          "frames": 8559,
+          "hash": "32029c39624273c5"
+        },
+        {
+          "seed": 2,
+          "won": true,
+          "gf": 3,
+          "ga": 0,
+          "frames": 6661,
+          "hash": "e8efe86aefb8dd1c"
+        },
+        {
+          "seed": 3,
+          "won": true,
+          "gf": 3,
+          "ga": 1,
+          "frames": 8001,
+          "hash": "1f49e21f126e199d"
+        },
+        {
+          "seed": 4,
+          "won": true,
+          "gf": 3,
+          "ga": 0,
+          "frames": 5512,
+          "hash": "9fe0a808758e7175"
+        },
+        {
+          "seed": 5,
+          "won": true,
+          "gf": 3,
+          "ga": 1,
+          "frames": 6990,
+          "hash": "0518d2b65177c6b3"
+        },
+        {
+          "seed": 6,
+          "won": true,
+          "gf": 3,
+          "ga": 1,
+          "frames": 6365,
+          "hash": "395a1f67210721c1"
+        },
+        {
+          "seed": 7,
+          "won": true,
+          "gf": 3,
+          "ga": 0,
+          "frames": 5862,
+          "hash": "2527144d7825c894"
+        },
+        {
+          "seed": 8,
+          "won": true,
+          "gf": 3,
+          "ga": 1,
+          "frames": 8438,
+          "hash": "d60c5c60cf9ffba6"
+        },
+        {
+          "seed": 9,
+          "won": true,
+          "gf": 3,
+          "ga": 2,
+          "frames": 9707,
+          "hash": "8a85f35db2e36931"
+        },
+        {
+          "seed": 10,
+          "won": true,
+          "gf": 3,
+          "ga": 0,
+          "frames": 5963,
+          "hash": "a0ec7886948ee275"
+        },
+        {
+          "seed": 11,
+          "won": true,
+          "gf": 3,
+          "ga": 1,
+          "frames": 8644,
+          "hash": "b070aa0a1db1abda"
+        },
+        {
+          "seed": 12,
+          "won": true,
+          "gf": 3,
+          "ga": 0,
+          "frames": 6697,
+          "hash": "1fac44cd011acabc"
+        }
+      ]
+    },
+    {
+      "cell": "l2_sharp",
+      "level": "l2",
+      "hand": "sharp",
+      "found": 12,
+      "completed": 12,
+      "wins": 12,
+      "pct": 100,
+      "lo": 76,
+      "hi": 100,
+      "draws": 0,
+      "gf": 3,
+      "ga": 0.25,
+      "frames": 6783,
+      "seconds": 230.03,
+      "runs": [
+        {
+          "seed": 1,
+          "won": true,
+          "gf": 3,
+          "ga": 0,
+          "frames": 7454,
+          "hash": "341ff7f45d448348"
+        },
+        {
+          "seed": 2,
+          "won": true,
+          "gf": 3,
+          "ga": 0,
+          "frames": 6514,
+          "hash": "298324849abd5ce2"
+        },
+        {
+          "seed": 3,
+          "won": true,
+          "gf": 3,
+          "ga": 0,
+          "frames": 5997,
+          "hash": "749376ada9105339"
+        },
+        {
+          "seed": 4,
+          "won": true,
+          "gf": 3,
+          "ga": 2,
+          "frames": 10301,
+          "hash": "90dde3d14498eaf2"
+        },
+        {
+          "seed": 5,
+          "won": true,
+          "gf": 3,
+          "ga": 0,
+          "frames": 6155,
+          "hash": "42d3b8d7c45f6eea"
+        },
+        {
+          "seed": 6,
+          "won": true,
+          "gf": 3,
+          "ga": 0,
+          "frames": 6688,
+          "hash": "20fadee9820e81c0"
+        },
+        {
+          "seed": 7,
+          "won": true,
+          "gf": 3,
+          "ga": 0,
+          "frames": 5916,
+          "hash": "3045dbb62e32e85e"
+        },
+        {
+          "seed": 8,
+          "won": true,
+          "gf": 3,
+          "ga": 0,
+          "frames": 6362,
+          "hash": "59304a5bab154c1e"
+        },
+        {
+          "seed": 9,
+          "won": true,
+          "gf": 3,
+          "ga": 1,
+          "frames": 8540,
+          "hash": "29c4fff2acc9f79a"
+        },
+        {
+          "seed": 10,
+          "won": true,
+          "gf": 3,
+          "ga": 0,
+          "frames": 6300,
+          "hash": "5830290c80b569b5"
+        },
+        {
+          "seed": 11,
+          "won": true,
+          "gf": 3,
+          "ga": 0,
+          "frames": 5761,
+          "hash": "d588e7687d1d39c1"
+        },
+        {
+          "seed": 12,
+          "won": true,
+          "gf": 3,
+          "ga": 0,
+          "frames": 5407,
+          "hash": "e2fb192c650e2895"
+        }
+      ]
+    },
+    {
+      "cell": "l3_idle",
+      "level": "l3",
+      "hand": "idle",
+      "found": 32,
+      "completed": 32,
+      "wins": 0,
+      "pct": 0,
+      "lo": 0,
+      "hi": 11,
+      "draws": 0,
+      "gf": 0,
+      "ga": 3,
+      "frames": 6090,
+      "seconds": 565.9,
+      "runs": [
+        {
+          "seed": 1,
+          "won": false,
+          "gf": 0,
+          "ga": 3,
+          "frames": 4957,
+          "hash": "c1f2c163a82b135f"
+        },
+        {
+          "seed": 2,
+          "won": false,
+          "gf": 0,
+          "ga": 3,
+          "frames": 6059,
+          "hash": "c989ec7c0b0cea49"
+        },
+        {
+          "seed": 3,
+          "won": false,
+          "gf": 0,
+          "ga": 3,
+          "frames": 5385,
+          "hash": "ce621a0bd0740864"
+        },
+        {
+          "seed": 4,
+          "won": false,
+          "gf": 0,
+          "ga": 3,
+          "frames": 6635,
+          "hash": "e614f55f06c1fb22"
+        },
+        {
+          "seed": 5,
+          "won": false,
+          "gf": 0,
+          "ga": 3,
+          "frames": 4951,
+          "hash": "9d95259707cbe2f9"
+        },
+        {
+          "seed": 6,
+          "won": false,
+          "gf": 0,
+          "ga": 3,
+          "frames": 5160,
+          "hash": "966f5e58060f483c"
+        },
+        {
+          "seed": 7,
+          "won": false,
+          "gf": 0,
+          "ga": 3,
+          "frames": 5996,
+          "hash": "eaae702efd83ae9f"
+        },
+        {
+          "seed": 8,
+          "won": false,
+          "gf": 0,
+          "ga": 3,
+          "frames": 7025,
+          "hash": "cd072fd0e62fe388"
+        },
+        {
+          "seed": 9,
+          "won": false,
+          "gf": 0,
+          "ga": 3,
+          "frames": 6229,
+          "hash": "0b0848b715e7a525"
+        },
+        {
+          "seed": 10,
+          "won": false,
+          "gf": 0,
+          "ga": 3,
+          "frames": 5682,
+          "hash": "73a8619908d586bc"
+        },
+        {
+          "seed": 11,
+          "won": false,
+          "gf": 0,
+          "ga": 3,
+          "frames": 5438,
+          "hash": "04a40f86e410da31"
+        },
+        {
+          "seed": 12,
+          "won": false,
+          "gf": 0,
+          "ga": 3,
+          "frames": 5324,
+          "hash": "65894b45a7f70d4e"
+        },
+        {
+          "seed": 21,
+          "won": false,
+          "gf": 0,
+          "ga": 3,
+          "frames": 5119,
+          "hash": "f6970fd0e31aad7b"
+        },
+        {
+          "seed": 22,
+          "won": false,
+          "gf": 0,
+          "ga": 3,
+          "frames": 6328,
+          "hash": "72caa943ee7b72cd"
+        },
+        {
+          "seed": 23,
+          "won": false,
+          "gf": 0,
+          "ga": 3,
+          "frames": 6196,
+          "hash": "3297f279fdd24078"
+        },
+        {
+          "seed": 24,
+          "won": false,
+          "gf": 0,
+          "ga": 3,
+          "frames": 6911,
+          "hash": "c78a34e57ead994e"
+        },
+        {
+          "seed": 25,
+          "won": false,
+          "gf": 0,
+          "ga": 3,
+          "frames": 7855,
+          "hash": "3a7717492ce08421"
+        },
+        {
+          "seed": 26,
+          "won": false,
+          "gf": 0,
+          "ga": 3,
+          "frames": 5656,
+          "hash": "7976ef09a6bb248f"
+        },
+        {
+          "seed": 27,
+          "won": false,
+          "gf": 0,
+          "ga": 3,
+          "frames": 5887,
+          "hash": "aab3015a53b7773f"
+        },
+        {
+          "seed": 28,
+          "won": false,
+          "gf": 0,
+          "ga": 3,
+          "frames": 8089,
+          "hash": "e4ae8077f9052064"
+        },
+        {
+          "seed": 29,
+          "won": false,
+          "gf": 0,
+          "ga": 3,
+          "frames": 4945,
+          "hash": "bd8812e49bc58bad"
+        },
+        {
+          "seed": 30,
+          "won": false,
+          "gf": 0,
+          "ga": 3,
+          "frames": 7422,
+          "hash": "36f43ebad36f35f0"
+        },
+        {
+          "seed": 31,
+          "won": false,
+          "gf": 0,
+          "ga": 3,
+          "frames": 6390,
+          "hash": "3ca22a3927550cda"
+        },
+        {
+          "seed": 32,
+          "won": false,
+          "gf": 0,
+          "ga": 3,
+          "frames": 6325,
+          "hash": "bd6103f1738b05f1"
+        },
+        {
+          "seed": 33,
+          "won": false,
+          "gf": 0,
+          "ga": 3,
+          "frames": 6160,
+          "hash": "d16cb932d867b21b"
+        },
+        {
+          "seed": 34,
+          "won": false,
+          "gf": 0,
+          "ga": 3,
+          "frames": 5809,
+          "hash": "bed22b7653b71e0d"
+        },
+        {
+          "seed": 35,
+          "won": false,
+          "gf": 0,
+          "ga": 3,
+          "frames": 6665,
+          "hash": "029ac1a56de58940"
+        },
+        {
+          "seed": 36,
+          "won": false,
+          "gf": 0,
+          "ga": 3,
+          "frames": 5812,
+          "hash": "b2b150473e9848ae"
+        },
+        {
+          "seed": 37,
+          "won": false,
+          "gf": 0,
+          "ga": 3,
+          "frames": 6116,
+          "hash": "76754758f9ae42b2"
+        },
+        {
+          "seed": 38,
+          "won": false,
+          "gf": 0,
+          "ga": 3,
+          "frames": 5528,
+          "hash": "073af4b49ab69f87"
+        },
+        {
+          "seed": 39,
+          "won": false,
+          "gf": 0,
+          "ga": 3,
+          "frames": 6437,
+          "hash": "d0c6961c9dbf5cdb"
+        },
+        {
+          "seed": 40,
+          "won": false,
+          "gf": 0,
+          "ga": 3,
+          "frames": 6379,
+          "hash": "ee21fba422fab7ae"
+        }
+      ]
+    },
+    {
+      "cell": "l3_newcomer",
+      "level": "l3",
+      "hand": "newcomer",
+      "found": 12,
+      "completed": 12,
+      "wins": 6,
+      "pct": 50,
+      "lo": 25,
+      "hi": 75,
+      "draws": 0,
+      "gf": 2,
+      "ga": 1.67,
+      "frames": 8792,
+      "seconds": 285,
+      "runs": [
+        {
+          "seed": 1,
+          "won": false,
+          "gf": 2,
+          "ga": 3,
+          "frames": 10622,
+          "hash": "4192b4e152ffcd84"
+        },
+        {
+          "seed": 2,
+          "won": true,
+          "gf": 3,
+          "ga": 0,
+          "frames": 7825,
+          "hash": "e5698de3461b0164"
+        },
+        {
+          "seed": 3,
+          "won": true,
+          "gf": 3,
+          "ga": 0,
+          "frames": 7408,
+          "hash": "2b97a787a735bc69"
+        },
+        {
+          "seed": 4,
+          "won": true,
+          "gf": 3,
+          "ga": 2,
+          "frames": 12086,
+          "hash": "ad36cd918209f497"
+        },
+        {
+          "seed": 5,
+          "won": false,
+          "gf": 0,
+          "ga": 3,
+          "frames": 6151,
+          "hash": "3977854121fd9e87"
+        },
+        {
+          "seed": 6,
+          "won": false,
+          "gf": 0,
+          "ga": 3,
+          "frames": 9156,
+          "hash": "a660329a49a7880d"
+        },
+        {
+          "seed": 7,
+          "won": false,
+          "gf": 1,
+          "ga": 3,
+          "frames": 10140,
+          "hash": "9aeb794cd57815b6"
+        },
+        {
+          "seed": 8,
+          "won": false,
+          "gf": 2,
+          "ga": 3,
+          "frames": 12419,
+          "hash": "8aa5ad2056f594ea"
+        },
+        {
+          "seed": 9,
+          "won": true,
+          "gf": 3,
+          "ga": 0,
+          "frames": 7374,
+          "hash": "d1eb751e5310721a"
+        },
+        {
+          "seed": 10,
+          "won": true,
+          "gf": 3,
+          "ga": 0,
+          "frames": 6407,
+          "hash": "8d28163d9c8ccd9c"
+        },
+        {
+          "seed": 11,
+          "won": false,
+          "gf": 1,
+          "ga": 3,
+          "frames": 10183,
+          "hash": "92dec37993247d3a"
+        },
+        {
+          "seed": 12,
+          "won": true,
+          "gf": 3,
+          "ga": 0,
+          "frames": 5738,
+          "hash": "e34ff125fe12ba80"
+        }
+      ]
+    },
+    {
+      "cell": "l3_perfect",
+      "level": "l3",
+      "hand": "perfect",
+      "found": 12,
+      "completed": 12,
+      "wins": 11,
+      "pct": 92,
+      "lo": 65,
+      "hi": 99,
+      "draws": 0,
+      "gf": 2.92,
+      "ga": 0.75,
+      "frames": 7845,
+      "seconds": 257.2,
+      "runs": [
+        {
+          "seed": 1,
+          "won": true,
+          "gf": 3,
+          "ga": 0,
+          "frames": 6220,
+          "hash": "0652cf98dd2851fb"
+        },
+        {
+          "seed": 2,
+          "won": true,
+          "gf": 3,
+          "ga": 0,
+          "frames": 5856,
+          "hash": "aee7e39bf1744e51"
+        },
+        {
+          "seed": 3,
+          "won": true,
+          "gf": 3,
+          "ga": 1,
+          "frames": 7644,
+          "hash": "b52a16a14e79fc43"
+        },
+        {
+          "seed": 4,
+          "won": true,
+          "gf": 3,
+          "ga": 1,
+          "frames": 8360,
+          "hash": "faac1cd60a0b4fc9"
+        },
+        {
+          "seed": 5,
+          "won": true,
+          "gf": 3,
+          "ga": 1,
+          "frames": 8497,
+          "hash": "532d095e8da693ff"
+        },
+        {
+          "seed": 6,
+          "won": true,
+          "gf": 3,
+          "ga": 0,
+          "frames": 5380,
+          "hash": "c4b5442a8d8fc3ee"
+        },
+        {
+          "seed": 7,
+          "won": false,
+          "gf": 2,
+          "ga": 3,
+          "frames": 10641,
+          "hash": "28bf3faf2c90934f"
+        },
+        {
+          "seed": 8,
+          "won": true,
+          "gf": 3,
+          "ga": 0,
+          "frames": 6884,
+          "hash": "19f554f518be6d94"
+        },
+        {
+          "seed": 9,
+          "won": true,
+          "gf": 3,
+          "ga": 1,
+          "frames": 11073,
+          "hash": "667a2916a38b49a6"
+        },
+        {
+          "seed": 10,
+          "won": true,
+          "gf": 3,
+          "ga": 0,
+          "frames": 6345,
+          "hash": "d95f087d7a938c40"
+        },
+        {
+          "seed": 11,
+          "won": true,
+          "gf": 3,
+          "ga": 1,
+          "frames": 8461,
+          "hash": "9d324c0c09f6e1a1"
+        },
+        {
+          "seed": 12,
+          "won": true,
+          "gf": 3,
+          "ga": 1,
+          "frames": 8780,
+          "hash": "0227b4741f37ce74"
+        }
+      ]
+    },
+    {
+      "cell": "l3_regular",
+      "level": "l3",
+      "hand": "regular",
+      "found": 12,
+      "completed": 12,
+      "wins": 10,
+      "pct": 83,
+      "lo": 55,
+      "hi": 95,
+      "draws": 0,
+      "gf": 2.83,
+      "ga": 1.58,
+      "frames": 9901,
+      "seconds": 328.23,
+      "runs": [
+        {
+          "seed": 1,
+          "won": true,
+          "gf": 3,
+          "ga": 0,
+          "frames": 5092,
+          "hash": "df1fcbafa827f4bf"
+        },
+        {
+          "seed": 2,
+          "won": true,
+          "gf": 3,
+          "ga": 1,
+          "frames": 8546,
+          "hash": "801643d18fcd4d77"
+        },
+        {
+          "seed": 3,
+          "won": true,
+          "gf": 3,
+          "ga": 2,
+          "frames": 15826,
+          "hash": "9f90de7447e1d09f"
+        },
+        {
+          "seed": 4,
+          "won": true,
+          "gf": 3,
+          "ga": 1,
+          "frames": 8626,
+          "hash": "4c67c4448f959320"
+        },
+        {
+          "seed": 5,
+          "won": true,
+          "gf": 3,
+          "ga": 2,
+          "frames": 11444,
+          "hash": "cc990f0178b10d2d"
+        },
+        {
+          "seed": 6,
+          "won": false,
+          "gf": 2,
+          "ga": 3,
+          "frames": 9146,
+          "hash": "62d4027180eefcb9"
+        },
+        {
+          "seed": 7,
+          "won": true,
+          "gf": 3,
+          "ga": 2,
+          "frames": 13061,
+          "hash": "078454285ccf5096"
+        },
+        {
+          "seed": 8,
+          "won": false,
+          "gf": 2,
+          "ga": 3,
+          "frames": 11539,
+          "hash": "a7be9b9727509fd7"
+        },
+        {
+          "seed": 9,
+          "won": true,
+          "gf": 3,
+          "ga": 2,
+          "frames": 11576,
+          "hash": "14a0e98b1bf1c21c"
+        },
+        {
+          "seed": 10,
+          "won": true,
+          "gf": 3,
+          "ga": 0,
+          "frames": 5959,
+          "hash": "609e9a9530c09ed5"
+        },
+        {
+          "seed": 11,
+          "won": true,
+          "gf": 3,
+          "ga": 1,
+          "frames": 8933,
+          "hash": "f094e90d663bb9ce"
+        },
+        {
+          "seed": 12,
+          "won": true,
+          "gf": 3,
+          "ga": 2,
+          "frames": 9065,
+          "hash": "e64b1dce9ced4b98"
+        }
+      ]
+    },
+    {
+      "cell": "l3_sharp",
+      "level": "l3",
+      "hand": "sharp",
+      "found": 32,
+      "completed": 32,
+      "wins": 31,
+      "pct": 97,
+      "lo": 84,
+      "hi": 99,
+      "draws": 0,
+      "gf": 2.97,
+      "ga": 0.56,
+      "frames": 7661,
+      "seconds": 702.9,
+      "runs": [
+        {
+          "seed": 1,
+          "won": true,
+          "gf": 3,
+          "ga": 2,
+          "frames": 11600,
+          "hash": "b2f4f3e0c8b37c49"
+        },
+        {
+          "seed": 2,
+          "won": true,
+          "gf": 3,
+          "ga": 0,
+          "frames": 5773,
+          "hash": "456c54f9fd74a17a"
+        },
+        {
+          "seed": 3,
+          "won": true,
+          "gf": 3,
+          "ga": 1,
+          "frames": 8652,
+          "hash": "dcd5de1a7af267cd"
+        },
+        {
+          "seed": 4,
+          "won": true,
+          "gf": 3,
+          "ga": 0,
+          "frames": 5476,
+          "hash": "dc68f4a6d0e6f851"
+        },
+        {
+          "seed": 5,
+          "won": true,
+          "gf": 3,
+          "ga": 0,
+          "frames": 6654,
+          "hash": "7b4818d9d57c1737"
+        },
+        {
+          "seed": 6,
+          "won": true,
+          "gf": 3,
+          "ga": 0,
+          "frames": 9041,
+          "hash": "077c9937f2d039a9"
+        },
+        {
+          "seed": 7,
+          "won": true,
+          "gf": 3,
+          "ga": 0,
+          "frames": 5425,
+          "hash": "85f746b03a9c20d0"
+        },
+        {
+          "seed": 8,
+          "won": true,
+          "gf": 3,
+          "ga": 0,
+          "frames": 6019,
+          "hash": "5dff89063fb04d61"
+        },
+        {
+          "seed": 9,
+          "won": true,
+          "gf": 3,
+          "ga": 0,
+          "frames": 5781,
+          "hash": "a2070fae9ca8b5cb"
+        },
+        {
+          "seed": 10,
+          "won": true,
+          "gf": 3,
+          "ga": 0,
+          "frames": 7392,
+          "hash": "4e981d7ac3922981"
+        },
+        {
+          "seed": 11,
+          "won": true,
+          "gf": 3,
+          "ga": 2,
+          "frames": 11490,
+          "hash": "96aefbc4be4697c4"
+        },
+        {
+          "seed": 12,
+          "won": true,
+          "gf": 3,
+          "ga": 0,
+          "frames": 7843,
+          "hash": "73804dce716e8c36"
+        },
+        {
+          "seed": 21,
+          "won": false,
+          "gf": 2,
+          "ga": 3,
+          "frames": 11857,
+          "hash": "6dc1cb3e835c47a4"
+        },
+        {
+          "seed": 22,
+          "won": true,
+          "gf": 3,
+          "ga": 0,
+          "frames": 5736,
+          "hash": "2ff8f387b588f6c8"
+        },
+        {
+          "seed": 23,
+          "won": true,
+          "gf": 3,
+          "ga": 2,
+          "frames": 10619,
+          "hash": "d5d9471e1a763dac"
+        },
+        {
+          "seed": 24,
+          "won": true,
+          "gf": 3,
+          "ga": 0,
+          "frames": 5833,
+          "hash": "04054733c6223ad6"
+        },
+        {
+          "seed": 25,
+          "won": true,
+          "gf": 3,
+          "ga": 0,
+          "frames": 5777,
+          "hash": "aaf1fe3190f80988"
+        },
+        {
+          "seed": 26,
+          "won": true,
+          "gf": 3,
+          "ga": 1,
+          "frames": 9594,
+          "hash": "976a29b0ecb8fc09"
+        },
+        {
+          "seed": 27,
+          "won": true,
+          "gf": 3,
+          "ga": 1,
+          "frames": 7856,
+          "hash": "1279a136cc773fd0"
+        },
+        {
+          "seed": 28,
+          "won": true,
+          "gf": 3,
+          "ga": 1,
+          "frames": 9849,
+          "hash": "08e5fb9343d68551"
+        },
+        {
+          "seed": 29,
+          "won": true,
+          "gf": 3,
+          "ga": 1,
+          "frames": 8545,
+          "hash": "3a0a5e72aae499b2"
+        },
+        {
+          "seed": 30,
+          "won": true,
+          "gf": 3,
+          "ga": 1,
+          "frames": 10594,
+          "hash": "22e0abe77a4c6923"
+        },
+        {
+          "seed": 31,
+          "won": true,
+          "gf": 3,
+          "ga": 0,
+          "frames": 5410,
+          "hash": "1ebde88e1e889d2b"
+        },
+        {
+          "seed": 32,
+          "won": true,
+          "gf": 3,
+          "ga": 1,
+          "frames": 7498,
+          "hash": "c4d5abbec8e4e095"
+        },
+        {
+          "seed": 33,
+          "won": true,
+          "gf": 3,
+          "ga": 0,
+          "frames": 6751,
+          "hash": "e972b0cc8d1d612d"
+        },
+        {
+          "seed": 34,
+          "won": true,
+          "gf": 3,
+          "ga": 0,
+          "frames": 6898,
+          "hash": "ea30d6e121bebb27"
+        },
+        {
+          "seed": 35,
+          "won": true,
+          "gf": 3,
+          "ga": 0,
+          "frames": 5991,
+          "hash": "e41e19132521ff2b"
+        },
+        {
+          "seed": 36,
+          "won": true,
+          "gf": 3,
+          "ga": 0,
+          "frames": 5326,
+          "hash": "2f8c2071db59f89d"
+        },
+        {
+          "seed": 37,
+          "won": true,
+          "gf": 3,
+          "ga": 2,
+          "frames": 10207,
+          "hash": "400cbb4168dd3330"
+        },
+        {
+          "seed": 38,
+          "won": true,
+          "gf": 3,
+          "ga": 0,
+          "frames": 6495,
+          "hash": "617216489535386b"
+        },
+        {
+          "seed": 39,
+          "won": true,
+          "gf": 3,
+          "ga": 0,
+          "frames": 7134,
+          "hash": "03fce8d7f194bc0d"
+        },
+        {
+          "seed": 40,
+          "won": true,
+          "gf": 3,
+          "ga": 0,
+          "frames": 6032,
+          "hash": "6bf2b56af24fe052"
+        }
+      ]
+    }
+  ]
+}
