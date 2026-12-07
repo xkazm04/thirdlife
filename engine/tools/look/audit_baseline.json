@@ -25,16 +25,16 @@
     },
     "bumper_kart_football": {
       "max": {
-        "sky_walls": 15,
-        "flat_colors.far": 15,
-        "pack_meshes": 688
+        "sky_walls": 3,
+        "flat_colors.far": 4,
+        "pack_meshes": 570
       },
       "target": {
         "sky_walls": 0,
         "flat_colors.far": 0,
         "pack_meshes": 528
       },
-      "note": "day 1: sky bands, sun, pier silhouettes built as geometry (WP-02-06 takes them out); far colours include the karts' own paint (counted, plan 02 T2)"
+      "note": "day 1: sky bands, sun, pier silhouettes built as geometry; 6 Dec WP-02-06: bands, sun, glints and foam gone (15 -> 3 sky walls: the far pier's lamp strings and the like), scenery in palette keys (far colours left are the karts' own paint, WP-02-08)"
     },
     "duel": {
       "max": {

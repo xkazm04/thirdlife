@@ -3,6 +3,7 @@ extends RefCounted
 ## nothing here writes the simulation (the state hash is the same with it skipped).
 
 const Pose := preload("pose.gd")
+const MOOD_T: float = 0.68          # WP-02-06: the hour of the pier (0.5 noon, 0.75 dusk), judged by eye on the stills
 
 var ctx
 var g
@@ -160,21 +161,6 @@ func dress() -> void:
 	ball_roll = toys.dress_ball(batch, ball_vis, float(g.law.ball_c["r"]), look["colors"])
 	Art.self_ring(g.player.visual)
 	(g.player.visual.get_node("Pole") as Node3D).visible = false     # the camera sits behind it: no flag in the view
-	var c: Dictionary = look["colors"]
-	var s: Dictionary = look["sky"]["steps"][0]
-	for i: int in look["sky"]["band_tops"].size():
-		_paint(lit.get("band%d" % i), s["bands"][i])
-	for role: String in ["sea", "foam", "sun"]:
-		_paint(lit.get(role), s[role])
-	_paint(lit.get("mast"), c["lamp_off"])
-	for role: String in ["hang", "pierlight"]:
-		_paint(lit.get(role), c["warm"])
-	_paint(lit.get("lantern"), c["lantern_off"])
-
-
-func _paint(mi: Variant, col: String) -> void:
-	if mi is MeshInstance3D:
-		(mi as MeshInstance3D).material_override = TLStyle.flat_material(Color(col))
 
 
 func kickoff() -> void:
@@ -221,6 +207,8 @@ func goal(side: String) -> void:
 
 
 func tick(frame: int) -> void:
+	if frame == 0:
+		TLStyleMood.clock(ctx.root, MOOD_T, {"clouds": 0.0, "reach": 140.0})   # WP-02-06: late afternoon from the style (drawing only)
 	for k in g.cars:
 		poses[k.id].tick(frame)
 	var p: Vector3 = g.ball["pos"]

@@ -29,6 +29,7 @@ and you bump him off the line; at supersonic speed (boost to the top) nose first
 | `scripts/sim/law.gd`, `car.gd` | the simulation: car (throttle curve, boost, brake, coast, RL's turning curvature, jump with hold, double jump, flip), ball (gravity, drag, restitution), arena (boards, glass to the ceiling, goal boxes, posts and bar), car-ball (inelastic + the Psyonix push), car-car (bump, demolition) |
 | `scripts/bot/brain.gd` | the bots: three roles (go, support, goalie), the kickoff flip, flips and jumps into the ball, pads |
 | `scripts/view/*` | the drawing: pose (lean, squat, hands, flip roll, landing squash, flame), camera (ball cam / car cam), boards, goals |
+| `gen/pier/*`, `data/look.json` | the pier (WP-02-06, 6 Dec): scenery colours are palette keys drawn through one `TLMesh` per batch (glowing keys for the lamps), the sea is the style's water, the sky and its hour are the style's (`TLStyleMood.clock` 0.68 at frame 0 in `scripts/view/view.gd`); no band, sun or glint is built as geometry |
 | `scripts/main.gd` | the match: kickoff, countdown, goals, overtime, HUD, test hooks (no keys: `t_gym`, `t_size_N`, `t_level_X`, `t_no_<ability>`, `t_scene_<name>`) |
 
 | Test | Stair step |
