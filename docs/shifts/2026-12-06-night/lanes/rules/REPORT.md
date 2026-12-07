@@ -1,25 +1,20 @@
-LANDABLE: R2 (lane rules, night of 6 Dec): a new game says its keys and its levels (PACK.md amendment of 2026-12-07)
+LANDABLE: R3 (lane rules, night of 6 Dec): the seeds say their keys and their level; fake runner left as is
 
-Acceptance
-- Block 960 (TL_QUIET=1, as the gate runs it): 9/9 PASS. none / keys_only / decoys (TLVehicle.set_controls(steer, throttle) and calls in tests/ do not count) FAIL lint.game naming the missing call; both PASS + smoke clean; game.duel grandfathered = reported; a Create copy of the rink base (new game id) passes lint.game; the base run as a counted dungeon: "8 rookie,pro,all-star 0 pro" (8 controls, 3 levels, 0 script errors, pro in force).
-- Lint over all 68 tracked packs: no game pack newly fails. Failures are the bad_* examples (by design), plus probe/inner and w_pile_x, which fail the same way on main.
-- foreman npm test: 594 pass, 0 fail, 6 skipped. Rink blocks 803, 851, 853: PASS. tl pack check hokej: PASS, hashes 17/17 as recorded. Fast tier: PASS (devx.test 356/356, lineage 4/4).
+(1) Seeds
+- seed_paddle already had set_controls; it now also declares a key-less level_normal and offers it as its one level.
+- seed_drive: set_controls with its 6 actions (steer, gas, reverse, brake, nitro); one level.
+- seed_wall: set_controls (walk WASD, run, throw); one level.
+- Lint: all three PASS. Seeds step: PASS 39/39 (through slot.sh). World: PASS 16/16, world = alone.
+- Blocks (TL_QUIET=1): 110 p7, 640 dungeon (incl. dungeon.hash_alone seed_paddle), 894 and 950 all PASS. Fast tier: PASS (devx.test 356/356).
 
-Static vs runtime: static. Lint never runs the pack. The play verb and the dungeon refuse a pack lint fails, so the rule holds wherever a game opens, at the cost of one text scan. Its limit: it proves the call is in the code, not that the call runs by frame 1. Block 960 checks frame 1 at run time for the base (counted dungeon result line).
+Hashes that moved: the state_hash of all three seeds. Why: the state hash covers every declared input action by name (kernel/host/statehash.gd, input part), and each seed now declares level_normal. Nothing played changed. Proof in r3-hash-parts.txt: 1800 headless played frames each, main vs tree, the hash part bodies_and_state is identical (paddle bc93a9a4c892f2ab, drive 742033372490e30a, wall 8fa55140a0454456; the wall's rng_state is equal too); only the full hash differs.
+- seed_paddle bot_win_regular seed 1: 1dbba8e4... -> 64a0f9da... (re-pinned in 950 with this reason).
+- seed_drive 1 a2940a17... -> 81095bcc...; seed_wall 1 5896844e... -> afdaffe0... (not pinned anywhere live; no devx/hashes ledger for seeds).
+- 894 expectation: seed_paddle levels 0 -> 1.
 
-Built
-- lint.gd: check lint.game, only for ids game.*. Errors use the existing kind "layout" (RUNNER.md lists the kinds).
-- lint_tables.gd: GAME_GRANDFATHER, 83 ids from a census of every pack.json on the machine (r2-game-census.tsv). Excluded because they already make both calls: half_court, biplane_duel, bumper_kart_football, shield_wall, hokej.
-- Rink base main.gd: on frame 1, set_controls and offer_levels, rows in data/keys.json. Frame 1 because levels offered before frame 0 make the exe tap the easiest level on top of HOME's pick.
-- Hokej takes the base change (no fork, so 851 stays green); arsenal_hockey and robot_soccer forks re-pinned in lineage.json.
-- Base stays at 5,700 lines, the e3g budget: a comment moved to README §10, new §11.
-- tl new pack scaffold (devx/templates/pack) makes both calls (+ui). builder.md gets the rule.
+(2) Fake runner: not done. fake-runner-core.ts is at 600/600, and the check would also fail every fake game.* fixture in Foreman's tests (game.t, game.x, game.paddle_court...), none of which call the two functions. Split I would make:
+- move the WP3b header comment (~30 lines) to foreman/src/testing/FAKE-RUNNER.md;
+- add fake-lint-game.ts (the check plus the grandfather ids, reading a FAKE_SAYS marker or the real calls);
+- give the fixture builders (wp3b goodPack, the helpers' scripted builders) the calls or the marker in one change.
 
-Moved test expectation: 853 base line counts 5697->5700, 6197->6200 (the base grew 3 lines).
-
-Other areas' files: engine/packs/hokej, engine/templates/rink_game, foreman/prompts/builder.md, devx/templates/pack, selftest 853.
-
-Questions / next
-- Seeds (seed_paddle lacks offer_levels; seed_drive, seed_wall lack both): a Foreman job from a seed fails lint until its builder adds the calls. Make the seeds call both?
-- fake-runner-core.ts (600 lines, at the cap) does not mirror lint.game.
-- RUNNER.md: add lint.game to the check id list.
+Changed: engine/seeds/{seed_paddle,seed_drive,seed_wall}/scripts/main.gd, selftest 894 and 950, lane STANDUP, r3-hash-parts.txt, REPORT.txt.

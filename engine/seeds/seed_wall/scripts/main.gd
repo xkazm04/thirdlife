@@ -90,6 +90,9 @@ func _pack_setup(c) -> void:
 
 	for action: Array in [[&"left", KEY_A], [&"right", KEY_D], [&"forward", KEY_W], [&"back", KEY_S], [&"run", KEY_SHIFT], [&"throw", KEY_SPACE]]:
 		ctx.input.declare(action[0], [action[1]])
+	hud.set_controls([[[&"forward", &"left", &"back", &"right"], "walk"], [&"run", "run"], [&"throw", "throw"]])
+	ctx.input.declare(&"level_normal", [])                 # key-less: the seed has one level (PACK.md amendment of 2026-12-07)
+	ctx.offer_levels([["normal", &"level_normal"]], 0)
 	cam = ctx.cameras.orbit(player, tune["camera"], &"player")       # behind and above the walker
 	ctx.cameras.frame(player, float(tune["camera_fill"]))            # the walker covers this share of the frame height
 	for view: String in built["cams"]:

@@ -40,6 +40,9 @@ if [ -z "$FILTER" ] || [[ "hand_timed.all" == *"$FILTER"* ]] || [[ "$FILTER" == 
   check hand_timed.run_old_paddle 0 bot "--pack=$HERE/../seeds/seed_paddle" --test=tests/bot_win_regular.gd --seed=1 -- '"id":"bot.ok","ok":true'
   why=""; h1="$(field hand_timed.run_old_pointer state_hash)"; h2="$(field hand_timed.run_old_paddle state_hash)"
   [ "$h1" = "7e4ff927a1f03d439b067103558e04a76535ecb48064cb9c86ef619dc0349a9d" ] || why="ex_pointer_hand bot_aim_regular seed 1: ${h1:-none}"
-  [ "$h2" = "1dbba8e42b6019714964edc95dae4885afc8a4a109524e6cefd1e766fb5d6de4" ] || why="${why:+$why; }seed_paddle bot_win_regular seed 1: ${h2:-none}"
-  verdict hand_timed.old_hashes "$why" "ex_pointer_hand ${h1:0:16}, seed_paddle ${h2:0:16} as at c815eb49"
+  # seed_paddle re-pinned by lane rules R3 (7 Dec): the seed declares a key-less level_normal action (ctx.offer_levels, PACK.md
+  # amendment of 2026-12-07) and the state hash covers every declared action by name; bodies and _pack_state() are unchanged
+  # (hash part bodies_and_state bc93a9a4c892f2ab before and after, 1800 played frames), and the hand never names it.
+  [ "$h2" = "64a0f9da455d111c27c3f189f333523507ee6ed2f0a29aedb827e80c8164286e" ] || why="${why:+$why; }seed_paddle bot_win_regular seed 1: ${h2:-none}"
+  verdict hand_timed.old_hashes "$why" "ex_pointer_hand ${h1:0:16} as at c815eb49, seed_paddle ${h2:0:16} as at R3"
 fi
