@@ -7,7 +7,7 @@ Street basketball under the viaduct arches. You (the green ring) play with Mags 
   - The shot clock is 12 s.
   - After a basket the other side inbounds from under the rim.
   - After a steal or a defensive rebound the ball must go back past the arc before a shot. Until then Space is a pump
-    fake, and the legend says so.
+    fake, and the key strip says so.
 - **Verbs:** NBA Jam's three buttons.
 
 Rebuilt by hand on the night of 29-30 Nov 2026 (lane G-court), replacing the Create game `n_court_taught` v0.1.11. The
@@ -19,7 +19,7 @@ Play it with `tl play half_court`. The level of the rivals is the param `level` 
 offers the next level on Enter; hold R to start a match again (a tap does nothing); a tie at the horn says "NEXT BASKET
 WINS"; drills stage their rivals at PRO (`drill_level`) whatever the match level.
 
-| Key | Does (the legend at the bottom always says what each key does now) |
+| Key | Does (the key strip bottom left always says what each key does now) |
 |---|---|
 | W A S D (or the arrows) | move; W is toward the hoop |
 | Shift (held) | turbo: faster, a higher jump. The bar (top left) lasts 3 s and refills when you rest |
@@ -58,7 +58,10 @@ WINS"; drills stage their rivals at PRO (`drill_level`) whatever the match level
     of the rim, the nearest free rival steps into your line with his level's `help` (ROOKIE 0, PRO 0.5, ALL-STAR 0.9)
     and the man he left goes to the nearest open spot inside the arc. The defence lives in `scripts/brain_def.gd`.
 - **The view** (`scripts/view.gd`) draws the figures (TLRigs biped plus the pack's basketball pose clips in
-  `data/clips.json`), the ball, the hoop, the camera and the HUD. Every frame, headless too, it runs the visual checks:
+  `data/clips.json`), the ball, the hoop, the camera and the HUD: the house broadcast HUD (kernel 1.41, the owner's style of 7 Dec):
+  one score bar top centre (CREW and QUARRY in their jackets' colours, the clock, the shot clock and the level in the
+  tab), the keys of now in a strip bottom left, TURBO bottom right only while the bar is not full, and events as banners
+  (a basket in the centre in the scorer's colour, a block, a steal or OUT low, NEXT BASKET WINS at the top). Every frame, headless too, it runs the visual checks:
   - no foot under the court;
   - no two bodies through each other;
   - no bone scale other than 1;

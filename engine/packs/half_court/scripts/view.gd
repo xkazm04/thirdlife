@@ -82,13 +82,11 @@ func setup(c, s, t: Dictionary) -> void:
 		ring.add_child(seg)
 	hud = TLHud.create()
 	ctx.root.add_child(hud)
-	hud.add_label(&"score", "", &"top")
-	hud.add_label(&"clock", "", &"top_right")
-	hud.add_label(&"level", "", &"top_left")
-	hud.add_label(&"turbo", "", &"top_left")
-	hud.add_label(&"legend", "", &"bottom")
-	hud.add_label(&"banner", "", &"center")
-	hud.set_align(&"banner", &"center")
+	# the house broadcast HUD (kernel 1.41, the owner's style of 7 Dec): one score bar top centre (sides in their jackets'
+	# colours, the clock, the shot clock in the tab, the level chip), the keys of NOW in a strip, turbo only while it is
+	# not full, the events as banners; nothing else on the court (docs/shifts/2026-12-07-day/lanes/fake/half_court-HUD.md)
+	hud.score_bar([{"id": "crew", "name": "CREW", "color": "yellow"}, {"id": "quarry", "name": "QUARRY", "color": "cliff"}], {"clock": &"down"})
+	_say("FIRST TO %d" % int(tune["rules"]["to"]), 180, {"place": &"top"})
 	var cam: Dictionary = tune["camera"]
 	play_cam = ctx.cameras.add_view(&"play", Vector3(0, float(cam["height"]), float(cam["distance"])), Vector3(0, float(cam["look_h"]), float(cam["look_z"])), float(cam["fov"]))
 	side_cam = ctx.cameras.add_view(&"side", Vector3(9, 2.6, 6), Vector3(0, 1.4, 5), float(cam["side_fov"]))
@@ -328,13 +326,20 @@ func _rim_and_events(frame: int) -> void:
 			continue
 		if String(ev["kind"]) in ["drill", "match_start"]:
 			prev_sock.clear()
+			hud.clear_banners()
+			if String(ev["kind"]) == "match_start":
+				_say("FIRST TO %d" % int(tune["rules"]["to"]), 180, {"place": &"top"})
 		shown[ev.hash()] = true
 		var by = sim.p_of(String(ev["by"]))
 		var at = Vector3(by.pos.x, 0, by.pos.y) if by else sim.ball
 		arena.on_event(ev, at)
 		match String(ev["kind"]):
 			"make":
-				_say(("S L A M !" if ev["data"].get("dunk", false) else ("+%d" % int(ev["data"]["pts"]))), 60)
+				# a basket stops play (the inbound): a centre banner in the scorer's colour, the score under it
+				var side := String(by.team) if by else "crew"
+				var sc: Dictionary = sim.score
+				_say("SLAM!" if ev["data"].get("dunk", false) else "+%d" % int(ev["data"]["pts"]), 90, {"place": &"centre", "side": side,
+					"priority": 3 if ev["data"].get("dunk", false) else 2, "sub": "%s %d : %d" % [side.to_upper(), int(sc[side]), int(sc[sim.other(side)])]})
 				if ev["data"].get("dunk", false):
 					rim_shake = 30
 					ctx.cameras.shake(0.14, 14)
@@ -342,12 +347,12 @@ func _rim_and_events(frame: int) -> void:
 					TLAudio.play("hit_metal", sim.hoop())
 				TLAudio.play("cheer", sim.hoop(), -10.0)
 			"block":
-				_say("B L O C K E D !", 60)
+				_say("BLOCKED!", 60, {})
 				ctx.cameras.shake(0.1, 10)
 				TLAudio.play("hit_wood", sim.ball)
 				TLVfx.burst("sparks", sim.ball, ctx.root, {"scale": 0.7})
 			"steal", "intercept":
-				_say("S T E A L !", 45)
+				_say("STEAL!", 45, {})
 				TLAudio.play("hit_wood", sim.ball, -6.0)
 			"shove":
 				ctx.cameras.shake(0.12, 10)
@@ -358,13 +363,15 @@ func _rim_and_events(frame: int) -> void:
 			"bump":
 				TLAudio.play("hit_wood", at, -10.0)
 			"shot_clock":
-				_say("SHOT CLOCK", 60)
+				_say("SHOT CLOCK", 60, {"priority": 2})
 			"out":
-				_say("OUT", 45)
+				_say("OUT", 45, {"priority": 2})
 			"match_end":
-				_say("%s WINS" % String(ev["data"]["winner"]).to_upper(), 600)
+				var w := String(ev["data"]["winner"])
+				_say("%s WINS" % w.to_upper(), 0, {"place": &"centre", "side": w, "priority": 3,
+					"sub": "%d : %d" % [int(sim.score[w]), int(sim.score[sim.other(w)])]})
 			"sudden":
-				_say("NEXT BASKET WINS", 120)            # WP-01-10: a tie at the horn says what happens
+				_say("NEXT BASKET WINS", 0, {"place": &"top"})            # WP-01-10: a tie at the horn says what happens
 	if shown.size() > 400:
 		shown.clear()
 	if rim_shake > 0:
@@ -376,9 +383,13 @@ func _rim_and_events(frame: int) -> void:
 		board.position = board_at + Vector3(amp * 0.6, amp * 0.3, 0)
 
 
-func _say(text: String, frames: int) -> void:
+# an event in words: the kit's banner (place, side, priority; frames 0 = held until a higher one or a new match), and the
+# same words in view.state()["banner"] while they show (held ones as long as 600 frames, as before)
+func _say(text: String, frames: int, opts: Dictionary) -> void:
 	banner = text
-	banner_f = frames
+	banner_f = frames if frames > 0 else 600
+	opts["frames"] = frames
+	hud.banner(text, opts)
 
 
 func legend() -> String:
@@ -399,30 +410,69 @@ func legend() -> String:
 
 func _hud(frame: int) -> void:
 	var sc: Dictionary = sim.score
-	_text(&"score", "CREW %d  -  %d QUARRY" % [int(sc["crew"]), int(sc["quarry"])])
+	if _changed(&"crew", int(sc["crew"])):
+		hud.set_score(&"crew", int(sc["crew"]))
+	if _changed(&"quarry", int(sc["quarry"])):
+		hud.set_score(&"quarry", int(sc["quarry"]))
 	var left := maxi(0, int(float(tune["rules"]["time_s"]) * 60.0) - sim.clock) / 60
+	if _changed(&"clock", left):
+		hud.set_clock_frames(left * 60, &"down")
+	# the shot clock in the tab under the clock while a side has the ball; nothing between possessions
 	var shot := ceili(maxf(0.0, sim.shot_clock) / 60.0)
-	_text(&"clock", "%d:%02d   SHOT %s" % [left / 60, left % 60, str(shot) if sim.ball_state in ["held", "pass"] else "--"])
-	var you = sim.p_of("you")
-	_text(&"level", "%s   FIRST TO %d%s" % [String(tune["levels"][clampi(sim.level, 0, 2)]["name"]), int(tune["rules"]["to"]),
-		"\n1 2 3: LEVEL" if sim.levels_open() and sim.drill == "" else ""])   # WP-01-10: said while the keys work (own line: the score sits beside it)
-	_text(&"turbo", "TURBO " + "|".repeat(int(round(you.energy * 20.0))) + ".".repeat(20 - int(round(you.energy * 20.0))))
+	var period: String = "SHOT %d" % shot if sim.ball_state in ["held", "pass"] else ""
+	if _changed(&"period", period):
+		hud.set_period(period)
+	var lv := String(tune["levels"][clampi(sim.level, 0, 2)]["name"])
+	if _changed(&"level", lv):
+		hud.set_level(lv)
+	# turbo only while the bar is not full (hidden until it matters)
+	var e: float = sim.p_of("you").energy
+	var t: float = snappedf(e, 0.05) if e < 0.995 else -1.0
+	if _changed(&"turbo", t):
+		hud.set_status(&"turbo", {"label": "TURBO", "frac": t} if t >= 0.0 else {})
+	# the keys of NOW: the strip's rows are re-called when the meaning of a key changes (legend() names the context; the
+	# level keys are a row while they work); view.state()["legend"] keeps the one-line words the tests read
 	var l := legend()
-	if l != legend_shown:
+	var open: bool = sim.levels_open() and sim.drill == "" and not sim.over
+	var moved := _changed(&"legend", l)
+	if _changed(&"open", open) or moved:
 		legend_shown = l
-		hud.set_text(&"legend", l)
+		hud.set_controls(_strip_rows(open), {"strip": true, "rows_max": 5})
 	if banner_f > 0:
 		banner_f -= 1
-	var b := banner if banner_f > 0 else ""
-	if hud.text_of(&"banner") != b:
-		hud.set_text(&"banner", b)
-		hud.set_plate(&"banner", b != "")
+		if banner_f == 0:
+			banner = ""
 
 
-func _text(id: StringName, t: String) -> void:
-	if hud_cache.get(id, "") != t:
-		hud_cache[id] = t
-		hud.set_text(id, t)
+func _changed(id: StringName, v: Variant) -> bool:
+	if hud_cache.has(id) and hud_cache[id] == v:
+		return false
+	hud_cache[id] = v
+	return true
+
+
+# the strip's rows for the context legend() names: [action or [actions], what it does now]
+func _strip_rows(levels_open: bool) -> Array:
+	var you = sim.p_of("you")
+	var move := [&"up", &"left", &"down", &"right"]
+	var lv := [&"level_1", &"level_2", &"level_3"]
+	var rows: Array = []
+	if sim.over:
+		if sim.winner == "crew" and sim.level < 2:
+			rows.append([&"next", "next level: %s" % String(tune["levels"][sim.level + 1]["name"])])
+		rows.append_array([[&"rematch", "play again"], [lv, "level"]])
+	elif sim.owner == "you" and sim.ball_state == "held":
+		if not sim.cleared:
+			rows.append_array([[move, "past the arc"], [&"pass", "pass"], [&"turbo", "turbo"]])
+		else:
+			rows.append_array([[&"shoot", "shoot, tap: fake"], [[&"turbo", &"shoot"], "dunk"], [&"pass", "pass"]])
+	elif sim.side == you.team:
+		rows.append_array([[move, "move"], [&"pass", "call for the ball"], [&"shoot", "jump"], [&"turbo", "turbo"]])
+	else:
+		rows.append_array([[&"shoot", "jump to block"], [&"pass", "steal"], [[&"turbo", &"pass"], "shove"], [&"turbo", "turbo"]])
+	if levels_open:
+		rows.append([lv, "level"])
+	return rows
 
 
 func _camera() -> void:
