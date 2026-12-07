@@ -1,0 +1,2 @@
+09:02 | state: working | did: read the day brief and rules; tree d1207-look at cda856f8; package 1 (kart deck): before shots + audit running | next: remove the plank overlay in gen/pier/scenery.gd | gates: -
+09:11 | state: done | did: package 1 (kart deck) landable: overlay gone, lines white 0.8 m; pack check hashes 12/12 as recorded; band 0.94/1.00; kart. 2/0 | next: HUD inventories + specs (kart, biplane) and BEFORE stills | gates: PASS fast tier 6/6

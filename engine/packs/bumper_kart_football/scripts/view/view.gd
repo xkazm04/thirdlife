@@ -3,6 +3,7 @@ extends RefCounted
 ## nothing here writes the simulation (the state hash is the same with it skipped).
 
 const Pose := preload("pose.gd")
+const LINE_W: float = 0.8           # 7 Dec: the painted lines 0.8 m wide (were 0.5) so they read on the style's wood deck
 const MOOD_T: float = 0.68          # WP-02-06: the hour of the pier (0.5 noon, 0.75 dusk), judged by eye on the stills
 
 var ctx
@@ -101,16 +102,16 @@ func _marks() -> void:
 	var hx: float = _m(a["half_x"])
 	var hz: float = _m(a["half_z"])
 	var line := Color(str(cfg["look"]["line"]))
-	Art.box(ctx.root, Vector3(hx * 2.0, 0.03, 0.5), line, Vector3(0, 0.02, 0))
+	Art.box(ctx.root, Vector3(hx * 2.0, 0.03, LINE_W), line, Vector3(0, 0.02, 0))
 	for i: int in 48:
 		var ang: float = TAU * i / 48.0
-		var seg: MeshInstance3D = Art.box(ctx.root, Vector3(0.5, 0.03, 14.0 * TAU / 48.0 + 0.1), line, Vector3(cos(ang) * 14.0, 0.02, sin(ang) * 14.0))
+		var seg: MeshInstance3D = Art.box(ctx.root, Vector3(LINE_W, 0.03, 14.0 * TAU / 48.0 + 0.1), line, Vector3(cos(ang) * 14.0, 0.02, sin(ang) * 14.0))
 		seg.rotation.y = -ang
 	for e: int in [-1, 1]:
 		var bz: float = e * (hz - 18.0)
-		Art.box(ctx.root, Vector3(48.0, 0.03, 0.5), line, Vector3(0, 0.02, bz))
+		Art.box(ctx.root, Vector3(48.0, 0.03, LINE_W), line, Vector3(0, 0.02, bz))
 		for s: int in [-1, 1]:
-			Art.box(ctx.root, Vector3(0.5, 0.03, 18.0), line, Vector3(s * 24.0, 0.02, e * (hz - 9.0)))
+			Art.box(ctx.root, Vector3(LINE_W, 0.03, 18.0), line, Vector3(s * 24.0, 0.02, e * (hz - 9.0)))
 
 
 func add_car(k) -> void:

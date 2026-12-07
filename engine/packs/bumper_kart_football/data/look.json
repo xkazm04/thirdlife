@@ -19,7 +19,6 @@
   "iron_dark": "pine",
   "warm": "window",
   "silhouette": "roof_slate",
-  "planks": ["wood", "plank", "wood_light"],
   "gap": "wood_dark",
   "walk": "wood_dark",
   "wood_dark": "rebar",
@@ -124,7 +123,6 @@
   "wheel_r": 4.5
  },
  "pier": {
-  "plank_w": 1.2,
   "circle_r": 6.0,
   "panel_w": 2.4,
   "panel_low": 0.2,

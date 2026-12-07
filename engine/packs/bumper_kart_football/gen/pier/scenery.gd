@@ -1,15 +1,8 @@
 extends RefCounted
-## The pier round the kit parts: planks, painted boards, boardwalk, sea, stalls, bunting and lanterns (the sky is the style's).
+## The pier round the kit parts: painted boards, boardwalk, sea, stalls, bunting and lanterns (the sky is the style's).
 
 static func generate(_ctx) -> void:
 	pass
-
-
-## Half width of the deck at z, following the rounded corners.
-static func _half(d: Dictionary, z: float) -> float:
-	var cr: float = d["corner"]
-	var u: float = maxf(absf(z) - (float(d["half_z"]) - cr), 0.0)
-	return float(d["half_x"]) - cr + sqrt(maxf(cr * cr - u * u, 0.0))
 
 
 static func build(Batch: GDScript, root: Node3D, d: Dictionary, look: Dictionary) -> void:
@@ -19,17 +12,8 @@ static func build(Batch: GDScript, root: Node3D, d: Dictionary, look: Dictionary
 	var hz: float = d["half_z"]
 	var cr: float = d["corner"]
 	var b = Batch.new()
-	# planks across the deck
-	var step: float = p["plank_w"]
-	var rows: int = ceili(hz * 2.0 / step)
-	for i: int in rows:
-		var z0: float = -hz + i * hz * 2.0 / rows
-		var z1: float = -hz + (i + 1) * hz * 2.0 / rows
-		var a: float = _half(d, z0)
-		var e: float = _half(d, z1)
-		var col: String = c["planks"][(i * 2 + i / 3) % c["planks"].size()]
-		b.quad(col, Vector3(-a, 0.008, z0), Vector3(a, 0.008, z0), Vector3(e, 0.008, z1 - 0.07), Vector3(-e, 0.008, z1 - 0.07), Vector3.UP)
-		b.quad(c["gap"], Vector3(-e, 0.006, z1 - 0.07), Vector3(e, 0.006, z1 - 0.07), Vector3(e, 0.006, z1), Vector3(-e, 0.006, z1), Vector3.UP)
+	# the deck is the kit ground_patch of data/venue.json (surface wood): the style draws its boards (7 Dec: the plank
+	# overlay that drew boards over boards is gone, the owner's choice)
 	b.box(c["cream"], Vector3(hx * 2.0, 0.004, 0.35), Vector3(0, 0.014, 0))
 	var circle: float = p["circle_r"]
 	for i: int in 40:
