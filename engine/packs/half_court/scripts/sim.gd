@@ -2,6 +2,14 @@ extends "sim_ball.gd"
 ## Half-court 3 v 3: the game's own simulation, its frame (sim_base.gd says what an intent is). The bodies, the verbs,
 ## the contact and the rules.
 
+var sudden := false             # WP-01-10: the horn sounded on a tie: the next basket wins (said once)
+
+
+## WP-01-10: the level may change (keys 1 2 3) before anything happened (0:0 in the first 10 s), after the end, and in a drill.
+func levels_open() -> bool:
+	return over or drill != "" or (int(score["crew"]) == 0 and int(score["quarry"]) == 0 and clock < 600)
+
+
 func setup(t: Dictionary, r: RandomNumberGenerator) -> void:
 	tune = t
 	rng = r
@@ -42,6 +50,7 @@ func restart() -> void:
 	winner = ""
 	clock = 0
 	dead_f = 0
+	sudden = false
 	restart_n += 1
 	_give("you", "start")
 	cleared = true
@@ -73,6 +82,8 @@ var drill_f := 0
 func set_drill(kind: String) -> void:
 	drill = kind
 	drill_f = frame
+	level = int(tune.get("drill_level", level))      # WP-01-10: a drill stages its rivals at PRO whatever the match level
+	sudden = false
 	over = false
 	winner = ""
 	score = {"crew": 0, "quarry": 0}
@@ -545,6 +556,6 @@ func _rules() -> void:
 	if clock >= int(float(tune["rules"]["time_s"]) * 60.0) and not over:
 		if score["crew"] != score["quarry"]:
 			_finish("crew" if score["crew"] > score["quarry"] else "quarry", "time")
-		elif not flight.has("sudden"):
+		elif not sudden:
 			emit("sudden")
-			flight["sudden"] = true
+			sudden = true

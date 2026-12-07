@@ -15,7 +15,9 @@ teardown, the reference rows and every figure are in
 `docs/shifts/2026-11-29-night/lanes/G-court/PROOF-G-court.md`.
 
 Play it with `tl play half_court`. The level of the rivals is the param `level` (0 ROOKIE, 1 PRO, 2 ALL-STAR), or keys
-1 2 3 before the first two seconds and after the end.
+1 2 3 at 0:0 in the first ten seconds and after the end. 0.2.2 (WP-01-10, the first match): you start at ROOKIE; a win
+offers the next level on Enter; hold R to start a match again (a tap does nothing); a tie at the horn says "NEXT BASKET
+WINS"; drills stage their rivals at PRO (`drill_level`) whatever the match level.
 
 | Key | Does (the legend at the bottom always says what each key does now) |
 |---|---|
@@ -59,6 +61,7 @@ Play it with `tl play half_court`. The level of the rivals is the param `level` 
 | `bot_match_auto.gd` | 4 bots | a whole match with the brain at every place: it ends, every verb is used, 0 visual defects |
 | `bot_sheet_rookie.gd`, `bot_sheet_pro.gd`, `bot_sheet_allstar.gd` (`support/sheet.gd`) | bot sheet | one autopilot match a level, the three rivals read as a referee would (WP-05-06): fair (fastest free run and turbo against the tuning, the level row's `aim`), present (longest stand while the ball is live; verbs a live minute), readable (frames from coming into reach to a reach or a shove). ok: the match ended and no rival outruns the tuning by more than 2 %; the rest is reported |
 | `bot_match_rules.gd` | 5 match | the first possession, the shot clock, the clear past the arc, 1 and 2 points, the inbound after a basket, the end |
+| `bot_first_level.gd` | first match | WP-01-10: no key is ROOKIE and the line names 1 2 3; level_2 in the first 10 s starts PRO; level_3 at 0:0 past 10 s changes nothing; a staged win (key-less `t_win`) offers ENTER: NEXT LEVEL and `next` plays it; 1 2 3 work after the end; R tapped does nothing, R held 45 frames starts one new match |
 | `bot_ladder_<level>_<hand>.gd` | 4-5 | one match through a person's hand (`tests/support/pilot.gd` through `TLHand`): `tl ladder --pack engine/packs/half_court` (not in the manifest: tl ladder finds them on disk and stages a copy at `.tl/ladder/half_court/`; `--against last` gives before -> after). The pilot plays one plan for every hand: its own draws are seeded without the hand's name, and it lets go of a jump shot once, timed to the top it sees coming from the gather, through `hand.release_at` (0.2.1; before, it let go early by a table of its own, `LATE`) |
 
 Drills for the tests are input actions with no key (`drill_<kind>`, `autopilot`; `sim.gd` DRILLS).
