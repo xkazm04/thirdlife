@@ -232,6 +232,8 @@ static func run(pack_dir: String) -> Dictionary:
 	var kit_call_re: RegEx = RegEx.create_from_string("TLKit\\s*\\.\\s*build\\s*\\(")
 	var world_uses: Dictionary = {"global_position": 0, "global_transform": 0, "to_global": 0, "look_at": 0}
 	var kit_build_calls: int = 0
+	var says_keys: bool = false; var says_levels: bool = false     # PACK.md amendment of 2026-12-07 (a game, outside tests/)
+	var levels_re: RegEx = RegEx.create_from_string("\\.\\s*offer_levels\\s*\\(")
 	var geo_re: RegEx = RegEx.create_from_string(Tables.GEOMETRY_RE)
 	var pack_res: String = ProjectSettings.localize_path(pack_dir)
 	for rel: String in gd_files:
@@ -289,6 +291,9 @@ static func run(pack_dir: String) -> Dictionary:
 			var wk: String = hit.get_string(1).replace("(", "").strip_edges()
 			world_uses[wk] = int(world_uses[wk]) + 1
 		kit_build_calls += kit_call_re.search_all(code).size()
+		if top_dir != "tests":
+			says_keys = says_keys or _hud_controls_call(code)
+			says_levels = says_levels or levels_re.search(code) != null
 		for hit: RegExMatch in kit_build_re.search_all(src):      # the kind is a string literal: read it from the source text
 			kit_kinds[hit.get_string(1)] = int(kit_kinds.get(hit.get_string(1), 0)) + 1
 	size_err.append_array(LintBase.size_errors(own_lines, total_lines - test_lines, test_lines, base, MAX_PACK_LINES))
@@ -300,6 +305,9 @@ static func run(pack_dir: String) -> Dictionary:
 	checks.append({"id": "lint.fence", "ok": fence.is_empty(), "detail": _detail(fence, "no fenced pattern in %d scripts" % gd_files.size())})
 	checks.append({"id": "lint.capabilities", "ok": caps_err.is_empty(), "detail": _detail(caps_err, "every kernel capability used is declared")})
 	checks.append({"id": "lint.size", "ok": size_err.is_empty(), "detail": _detail(size_err, "%d lines of GDScript%s, %d bytes of data" % [total_lines, LintBase.detail(own_lines, base), data_bytes])})
+	if str(m.get("id", "")).begins_with(Tables.GAME_PREFIX):
+		var game_err: Array = _game_says(str(m["id"]), says_keys, says_levels, checks)
+		errors.append_array(game_err)
 	return {"manifest": m, "checks": checks, "errors": errors,
 		"composability": {"gdscript_lines": lines, "kit_parts_added": kit_parts_added, "bypasses": bypasses,
 			"kit_parts_used": _sum(kit_kinds), "kit_kinds_used": _sorted_keys(kit_kinds), "kit_build_calls": kit_build_calls,
@@ -431,3 +439,56 @@ static func _load_problem(src: String, code: String, at: int, pack_res: String, 
 	if fn == "load":
 		return "of the relative path '%s': load() would read it from the engine's root; use ctx.load_script()" % path
 	return ""
+
+
+## PACK.md amendment of 2026-12-07: a game says its keys and its levels. Static: the calls are in the pack's own scripts
+## (tests/ aside); lint never runs the pack, so "by frame 1" is the base's and the builder's to keep (smoke sees the run).
+## Adds the `lint.game` check; returns the errors (none for a grandfathered game, which is reported in the detail).
+static func _game_says(id: String, keys: bool, levels: bool, checks: Array) -> Array:
+	var missing: PackedStringArray = PackedStringArray()
+	if not keys:
+		missing.append("TLHud.set_controls(rows)")
+	if not levels:
+		missing.append("ctx.offer_levels(rows, current)")
+	var errs: Array = []
+	var ok_text: String = "a game: calls TLHud.set_controls and ctx.offer_levels"
+	if not missing.is_empty() and Tables.GAME_GRANDFATHER.has(id):
+		ok_text = "grandfathered (a game before 2026-12-07), reported, not failed: no script calls %s" % " or ".join(missing)
+	else:
+		for call: String in missing:
+			errs.append({"kind": "layout", "file": "scripts/", "message": "a game (id game.*) must call %s by frame 1 so a person sees its keys and its levels; no script outside tests/ calls it (PACK.md amendment of 2026-12-07; one level is one row)" % call})
+	checks.append({"id": "lint.game", "ok": errs.is_empty(), "detail": _detail(errs, ok_text)})
+	return errs
+
+
+## TLHud.set_controls(rows[, {}]), not TLVehicle.set_controls(steer, throttle, ...): a call with one argument, or a
+## second that is a dictionary. `code` is strip()ped (strings blank, so their commas do not count).
+static func _hud_controls_call(code: String) -> bool:
+	var at: int = code.find("set_controls")
+	while at >= 0:
+		var i: int = at + "set_controls".length()
+		while i < code.length() and (code[i] == " " or code[i] == "\t" or code[i] == "\n"):
+			i += 1
+		var word_start: bool = at == 0 or not (code[at - 1].is_valid_identifier() or code[at - 1].is_valid_int())
+		if word_start and i < code.length() and code[i] == "(":
+			var depth: int = 0
+			var commas: int = 0
+			var second: String = ""
+			i += 1
+			while i < code.length():
+				var c: String = code[i]
+				if c == "(" or c == "[" or c == "{":
+					depth += 1
+				elif c == ")" or c == "]" or c == "}":
+					if depth == 0:
+						break
+					depth -= 1
+				elif c == "," and depth == 0:
+					commas += 1
+					if commas == 1:
+						second = code.substr(i + 1, 64).strip_edges().left(1)
+				i += 1
+			if commas == 0 or (commas == 1 and (second == "{" or second == ")")):
+				return true
+		at = code.find("set_controls", at + 1)
+	return false

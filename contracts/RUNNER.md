@@ -54,7 +54,7 @@ A bot that simply does not finish within `--frames` is exit `1`, outcome `failed
 
 - `outcome` is one of `passed`, `failed`, `not_run`, `watchdog`. It always agrees with the exit code.
 - `checks[].id` values are stable strings, namespaced by verb: `lint.schema`, `lint.layout`, `lint.fence`,
-  `lint.capabilities`, `lint.size`, `smoke.loads`, `smoke.no_script_errors`, `smoke.watchdog`,
+  `lint.capabilities`, `lint.size`, `lint.game` (a new game says its keys and levels: PACK.md amendment of 2026-12-07; its errors are kind `layout`), `smoke.loads`, `smoke.no_script_errors`, `smoke.watchdog`,
   `invariants.determinism`, `invariants.below_ground`, `invariants.frame_budget`, `invariants.entity_budget`,
   `bot.completed`, `bot.ok`, `capture.written`. More may be added; none of these may be renamed.
 - `errors[].kind` is one of `schema`, `layout`, `fence`, `capability`, `size`, `script_error`, `watchdog`, `load`,

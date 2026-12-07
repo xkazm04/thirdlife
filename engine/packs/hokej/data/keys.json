@@ -1,0 +1,14 @@
+{
+  "about": "What the exe's pause card and result line show (contracts/PACK.md, amendment of 2026-12-07; main.gd, frame 1): controls [[action or [actions], word]] read from the live bindings (TLHud.set_controls); levels [[label, action]], easiest first, the key-less actions HOME taps (ctx.offer_levels; scripts/hud/screen.gd LEVEL_ACTIONS). A skin may change the words, never the actions.",
+  "controls": [
+    [["k_w", "k_a", "k_s", "k_d"], "skate"],
+    ["m_left", "shoot / cross-check"],
+    ["m_right", "pass / check"],
+    ["k_space", "poke"],
+    ["k_shift", "sprint"],
+    ["k_ctrl", "brake"],
+    ["k_e", "spin"],
+    ["k_f", "ability"]
+  ],
+  "levels": [["rookie", "level_rookie"], ["pro", "level_pro"], ["all-star", "level_all_star"]]
+}

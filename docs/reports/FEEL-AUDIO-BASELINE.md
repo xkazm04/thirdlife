@@ -63,3 +63,11 @@ hokej's (-27.3); loudest tenth at least 5 dB over the median.
 | biplane_duel | yes | no (5 %) | no (16.3 under) | no (3.7) | not met |
 
 WP-04-05 and WP-04-06 re-record shield wall and half-court against this table.
+
+## After WP-04-05 (shield wall's sounds, 7 Dec)
+
+The same bot (`tests/bot_clumsy.gd`, 3600 frames, seed 1) after shield wall's feel sheet (`data/feel.json`) and its
+crowd bed: median second -28.0 dB (was -35.0), loudest tenth -17.8 (10.2 over the median), quietest tenth -36.4, whole
+-24.4, peak -1.0 dBFS (the Master limiter's ceiling), silent seconds 0 % (was 13 %). T5 met. A first take with the bed
+at -20 dB gave -34.6 and 2 silent seconds: the crowd bed file itself is quiet (-35.8 dB RMS), so the sheet plays it at
+0 dB rising to +6 dB with the fight (over the cue's own -6 dB).

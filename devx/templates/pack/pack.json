@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "kernelApi": "1.0",
   "title": "{{title}}",
-  "capabilities": ["physics", "camera", "input"],
+  "capabilities": ["physics", "camera", "input", "ui"],
   "entry": "scripts/main.gd",
   "assets": [],
   "tests": ["tests/bot_{{name}}.gd"],

@@ -27,10 +27,13 @@ var ko_body = null                     ## the fighter who fell
 var ko_prev: StringName = &"duel"
 var tag_who = null                      ## the fighter the tag rides on (the one about to strike)
 var flank_told: int = 0                 ## frames until the BEHIND YOU cue may show again
+var sound                               ## scripts/sound.gd: what the fight sounds like (data/feel.json, WP-04-05)
 
 
 func setup(main) -> void:
 	g = main
+	sound = g.ctx.load_script("scripts/sound.gd").new()
+	sound.setup(g)
 	hud = TLHud.create()
 	g.ctx.root.add_child(hud)
 	hud.font_size = 21
@@ -97,6 +100,7 @@ func banner(text: String, frames: int = 50, color: String = "") -> void:
 	shown["banner"] = text
 	if text != "":
 		shown["banners"] = int(shown["banners"]) + 1
+		TLFeel.note(&"word", text)
 	hud.set_text(&"banner", text)
 	hud.set_color(&"banner", color)
 	banner_left = frames
@@ -146,6 +150,7 @@ func _tag_tick() -> void:
 
 ## Every frame (also in a hit-stop): the HUD and the camera.
 func tick() -> void:
+	sound.tick()
 	var you = g.you
 	var rv = g.rival
 	hud.set_text(&"you", _side(you, "YOU") + ("
@@ -311,8 +316,6 @@ func ko_moment(loser) -> void:
 	ko_left = int(c["frames"])
 	ko_prev = views[view_i]
 	g.ctx.cameras.activate(&"ko")
-	TLAudio.play(&"cheer")
-	TLAudio.play(&"horn", g.ctx.root.to_global(loser.pos()), 2.0)
 
 
 func _ko_camera() -> void:
@@ -348,12 +351,13 @@ func on_event(f, e: Array) -> void:
 	var on_you: bool = enemy and f.foe == g.you
 	var mine: bool = is_you or on_you                  # the big words are for your own fight; the mate's is heard, not shouted
 	var shake_k: float = 1.0 if mine else 0.35
+	sound.on_event(f, e)                           # every sound of an event is the feel sheet's (data/feel.json)
 	match name:
 		"hit":
 			var big: bool = str(data["mv"]) != "light"
 			TLVfx.burst(&"sparks", root.to_global(other.pos() + Vector3.UP * 1.3), root, {"scale": 1.4 if big else 0.9})
-			TLAudio.play(&"hit_metal", root.to_global(mid), 2.0 if big else -2.0)
-			g.ctx.cameras.shake((0.14 if big else 0.06) * shake_k, 12 if big else 8)
+			if big:                                    # a light hit does not shake (GAME-QUALITY 2: juice on everything)
+				g.ctx.cameras.shake(0.14 * shake_k, 12)
 			var kind: String = str(data["kind"])
 			if not mine and kind != "ko":
 				pass
@@ -365,10 +369,8 @@ func on_event(f, e: Array) -> void:
 				banner("COUNTER!", 40)
 			if kind == "ko":
 				banner("%s IS DOWN" % other.name if other != g.you else "YOU ARE DOWN", 120, "yellow" if enemy == false else "hazard_red")
-				TLAudio.play(&"cheer")
 		"blocked":
 			TLVfx.burst(&"sparks", root.to_global(f.pos() + f.forward() * 0.4 + Vector3.UP * 1.3), root, {"scale": 0.6, "color": Color(1, 1, 0.85)})
-			TLAudio.play(&"hit_metal", root.to_global(mid), -6.0)
 			if is_you and bool(data["heavy"]) == false:
 				pass
 			if enemy and f.foe == g.you and bool(data["heavy"]) and g.round_no == 1:
@@ -377,7 +379,6 @@ func on_event(f, e: Array) -> void:
 				cue("You blocked his HEAVY: he is open - LIGHT now!")
 		"parry":
 			TLVfx.burst(&"goal_flash", root.to_global(mid), root, {"color": Color(1.0, 0.85, 0.3), "scale": 0.8})
-			TLAudio.play(&"hit_metal", root.to_global(mid), 4.0)
 			g.ctx.cameras.shake(0.1, 10)
 			if is_you or f.foe == g.you:
 				banner("PARRY!" if is_you else "PARRIED", 45, "yellow" if is_you else "hazard_red")
@@ -385,13 +386,11 @@ func on_event(f, e: Array) -> void:
 				cue("Parried his light: a HEAVY is guaranteed." if str(data["mv"]) == "light_parried" else "Parried his heavy: a LIGHT is guaranteed.", 90)
 		"clash":
 			TLVfx.burst(&"sparks", root.to_global(mid), root, {"scale": 2.0, "color": Color(1.0, 0.95, 0.7)})
-			TLAudio.play(&"hit_metal", root.to_global(mid), 6.0)
 			g.ctx.cameras.shake(0.12 * shake_k, 12)
 			if mine:
 				banner("CLASH!", 40)
 		"guardbreak":
 			TLVfx.burst(&"dust", root.to_global(other.pos() + Vector3.UP * 0.2), root, {"scale": 1.0})
-			TLAudio.play(&"hit_wood", root.to_global(mid), 2.0)
 			g.ctx.cameras.shake(0.1, 10)
 			if is_you:
 				banner("GUARD BREAK!", 40)
@@ -399,11 +398,9 @@ func on_event(f, e: Array) -> void:
 			var at: Vector3 = other.pos() + (other.pos() - f.pos()).normalized() * 0.4 + Vector3.UP * 1.0
 			TLVfx.burst(&"debris", root.to_global(at), root, {"scale": 1.2})
 			TLVfx.burst(&"dust", root.to_global(at), root, {"scale": 1.6})
-			TLAudio.play(&"hit_stone", root.to_global(at), 6.0)
 			g.ctx.cameras.shake(0.26 * shake_k, 18)
 			if mine:
 				banner("WALL SPLAT!", 55)
-			TLAudio.play(&"cheer")
 		"charged_flash":
 			var hand = f.rig.socket(&"hand_r") if f.rig != null else null
 			if hand != null:
@@ -413,13 +410,11 @@ func on_event(f, e: Array) -> void:
 				var fl: Node3D = TLVfx.attach(&"nitro_flame", hand, {"color": Color(1.0, 0.2, 0.1), "scale": 0.6})
 				if fl != null:
 					flames.append([fl, f.windup - f.mf + 6])
-			TLAudio.play(&"horn", root.to_global(f.pos()), -4.0)
 			if on_you:
 				cue("RED = UNBLOCKABLE: roll, or hit him first.", 80, "hazard_red")
 				tag("UNBLOCKABLE", "hazard_red", f.windup - f.mf + 4, "WINDUP", f)
 		"phase2":
 			banner("%s ROARS" % f.name, 70, "hazard_red")
-			TLAudio.play(&"horn", root.to_global(f.pos()), 4.0)
 			TLVfx.burst(&"dust", root.to_global(f.pos()), root, {"scale": 2.0})
 			g.ctx.cameras.shake(0.18, 20)
 			if str(data) != "":
@@ -429,11 +424,9 @@ func on_event(f, e: Array) -> void:
 				tag("OPEN", "flag_b", 90, "", f)               # the Wall's breath: he only weathers it (rivals.json rhythm)
 		"tell":
 			TLVfx.burst(&"sparks", root.to_global(f.pos() + Vector3.UP * 1.9), root, {"scale": 0.7, "color": Color(0.6, 0.9, 1.0)})
-			TLAudio.play(&"beep", root.to_global(f.pos()), -6.0)
 		"star":
 			if is_you:
 				banner("★ STAR!", 40)
-			TLAudio.play(&"cheer")
 		"broken":
 			if f == g.you or f == g.you.foe:
 				banner("POSTURE BROKEN" if f.id != "you" else "YOUR GUARD IS BROKEN", 50, "yellow" if f.id != "you" else "hazard_red")

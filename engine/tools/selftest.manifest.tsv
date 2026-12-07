@@ -962,3 +962,12 @@
 950-hand-timed.sh	hand_timed.run_old_pointer
 950-hand-timed.sh	hand_timed.run_old_paddle
 950-hand-timed.sh	hand_timed.old_hashes
+960-game-says.sh	game_says.none
+960-game-says.sh	game_says.keys_only_run
+960-game-says.sh	game_says.keys_only
+960-game-says.sh	game_says.decoys
+960-game-says.sh	game_says.both
+960-game-says.sh	game_says.both_smoke
+960-game-says.sh	game_says.grandfather
+960-game-says.sh	game_says.rink_base_lint
+960-game-says.sh	game_says.rink_base

@@ -769,6 +769,25 @@ The figures and the puck of this sim frame (the match: the show, the pawns, the 
 True when a hit-stop holds the presentation frame.
 ```
 
+**§10** (above `func _refuse() -> void:`)
+
+```text
+D27 item 8 (S4: main's exe refused data/harbour.rules.json, "unknown rule bot_ability_share", then the base went on with a
+null core and the exe crashed): the core did not open. The game says so in plain words in the middle of the screen,
+with the files it read, and stops; the core's own reason is the error line ctx.cores.open printed just before.
+```
+
+**§11** (above `if frame == 1:` in `_pack_tick`)
+
+```text
+contracts/PACK.md, amendment of 2026-12-07 (lane rules R2, 7 Dec): a game says its keys and its levels. On frame 1 the
+base hands TLHud.set_controls the rows of data/keys.json "controls" (the drawn HUD's, or a bare TLHud headless, so the
+counted run's result line names them too) and ctx.offer_levels the rows of "levels" with the level in force (the one
+frame 0 applied, else data/match.json's). Frame 1, not setup: levels offered before frame 0 make the exe tap the
+easiest level's action before HOME's own pick, and frame 0 would then see two level actions. The gym and the replay
+declare no level and offer none. Lint fails a new game (id game.*) without both calls.
+```
+
 ### scripts/match_view.gd
 
 **§1** (above `const DT: float = 1.0 / 60.0`)
