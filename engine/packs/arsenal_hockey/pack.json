@@ -1,7 +1,7 @@
 {
   "id": "game.arsenal_hockey",
   "version": "0.2.0",
-  "kernelApi": "1.31",
+  "kernelApi": "1.42",
   "title": "Arsenal hockey: five against five, a trick on F from the boosts",
   "capabilities": [
     "audio",

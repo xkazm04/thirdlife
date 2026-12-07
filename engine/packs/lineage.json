@@ -13,8 +13,8 @@
           "forks": [
             {
               "file": "scripts/main.gd",
-              "why": "lane G-arsenal: the staged scenes of its stair tests (data/scenes.json, proof only, no key), the gym's own cartridge, the poke buffer and shot-release wait (_assist), a refused shot said in the hint slot, the snapshot and drawn figures kept as root meta for its tests; base fix candidates: _assist and _shot_answer are play changes the base does not have",
-              "source_sha256": "637b378173c5c5cf76555fdec2bd65d9a59af1c8d76090a2640df33f93575538"
+              "why": "lane G-arsenal: the staged scenes of its stair tests (data/scenes.json, proof only, no key), the gym's own cartridge, the poke buffer and shot-release wait (_assist), a refused shot said in the hint slot, the snapshot and drawn figures kept as root meta for its tests; base fix candidates: _assist and _shot_answer are play changes the base does not have; re-pinned 7 Dec (lane huda, kit 1.42: the level taps every frame, the kit hidden under the cards, the card level row)",
+              "source_sha256": "b1205aff399b90bb7cb72e00bac0549ad38e961d862e10e07ba23fb11d24ff06"
             },
             {
               "file": "scripts/match_view.gd",
@@ -33,8 +33,8 @@
             },
             {
               "file": "scripts/hud/screen.gd",
-              "why": "lane hudkit (7 Dec): one line hands the pack's TLHud to scripts/hud/broadcast.gd (the house broadcast kit draws on it; the pack fence forbids reaching it through the layer's parent); presentation only",
-              "source_sha256": "5e23737b39ffa0bc7be7022f7508b4560a4a29f2c8e81045be1f5a0b6ba8212d"
+              "why": "lane hudkit (7 Dec): one line hands the pack's TLHud to scripts/hud/broadcast.gd (the house broadcast kit draws on it; the pack fence forbids reaching it through the layer's parent); presentation only; re-pinned 7 Dec (lane huda, kit 1.42: the level taps every frame, the kit hidden under the cards, the card level row)",
+              "source_sha256": "ac599597c0e5e2c27146ae4bea72a6c58e592cdf1752deef4f1dfd456200447b"
             }
           ]
         },
@@ -43,8 +43,8 @@
           "forks": [
             {
               "file": "scripts/main.gd",
-              "why": "lane G-robot: the robot switch (data/view.json robots): no hockey hall, gen/pitch.gd's pitch, RobotView and gen/robot_build.gd for the figures, the key-less contact gym action; WP-01-04 (2 Dec): the KICK IT IN hint at the rivals' goal line (_kick_hint, data/kick_hint.json)",
-              "source_sha256": "637b378173c5c5cf76555fdec2bd65d9a59af1c8d76090a2640df33f93575538"
+              "why": "lane G-robot: the robot switch (data/view.json robots): no hockey hall, gen/pitch.gd's pitch, RobotView and gen/robot_build.gd for the figures, the key-less contact gym action; WP-01-04 (2 Dec): the KICK IT IN hint at the rivals' goal line (_kick_hint, data/kick_hint.json); re-pinned 7 Dec (lane huda, kit 1.42: the level taps every frame, the kit hidden under the cards, the card level row)",
+              "source_sha256": "b1205aff399b90bb7cb72e00bac0549ad38e961d862e10e07ba23fb11d24ff06"
             },
             {
               "file": "scripts/hud/skin.gd",
@@ -82,14 +82,9 @@
               "source_sha256": "66a53e8c115fd4c58d966e2b37009f53a27fa4ef675cc01419e785e6388277a0"
             },
             {
-              "file": "scripts/hud/pausecard.gd",
-              "why": "robot soccer's words on the pause card: ROUND, KICK, SHOVE, BUMP",
-              "source_sha256": "b042c7e178221c163d961d7597271b3429e4e51b527567a4a2857422d95b12e5"
-            },
-            {
               "file": "scripts/hud/screen.gd",
-              "why": "lane huda (7 Dec): robot soccer on the house broadcast HUD (kernel 1.41): screen.gd builds scripts/hud/broadcast.gd beside thirdjam's layer and calls it each drawn frame (score bar, key strip, banners, boost status); a base candidate for every rink game once the kit is judged",
-              "source_sha256": "5e23737b39ffa0bc7be7022f7508b4560a4a29f2c8e81045be1f5a0b6ba8212d"
+              "why": "lane huda (7 Dec): robot soccer on the house broadcast HUD (kernel 1.41): screen.gd builds scripts/hud/broadcast.gd beside thirdjam's layer and calls it each drawn frame (score bar, key strip, banners, boost status); a base candidate for every rink game once the kit is judged; re-pinned 7 Dec (lane huda, kit 1.42: the level taps every frame, the kit hidden under the cards, the card level row)",
+              "source_sha256": "ac599597c0e5e2c27146ae4bea72a6c58e592cdf1752deef4f1dfd456200447b"
             },
             {
               "file": "scripts/hud/rules.gd",

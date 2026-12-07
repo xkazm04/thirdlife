@@ -231,10 +231,9 @@ func _bar() -> void:
 	hud.set_meter(&"crew", g._side_share("crew"))
 	hud.set_meter(&"raiders", g._side_share("raiders"))
 	var you = g.you
-	hud.set_status(&"hp", {"label": "HEALTH", "value": str(ceili(you.hp)), "frac": you.hp / maxf(you.hp_max, 1.0),
-		"color": "yellow" if you.rally() else "line_white"})
+	hud.set_status(&"hp", {"label": "HEALTH", "value": str(ceili(you.hp)), "frac": you.hp / maxf(you.hp_max, 1.0), "warn": true})   # 1.42: green, yellow under 30 %, red under 10 %
 	hud.set_status(&"stamina", {"label": "BROKEN" if you.st == "BROKEN" else ("EXHAUST" if you.exhausted else "STAMINA"),
-		"value": str(ceili(you.stamina)), "frac": you.stamina / 100.0, "color": "hazard_red" if you.exhausted or you.st == "BROKEN" else "line_white"})
+		"value": str(ceili(you.stamina)), "frac": you.stamina / 100.0, "warn": true})
 
 
 ## Over your lock (For Honor's target bar): his health and his posture (full = broken), no text; over nobody else.

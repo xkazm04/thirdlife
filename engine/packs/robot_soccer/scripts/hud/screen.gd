@@ -37,6 +37,7 @@ var card                   # pausecard.gd: thirdjam's pause card
 var front                  # front.gd: thirdjam's title and HOME, before the match's frame 0
 var bc                     # broadcast.gd: the score bar, key strip, banners and status of the house kit
 var last_snap: Dictionary = {}
+var kit_on: bool = false   # lane huda (7 Dec): the game draws the house broadcast kit (TLHud 1.42): hidden under its own cards
 var last_ui: Dictionary = {}
 var was_paused: bool = false
 
@@ -59,6 +60,7 @@ static func frame_of(screen, ctx, snap: Dictionary, human, last_in: Dictionary, 
 		screen.view = Hud.new(screen.tl_hud.add_layer(&"hokej"), cart["game"], level, ctx.seed, GameSkin.bark_rows(ctx, skin), skin, GameSkin.commentary_rows(ctx, skin))
 		screen.ctx_ = ctx
 		screen.bc = Broadcast.new(screen.tl_hud, screen.view, skin)
+		screen.kit_on = true
 		screen.kit = Kit.new(screen.view.lay)
 		screen.card = PauseCard.new(screen.kit)
 		screen.front = Front.new(screen.kit, "rookie" if ctx.can_pause() and not ctx.root.has_meta(&"hokej_level") else level, skin)   # WP-10-03: a person's HOME lights ROOKIE
@@ -78,6 +80,7 @@ static func frame_of(screen, ctx, snap: Dictionary, human, last_in: Dictionary, 
 		ui["head"] = hw
 		ui["bones"] = screen.bone_points()
 	screen.view.frame(snap, ui)
+	screen.kit_shown(not screen.was_paused and not screen.front.up)   # the kit is back once the match runs (a card hid it; this frame is also drawn under a card)
 	screen.bc.frame(snap, ui)
 	screen.last_snap = snap
 	screen.last_ui = ui
@@ -86,6 +89,7 @@ static func frame_of(screen, ctx, snap: Dictionary, human, last_in: Dictionary, 
 
 ## One drawn frame while the kernel's frame holds the pack paused (TLHud.on_paused): the front end ... [base README: scripts/hud/screen.gd §5]
 func paused_tick(_frame: int) -> void:
+	kit_shown(false)                                   # the title, HOME and pause card are full-screen: no bar or strip behind them
 	var ks: PackedStringArray = ctx_.input.menu_keys()
 	var lay = view.lay
 	var ext: Vector2 = lay.extent()
@@ -108,8 +112,16 @@ func paused_tick(_frame: int) -> void:
 		return
 	if not was_paused:
 		card.open()
+		card.set_levels(front.labels, LEVEL_IDS.find(view.cards.level_id))   # lane huda (7 Dec): the level row
+		card.ability = not view.ability.abilities.is_empty()
 		was_paused = true
 	var act2: String = card.keys(ks)
+	if act2 == "level":                                # a new match at the level lit on the card (main.gd applies the tap on its next frame)
+		ctx_.input.tap(LEVEL_ACTIONS[card.level_i])
+		view.cards.set_level(LEVEL_IDS[card.level_i])
+		was_paused = false
+		ctx_.resume()
+		return
 	if act2 == "resume" or act2 == "restart":
 		if act2 == "restart":
 			ctx_.input.tap(&"k_r")                       # RESTART: Resume, then RestartMatch (DirectorsCallController.cpp:257-261): the R key the glue restarts on
@@ -125,6 +137,13 @@ func paused_tick(_frame: int) -> void:
 	ui["paused"] = true
 	view.frame(last_snap, ui)
 	card.paint(lay, ext.x, ext.y, view.cards.take, view.cards.level)
+
+
+## The house kit shown or hidden (only for a game that draws it: kit_on).
+func kit_shown(on: bool) -> void:
+	if kit_on and tl_hud != null:
+		tl_hud.set_broadcast_visible(on)
+		tl_hud.add_layer(&"_broadcast", 720.0).visible = on   # the kit redraws in TLHud._process, which a paused tree skips: its layer would keep the last picture under the card (asked of lane hudkit)
 
 
 var figure                    # the human's figure: a node with thirdjam's sockets (K2's TLRigSkater body), found by its place

@@ -79,3 +79,22 @@ Not mine, seen: block 894 dungeon.controls FAILs on half_court (controls 4, want
 Seen, not fixed: robot soccer's HOME card body text runs past its panel's right edge at 1280 and 2560 (thirdjam's
 "about" lines, no wrap in TLHudLayer.text). The 3D ball can still pass behind the bar near the far goal (camera tilt,
 not done).
+
+==== Round 4 (kit 1.42 adoption) ====
+- Kit hidden under the rink games' own title/HOME and pause cards (screen.gd kit_shown, template + 4 copies; only robot
+  soccer and Arsenal set kit_on, hokej draws no kit). Workaround: also hides the kit's "_broadcast" layer, because the
+  kit redraws in TLHud._process, which a paused tree skips (set_broadcast_visible alone left the last picture under
+  the card: K142 stills before the fix). Asked of hudkit.
+- Rink pause card (template pausecard.gd, copied to hokej, Arsenal, robot soccer; robot's fork dropped): LEVEL row
+  (< ROOKIE >, left/right, enter restarts at it through the key-less level action, recorded); every key in two columns
+  from rules.gd's words; R.format_period (ROUND / PERIOD). main.gd (template, hokej, robot, Arsenal): Screen.start_level
+  every frame (a level tap later than frame 0 starts a new match at it). hokej gets the card's level row and key list.
+- strip_rows: robot (with/without the ball), Arsenal (with/without, trick), shield wall (the fight's 7) with rows_max 8;
+  the card keeps every key (shield wall's full words restored). warn: shield wall HEALTH and STAMINA, robot BOOST,
+  Arsenal trick.
+- kernelApi 1.42 in the three games.
+Stills K142-*.jpg: robot/Arsenal title 1280+1024 (no kit), Esc 1280+1024 (kit hidden, level row, every key),
+play 1280+1024 (every strip row shown: nothing dropped by eye); shield wall Esc and play 1280+1024.
+Gates (after the last edit, through slot.sh): pack check shield_wall 52/52, robot_soccer 14/14, arsenal_hockey 20/20,
+hokej 17/17, all hashes as recorded; block 891 4/4 + manifest PASS; block 894 controls 7/7 (shield_wall 10/4) and
+levels_take 4/4 PASS; fast tier PASS (arch 15/15, devx.test 355 pass 0 fail, lineage 4/4, 23 declared forks).
