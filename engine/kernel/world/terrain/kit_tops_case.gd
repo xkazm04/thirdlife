@@ -137,6 +137,7 @@ const ALLOW: Dictionary = {
 	"crane": {"holes": "the mast and its base are solid; the jib, counter-jib, hoist and load hang out of reach"},
 	"tree": {"holes": "collision is the trunk only (KIT.md): its crown is out of reach"},
 	"light_mast": {"holes": "the pole is solid; its lamp head is out of reach"},
+	"awning": {"holes": "the posts are solid; the canopy (2 m and up, 3 m by default) is a stall's roof out of reach (venue kit, 6 Dec)"},
 	"entrance": {"holes": "the opening between its two piers stays walkable: the lintel over it is not solid"},
 	"goal": {"phantom": "the net's top is one flat box at 0.85 of the crossbar where the drawn net slopes to 0.62 of it; the hockey lanes play this goal today and its body moves their hashes (left to them)"},
 }
