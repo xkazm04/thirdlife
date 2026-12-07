@@ -29,10 +29,11 @@ robot hammer, a shield charge, a slapshot and a dunk beat the editor's on exactl
    (the active camera's fov narrowed 5-9 degrees and sprung back over about 12 frames; `TLFeel.note(&"lens", "kick", degrees)`), full when it is the player's own fight and at least 40 % across the field. When the
    player himself is the one launched, the camera follows him up so he never leaves the frame.
 
-5. AN IMPACT WORD MID-SCREEN: a short comic word where the blow landed (`hud.add_tag` on the victim or a node at the
-   contact point, or a large centred label), 30-45 frames, a bigger word at full force ("BONK!" / "KA-BONK!!",
-   "BOWLED!", "SLAM!"; `TLFeel.note(&"word", text)` so a bot can count it). Never in the score line, never over the
-   clock, at most one word at a time per fight.
+5. AN IMPACT WORD: a short comic word where the blow landed (`hud.add_tag` on the victim or a node at the contact
+   point) or a low banner (`hud.banner(text, {"place": &"lower", "frames": 40})`), 30-45 frames, a bigger word at full
+   force ("BONK!" / "KA-BONK!!", "BOWLED!", "SLAM!"; `TLFeel.note(&"word", text)` so a bot can count it). Never in
+   the score bar, never over the clock, never a centre banner while play runs (the centre is for a stop: a goal, a
+   round's end), at most one word at a time per fight.
 
 6. PARTICLES AND SOUND, and THE SLOW BEAT:
    - a burst thrown along the blow (`TLVfx.burst`: sparks for metal, dust and debris for stone and wood), a second

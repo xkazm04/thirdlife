@@ -1,7 +1,7 @@
 {
   "schema": "tl.card/1",
   "id": "card.knock_down",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "title": "Knock it down: a character throws things at breakable scenery against a clock",
   "summary": "A walker carries and throws balls at fracturable kit parts; every piece knocked out of place is a point; reach the score before time runs out. Covers demolition, target throwing, a snowball fight against a fort, bowling-like games.",
   "applies_when": [
@@ -114,9 +114,9 @@
       "Keep the target wall in front of the camera's default yaw so the first throw needs no camera work."
     ],
     "juice": [
-      "Words for the big moments go in big letters in the middle of the screen, apart from the score and the clock (a TLHudLayer text with an outline, or a center label of its own), and are gone when the moment ends: never added to the score line or the clock, never padded with blank lines into a tall slab; a word about the player says YOU ARE (never YOU IS), anyone else goes by the name the game shows; a word over a body is clamped whole inside the screen's safe area (5 % in from each edge), never cut by the edge.",
+      "The screen is a sports broadcast (TLHud, kernel 1.41): one score bar at the top centre (TLHud.score_bar: the sides, the score, the clock, the level), the keys on a strip at the bottom left (TLHud.set_controls with {\"strip\": true}), the player's own meters as at most two status rows at the bottom right (TLHud.set_status), and words for the big moments as one banner at a time (TLHud.banner): low on the screen while play runs, small on top for a call, in the centre band only while play has stopped (a goal, a round's end, the final card, held with frames 0 until a restart), gone when the moment ends; apart from the score bar, never a plain label over the play field, never padded with blank lines into a tall slab; a word about the player says YOU ARE (never YOU IS), anyone else goes by the name the game shows; a word over a body is clamped whole inside the screen's safe area (5 % in from each edge), never cut by the edge.",
       "A block that breaks gets debris and dust (TLVfx.burst), a break sound (TLAudio.play) and a shake of about 0.12 m over 14 frames (TLCameras.shake), as seed_wall does.",
-      "A hit that does not break gets a small dust puff only; the horn and a big HUD line mark the end.",
+      "A hit that does not break gets a small dust puff only; the horn and the final card (a centre TLHud.banner, play has stopped) mark the end.",
       "Squash the thrown ball on impact (TLVfx.squash on its visual) so a hard throw reads as hard."
     ],
     "rivals": [
@@ -124,12 +124,12 @@
       "In a versus variant the opponent throws back with a visible wind-up the player can dodge."
     ],
     "first_minute": [
-      "Start at throwing distance from the nearest block with a ball in hand and one hint line on the HUD (TLHud.add_label): the first throw lands within seconds.",
+      "Start at throwing distance from the nearest block with a ball in hand and the keys on the strip (TLHud.set_controls with the strip on): the first throw lands within seconds.",
       "The first blocks break in one good hit; tougher ones come later."
     ],
     "stakes": [
       "A clock and a score to reach (TLRules) with the best result shown at the end, so the next round is a race against it.",
-      "End screen in words: THE WALL IS DOWN or TIME IS UP (TLHud.set_text), and the count of blocks left."
+      "End screen in words: THE WALL IS DOWN or TIME IS UP as the centre banner (TLHud.banner, frames 0 until a restart), the count of blocks left as its sub line."
     ]
   },
   "variants": [

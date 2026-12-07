@@ -1,7 +1,7 @@
 {
   "id": "game.{{name}}",
   "version": "0.1.0",
-  "kernelApi": "1.0",
+  "kernelApi": "1.41",
   "title": "{{title}}",
   "capabilities": ["physics", "camera", "input", "ui"],
   "entry": "scripts/main.gd",
