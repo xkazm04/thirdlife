@@ -105,9 +105,9 @@ func _pack_setup(c) -> void:
 	_line_up()
 	show = ctx.load_script("scripts/show.gd").new()
 	show.setup(self)
-	show.hud.set_controls([[[&"up", &"left", &"down", &"right"], "move"], [&"light", "light strike"], [&"heavy", "heavy strike (hold: red)"],
-		[&"block", "shield (tap: parry)"], [&"bash", "bash"], [&"roll", "roll"], [&"lock", "change foe"], [&"view", "camera"],
-		[&"restart", "new match"], [&"next", "next level, after a won match"]])   # WP-10-05: the exe's pause card
+	show.hud.set_controls([[[&"up", &"left", &"down", &"right"], "move"], [&"light", "light"], [&"heavy", "heavy"],
+		[&"block", "shield"], [&"roll", "roll"], [&"bash", "bash"], [&"lock", "foe"], [&"view", "camera"],
+		[&"restart", "new match"], [&"next", "next level, after a won match"]], {"strip": true, "rows_max": 7})   # WP-10-05: the exe's pause card
 	_offer_levels()
 	probe = ctx.load_script("scripts/probe.gd").new()
 	probe.setup(self)
@@ -225,7 +225,8 @@ func _start_round() -> void:
 	show.snap_camera()
 	if probe != null:
 		probe.cut()
-	show.banner("ROUND %d" % round_no if round_no > 1 else "%s\nTWO AGAINST TWO" % level_name(), int(tune["rounds"]["intro_frames"]))
+	show.banner("ROUND %d" % round_no if round_no > 1 else "%s\nTWO AGAINST TWO" % level_name(), int(tune["rounds"]["intro_frames"]), "", &"centre", 3,
+		level_name() + ("  ·  TWO AGAINST TWO" if round_no == 1 else ""), "ROUND %d" % round_no)   # the bar's title fits; the level's name in the sub
 
 
 ## --- frames ---------------------------------------------------------------------------------------------------------
@@ -239,7 +240,7 @@ func _pack_tick(frame: int) -> void:
 				phase = "fight"
 				phase_t = 0
 				round_rules.start()
-				show.banner("FIGHT!", 30)
+				show.banner("FIGHT!", 30, "", &"top", 3)
 				if round_no == 1:
 					show.hint_left = maxi(show.hint_left, int(tune["hand_hint"]))   # the keys stay on screen through the first fight
 		"fight":
@@ -513,9 +514,9 @@ func _round_checks() -> void:
 	phase = "round_end"
 	phase_t = 0
 	var word: String = "ROUND TO THE CREW" if winner == "crew" else ("ROUND TO THE RAIDERS" if winner == "raiders" else "DRAW")
-	show.banner(("TIME - " if reason == "time" else "") + word, 120, "yellow" if winner == "crew" else "hazard_red")
+	show.banner(("TIME - " if reason == "time" else "") + word, 120, "yellow" if winner == "crew" else "hazard_red", &"centre", 4, show.say(why))
 	if why != "":
-		show.cue(why, int(tune["rounds"]["end_frames"]) + int(tune["rounds"]["intro_frames"]))
+		show.cue(why, int(tune["rounds"]["end_frames"]) + int(tune["rounds"]["intro_frames"]), "", "", false)   # the round banner says it
 	TLAudio.play(&"cheer" if winner == "crew" else &"horn")
 	if not drill.is_empty():
 		drill = {}
@@ -530,7 +531,7 @@ func _after_round() -> void:
 		match_log.append([level, match_rules.winner, wins.duplicate(), round_log.duplicate()])
 		var won: bool = match_rules.winner == "crew"
 		show.banner(("THE CREW WINS %d-%d" % [wins["crew"], wins["raiders"]] if won else "THE RAIDERS WIN %d-%d" % [wins["raiders"], wins["crew"]])
-			+ "\nR: again%s" % ("    ENTER: next level" if won and level < rivals["levels"].size() - 1 else ""), 100000, "yellow" if won else "hazard_red")
+			+ "\nR: again%s" % ("    ENTER: next level" if won and level < rivals["levels"].size() - 1 else ""), 0, "yellow" if won else "hazard_red", &"centre", 5)
 		return
 	round_no += 1
 	_start_round()
