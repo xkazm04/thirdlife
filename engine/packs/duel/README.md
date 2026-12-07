@@ -100,9 +100,15 @@ fallen fighter with the winner over him: dust as he meets the sand, the crowd's 
 camera comes back with the next round (plays-twice items 19 and 28).
 
 ## What you see
-- Top left / right: health, stamina and posture bars for you and the rival, with EXHAUSTED, RALLY, BROKEN and stars.
-- Top: round, rounds won (filled pips), the round clock, the rival's name, the crowd meter.
-- Centre: PARRY!, CLASH!, GUARD BREAK!, WALL SPLAT!, COUNTER!, FINISHER!, K.O.
+- Top centre, the score bar (7 Dec, the broadcast kit of kernel 1.41): YOU | rounds won | the round clock | rounds won |
+  the rival, both healths as thin meters under the names; ROUND n under the clock and, once a taunt star is won, the
+  stars (else CHAMPION from rung 3).
+- Bottom right: your STAMINA (TIRED red while exhausted, RALLY yellow under 35 % health) and POSTURE (BROKEN red).
+- Over the rival: his health and posture bars and the word of what he is about to do (HEAVY, BASH, the red UNBLOCKABLE,
+  OPEN).
+- One banner at a time: ROUND n, the round's and the match's end in the centre while play waits; FIGHT! on top;
+  PARRY!, CLASH!, GUARD BREAK!, WALL SPLAT!, COUNTER!, FINISHER!, K.O. and the cues that teach low on the screen.
+- Bottom left, the key strip: move, light, heavy, block, roll (the rest on Esc's card).
 - Every contact freezes both fighters for 3 to 14 frames (the hit-stop), then each shows his own reaction: a flinch, a
   stagger, a block slid back, a heavy bounced off a guard, a parried attacker flung open, a body slammed on the wall.
 

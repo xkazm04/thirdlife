@@ -1021,4 +1021,5 @@
 973-hudkit-compat.sh	hud.kit.strict
 980-look-kart-hud.sh	look.hud.kart
 981-look-biplane-hud.sh	look.hud.biplane
+982-look-duel-hud.sh	look.hud.duel
 985-half-court-fake.sh	half_court.fake_window

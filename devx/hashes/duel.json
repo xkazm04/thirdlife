@@ -1,8 +1,8 @@
 {
   "schema": "tl.hashes/1",
   "machine": "AMD Ryzen 7 7800X3D 8-Core Processor/16t/win32",
-  "kernelApi": "1.32",
-  "why": "first ledger: rows equal in two recordings of each pack (tl pack check, 5 Dec 2026, main 039df917)",
+  "kernelApi": "1.41",
+  "why": "7 Dec (lane look, broadcast HUD): a new bot, tests/bot_hud.gd (one best-of-3 against the Duelist through a regular hand, the kit read back at 1280x720 and 1920x1080); no existing row moved (the HUD is drawing only); its hash af05f749 equals the duelist x regular ladder cell's, the same match",
   "rows": {
     "bot:bot_checklist_dancer": "89ffb6e11296b7f0@2644",
     "bot:bot_checklist_duelist": "af05f7491f58a794@3411",
@@ -34,6 +34,7 @@
     "bot:bot_contact_wall_quake": "a985aac8f060b215@322",
     "bot:bot_hand_idle": "bd76de957086d349@3069",
     "bot:bot_hand_perfect": "45dec3a4052f83b2@2551",
+    "bot:bot_hud": "af05f7491f58a794@3411",
     "bot:bot_ladder_champion_newcomer": "643a1c52718691f7@2134",
     "bot:bot_ladder_champion_perfect": "b01a7fdcb18f2266@2520",
     "bot:bot_ladder_champion_regular": "4d174bca66b0f870@4768",

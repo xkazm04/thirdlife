@@ -114,3 +114,38 @@ the middle of the play view while play goes on.
 2. No strip show/hide call: the kart's H toggle goes; the strip's fade replaces it, and Esc's card lists every key.
 3. A final card: `banner(..., {"frames": 0})` stays until `clear_banner()` (new) or a higher priority.
 4. Free text in the clock cell: yes ("PRACT", "OT 0:12").
+
+## 4. The duel (`engine/packs/duel/scripts/show.gd`, 6 TLHud labels and a tag)
+
+### Inventory (BEFORE stills: `stills/hud-before-duel-<res>-f<60|600|1500>.jpg`, bot_ladder_duelist_regular, seed 1)
+
+| id | where | size at 1280x720 | when shown | text |
+|---|---|---|---|---|
+| `you` | top left plate, 4 lines | ~410x120, 21 px | always | `YOU` (+ EXHAUSTED / RALLY / BROKEN), `HP ████ 100`, `ST ████`, `PO ░░░ ★1` (text block bars) |
+| `rival` | top right plate, 4 lines | ~410x120 | always | the same for the rival, right-aligned |
+| `round` | top centre plate, 2 lines | ~410x60 | always | `ROUND 1  ○○ 00:08 ○○  THE DUELIST` / `CROWD ▮▮` |
+| `banner` | centre, plate, 44/20 px | | big moments 40-120 frames; round results; the match card (held) | PARRY!, CLASH!, GUARD BREAK!, WALL SPLAT!, K.O., ROUND n, FIGHT!, `YOU BEAT …` + 2 lines |
+| `cue` | bottom, plate, 30 px | up to the full width | teaching lines 60-150 frames | `His blade is out FIRST: do not swing into it. HOLD SPACE to block his light.` |
+| `keys` | bottom, 20 px, no plate | ~1000 px wide | the first 1,500 frames | one line, all keys |
+| `tag` | over the rival's head (world) | 26 px plate | while he winds up | HEAVY, BASH, UNBLOCKABLE (red), OPEN |
+
+What the eye rejects: three heavy plates fill the top fifth (the bars are text glyphs, 16 cells each); the round line
+repeats the rival's name and draws a CROWD bar; the cue is a 30 px sentence across the bottom and the key line sits on
+top of it; no pause-card controls are declared (`set_controls` is never called).
+
+### Spec (built)
+
+1. **Score bar**: YOU (`cabin_trim`) | round wins | the round clock (counts up) | round wins | the rival's name without
+   "THE " (`curb_red`); both healths as the side meters; the tab says `ROUND n`; the chip says `STARS a:b` once a taunt star is
+   won (Roboto has no ★; the tab holds 10 glyphs), else CHAMPION from rung 3.
+2. **Status rows**: STAMINA (TIRED red while exhausted, RALLY yellow under 35 % health) and POSTURE (BROKEN red).
+3. **On the world, kept**: the tag over the rival (HEAVY, BASH, UNBLOCKABLE, OPEN: what a player reacts to), now with
+   his health and posture as the kit's tag bars above it; the glint, the red flash, the trails.
+4. **Banners**: the round's start (`ROUND n`, its first round the rival's name and line as a lower banner), the round's
+   end (`K.O.  ROUND TO YOU`, `TIME - …`) and the match card centre; FIGHT! top; the moments (PARRY!, CLASH!, GUARD
+   BREAK!, WALL SPLAT!, COUNTER!, KNOCKDOWN, FINISHER!, POSTURE BROKEN, STAR! (the glyph went: Roboto has none)) lower, priority 2; cues lower, priority
+   1, split at ": " into title and sub line (a cue in the same frame as a centre banner becomes its sub line).
+5. **Key strip**: move, light, heavy (hold: unblockable), block (tap: parry), roll, bash; taunt, camera, restart, next
+   on the pause card (`set_controls` declared for the first time).
+6. **Cut**: the CROWD bar (presentation only; the crowd's level still drives the arena), the text-glyph bars, the
+   1,500-frame key line.
