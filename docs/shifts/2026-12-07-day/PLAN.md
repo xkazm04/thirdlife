@@ -24,3 +24,14 @@ the kit lands (or against the reviewed sketch, merging main before LANDABLE). Ha
 Start 09:15. Standups hourly at :37. Last landing 16:15; the verdict list (full tier ~90 min alone, export, push)
 from 16:30; land and push by 18:00. Governor `docs/shifts/2026-12-07-day/tools/slot.sh` (4 slots, CPU gate 62 %);
 the owner is at the machine. Director re-runs in `.claude/worktrees/n1205-verify` (fast-forwarded to main).
+
+## Launched (08:59)
+
+| Lane | Tree | Agent | Started |
+|---|---|---|---|
+| fake | `.claude/worktrees/d1207-fake` | a89754b9e0aaf5090 (rivals agent, resumed) | 08:59 |
+| look | `.claude/worktrees/d1207-look` | afb05b20907f3e9e6 (look agent, resumed) | 08:59 |
+| hudkit | `.claude/worktrees/d1207-hudkit` | a8b4f3cfb3e6ea169 (new) | 08:59 |
+| huda | `.claude/worktrees/d1207-huda` | a9f4fa0cc60f62315 (new) | 08:59 |
+
+Timers: standups 10:37-15:37 hourly (job 24786840), verdict list 16:27 (job d54cb692).
