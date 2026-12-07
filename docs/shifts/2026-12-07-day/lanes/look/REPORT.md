@@ -1,27 +1,32 @@
-LANDABLE: package 1, the kart's deck (lane look, day of 7 Dec)
+LANDABLE: the kart's broadcast HUD (lane look, day of 7 Dec; kernel 1.41 kit)
 
-The owner's choice (7 Dec): remove the plank overlay. Done; the style's wood surface of the kit ground_patch
-(data/venue.json, surface wood) alone draws the deck.
-
-What (bumper_kart_football only):
-- gen/pier/scenery.gd: the plank and gap quads across the deck are gone, and the helper _half that only they used.
-- data/look.json: colors.planks and pier.plank_w removed (nothing else read them).
-- The pitch lines did not read clearly on the lighter deck with the overlay gone (first after still), so:
-  scripts/view/view.gd _marks: the centre line, centre circle and the boxes 0.8 m wide (were 0.5; const LINE_W) and
-  data/tuning.json look.line #ffffff (was #f2e6c8, a cream close to the deck's light wood). Colour and width only.
+What (bumper_kart_football):
+- new scripts/view/hud.gd (93 lines, drawing only): score bar RED | score | clock | score | MINT in the teams' colours,
+  level chip under the clock, overtime as "OT 1:54" (set_clock_text); BOOST status row with its bar; key strip (drive,
+  boost, jump/flip, "1 2 3 level" only while levels are open, ball cam on/off; rows_max 5, the rest on the pause card);
+  banners, one moment at a time: countdown 3 2 1 (centre, held), GO! (top: the ball is live), GOAL with "RED SCORES
+  1 : 0" (centre, held, team accent), the final card "RED WINS" / "DRAW" with "R play again / ENTER next level / 1 2 3
+  level" (centre, held), DEMOLISHED and NO BOOST (lower).
+- scripts/main.gd 600 -> 560 lines: the 8 labels, the H keys toggle (hint_f, session_live_f) and the HUD text go; the
+  empty-tank click stays. Scores are pushed each frame (a restart makes a new TLRules).
+- pack.json kernelApi 1.41; tests list + bot_hud.gd. README (H row gone, hud.gd row).
+- tests: bot_first_match reads the kit back (scores, clock, banner 3 2 1 / GOAL / WINS, the strip full 1198 frames);
+  bot_first_level reads the level chip and the strip's level row. One check is weaker: the boost row is checked
+  present, not its value (broadcast_state lists status ids only); ask for hudkit below.
 
 Acceptance
-- Stills (stills/, the house sheet's play camera, same frames, before | after): deck-kart-f600-before-after.jpg,
-  deck-kart-f1500-before-after.jpg. The deck is one calm wood surface (no boards drawn inside boards); the white
-  lines and the centre circle read on it (the circle to the right at f1500, the lines at both sides at f600).
-- tl pack check bumper_kart_football: lint, smoke, 9 bots, invariants PASS; hashes [12/12] as recorded. No hash moved:
-  the overlay, the lines and their colour are drawing only (no body changed).
-- Look audit: PASS sky_walls 3, flat_colors.far 4, pack_meshes 570 (the overlay was part of a batched mesh, so the
-  mesh count is unchanged).
-- looksheet band: PASS luma 0.94 sat 1.00 (before 0.90 / 0.99).
-- selftest kart.: kart.gym, kart.contact PASS. Fast tier: PASS 6/6 steps.
+- No text over the play field but banners; nothing overlaps: tests/bot_hud.gd (new), a one-minute round through a
+  regular hand at pro, every frame at 1280x720 and 1920x1080: "HUD: 10816 frames at 2 sizes, faults 0, banners 3, 2, 1,
+  GO!, GOAL, RED WINS"; no centre banner while the ball is live.
+- bot_first_match: "HUD lies 0 over 19980 frames; first move 33 f after GO; end card true". bot_first_level: ok.
+- tl pack check: lint, smoke, 10 bots, invariants PASS; hashes 12/12 as recorded, one new row bot:bot_hud (accepted:
+  new bot, its hash ec9e7f09 equals bot_camera's, the same round). No row moved.
+- Block 980 (look.hud.kart): PASS, also as the gate runs it (TL_QUIET --block=980); manifest + weights rows written.
+- kart.gym, kart.contact PASS. Fast tier: PASS 6/6.
 
-Changed: gen/pier/scenery.gd, data/look.json, data/tuning.json (look.line), scripts/view/view.gd (_marks widths,
-LINE_W const; CRLF kept).
-Next: the HUD inventories and specs for the kart and the biplane against the hudkit sketch (score_bar, set_controls
-strip, banner, set_status), with BEFORE stills at 1280x720 and 1920x1080; building after the kit lands.
+Stills (stills/): hud-kart-<1280x720|1920x1080>-f<60|600|1500>-before-after.jpg (same camera and frames as BEFORE),
+hud-kart-1280x720-goal-after.jpg (the overtime GOAL banner).
+
+Question for hudkit: broadcast_state "status" gives ids only; with the readings (value, frac) the boost check could
+compare the number again.
+Next: the biplane (drafted in .tl/drafts, not in this tree).

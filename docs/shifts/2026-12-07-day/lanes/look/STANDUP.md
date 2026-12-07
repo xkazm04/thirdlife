@@ -1,2 +1,6 @@
 09:02 | state: working | did: read the day brief and rules; tree d1207-look at cda856f8; package 1 (kart deck): before shots + audit running | next: remove the plank overlay in gen/pier/scenery.gd | gates: -
 09:11 | state: done | did: package 1 (kart deck) landable: overlay gone, lines white 0.8 m; pack check hashes 12/12 as recorded; band 0.94/1.00; kart. 2/0 | next: HUD inventories + specs (kart, biplane) and BEFORE stills | gates: PASS fast tier 6/6
+09:19 | state: done | did: HUD inventories and specs for kart and biplane (HUD-SPECS.md), BEFORE stills 1280x720 + 1920x1080 at frames 60/600/1500 (14 JPGs) | next: build on the kit after it lands; half-court after lane fake | gates: -
+09:19 | state: blocked | did: specs accepted; answers written into HUD-SPECS.md | next: build kart then biplane HUD when the Director says the kit (1.41) has landed | gates: -
+09:55 | state: blocked | did: scope change noted: half-court's HUD goes to lane fake; I keep kart and biplane | next: build kart then biplane HUD when the kit (1.41) lands | gates: -
+10:33 | state: done | did: kart broadcast HUD landable: bot_hud 10816 frames 0 faults at 2 sizes; first_match 0 lies; hashes 12/12 + new bot_hud; block 980 PASS (gate style) | next: biplane HUD | gates: PASS fast tier 6/6

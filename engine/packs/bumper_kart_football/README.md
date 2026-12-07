@@ -12,7 +12,6 @@ Play it with `tl play bumper_kart_football`.
 | SHIFT or left mouse | boost (100 a tank, 3 s; pads refill it: the small discs 12, the brass lamps 100; on an empty tank SHIFT beeps and the screen says so) |
 | SPACE or right mouse | jump (hold for the full height); again in the air: a double jump, or with W A S D held a flip that way (+500 uu/s, the hardest hit) |
 | C | ball cam on / off (on: the camera keeps the ball in view) |
-| H | show or hide the keys |
 | R | after the final whistle: a new match; held 45 frames during play: start the match again (a tap does nothing) |
 | 1 2 3 | the bots' level (rookie, pro, allstar), before a match's first GO and on the final card |
 | Enter | on the final card after a win below allstar: the next level |
@@ -28,6 +27,7 @@ and you bump him off the line; at supersonic speed (boost to the top) nose first
 | `data/scenes.json` | the staged scenes of the ball (step 2) |
 | `scripts/sim/law.gd`, `car.gd` | the simulation: car (throttle curve, boost, brake, coast, RL's turning curvature, jump with hold, double jump, flip), ball (gravity, drag, restitution), arena (boards, glass to the ceiling, goal boxes, posts and bar), car-ball (inelastic + the Psyonix push), car-car (bump, demolition) |
 | `scripts/bot/brain.gd` | the bots: three roles (go, support, goalie), the kickoff flip, flips and jumps into the ball, pads |
+| `scripts/view/hud.gd` | the broadcast HUD (7 Dec, kernel 1.41): the score bar (RED, clock, MINT, the level chip), the BOOST row, the key strip, banners for the countdown, GO, a goal, a demolition, an empty tank and the final card |
 | `scripts/view/*` | the drawing: pose (lean, squat, hands, flip roll, landing squash, flame), camera (ball cam / car cam), boards, goals |
 | `gen/pier/*`, `data/look.json` | the pier (WP-02-06, 6 Dec): scenery colours are palette keys drawn through one `TLMesh` per batch (glowing keys for the lamps), the sea is the style's water, the sky and its hour are the style's (`TLStyleMood.clock` 0.68 at frame 0 in `scripts/view/view.gd`); no band, sun or glint is built as geometry |
 | `scripts/main.gd` | the match: kickoff, countdown, goals, overtime, HUD, test hooks (no keys: `t_gym`, `t_size_N`, `t_level_X`, `t_no_<ability>`, `t_scene_<name>`) |

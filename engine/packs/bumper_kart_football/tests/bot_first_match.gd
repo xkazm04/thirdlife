@@ -1,7 +1,8 @@
 extends "support/pilot.gd"
 ## Step 5, the player's first match: a newcomer's hand from frame 0 at the rookie level, the whole match to the final
-## whistle, R for a new one. Every frame the HUD is read against the game (a HUD that lies is a failed test): the
-## scores, the clock, the boost, the banner's countdown, GOAL and the end card; the keys line is up in the first 20 s.
+## whistle, R for a new one. Every frame the HUD is read against the game (a HUD that lies is a failed test), through
+## the broadcast kit's read-back (TLHud.broadcast_state, 7 Dec): the scores in the bar, the clock, the boost row, the
+## banner's countdown, GOAL and the end card; the key strip (drive first) is up in the first 20 s.
 ## The first 30 seconds: the countdown reads 3 2 1, the kart moves within a second of GO, p1 touches the ball.
 
 var hud = null
@@ -25,7 +26,7 @@ func _init() -> void:
 func _hud():
 	if hud == null:
 		for n: Node in ctx.root.get_children():
-			if n.has_method("text_of"):
+			if n.has_method("broadcast_state"):
 				hud = n
 	return hud
 
@@ -45,30 +46,33 @@ func _bot_tick(frame: int) -> void:
 		return
 	checked += 1
 	var sc: Dictionary = s["scores"]
-	if h.text_of(&"score_red") != "RED %d" % int(sc["red"]):
-		_lie("red score reads '%s', is %d" % [h.text_of(&"score_red"), sc["red"]])
-	if h.text_of(&"score_mint") != "MINT %d" % int(sc["mint"]):
-		_lie("mint score reads '%s', is %d" % [h.text_of(&"score_mint"), sc["mint"]])
+	var b: Dictionary = h.broadcast_state()
+	var bs: Dictionary = b["score"]
+	if int(bs.get("red", -1)) != int(sc["red"]):
+		_lie("red score reads %s, is %d" % [str(bs.get("red")), sc["red"]])
+	if int(bs.get("mint", -1)) != int(sc["mint"]):
+		_lie("mint score reads %s, is %d" % [str(bs.get("mint")), sc["mint"]])
 	var me: Dictionary = s["cars"][0]
-	if h.text_of(&"boost") != "BOOST %d" % int(me["boost"]):
-		_lie("boost reads '%s', is %d" % [h.text_of(&"boost"), int(me["boost"])])
+	if not (b["status"] as Array).has("boost"):
+		_lie("no boost row (status %s), boost is %d" % [str(b["status"]), int(me["boost"])])
 	# the HUD was written in the last tick, before the clock counted that frame: it may show the frame before
 	var left: int = int(ceilf(float(s["time_left_s"])))
 	var before: int = int(ceilf(float(s["time_left_s"]) + 1.0 / 60.0))
-	var clock: String = h.text_of(&"clock")
+	var clock: String = str(b["clock"])
 	if frame > 1 and left > 0 and clock != "%d:%02d" % [left / 60, left % 60] and clock != "%d:%02d" % [before / 60, before % 60]:
 		_lie("clock reads '%s', %d s left" % [clock, left])
-	var banner: String = h.text_of(&"banner")
+	var banner: String = str(b["banner"])
 	if s["phase"] == "countdown" and int(s["match_index"]) <= 1:
 		seen_count[banner] = true
-	if s["phase"] == "goal" and not banner.ends_with("SCORES!"):
+	if s["phase"] == "goal" and banner != "GOAL":
 		_lie("a goal, the banner reads '%s'" % banner)
 	if s["phase"] == "over":
-		if banner.find("R  play again") < 0:
+		if not (banner.ends_with(" WINS") or banner == "DRAW"):
 			_lie("the end, the banner reads '%s'" % banner)
 		else:
 			end_card = true
-	if h.text_of(&"keys").begins_with("W/S drive"):
+	var strip: Array = b["strip"]
+	if not strip.is_empty() and str((strip[0] as Array)[1]) == "drive" and float(b["strip_alpha"]) >= 1.0:
 		keys_up_f += 1
 	if s["phase"] == "live" and go_f < 0:
 		go_f = frame
