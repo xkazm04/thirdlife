@@ -437,7 +437,10 @@ func _banner_rect(b: Dictionary, ext: Vector2, bar_bottom: float, strip_line: fl
 		&"centre":
 			return Rect2(0, round(ext.y * 0.322), ext.x, BANNER_CENTRE_H)
 		&"top":
-			var tw: float = _measure(b["text"], "top").x + 40.0
+			var tw: float = _measure(b["text"], "top").x + 40.0     # a sub sits beside the title on the same line, dim
+			if not (b["sub"] as String).is_empty():
+				tw += 14.0 + _measure(b["sub"], "tab").x
+			tw = minf(tw, ext.x - SAFE.x * 2.0)
 			return Rect2(round(ext.x * 0.5 - tw * 0.5), maxf(bar_bottom, BAR_Y) + 8.0, tw, BANNER_TOP_H)
 	var wt: float = maxf(_measure(b["text"], "lower").x, _measure(b["sub"], "lower_sub").x if not (b["sub"] as String).is_empty() else 0.0)
 	var room: float = minf(BANNER_LOWER.y, ext.x - SAFE.x * 2.0)

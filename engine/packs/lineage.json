@@ -25,6 +25,16 @@
               "file": "scripts/rink_toys.gd",
               "why": "lane G-arsenal step 5 (30 Nov): the boost beacons lower and smaller (0.8/0.5/0.6 m, thirdjam's 1.25/0.8/1.0) so a boost does not stand in front of the low follow camera; presentation only",
               "source_sha256": "4c40d744ca9b0af922748413200495aa87995c2ce6a48cbaca9dac10ee72ab1a"
+            },
+            {
+              "file": "scripts/hud/hud.gd",
+              "why": "lane hudkit (7 Dec): Arsenal on the house broadcast HUD kit (kernel 1.41): scripts/hud/broadcast.gd (Arsenal's own) draws the score bar, GOAL/FACEOFF/DROP/trick/refused-shot banners, the trick status row and the key strip; this fork stops drawing the scoreboard, MATCH card, faceoff dial and hint, YOU tag, distance plates, caption plate, barks, controls panel, ability plate, hint slot and flow's GOAL texture (flow.gd keeps the goal timing and the end card), and moves the radar to three quarters above the kit's status row; presentation only, hokej and robot_soccer keep thirdjam's look",
+              "source_sha256": "1ecbad1e5eba3f7b1a391c60e46e4d26ecbe6c49f287b733334b72f324b4dbf0"
+            },
+            {
+              "file": "scripts/hud/screen.gd",
+              "why": "lane hudkit (7 Dec): one line hands the pack's TLHud to scripts/hud/broadcast.gd (the house broadcast kit draws on it; the pack fence forbids reaching it through the layer's parent); presentation only",
+              "source_sha256": "5e23737b39ffa0bc7be7022f7508b4560a4a29f2c8e81045be1f5a0b6ba8212d"
             }
           ]
         },
