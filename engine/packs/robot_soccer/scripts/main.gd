@@ -30,6 +30,8 @@ var replay_i: int = -1
 var sound                # thirdjam's sound, the core's own part (ctx.cores.part; lane K6)
 var arena                # thirdjam's hall, the core's own part (ctx.cores.part; lane K6)
 var react                # the hall answering the game: lamps, net, caps, crowd (arena.reactions; lane K6 round 3)
+var pitch_gen            # WP-02-07: gen/pitch.gd (robot soccer): the pitch, its stadium and the crowd's cheer
+var pitch_node: Node3D
 var screen               # lane K5: the HUD (scripts/hud/screen.gd)
 var toys                 # lane E1b: what the cartridge puts on the ice (scripts/rink_toys.gd)
 var refused: String = "" # D27 item 8: why the core did not open (a cartridge or rules file it refused); "" = it opened
@@ -71,7 +73,8 @@ func _pack_setup(c) -> void:
 	if hall_goals:
 		marks["arena_goals"] = true                # lane K6 round 3: thirdjam's own goals and nets from the hall (the net shakes on a goal)
 	if robots:
-		ctx.load_script("gen/pitch.gd").build(ctx.root, rk)   # robot soccer: the walled football pitch under the open sky
+		pitch_gen = ctx.load_script("gen/pitch.gd")
+		pitch_node = pitch_gen.build(ctx.root, rk)   # robot soccer: the walled football pitch in its stadium (WP-02-07)
 	else:
 		rink_gen.build(ctx.root, rk, {} if arena != null else gym.get("hall", {}), marks)   # no dark box inside thirdjam's hall
 	if arena != null:
@@ -192,6 +195,8 @@ func _pack_tick(frame: int) -> void:
 		arena.light(ctx.root)                       # thirdjam's rig light and post (lane K6)
 	elif frame == 0 and gym.get("hall", {}).has("light"):
 		TLStyleHall.apply(ctx.root, gym["hall"]["light"])   # the style's roof light (visual only; nothing headless)
+	elif frame == 0 and pitch_node != null:
+		TLStyleMood.apply(ctx.root, "noon", {"clouds": 0.0, "reach": 110.0})   # WP-02-07: noon, no cloud over the pitch (drawing only)
 	_light_hold(frame)
 	if frame == 0:
 		Screen.start_level(ctx, rink)              # lane K5: the level HOME chose, from the input record (key-less action)
@@ -247,6 +252,8 @@ func _pack_tick(frame: int) -> void:
 		sound.frame(snap)                          # lane K6: a held picture still sounds (before the hit-stop return)
 	if react != null:
 		react.frame(snap)                          # lane K6 round 3: the hall answers on the sim's frame (RinkActor's bus frame), also under a hit-stop
+	if pitch_node != null:
+		pitch_gen.react(pitch_node, snap)          # WP-02-07: the crowds rise after a goal (drawing only)
 	if _draw_figures():
 		return                                      # a hit-stop holds the presentation frame: no camera step, no HUD (HokejGameMode.cpp:1710)
 	_camera_step()

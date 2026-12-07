@@ -3,7 +3,8 @@ extends RefCounted
 ## walls its field. The sim is the rink core's: the outline, the goal line (L/2 - 4, FJamRinkConfig::GoalLineX), the goals
 ## (game.rink.goal_width_m x goal_height_m) and the walls where the boards are. Only the paint differs from gen/tj_rink.gd:
 ## mown grass in stripes, white football lines (halfway line, centre circle, both boxes, spots), a steel wall with a white
-## cap and a yellow kick strip, white goal frames, and a concrete apron round it under the open sky. Visual only.
+## cap and a yellow kick strip, white goal frames, and a concrete apron round it under the open sky. Visual only, except
+## the stadium round it (WP-02-07): kit parts with static bodies the sim never reads (the run's state_hash covers them).
 
 const TjRink := preload("tj_rink.gd")
 const Z_PAINT: float = 0.006
@@ -41,6 +42,7 @@ static func build(parent: Node3D, rink: Dictionary) -> Node3D:
 	_apron(mk, L, W)
 	var mi: MeshInstance3D = mk.instance("RobotPitch")
 	node.add_child(mi)
+	_stadium(node, L, W)
 	return node
 
 
@@ -172,3 +174,75 @@ static func _apron(mk: TLMesh, L: float, W: float) -> void:
 	var hz: float = W * 0.5 + 8.0
 	mk.boxm(Vector3(-hx, -0.25, -hz), Vector3(hx, -0.03, hz), "concrete")
 	mk.boxm(Vector3(-hx - 120.0, -0.4, -hz - 120.0), Vector3(hx + 120.0, -0.26, hz + 120.0), "grass_dark")
+
+
+## WP-02-07 (night of 5 Dec 2026): the stadium round the pitch, kit parts built from the cartridge's rink size (a Create
+## change of the size moves the stadium with it): stands with a seated crowd on four sides, four masts, two scoreboards,
+## four flags, an entrance under bunting and a pine line beyond the corners. The parts carry static bodies (the run's
+## state_hash moves; the core's own hash does not: the sim never reads them). `react` makes the crowds rise for
+## CHEER_FRAMES after a goal (drawing only).
+const STAND_OUT: float = 9.0          # long-side stands: this far outside the wall
+const END_OUT: float = 12.0           # end stands: this far behind the goal line
+const ROWS: int = 8
+const CHEER_FRAMES: int = 90
+
+
+static func _stadium(node: Node3D, L: float, W: float) -> void:
+	var st := Node3D.new()
+	st.name = "Stadium"
+	node.add_child(st)
+	var gl: float = L * 0.5 - 4.0
+	# [where, yaw, length]: a stand rises towards its own -Z, so the yaw turns that away from the pitch
+	var sides: Array = [[Vector3(0, 0, -(W * 0.5 + STAND_OUT)), 0.0, L - 8.0], [Vector3(0, 0, W * 0.5 + STAND_OUT), PI, L - 8.0],
+		[Vector3(gl + END_OUT, 0, 0), -PI * 0.5, W - 10.0], [Vector3(-(gl + END_OUT), 0, 0), PI * 0.5, W - 10.0]]
+	var crowds: Array = []
+	for i: int in sides.size():
+		var p: Dictionary = {"length": float(sides[i][2]), "rows": ROWS}
+		var stands: Node3D = TLKit.build("stands", p)
+		var crowd: Node3D = TLKit.build("crowd", {"length": float(sides[i][2]), "rows": ROWS, "seed": 40 + i, "fill": 0.75})
+		for n: Node3D in [stands, crowd]:
+			n.position = sides[i][0]
+			n.rotation.y = float(sides[i][1])
+			st.add_child(n)
+		crowds.append(crowd)
+	node.set_meta(&"crowds", crowds)
+	var cx: float = gl + END_OUT - 2.0
+	var cz: float = W * 0.5 + STAND_OUT - 2.0
+	for sx: float in [-1.0, 1.0]:
+		for sz: float in [-1.0, 1.0]:
+			_put(st, "light_mast", {"height": 16.0}, Vector3(sx * cx, 0, sz * cz), 0.0)
+			_put(st, "flag", {"color": "bot_body" if sx < 0.0 else "car_blue"}, Vector3(sx * (L * 0.5 + 1.5), 0, sz * (W * 0.5 + 2.5)), 0.0)
+	var back: float = W * 0.5 + STAND_OUT + float(ROWS) * 0.95 + 2.0
+	_put(st, "scoreboard", {}, Vector3(0, 0, -back), 0.0)
+	_put(st, "scoreboard", {}, Vector3(0, 0, back), PI)
+	# the entrance in the corner gap behind the -x end, facing the centre spot, under a line of bunting
+	var ent := Vector3(-(gl + END_OUT) + 1.0, 0, -(W * 0.5 + STAND_OUT) + 1.0)
+	_put(st, "entrance", {}, ent, atan2(ent.x, ent.z))
+	var bun: Node3D = TLKit.build("bunting", {"length": 12.0, "sag": 0.6})
+	bun.position = ent + Vector3(-4.0, 5.5, 4.0)
+	bun.rotation.y = PI * 0.25
+	st.add_child(bun)
+	for k: int in 12:
+		var corner: Vector2 = Vector2(-1.0 if k % 4 < 2 else 1.0, -1.0 if k % 2 == 0 else 1.0)
+		var r: float = 6.0 + float(k / 4) * 5.0
+		var at := Vector3(corner.x * (gl + END_OUT + r), 0, corner.y * (W * 0.5 + STAND_OUT + r))
+		_put(st, "tree", {"species": "pine", "height": 10.0 + float(k % 3) * 2.0, "seed": 300 + k}, at, 0.0)
+
+
+static func _put(parent: Node3D, kind: String, params: Dictionary, at: Vector3, yaw: float) -> void:
+	var n: Node3D = TLKit.build(kind, params)
+	n.position = at
+	n.rotation.y = yaw
+	parent.add_child(n)
+
+
+## The crowds rise for CHEER_FRAMES after a goal (the bus's goal event, as rink_react.gd reads it); drawing only.
+static func react(node: Node3D, snap: Dictionary) -> void:
+	var f: int = int(snap.get("Frame", 0))
+	for e: Dictionary in snap.get("Events", []):
+		if str(e.get("Name", "")) == "goal":
+			node.set_meta(&"cheer_from", f)
+	var from: int = int(node.get_meta(&"cheer_from", -1000000))
+	var amount: float = 1.0 if f >= from and f - from < CHEER_FRAMES else 0.0
+	for c: Node3D in node.get_meta(&"crowds", []):
+		TLKitVenue.cheer(c, amount, f)
