@@ -1,0 +1,2 @@
+01:00 | state: working | did: resumed; class cache re-imported on the merged tree; block 880's TL_QUIET fix is on main (ac77248c) | next: WP-02-03 finish: 881 as the gate runs it, style./celsurf./look./home.daynight, kit.selftest, world,packs, fast tier | gates: -
+01:34 | state: done | did: WP-02-03 landable: 881 5/5 (gate-style run), style. 27, celsurf. 9, look. 27, home.daynight 14, kit.selftest 122/122, packs 261/261 (hashes as recorded), world 16/16, fast 6/6 373/373 | next: WP-02-04 on the Director's word | gates: PASS fast tier 6/6, 373/373 units
