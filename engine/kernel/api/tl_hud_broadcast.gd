@@ -12,6 +12,7 @@ const SAFE := Vector2(24, 16)                 # left/right, top/bottom
 const CAP_EM := 0.711                         # Roboto's cap height per em (1456 / 2048); every face of style/hud
 const CAP_FLOOR := 11.0                       # no text with a smaller cap height (px at 720)
 const FACES_PATH := "res://style/hud/faces.gd"
+const _Fit := preload("res://kernel/feel/hud_broadcast_fit.gd")
 ## Type scale: role -> [px at 720, face, tracking in 1/1000 em]. No other sizes are drawn.
 const TYPE := {
 	"score": [30, "bold_condensed", 0], "clock": [24, "bold_condensed", 0], "clock_text": [16, "bold_condensed", 60], "name": [16, "bold_condensed", 60],
@@ -28,10 +29,12 @@ const SCORE_W := Vector2(44, 56)
 const CLOCK_W := Vector2(80, 120)            # a clock is 80-104; free text ("FIRST TO 3") may take 120
 const TAB_H := 22.0
 const STRIP_H := 28.0
+const _STRIP_LINE := 26.0                      # a second strip line sits this much above the first
 const STRIP_SHARE := 0.55
 const STRIP_FULL_FRAMES := 1200
-const STRIP_COMPACT := 0.55
+const STRIP_COMPACT := 0.85                   # QA K3: after 1,200 frames caps and words at 85 %, the plate stays as it is
 const STATUS_SIZE := Vector2(168, 28)
+const _STATUS_MAX_W := 320.0                  # a status row grows to fit its label whole, up to this
 const STATUS_MAX := 2
 const BANNER_GAP := 16.0
 const BANNER_LOWER := Vector2(320, 560)       # width min, max
@@ -63,6 +66,9 @@ var status := {}                              # id -> {label, value, frac, color
 var strip_on := false
 var rows_max := 6
 var strip_frames := 0
+var _strip_custom: Array = []                 # set_controls' strip_rows (parsed); [] = its rows
+var _shown := true                            # TLHud.set_broadcast_visible (1.42)
+var _last_ext := Vector2(1280, 720)            # the screen of the last drawn frame (state's strip_dropped reads it)
 var current: Dictionary = {}                  # the banner shown
 var queue: Array = []
 var _seq := 0
@@ -141,11 +147,11 @@ func set_clock_frames(frames: int, mode: StringName) -> void:
 
 
 func set_period(text: String) -> void:
-	pushed["period"] = text.to_upper().left(10)
+	pushed["period"] = text.to_upper().left(16)          # the tab grows to fit (no 10-letter cut)
 
 
 func set_level(text: String) -> void:
-	pushed["level"] = text.to_upper().left(12)
+	pushed["level"] = text.to_upper().left(16)
 
 
 func set_meter(id: String, frac: float) -> void:
@@ -189,8 +195,8 @@ func banner(text: String, opts: Dictionary) -> void:
 		if q["text"] == e["text"] and q["place"] == place:
 			q["waited"] = 0
 			return
-	if current.is_empty() or int(e["priority"]) > int(current["priority"]):
-		current = e
+	if current.is_empty() or int(e["priority"]) >= int(current["priority"]):
+		current = e                                 # latest news wins: equal or higher replaces at once (1.42 polish)
 		return
 	queue.append(e)
 	if queue.size() > BANNER_QUEUE_MAX:
@@ -218,7 +224,7 @@ func set_status(id: String, r: Dictionary) -> void:
 		status.erase(id)
 		return
 	for k: Variant in r:
-		if not str(k) in ["label", "value", "frac", "color"]:
+		if not str(k) in ["label", "value", "frac", "color", "warn"]:
 			_err("set_status: unknown key '%s'" % str(k))
 			return
 	if not status.has(id) and status.size() >= STATUS_MAX:
@@ -227,7 +233,14 @@ func set_status(id: String, r: Dictionary) -> void:
 	var col: Variant = _color_of(r.get("color", CHIP), "set_status")
 	if col == null:
 		return
-	var row := {"label": str(r.get("label", "")).to_upper().left(8), "value": str(r.get("value", "")).left(5), "color": col}
+	var row := {"label": str(r.get("label", "")).to_upper().left(16), "value": str(r.get("value", "")).left(5), "color": col}
+	# QA K5: a fill that warns by its frac (healthy / low under 30 % / critical under 10 %): "warn" true, or by default for
+	# a HEALTH or HP row given no colour of its own
+	if r.has("warn") and not (r["warn"] is bool):
+		_err("set_status: warn is a bool")
+		return
+	if bool(r.get("warn", not r.has("color") and row["label"] in ["HEALTH", "HP"])):
+		row["warn"] = true
 	if r.has("frac"):
 		row["frac"] = clampf(float(r["frac"]), 0.0, 1.0)
 	status[id] = row
@@ -290,7 +303,7 @@ func values() -> Dictionary:
 func strip_rows() -> Array:
 	if not strip_on:
 		return []
-	var rows: Array = hud.controls()
+	var rows: Array = _Fit.resolve_rows(_strip_custom, hud._input) if not _strip_custom.is_empty() else hud.controls()
 	var dungeon: bool = ctx != null and ctx.can_pause()
 	var room: int = rows_max - (1 if dungeon else 0)
 	rows = rows.slice(0, maxi(room, 0))
@@ -309,8 +322,19 @@ func state() -> Dictionary:
 	v["banner_place"] = String(current.get("place", &""))
 	v["queued"] = queue.size()
 	v["status"] = status.keys()
+	var rows := {}
+	for id: String in status:
+		var r: Dictionary = status[id]
+		rows[id] = {"label": r["label"], "value": r["value"]}
+		if r.has("frac"):
+			rows[id]["frac"] = r["frac"]
+	v["status_rows"] = rows
 	v["strip"] = strip_rows()
+	var L := layout(_last_ext)
+	v["strip_dropped"] = L.get("dropped", [])
+	v["strip_lines"] = int(L.get("lines", 0))
 	v["strip_alpha"] = strip_alpha()
+	v["visible"] = _shown
 	return v
 
 
@@ -343,8 +367,9 @@ func layout(ext: Vector2, clear_bottom: float = 0.0) -> Dictionary:
 			bar_bottom += TAB_H
 	var status_rects: Array = []
 	var y: float = bottom - STATUS_SIZE.y
+	var sw: float = _Fit.status_width(self)
 	for id: String in status:
-		status_rects.append(Rect2(ext.x - SAFE.x - STATUS_SIZE.x, y, STATUS_SIZE.x, STATUS_SIZE.y))
+		status_rects.append(Rect2(ext.x - SAFE.x - sw, y, sw, STATUS_SIZE.y))
 		y -= STATUS_SIZE.y + 8.0
 	if not status_rects.is_empty():
 		out["status"] = status_rects
@@ -354,20 +379,15 @@ func layout(ext: Vector2, clear_bottom: float = 0.0) -> Dictionary:
 		var right: float = ext.x - SAFE.x
 		if not status_rects.is_empty():
 			right = (status_rects[0] as Rect2).position.x - SAFE.x
-		var max_w: float = minf(ext.x * STRIP_SHARE, right - SAFE.x)
-		var items: Array = []
-		var w := 8.0
-		for r: Array in rows:
-			var cw: float = maxf(28.0, _measure(str(r[0]).to_upper(), "cap").x + 14.0)
-			var ww: float = _measure(str(r[1]), "word").x
-			var add: float = (14.0 if not items.is_empty() else 0.0) + cw + 6.0 + ww
-			if w + add + 8.0 > max_w:
-				break
-			items.append([str(r[0]).to_upper(), str(r[1]), cw, ww])
-			w += add
-		if not items.is_empty():
-			out["strip"] = Rect2(SAFE.x, strip_line, w + 8.0, STRIP_H)
-			out["items"] = items
+		var fit: Dictionary = _Fit.strip_fit(self, rows, minf(ext.x * STRIP_SHARE, right - SAFE.x), right - SAFE.x)
+		if not (fit["items"] as Array).is_empty():
+			var h: float = STRIP_H + _STRIP_LINE * (int(fit["lines"]) - 1)
+			strip_line = bottom - h
+			out["strip"] = Rect2(SAFE.x, strip_line, float(fit["w"]), h)
+			out["items"] = fit["items"]
+			out["lines"] = fit["lines"]
+		if not (fit["dropped"] as Array).is_empty():
+			out["dropped"] = fit["dropped"]
 	if not current.is_empty():
 		out["banner"] = _banner_rect(current, ext, bar_bottom, strip_line, status_rects)
 	out["middle"] = Rect2(ext.x * 0.2, MIDDLE_TOP, ext.x * 0.6, strip_line - BANNER_GAP - BANNER_LOWER_H - MIDDLE_TOP)
@@ -472,12 +492,12 @@ func _digit_cell(role: String) -> float:
 	return _cell_cache[role]
 
 
-func _measure(s: String, role: String) -> Vector2:
+func _measure(s: String, role: String, px_over: float = 0.0) -> Vector2:
 	var t: Array = TYPE[role]
-	var px: float = float(t[0])
+	var px: float = px_over if px_over > 0.0 else float(t[0])
 	var f := _font(str(t[1]))
 	var w: float = f.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, int(round(px * 8.0))).x / 8.0
-	w += px * float(t[2]) / 1000.0 * s.length()
+	w += ceilf(px * float(t[2]) / 1000.0) * s.length()           # the layer draws tracking as whole px a glyph: never under-measure
 	return Vector2(w, f.get_height(int(round(px * 8.0))) / 8.0)
 
 

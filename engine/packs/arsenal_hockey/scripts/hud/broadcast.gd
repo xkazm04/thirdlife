@@ -10,7 +10,6 @@ extends RefCounted
 ##   strip    the verbs of now (with or without the puck), from the live bindings (replaces the controls panel)
 
 const Ability := preload("ability.gd")
-const SHORT := {"shotgun": "SHOTGUN", "hip_check": "HIP CHK", "shield": "SHIELD", "slow_puck": "SLOW PCK"}
 const WORD := {"shotgun": "SHOTGUN", "hip_check": "HIP CHECK", "shield": "SHIELD", "slow_puck": "SLOW PUCK"}
 const YELLOW := Color("#ffd966")
 const PAPER := Color("#f5f6f8")
@@ -95,7 +94,7 @@ func frame(hud, snap: Dictionary, ui: Dictionary, phase: String, b_count: bool, 
 	else:
 		var ready: bool = float(feed["ready01"]) >= 0.999
 		var charges: int = int(hu.get("AbilityCharges", -1))
-		var row := {"label": String(ability_names.get(kind, SHORT.get(kind, kind.to_upper()))).to_upper().left(8),
+		var row := {"label": String(ability_names.get(kind, WORD.get(kind, kind.to_upper()))).to_upper(),   # whole: the kit's row grows (1.41 polish)
 			"value": "x%d" % charges if charges > 0 else ("ON" if bool(feed["live"]) else ""), "frac": float(feed["ready01"]),
 			"color": YELLOW if bool(feed["live"]) else (PAPER if ready else GREY)}
 		tl.set_status(&"trick", row)

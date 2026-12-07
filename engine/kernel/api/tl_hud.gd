@@ -25,6 +25,7 @@ const _LAYOUT_PATH := "res://style/hud/layout.gd"
 const _SHEET_PATH := "res://style/hud/sheet.gd"
 const _BC_PATH := "res://kernel/api/tl_hud_broadcast.gd"
 const _BC_DRAW_PATH := "res://kernel/api/tl_hud_broadcast_draw.gd"
+const _BC_FIT_PATH := "res://kernel/feel/hud_broadcast_fit.gd"
 
 ## Kept for packs written against API 1.5.
 const INK: Color = Color(0.05, 0.05, 0.08)
@@ -249,6 +250,12 @@ func add_tag(id: StringName, node: Node3D, text: String = "", offset: Vector3 = 
 		set_tag_bars(id, opts["bars"])
 
 
+## 1.42. Hides (false) or shows the whole broadcast kit (bar, banners, status, strip): for a pack's own full-screen card.
+## Hidden, its banners and the strip's 1,200 frames wait.
+func set_broadcast_visible(on: bool) -> void:
+	_kit()._shown = on
+
+
 ## 1.41. A tag's bars: up to 2 rows [frac 0..1, Color or palette key] (health, posture), drawn above the tag's point
 ## (above its text when it has one); [] removes them. Headless nothing is drawn; tag_bars_of(id) reads them back.
 func set_tag_bars(id: StringName, bars: Array) -> void:
@@ -301,53 +308,34 @@ func _paused_tick(frame: int) -> void:
 ## 1.33 (WP-10-04). The pack's controls by action, for the frame's pause card in the exe: rows `[actions, word]`, where
 ## `actions` is one declared action or a list of them and `word` says what it does ("jump", "move"). Nothing is drawn by
 ## the HUD itself unless `opts.strip` is true (1.41, WP-10-11): then the broadcast kit's key strip shows them bottom left,
-## at most `opts.rows_max` rows (default 6). A bad row, an undeclared action or an unknown key is an error and the call
+## at most `opts.rows_max` rows (default 6); `opts.strip_rows` (polish) gives the strip the rows of the context of now while
+## the pause card keeps every row (call again on a swap: the strip's 1,200 frames are not restarted). A bad row, an undeclared action or an unknown key is an error and the call
 ## does nothing. Call it after `ctx.input.declare`.
 func set_controls(rows: Array, opts: Dictionary = {}) -> void:
 	for k: Variant in opts:
-		if not str(k) in ["strip", "rows_max"]:
+		if not str(k) in ["strip", "rows_max", "strip_rows"]:
 			push_error("TLHud.set_controls: unknown option '%s'" % str(k))
 			return
-	if (opts.has("strip") and not (opts["strip"] is bool)) or (opts.has("rows_max") and not (opts["rows_max"] is int and int(opts["rows_max"]) >= 1)):
-		push_error("TLHud.set_controls: strip is a bool and rows_max an int of 1 or more")
+	if (opts.has("strip") and not (opts["strip"] is bool)) or (opts.has("rows_max") and not (opts["rows_max"] is int and int(opts["rows_max"]) >= 1)) or (opts.has("strip_rows") and not (opts["strip_rows"] is Array)):
+		push_error("TLHud.set_controls: strip is a bool, rows_max an int of 1 or more, strip_rows an Array of rows")
 		return
-	var keep: Array = []
-	for r: Variant in rows:
-		if not (r is Array) or (r as Array).size() != 2 or not ((r as Array)[1] is String):
-			push_error("TLHud.set_controls: a row is [action or [actions], word]: %s" % str(r))
-			return
-		var list: bool = (r as Array)[0] is Array
-		var names: Array[StringName] = []
-		for a: Variant in ((r as Array)[0] as Array if list else [(r as Array)[0]]):
-			if not (a is StringName or a is String) or (_input != null and not _input.declared().has(String(a))):
-				push_error("TLHud.set_controls: '%s' is not a declared action (ctx.input.declare)" % str(a))
-				return
-			names.append(StringName(a))
-		keep.append([names, list, str((r as Array)[1])])
+	var strip_rows: Variant = (load(_BC_FIT_PATH) as GDScript).parse_rows(opts.get("strip_rows", []), _input, "set_controls strip_rows")
+	var keep: Variant = (load(_BC_FIT_PATH) as GDScript).parse_rows(rows, _input, "set_controls")
+	if not (keep is Array) or not (strip_rows is Array):
+		return
 	_controls = keep
 	if bool(opts.get("strip", false)) or _bc != null:
 		var bc = _kit()
 		bc.strip_on = bool(opts.get("strip", false))
 		bc.rows_max = int(opts.get("rows_max", 6))
+		bc._strip_custom = strip_rows
 
 
 ## 1.33. The controls as a person reads them now, `[[cap, word]]`, resolved from the live bindings at the call: one action
 ## gives its bindings joined by " / " ("Space / LMB"); a list gives the first binding of each joined by spaces ("W A S D").
 ## A row with nothing bound is left out.
 func controls() -> Array:
-	var out: Array = []
-	for r: Array in _controls:
-		var caps: PackedStringArray = PackedStringArray()
-		for a: StringName in (r[0] as Array):
-			var c: PackedStringArray = _input.caps_of(a) if _input != null else PackedStringArray()
-			if bool(r[1]):
-				if not c.is_empty():
-					caps.append(c[0])
-			else:
-				caps.append_array(c)
-		if not caps.is_empty():
-			out.append([(" " if bool(r[1]) else " / ").join(caps), str(r[2])])
-	return out
+	return (load(_BC_FIT_PATH) as GDScript).resolve_rows(_controls, _input)
 
 
 ## Remove an anchored text widget or a tag and release its label.
@@ -423,7 +411,7 @@ func add_bound(id: StringName, source: Callable, anchor: StringName = &"top_left
 
 
 func _physics_process(_delta: float) -> void:
-	if _bc != null and visible:
+	if _bc != null and visible and _bc._shown:
 		_bc.tick()
 	for w: Dictionary in _widgets.values():
 		var label: Label = w.label
@@ -494,8 +482,9 @@ func _process(_delta: float) -> void:
 		var label: Label = _widgets[id].label
 		label.visible = _place_tag(label, _tags[id], cam, rect, fit)
 		var bars: Array = (_tags[id] as Dictionary).get("bars", [])
-		if _tag_layer != null and not bars.is_empty() and is_instance_valid(cam) and is_instance_valid(_tags[id].node):
-			var head: Vector3 = _tag_layer.project((_tags[id].node as Node3D).global_transform * (_tags[id].offset as Vector3))
+		var node: Variant = _tags[id].node                     # a freed or detached node hides its bars (no read of a gone transform)
+		if _tag_layer != null and not bars.is_empty() and is_instance_valid(cam) and is_instance_valid(node) and (node as Node3D).is_inside_tree():
+			var head: Vector3 = _tag_layer.project((node as Node3D).global_transform * (_tags[id].offset as Vector3))
 			var lift: float = label.size.y * fit * 720.0 / maxf(rect.size.y, 1.0) + 4.0 if label.visible else 0.0
 			if head.z > 0.0:
 				_bc_draw.tag_bars(_tag_layer, Vector2(head.x, head.y - lift), bars)

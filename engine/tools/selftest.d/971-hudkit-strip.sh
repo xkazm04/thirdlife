@@ -1,7 +1,7 @@
 # Kernel 1.41, the broadcast HUD kit (lane hudkit, 7 Dec): the key strip (WP-10-11): off by default in 1.41, rows from the live bindings, rebind, compact at 1,200 frames, rows_max, a mid-match swap updates in place and never restarts the timer.
 # One headless run of kernel/feel/hudkit_case.gd -- strip; every case needs its PASS line, exit 0 and no error but the
 # "ERROR: TLHud." lines the cases provoke on purpose.
-hk971_ids=(hud.strip.default_off hud.strip.rows hud.strip.fits hud.strip.rebind_text hud.strip.compact hud.strip.rows_max hud.strip.swap_in_place hud.strip.timer_first_call)
+hk971_ids=(hud.strip.default_off hud.strip.rows hud.strip.fits hud.strip.rebind_text hud.strip.compact hud.strip.rows_max hud.strip.swap_in_place hud.strip.timer_first_call hud.strip.card_full hud.strip.rows_back hud.strip.two_lines hud.strip.dropped_listed hud.strip.none_dropped hud.strip.compact_names hud.strip.word_measure)
 hk971_sel=()
 for hk971_id in "${hk971_ids[@]}"; do [ -z "$FILTER" ] || [[ "$hk971_id" == *"$FILTER"* ]] && hk971_sel+=("$hk971_id"); done
 if [ "${#hk971_sel[@]}" -gt 0 ]; then

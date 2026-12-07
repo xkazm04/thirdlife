@@ -40,6 +40,10 @@ func make_hud() -> TLHud:
 	ctx.input.declare(&"boost", [KEY_SHIFT])
 	ctx.input.declare(&"jump", [KEY_SPACE])
 	ctx.input.declare(&"cam", [KEY_C])
+	ctx.input.declare(&"a_l", [KEY_LEFT])
+	ctx.input.declare(&"a_r", [KEY_RIGHT])
+	ctx.input.declare(&"a_u", [KEY_UP])
+	ctx.input.declare(&"a_d", [KEY_DOWN])
 	TLContext.leave(prev)
 	return hud
 
@@ -215,11 +219,11 @@ func strip_cases() -> void:
 	var a1: float = hud.broadcast_state()["strip_alpha"]
 	hud._physics_process(0.0)
 	var a2: float = hud.broadcast_state()["strip_alpha"]
-	check("hud.strip.compact", a1 == 1.0 and is_equal_approx(a2, 0.55), "frame 1199 %.2f, frame 1200 %.2f" % [a1, a2])
+	check("hud.strip.compact", a1 == 1.0 and is_equal_approx(a2, B.STRIP_COMPACT), "frame 1199 %.2f, frame 1200 %.2f" % [a1, a2])
 	hud.set_controls([[&"jump", "jump"], [&"boost", "boost"], [&"cam", "cam"]], {"strip": true, "rows_max": 2})
 	rows = hud.broadcast_state()["strip"]
 	check("hud.strip.rows_max", rows.size() == 2 and rows[0] == ["Space", "jump"], str(rows))
-	check("hud.strip.swap_in_place", is_equal_approx(float(hud.broadcast_state()["strip_alpha"]), 0.55), "a swap mid-match keeps the compact strip (no flash)")
+	check("hud.strip.swap_in_place", is_equal_approx(float(hud.broadcast_state()["strip_alpha"]), B.STRIP_COMPACT), "a swap mid-match keeps the compact strip (no flash)")
 	var h2 := make_hud()
 	h2.set_controls(ROWS, {"strip": true})
 	for i: int in 600:
@@ -227,9 +231,68 @@ func strip_cases() -> void:
 	h2.set_controls([[&"jump", "jump"]], {"strip": true})
 	for i: int in 600:
 		h2._physics_process(0.0)
-	check("hud.strip.timer_first_call", is_equal_approx(float(h2.broadcast_state()["strip_alpha"]), 0.55) and h2.broadcast_state()["strip"] == [["Space", "jump"]], "600 + 600 frames across a swap = compact")
+	check("hud.strip.timer_first_call", is_equal_approx(float(h2.broadcast_state()["strip_alpha"]), B.STRIP_COMPACT) and h2.broadcast_state()["strip"] == [["Space", "jump"]], "600 + 600 frames across a swap = compact")
+	# 1.41 polish: the pause card keeps every row; the strip shows strip_rows
+	var h3 := make_hud()
+	h3.set_controls(ROWS, {"strip": true, "rows_max": 8, "strip_rows": [[&"jump", "jump"], [&"boost", "boost"]]})
+	check("hud.strip.card_full", h3.controls().size() == 7 and h3.broadcast_state()["strip"] == [["Space", "jump"], ["Shift", "boost"]], "%d card rows, strip %s" % [h3.controls().size(), str(h3.broadcast_state()["strip"])])
+	h3.set_controls(ROWS, {"strip": true, "rows_max": 8})
+	check("hud.strip.rows_back", (h3.broadcast_state()["strip"] as Array).size() == 7, "")
+	# never a key left out silently: tight caps, then two lines; what still cannot fit is listed
+	var long_rows: Array = []
+	for a: StringName in [&"fwd", &"back", &"left", &"right", &"kick", &"pass", &"boost", &"jump", &"cam"]:
+		long_rows.append([a, "a long word for %s" % a])
+	h3.set_controls(long_rows.slice(0, 8), {"strip": true, "rows_max": 8})
+	var L3: Dictionary = h3._bc.layout(Vector2(1280, 720))
+	var st: Dictionary = h3.broadcast_state()
+	var safe := Rect2(B.SAFE, Vector2(1280, 720) - B.SAFE * 2.0)
+	var all_in: bool = L3.has("strip") and safe.encloses(L3["strip"])
+	check("hud.strip.two_lines", all_in and int(L3.get("lines", 0)) >= 2 and (L3["items"] as Array).size() == 8 and (st["strip_dropped"] as Array).is_empty(),
+		"%d lines, %d items, %d dropped, %s" % [int(L3.get("lines", 0)), (L3.get("items", []) as Array).size(), (st["strip_dropped"] as Array).size(), L3.get("strip")])
+	var h4 := make_hud()
+	var huge: Array = []
+	for i: int in 8:
+		huge.append([&"kick", "an extremely long description of what this key does number %d" % i])
+	h4.set_controls(huge, {"strip": true, "rows_max": 8})
+	var L4: Dictionary = h4._bc.layout(Vector2(1280, 720))
+	var st4: Dictionary = h4.broadcast_state()
+	check("hud.strip.dropped_listed", (st4["strip_dropped"] as Array).size() > 0 and (L4.get("items", []) as Array).size() + (st4["strip_dropped"] as Array).size() == 8,
+		"%d drawn, %d listed as dropped" % [(L4.get("items", []) as Array).size(), (st4["strip_dropped"] as Array).size()])
+	# shield wall's eight keys at 720p fit (two lines at most) with none dropped
+	var h5 := make_hud()
+	h5.set_controls([[[&"fwd", &"back", &"left", &"right"], "move"], [&"kick", "light"], [&"pass", "heavy (hold: red)"], [&"jump", "shield (tap: parry)"], [&"cam", "bash"], [&"boost", "roll"], [&"back", "foe"]], {"strip": true, "rows_max": 8})
+	ctx._pause_hook = Callable(self, "_initialize")      # a dungeon: the strip adds Esc
+	var L5: Dictionary = h5._bc.layout(Vector2(960, 720))      # 1024x768
+	var caps5: Array = (L5.get("items", []) as Array).map(func(it: Array) -> String: return str(it[0]))
+	var safe5 := Rect2(B.SAFE, Vector2(960, 720) - B.SAFE * 2.0)
+	check("hud.strip.none_dropped", not L5.has("dropped") and caps5.size() == 8 and caps5[0] == "ESC" and safe5.encloses(L5["strip"]),
+		"1024x768, shield wall's 7 rows + Esc: %d lines, caps %s" % [int(L5.get("lines", 0)), str(caps5)])
+	# QA K2: the strip measures a word at least as wide as the layer draws it (whole px of tracking a glyph), at 1x and 1.5x
+	var faces: GDScript = load(B.FACES_PATH)
+	var under := 0.0
+	for word: String in ["jump, again: flip", "heavy (hold: red)", "cross-check", "ball cam"]:
+		for k: float in [1.0, 1.5, 2.0]:
+			var px: float = 16.0 * k
+			var sp: int = int(round(px * 40.0 / 1000.0))
+			var drawn: float = faces.font("bold_condensed", sp).get_string_size(word, HORIZONTAL_ALIGNMENT_LEFT, -1, int(round(px))).x / k
+			under = maxf(under, drawn - h5._bc._measure(word, "word").x)
+	check("hud.strip.word_measure", under <= 0.5, "drawn wider than measured by at most %.2f units" % under)
+	# polish item 9: compact key names; every glyph of every cap exists in the strip's cap face
+	var h7 := make_hud()
+	h7.set_controls([[[&"a_l", &"a_r", &"a_u", &"a_d"], "steer"], [[&"fwd", &"left", &"back", &"right"], "move"], [&"jump", "jump"]], {"strip": true})
+	var caps7: Array = (h7.broadcast_state()["strip"] as Array).map(func(r: Array) -> String: return str(r[0]))
+	var face: Font = (load(B.FACES_PATH) as GDScript).font("black", 0)
+	var glyphs_ok := true
+	for c: String in caps7:
+		for ch: String in c.to_upper():
+			glyphs_ok = glyphs_ok and (ch == " " or face.has_char(ch.unicode_at(0)))
+	check("hud.strip.compact_names", caps7 == ["ARROWS", "W A S D", "Space"] and h7.controls()[0][0] == "ARROWS" and glyphs_ok, str(caps7))
+	h7.free()
 	hud.free()
 	h2.free()
+	h3.free()
+	h4.free()
+	h5.free()
 
 
 # ------------------------------------------------------------------ 972: banners
@@ -240,6 +303,12 @@ func banner_cases() -> void:
 	hud.banner("low", {"priority": 1, "frames": 100})
 	hud.banner("high", {"priority": 3, "frames": 100})
 	check("hud.kit.banner.preempt", bc.current["text"] == "high" and bc.queue.is_empty(), "%s, %d queued" % [bc.current.get("text"), bc.queue.size()])
+	hud.clear_banners()
+	hud.banner("1 OF 3", {"priority": 1})
+	hud.banner("2 OF 3", {"priority": 1})
+	check("hud.kit.banner.latest_wins", bc.current["text"] == "2 OF 3" and bc.queue.is_empty(), "equal priority replaces at once: %s, %d queued" % [bc.current.get("text"), bc.queue.size()])
+	hud.clear_banners()
+	hud.banner("high", {"priority": 3, "frames": 100})
 	hud.banner("b1", {"priority": 1, "frames": 300})
 	hud.banner("b2", {"priority": 2, "frames": 300})
 	hud.banner("b3", {"priority": 2, "frames": 500})
@@ -277,13 +346,45 @@ func banner_cases() -> void:
 	check("hud.kit.banner.side_accent", gold and bc.current["accent"] == B.CHIP, "side colour when given, house accent otherwise")
 	hud.clear_banners()
 	hud.banner("held", {"frames": 0})
-	hud.banner("next", {"frames": 0})
+	hud.banner("next", {"frames": 0, "priority": 0})
 	for i: int in 5000:
 		hud._physics_process(0.0)
 	var held: bool = hud.broadcast_state()["banner"] == "held" and bc.queue.size() == 1
 	hud.clear_banner()
 	hud._physics_process(0.0)
 	check("hud.kit.banner.hold", held and hud.broadcast_state()["banner"] == "next", "frames 0 stays until clear_banner; the queued one comes next")
+	hud.clear_banners()
+	hud.banner("GOAL", {"place": &"centre"})
+	var lw := TLHudLayer.new()
+	lw.unit_h = 720.0
+	hud.clear_banners()
+	hud.banner("WHAT A TREMENDOUS COMEBACK GOAL", {"place": &"centre", "sub": "and a very long sub line that goes on and on and on across the whole band of the screen"})
+	D.draw(bc, lw, Vector2(1024 * 720.0 / 768.0, 720), 0.0)
+	var fit_ok := true
+	var fit_note := PackedStringArray()
+	var fit_titles := 0
+	for op: Array in lw._ops:
+		if int(op[0]) == 1:
+			var rr: Rect2 = op[1]
+			fit_ok = fit_ok and rr.position.x >= B.SAFE.x - 0.5 and rr.end.x <= 960.0 - B.SAFE.x + 0.5
+			fit_note.append("%s %.0fpt" % [str(op[2]).left(12), float(op[3])])
+			if str(op[2]) == "WHAT A TREMENDOUS COMEBACK GOAL":
+				fit_titles += 1                  # shrunk, drawn whole (no ellipsis)
+	lw.free()
+	var title_whole := false
+	for n: String in fit_note:
+		title_whole = title_whole or n.begins_with("WHAT A TREME")
+	check("hud.kit.banner.centre_fit", fit_ok and title_whole and fit_titles == 1, ", ".join(fit_note))
+	var lt := TLHudLayer.new()
+	lt.unit_h = 720.0
+	hud.clear_banners()
+	hud.banner("KICKOFF", {"place": &"top", "sub": "HOLD 1  ·  KICK AT THE DROP"})
+	D.draw(bc, lt, Vector2(1280, 720), 0.0)
+	var sub_whole := false
+	for op: Array in lt._ops:
+		sub_whole = sub_whole or (int(op[0]) == 1 and str(op[2]) == "HOLD 1  ·  KICK AT THE DROP")
+	lt.free()
+	check("hud.kit.banner.top_sub", sub_whole, "a top banner's sub drawn whole at 1280x720")
 	hud.clear_banners()
 	hud.banner("GOAL", {"place": &"centre"})
 	var lay := TLHudLayer.new()
@@ -340,6 +441,18 @@ func compat_cases() -> void:
 	hud.add_tag(&"rival", target, "", Vector3(0, 2, 0), {"bars": [[0.8, Color.RED], [0.4, Color.YELLOW]]})
 	var bars_ok: bool = hud.tag_bars_of(&"rival").size() == 2 and is_equal_approx(float(hud.tag_bars_of(&"rival")[1][0]), 0.4)
 	hud.set_tag_bars(&"rival", [[1.0, Color.RED], [1.0, Color.RED], [1.0, Color.RED]])
+	hud._tag_layer = hud.add_layer(&"_tag_bars", 720.0)      # as in a window: the bars' path runs
+	hud._bc_draw = load("res://kernel/api/tl_hud_broadcast_draw.gd")
+	ctx.cameras.add_view(&"front", Vector3(0, 2, 6), Vector3.ZERO)
+	hud._process(0.0)
+	root.remove_child(target)                                    # detached, then freed: the tag hides, nothing reads it
+	hud._process(0.0)
+	target.free()
+	hud._process(0.0)
+	var freed_ok: bool = not (hud.get_node("rival") as Label).visible
+	target = Node3D.new()
+	root.add_child(target)
+	check("hud.kit.tag_freed", freed_ok, "a tag whose node left the tree or was freed hides itself")
 	check("hud.kit.tag_bars", bars_ok and hud.tag_bars_of(&"rival").size() == 2, str(hud.tag_bars_of(&"rival")))
 	var h4 := make_hud()
 	h4.set_status(&"t", {"label": "SLOW PCK", "value": "x3", "frac": 1.0})
@@ -355,6 +468,40 @@ func compat_cases() -> void:
 			val_x = minf(val_x, (op[1] as Rect2).position.x)
 	lay4.free()
 	h4.free()
+	var h6 := make_hud()
+	h6.set_status(&"st", {"label": "STAMINA", "value": "100", "frac": 0.5})
+	h6.set_status(&"tr", {"label": "SLOW PUCK", "value": "x3", "frac": 1.0})
+	var lay6 := TLHudLayer.new()
+	lay6.unit_h = 720.0
+	D.draw(h6._bc, lay6, Vector2(1280, 720), 0.0)
+	var labels := PackedStringArray()
+	for op: Array in lay6._ops:
+		if int(op[0]) == 1 and str(op[2]).length() > 3:
+			labels.append(str(op[2]))
+	var rs: Dictionary = h6.broadcast_state()["status_rows"]
+	check("hud.kit.status_whole", labels.has("SLOW PUCK") and labels.has("STAMINA") and rs["st"]["value"] == "100" and is_equal_approx(float(rs["st"]["frac"]), 0.5), ", ".join(labels))
+	h6.set_broadcast_visible(false)
+	D.draw(h6._bc, lay6, Vector2(1280, 720), 0.0)
+	var hidden_ok: bool = lay6._ops.is_empty() and h6.broadcast_state()["visible"] == false
+	h6.banner("held", {"frames": 10})
+	for i: int in 30:
+		h6._physics_process(0.0)
+	hidden_ok = hidden_ok and h6.broadcast_state()["banner"] == "held"
+	h6.set_broadcast_visible(true)
+	D.draw(h6._bc, lay6, Vector2(1280, 720), 0.0)
+	check("hud.kit.visible", hidden_ok and not lay6._ops.is_empty(), "hidden: nothing drawn, banners wait; shown again: drawn")
+	var h8 := make_hud()
+	h8.set_status(&"hp", {"label": "HEALTH", "value": "5", "frac": 0.05})
+	h8.set_status(&"st", {"label": "STAMINA", "value": "50", "frac": 0.5, "color": Color.WHITE})
+	D.draw(h8._bc, lay6, Vector2(1280, 720), 0.0)
+	var fills := PackedColorArray()
+	for op: Array in lay6._ops:
+		if int(op[0]) == 0 and is_equal_approx((op[2] as Vector2).y, 4.0) and (op[3] as Color).a > 0.95:
+			fills.append(op[3])
+	check("hud.kit.status_warn", fills.has(D._warn_color(0.05)) and fills.has(Color.WHITE) and D._warn_color(0.05) != D._warn_color(0.5) and D._warn_color(0.2) != D._warn_color(0.5), str(fills))
+	h8.free()
+	lay6.free()
+	h6.free()
 	check("hud.kit.status_clear", bar_end > 0.0 and bar_end <= val_x, "bar ends %.1f, value starts %.1f" % [bar_end, val_x])
 	check("hud.kit.strict", hud.broadcast_state()["status"] == [] and hud.broadcast_state()["banner"] == "" and hud._bc.sides.size() == 2, "unknown keys are errors and change nothing")
 	hud.free()

@@ -58,8 +58,8 @@ Options are strict: an unknown key is an error and the call does nothing.
 | `set_controls` opts | `strip` (false), `rows_max` (6) |
 | `add_tag` opts | `bars` |
 
-Banner rules: a higher priority replaces the shown banner at once (dropped, not resumed); equal or lower waits, by
-priority then arrival; a queued banner that waited longer than its own `frames` is dropped (frames 0 never expires);
+Banner rules: an equal or higher priority replaces the shown banner at once (latest news wins; dropped, not resumed);
+lower waits, by priority then arrival; a queued banner that waited longer than its own `frames` is dropped (frames 0 never expires);
 at most 4 wait (the oldest of the lowest priority goes); the same text and place again restarts the shown one. In
 and out 8 frames. Accent: the `side`'s colour when given, else the house accent (yellow for centre, blue otherwise).
 Use `centre` only for events that stop play (goal, round over, KO).
