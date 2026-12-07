@@ -193,15 +193,22 @@ test("D27 4 (J19: the charge's reach 1.15 m against a 1.4 m pushbox gap, 0 knock
 
 // ---------------------------------------------------------------- 5. words on the screen
 
-test("D27 5 (J4: the ON FIRE tag ran into the clock in the score line; v0.1.6's banner sat on a tall black slab of blank lines): every builder is told where an impact word goes, and every card's juice says it", () => {
+test("D27 5 (J4: the ON FIRE tag ran into the clock in the score line; v0.1.6's banner sat on a tall black slab of blank lines; 7 Dec, the owner's broadcast HUD: the words go low while play runs and to the centre only once it stops): every builder is told where an impact word goes, and every card's juice says it", () => {
   const prompt = fs.readFileSync(path.join(REPO_ROOT, "foreman", "prompts", "builder.md"), "utf8");
-  assert.match(prompt, /\*\*Words on the screen\.\*\* An impact word or a banner \(SLAM!, ON FIRE, REJECTED!, GOAL!\) goes in big letters in the\s+middle of the screen, apart from the score and the clock/);
-  assert.match(prompt, /never pad a label with blank lines or spaces/);
+  assert.match(prompt, /\*\*Words on the screen: a sports broadcast\*\* \(the HUD kit of kernel 1\.41/);
+  assert.match(prompt, /An impact word or a banner \(SLAM!, ON FIRE, REJECTED!, GOAL!\) is one banner at\s+a time \(`hud\.banner/);
+  assert.match(prompt, /`centre` only while play has stopped/);
+  assert.match(prompt, /never pad a\s+label with blank lines or spaces/);
   const cards = path.join(REPO_ROOT, "engine", "cards");
   for (const f of fs.readdirSync(cards).filter((x) => x.endsWith(".json"))) {
-    const card = JSON.parse(fs.readFileSync(path.join(cards, f), "utf8")) as { fun?: { juice?: string[] } };
+    const card = JSON.parse(fs.readFileSync(path.join(cards, f), "utf8")) as { core?: unknown; fun?: { juice?: string[] } };
     const juice = card.fun?.juice ?? [];
-    assert.ok(juice.some((l) => /middle of the screen, apart from the score and the clock/.test(l)), `${f}: ${juice.join(" | ")}`);
+    if (card.core !== undefined) {
+      // a core's base keeps its own HUD (the hockey family): the old rule stands there
+      assert.ok(juice.some((l) => /middle of the screen, apart from the score and the clock/.test(l)), `${f}: ${juice.join(" | ")}`);
+      continue;
+    }
+    assert.ok(juice.some((l) => /one at a time \(TLHud\.banner\)|one banner at a time \(TLHud\.banner\)/.test(l) && /centre band only while play has stopped/.test(l)), `${f}: ${juice.join(" | ")}`);
   }
 });
 

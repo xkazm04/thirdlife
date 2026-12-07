@@ -1,7 +1,7 @@
 {
   "schema": "tl.card/1",
   "id": "card.two_sides_ball",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "title": "Two sides and a ball: score in the other side's goal",
   "summary": "One ball, two ends, a goal behind each end, first to N points. Covers pong, air hockey, table football, a penalty duel: anything where a ball crossing a line is a point.",
   "applies_when": [
@@ -54,7 +54,10 @@
     "TLRules.is_over",
     "TLRules.snapshot",
     "TLHud.create",
-    "TLHud.add_score"
+    "TLHud.add_score",
+    "TLHud.score_bar",
+    "TLHud.banner",
+    "TLHud.set_controls"
   ],
   "rules_keys": [
     "sides",
@@ -107,7 +110,7 @@
       "Put the player's own end nearest the camera so left and right mean what the keys say."
     ],
     "juice": [
-      "Words for the big moments go in big letters in the middle of the screen, apart from the score and the clock (a TLHudLayer text with an outline, or a center label of its own), and are gone when the moment ends: never added to the score line or the clock, never padded with blank lines into a tall slab; a word about the player says YOU ARE (never YOU IS), anyone else goes by the name the game shows; a word over a body is clamped whole inside the screen's safe area (5 % in from each edge), never cut by the edge.",
+      "The screen is a sports broadcast (TLHud, kernel 1.41): one score bar at the top centre (TLHud.score_bar: the sides, the score, the clock, the level), the keys on a strip at the bottom left (TLHud.set_controls with {\"strip\": true}), the player's own meters as at most two status rows at the bottom right (TLHud.set_status), and words for the big moments as one banner at a time (TLHud.banner): low on the screen while play runs, small on top for a call, in the centre band only while play has stopped (a goal, a round's end, the final card, held with frames 0 until a restart), gone when the moment ends; apart from the score bar, never a plain label over the play field, never padded with blank lines into a tall slab; a word about the player says YOU ARE (never YOU IS), anyone else goes by the name the game shows; a word over a body is clamped whole inside the screen's safe area (5 % in from each edge), never cut by the edge.",
       "A goal jolts the view (about 0.08 m over 10 frames, TLCameras.shake), as seed_paddle does; add a sound and a flash at the goal line (TLAudio.play, TLVfx.burst).",
       "A return off the paddle gets a click and a faster ball, so every rally builds tension."
     ],
@@ -115,10 +118,10 @@
       "The rival paddle intercepts with TLSteer.intercept_point and a reaction delay; give it a name and one weakness (slow on the far edge) the player can learn to aim at."
     ],
     "first_minute": [
-      "The first serve goes to the player, slowly, with one hint line naming the keys (TLHud.add_label)."
+      "The first serve goes to the player, slowly, with the keys on the strip (TLHud.set_controls with the strip on)."
     ],
     "stakes": [
-      "First to N on a score readout (TLHud.add_score); a rally that runs long speeds the ball up so every point ends; the end screen says who won (TLHud.set_text).",
+      "First to N in the score bar (TLHud.score_bar with the rules); a point is a low banner, the win the centre banner (TLHud.banner); a rally that runs long speeds the ball up so every point ends.",
       "A best-of series or a rival who gets sharper after each win makes the next match matter."
     ]
   },

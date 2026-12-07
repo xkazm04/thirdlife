@@ -48,6 +48,8 @@ func frame(hud, snap: Dictionary, ui: Dictionary, phase: String, b_count: bool, 
 		tl.score_bar([{"id": "0", "name": names[0], "color": hud.col(0)}, {"id": "1", "name": names[1], "color": hud.col(1)}], {"clock": &"off"})
 		if not cards.timer and cards.score_to_win > 0:
 			tl.set_clock_text("FIRST TO %d" % cards.score_to_win)
+		tl.move_child(hud.lay, 0)                # lane huda (QA 7 Dec): thirdjam's layer (the rings) under the kit's layer: a ring never draws over the strip
+	hud.keep_top = kit_bottom(tl, hud.lay)     # lane huda (QA): the puck marker and the goal diamond stay below the bar and chip
 	if bool(ui.get("paused", false)):
 		return                                       # the kit holds its last picture under the pause card
 	var score: Array = snap["Score"]
@@ -107,10 +109,11 @@ func frame(hud, snap: Dictionary, ui: Dictionary, phase: String, b_count: bool, 
 	var key: String = "%s|%s" % [with, trick_held]
 	if key != strip_key:
 		strip_key = key
-		var rows: Array = [[&"m_left", "shoot"], [&"m_right", "pass"], [&"k_e", "spin"]] if with else [[&"m_left", "cross-check"], [&"m_right", "check"], [&"k_space", "poke"]]
+		var rows: Array = [[[&"k_w", &"k_a", &"k_s", &"k_d"], "skate"]]   # lane huda (QA A1): skate first, as every game's strip
+		rows += [[&"m_left", "shoot"], [&"m_right", "pass"], [&"k_e", "spin"]] if with else [[&"m_left", "cross-check"], [&"m_right", "check"], [&"k_space", "poke"]]
 		if trick_held:
-			rows.append([&"k_f", "trick"])            # before skate and sprint: the strip leaves out its last rows when it runs out of room
-		rows += [[[&"k_w", &"k_a", &"k_s", &"k_d"], "skate"], [&"k_shift", "sprint"]]
+			rows.append([&"k_f", "trick"])            # before sprint: the strip leaves out its last rows when it runs out of room
+		rows.append([&"k_shift", "sprint"])
 		tl.set_controls(rows, {"strip": true, "rows_max": 6})
 	if end and not ended and fl.banner_start < 0:
 		tl.clear_banners()                           # the end card speaks now (play has stopped)
@@ -125,3 +128,14 @@ static func _kind(hu: Dictionary, abilities_: Array) -> String:
 	if String(hu.get("AbilityArmed", "")) != "":
 		return String(hu.get("AbilityArmed", ""))
 	return "shield" if int(hu.get("ShieldFrames", 0)) > 0 else ""
+
+
+## The kit's bar and level chip bottom in the HUD layer's units (lane huda, QA 7 Dec): hud.gd keeps its markers below it.
+static func kit_bottom(tl, lay) -> float:
+	var r: Dictionary = tl.broadcast_rects()
+	var px: float = 0.0
+	for k: String in ["bar", "tab"]:
+		if r.get(k) is Rect2 and (r[k] as Rect2).size != Vector2.ZERO:
+			px = maxf(px, (r[k] as Rect2).end.y)
+	var vh_px: float = lay.get_viewport_rect().size.y
+	return px * lay.extent().y / vh_px if vh_px > 0.0 else 0.0

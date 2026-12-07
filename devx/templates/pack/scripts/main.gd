@@ -4,11 +4,16 @@ extends Node
 ##   data/tuning.json   every number a designer would turn
 ## Habits to keep (engine/seeds/README.md): time is `frame`, randomness is ctx.rng, signal handlers set flags and
 ## _pack_tick acts on them, bodies come from TLBodies (never RigidBody3D.new()).
+## The screen is a sports broadcast (TLHud, kernel 1.41; engine/kernel/API.md section 39): one score bar at the top
+## centre, the keys on a strip at the bottom left, one banner at a time for what happens (low while play runs, the
+## centre only once play has stopped). No plain label over the play field.
 
 var ctx
 var balls: Array = []
 var nudges: int = 0
 var finish_x: float = 12.0
+var hud: TLHud
+var home: int = 0                      # balls past the line, as the score bar last showed
 
 
 func _pack_setup(c) -> void:
@@ -30,9 +35,10 @@ func _pack_setup(c) -> void:
 	ctx.input.declare(&"nudge", [KEY_SPACE])
 	# a game says its keys and its levels (contracts/PACK.md, amendment of 2026-12-07): the exe's pause card shows them,
 	# and lint fails a game.* pack that does not. One level is one row; a level's action may be key-less.
-	var hud: TLHud = TLHud.create()
+	hud = TLHud.create()
 	ctx.root.add_child(hud)
-	hud.set_controls([[&"nudge", "nudge the balls"]])
+	hud.score_bar([{"id": "you", "name": "BALLS"}], {"clock": &"up"})   # one side: name, score, clock
+	hud.set_controls([[&"nudge", "nudge the balls"]], {"strip": true})   # the strip shows the keys; the pause card too
 	ctx.input.declare(&"level_normal", [])
 	ctx.offer_levels([["normal", &"level_normal"]], 0)
 	ctx.cameras.add_view(&"hero", Vector3(4, 5, 12), Vector3(0, 1, 0), 55.0)
@@ -42,11 +48,28 @@ func _pack_start() -> void:
 	ctx.info("%d balls released" % balls.size())
 
 
-func _pack_tick(_frame: int) -> void:
+func _pack_tick(frame: int) -> void:
 	if ctx.input.just_pressed(&"nudge"):
 		nudges += 1
 		for ball: RigidBody3D in balls:
 			TLBodies.push(ball, Vector3(ball.mass * 2.0, 0, 0))
+	_screen(frame)
+
+
+## Drawing only (nothing here is read back by the game): the bar's score and clock, a banner when a ball crosses.
+func _screen(frame: int) -> void:
+	var past: int = int(_pack_state()["past_finish"])
+	hud.set_clock_frames(frame, &"up")
+	if past == home:
+		return
+	var more: bool = past > home
+	home = past
+	hud.set_score(&"you", past)
+	hud.clear_banners()                      # one moment at a time: a newer one replaces the shown one at once
+	if past >= balls.size():
+		hud.banner("ALL HOME", {"sub": "%d nudges" % nudges, "place": &"centre", "priority": 2, "frames": 0})   # the goal is reached: the centre, held
+	elif more:
+		hud.banner("%d OF %d HOME" % [past, balls.size()])         # play runs: a low banner (a new text, so it shows anew)
 
 
 ## Everything a bot needs to play blind. It is hashed: same seed, same state.

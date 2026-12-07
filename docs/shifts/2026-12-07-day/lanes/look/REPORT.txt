@@ -1,32 +1,34 @@
-LANDABLE: the kart's broadcast HUD (lane look, day of 7 Dec; kernel 1.41 kit)
+LANDABLE: Create's pages and the Home's play HUD in the broadcast kit's look (lane look, day of 7 Dec)
 
-What (bumper_kart_football):
-- new scripts/view/hud.gd (93 lines, drawing only): score bar RED | score | clock | score | MINT in the teams' colours,
-  level chip under the clock, overtime as "OT 1:54" (set_clock_text); BOOST status row with its bar; key strip (drive,
-  boost, jump/flip, "1 2 3 level" only while levels are open, ball cam on/off; rows_max 5, the rest on the pause card);
-  banners, one moment at a time: countdown 3 2 1 (centre, held), GO! (top: the ball is live), GOAL with "RED SCORES
-  1 : 0" (centre, held, team accent), the final card "RED WINS" / "DRAW" with "R play again / ENTER next level / 1 2 3
-  level" (centre, held), DEMOLISHED and NO BOOST (lower).
-- scripts/main.gd 600 -> 560 lines: the 8 labels, the H keys toggle (hint_f, session_live_f) and the HUD text go; the
-  empty-tank click stays. Scores are pushed each frame (a restart makes a new TLRules).
-- pack.json kernelApi 1.41; tests list + bot_hud.gd. README (H row gone, hud.gd row).
-- tests: bot_first_match reads the kit back (scores, clock, banner 3 2 1 / GOAL / WINS, the strip full 1198 frames);
-  bot_first_level reads the level chip and the strip's level row. One check is weaker: the boost row is checked
-  present, not its value (broadcast_state lists status ids only); ask for hudkit below.
+What:
+- engine/ui/create/create_kit.gd: the page's inks now come from the kit (kernel/api/tl_hud_broadcast.gd via the same
+  preload look_ui.gd uses): dark ground and plates, white paper cards, the kit's yellow for the page's own call, state
+  colours kept (green/blue/orange/red, CRAZY pink). _font maps the Archivo weights to the kit's Roboto faces (black /
+  bold condensed / bold / regular). _box: flat plates, corners at most 6 px, the cel ink rim drawn in the fill. The rim
+  keeps its width, so every margin and layout stays where it was. Keycap hover is the kit's yellow with ink type.
+  Chips get a thin pill outline.
+- engine/ui/create/create.gd: the CREATE mark is the kit's yellow chip (ink, black face, 30 px).
+- engine/ui/create/create_games.gd: the "Page 1 of 3" line sits between Newer and Older, not under them. This was a
+  real overlap the census counted.
+- engine/kernel/world/build/play_hud.gd: the run pill, counters, say line, E prompt and finish card on look_ui's kit
+  helpers (kit_label, kit_plate, kit_card): dark plates, a yellow rule (top of the pill, left of the say line), the E
+  cap as the strip's paper key cap, coin token in the kit's yellow, "New best!" in yellow. The counter word went from
+  18 to 24 design px (the census floor). Node names, lines{}, frames and timing unchanged.
+- Content, order, node names and keys unchanged throughout.
 
-Acceptance
-- No text over the play field but banners; nothing overlaps: tests/bot_hud.gd (new), a one-minute round through a
-  regular hand at pro, every frame at 1280x720 and 1920x1080: "HUD: 10816 frames at 2 sizes, faults 0, banners 3, 2, 1,
-  GO!, GOAL, RED WINS"; no centre banner while the ball is live.
-- bot_first_match: "HUD lies 0 over 19980 frames; first move 33 f after GO; end card true". bot_first_level: ok.
-- tl pack check: lint, smoke, 10 bots, invariants PASS; hashes 12/12 as recorded, one new row bot:bot_hud (accepted:
-  new bot, its hash ec9e7f09 equals bot_camera's, the same round). No row moved.
-- Block 980 (look.hud.kart): PASS, also as the gate runs it (TL_QUIET --block=980); manifest + weights rows written.
-- kart.gym, kart.contact PASS. Fast tier: PASS 6/6.
+Acceptance (as the gate runs them, TL_QUIET, one block at a time)
+- Create blocks 630 631 780 781 782 812 860 861 862 864 866 892: all pass (7,3,4,2,2,10,4,3,4,7,5,6 / 0 failed).
+- ui.census 6/0: small 0, focus 131, outside 0, overlap 9 (= baseline), default_focus 16, both sizes. Note: on
+  create.sheet one more page-behind-the-sheet pair now counts (a card's line under the sheet's detail, because the
+  narrower face puts titles on one line). The My games fix takes one away, so the count is level. Every overlap on
+  create.sheet is page text under the modal sheet.
+- Home play HUD blocks 774 6/0, 799 7/0, 803 7/0. editor 6/0, menu. 9/0. ui.selftest (gate step) PASS 234/234.
+  Fast tier PASS 6/6.
+- Not mine: the name filter "create" also matches budget.home_create but skips its copy step (exit 2); its block 869
+  run whole is unaffected.
 
-Stills (stills/): hud-kart-<1280x720|1920x1080>-f<60|600|1500>-before-after.jpg (same camera and frames as BEFORE),
-hud-kart-1280x720-goal-after.jpg (the overtime GOAL banner).
-
-Question for hudkit: broadcast_state "status" gives ids only; with the readings (value, frac) the boost check could
-compare the number again.
-Next: the biplane (drafted in .tl/drafts, not in this tree).
+Stills (stills/): ui-create.<16 pages>-<1280x720|1024x768>-before-after.jpg (every census create.* screen) and
+ui-home.<run|prompt|finish>-<res>-before-after.jpg (the HUD over the menu's sky, driven by tick/say/set_prompt/
+finished). BEFORE: committed files swapped in and put back.
+Behaviour: none (drawing only).
+Next: the kit polish adoption when hudkit lands it.

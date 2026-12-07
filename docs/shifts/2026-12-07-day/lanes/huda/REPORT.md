@@ -56,3 +56,26 @@ Next three
 1. A person's play of both games in the exe (the owner's eye on banner timing and the strip's fade).
 2. Robot soccer's end card on the kit look (a results card part, if hudkit adds one).
 3. Shield wall: the lock bars' size and offset tuned on the 4 rivals (the Wall's helmet hides part of them).
+
+==== Round 3 (QA fixes from lane fake's HUD-QA.md, "now" items) ====
+Fixed, with stills QA-AFTER-*.jpg (exe dungeon frame, windowed at 0,1440, lane fake's recipe .tl/qashot.sh):
+- Shield wall S3: YOU ARE DOWN lower banner held while you lie at 0 health in the fight, sub "BJORN FIGHTS ON · YOU ARE
+  BACK NEXT ROUND" (or "THE ROUND GOES TO THE RAIDERS"); cleared when you are up; a bigger banner still takes the screen.
+  Kit-only banner: _pack_state().screen keeps what the KO event wrote (no hash moves). QA-AFTER-shield_down_{1280,1920}.
+- Shield wall S1/S2: clock M:SS (set_clock_frames: played, or left on a timed round); the level is one number:
+  chip LEVEL n, frame card "Level: n · <name>", ROUND banner sub "LEVEL n · <name>". QA-AFTER-shield_pause_1280,
+  shield_start_1280.
+- Robot soccer R1: the title is sized by width too (template front.gd fix, copied to hokej and Arsenal, robot's fork
+  re-pinned in lineage.json). QA-AFTER-robot_title_{1024,1280}.
+- Robot soccer + Arsenal R4/A3: wider than 16:9 the follow camera keeps the 16:9 height and widens sideways (per pack in
+  main.gd, both already forks: KeepAspect capped at 16:9, the view's horizontal FOV widened); headless aspect is 16:9
+  so no hash can move. Thirdjam's layer (rings) moved under the kit's layer. QA-AFTER-*_mid_2560, robot_kickoff_2560.
+- R5/A4: the goal diamond and edge arrows are kept below the kit's bar + chip (broadcast_rects -> layer units).
+  QA-AFTER-robot_mid_1280, arsenal_mid_1280.
+- Arsenal A1: skate first in the strip.
+Gates: pack check shield_wall 52/52, robot_soccer 14/14, arsenal_hockey 20/20, hokej 17/17 (template front.gd), all
+hashes as recorded; lineage PASS (24 forks); block 891 rink card words 4/4 PASS; fast tier PASS.
+Not mine, seen: block 894 dungeon.controls FAILs on half_court (controls 4, wants 5) on this tree = main e7a31968.
+Seen, not fixed: robot soccer's HOME card body text runs past its panel's right edge at 1280 and 2560 (thirdjam's
+"about" lines, no wrap in TLHudLayer.text). The 3D ball can still pass behind the bar near the far goal (camera tilt,
+not done).

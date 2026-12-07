@@ -421,8 +421,9 @@ in an empty room. Our first phase is the tofu stage.
 - **What is built.** The first phase holds the root package (and at most the package it needs to stand on): the core
   verb exchange on flat shapes (milestone `blockout`: kit primitives, no art), the template's verbs and contact results
   with their whole feel sheet, one rival that answers, the house game's cameras (only views that frame the action: every
-  declared camera is filmed), the rule that decides a round, and one bot: the tofu bot. The HUD holds the template's
-  resource bars (the duel: health, stamina, posture) and one hint line, nothing more; no second rival, no twist. Flat
+  declared camera is filmed), the rule that decides a round, and one bot: the tofu bot. The HUD is the broadcast kit
+  (kernel 1.41): the score bar, the template's resource bars as its meters and status rows (the duel: health, stamina,
+  posture), the key strip, one banner at a time, nothing more; no second rival, no twist. Flat
   shapes drop dressing, never what reads the exchange: the fighters carry their weapons (the duel house game's
   `gen/arms.gd`) and the rival has its own build (scale, arms, colours) from the first phase.
 - **The line in the root contract** (the plan is refused without it when the brief has a design doc):

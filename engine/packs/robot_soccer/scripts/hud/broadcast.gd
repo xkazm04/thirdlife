@@ -36,11 +36,13 @@ func _init(tl_hud, hud_view, skin: Dictionary) -> void:
 	hud.score_bar([{"id": "t0", "name": names[0], "color": view.col(0)}, {"id": "t1", "name": names[1], "color": view.col(1)}],
 		{"clock": &"down" if view.cards.timer else &"off"})
 	hud.set_period("")
+	hud.move_child(view.lay, 0)               # QA (7 Dec): thirdjam's layer (the rings) under the kit's layer: a ring never draws over the strip
 	view.broadcast = true
 
 
 func frame(snap: Dictionary, ui: Dictionary) -> void:
 	shown = {}
+	view.keep_top = kit_bottom(hud, view.lay)
 	if bool(ui.get("paused", false)):
 		return
 	var f: int = int(snap["Frame"])
@@ -111,3 +113,32 @@ func _strip(with_ball: bool, press: bool, f: int) -> void:
 		strip_with = half
 		hud.set_controls(ROWS_WITH if half == 1 else ROWS_WITHOUT, {"strip": true, "rows_max": 6})
 	shown["strip"] = "with" if half == 1 else "without"
+
+
+## The kit's bar and level chip bottom in the HUD layer's units (lane huda, QA 7 Dec): hud.gd keeps its markers below it.
+static func kit_bottom(tl, lay) -> float:
+	var r: Dictionary = tl.broadcast_rects()
+	var px: float = 0.0
+	for k: String in ["bar", "tab"]:
+		if r.get(k) is Rect2 and (r[k] as Rect2).size != Vector2.ZERO:
+			px = maxf(px, (r[k] as Rect2).end.y)
+	var vh_px: float = lay.get_viewport_rect().size.y
+	return px * lay.extent().y / vh_px if vh_px > 0.0 else 0.0
+
+
+## Lane huda (QA 7 Dec): the goal diamond and the edge arrows stay below the kit's score bar and level chip (keep_top:
+## their bottom in the HUD layer's units, kit_bottom above).
+static func below_kit(marks: Array, keep_top: float) -> void:
+	if keep_top <= 0.0:
+		return
+	var lim: float = keep_top + 24.0
+	for g: Dictionary in marks:
+		if g.get("diamond") is Vector2:
+			var d: Vector2 = g["diamond"]
+			g["diamond"] = Vector2(d.x, maxf(d.y, lim))
+		if g.get("arrow") is Vector2:
+			var a: Vector2 = g["arrow"]
+			g["arrow"] = Vector2(a.x, maxf(a.y, lim))
+		elif g.get("arrow") is Dictionary and (g["arrow"] as Dictionary).get("at") is Vector2:
+			var at: Vector2 = g["arrow"]["at"]
+			(g["arrow"] as Dictionary)["at"] = Vector2(at.x, maxf(at.y, lim))

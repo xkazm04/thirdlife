@@ -1,8 +1,12 @@
 extends RefCounted
 ## WP-10-04 (night of 5 Dec 2026): the dungeon frame's cards, out of kernel/dungeon/dungeon.gd: the load card, the message
-## card (refused, error, tripped) and the pause card. No class_name; loaded by path. Built with look_ui.gd (the crisp 2D
-## look). Every card is drawn on a 1920 x 1080 design and scaled with the window both ways (`fit`), so its smallest text
-## (24 at 1080) is 16 px on a 1280 x 720 window (the census floor, ui/census).
+## card (refused, error, tripped) and the pause card. No class_name; loaded by path. Drawn in the broadcast kit's look
+## (7 Dec, lane look; kernel/api/tl_hud_broadcast.gd, read only: its plate, ink, text, dim and chip colours and its type
+## scale at 1.5 times, Roboto from style/hud/faces.gd): a dark plate with a yellow rule on top, paper key caps, the chip
+## for the level, the yellow fill on the row that has the focus; sizes on a 12-unit grid (8 px at 720). Every card is
+## drawn on a 1920 x 1080 design and scaled by the window's height (`fit`; by its width only when a window is narrower
+## than 1200 design units), so its smallest text (24 at 1080) is 16 px at 720 lines in any window shape (the census
+## floor, ui/census), 1024 x 768 and 2560 x 1080 included.
 ##
 ## The pause card (an instance: it keeps the focus and the level being picked):
 ##   var c = Cards.new(); var card: Control = c.pause(spec, on)
@@ -15,8 +19,12 @@ extends RefCounted
 ## drives it from the keyboard (the frame hands it every key but Esc while its card is up).
 
 const UI: GDScript = preload("res://kernel/dungeon/look_ui.gd")
+const Kit: GDScript = preload("res://kernel/api/tl_hud_broadcast.gd")   # the broadcast kit: colours and type scale (read only)
 const DESIGN: Vector2 = Vector2(1920, 1080)
-const TEXT: int = 26                     # body text at 1080 (17 px at 720)
+const MIN_W: float = 1200.0              # the narrowest design width a card is laid out in (a narrower window scales by width)
+const AT: float = 1.5                    # the kit's px at 720 -> this 1080 design
+const GRID: int = 12                     # the kit's 8 px grid at 1080
+const TEXT: int = 24                     # body text at 1080 (the kit's 16 px at 720: the census floor)
 
 var _rows: Array = []                    # the focusable rows, top to bottom (Buttons)
 var _levels: Array = []                  # [[label, action]]
@@ -46,7 +54,9 @@ static func screen(name_: String) -> Control:
 
 static func fit(c: Control) -> void:
 	var vp: Vector2 = c.get_viewport().get_visible_rect().size
-	var k: float = minf(vp.x / DESIGN.x, vp.y / DESIGN.y)
+	var k: float = vp.y / DESIGN.y                          # by height, so text keeps its size at 720 lines in any shape
+	if vp.x / maxf(k, 0.0001) < MIN_W:
+		k = vp.x / MIN_W                                    # a window narrower than 1200 design units: by width
 	if k <= 0.0:
 		return
 	c.position = Vector2.ZERO
@@ -64,44 +74,65 @@ static func centered(card: Control) -> CenterContainer:
 static func dim() -> ColorRect:
 	var d: ColorRect = ColorRect.new()
 	d.name = "Dim"
-	d.color = Color(UI.colors()["ink"], 0.55)
+	d.color = Color(Kit.INK, 0.6)
 	d.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	return d
 
 
-static func wrapped(text: String, size: int) -> Label:
-	var l: Label = UI.label(text, size)
+static func wrapped(text: String, size: int, face: String = "bold_condensed", color: Color = Kit.TEXT) -> Label:
+	var l: Label = label(text, size, face, color)
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	return l
+
+
+# ------------------------------------------------------------------ the kit's look at 1080 (look_ui.gd kit_*)
+static func label(text: String, size: int, face: String = "bold_condensed", color: Color = Kit.TEXT, track: int = 0) -> Label:
+	return UI.kit_label(text, size, face, color, track)
+
+
+static func card() -> PanelContainer:
+	return UI.kit_card()
+
+
+static func button(text: String, size: int = int(22 * AT)) -> Button:
+	return UI.kit_button(text, size)
+
+
+static func cap(text: String) -> Label:
+	return UI.kit_cap(text)
+
+
+static func chip(text: String) -> Label:
+	return UI.kit_chip(text)
 
 
 ## The load card: "Entering", the title, the look, a track whose block "Bar" the frame moves, and the step line "Step".
 static func loading(title: String, look: String) -> Control:
 	var root: Control = screen("Loading")
 	root.add_child(UI.sky_backdrop())
-	var card: PanelContainer = UI.card()
+	var plate_: PanelContainer = card()
 	var v: VBoxContainer = VBoxContainer.new()
-	v.add_theme_constant_override("separation", 12)
+	v.add_theme_constant_override("separation", GRID)
 	v.custom_minimum_size = Vector2(900, 0)
-	v.add_child(UI.label("Entering", 32))
-	v.add_child(wrapped(title, 64))
-	v.add_child(UI.label("look: %s" % (look if not look.is_empty() else "default"), TEXT))
+	v.add_child(chip("Entering"))
+	v.add_child(wrapped(title, int(30 * AT), "black"))
+	v.add_child(label("look: %s" % (look if not look.is_empty() else "default"), TEXT, "bold_condensed", Kit.DIM))
 	var track: ColorRect = ColorRect.new()                  # the bar moves every drawn frame, also between the load's steps
 	track.name = "Track"
-	track.color = Color(UI.colors()["ink"], 0.15)
+	track.color = Color(Kit.TEXT, 0.15)
 	track.custom_minimum_size = Vector2(900, 16)
 	track.clip_contents = true
 	var bar: ColorRect = ColorRect.new()
 	bar.name = "Bar"
-	bar.color = UI.colors()["accent"]
+	bar.color = Kit.CHIP
 	bar.size = Vector2(160, 16)
 	track.add_child(bar)
 	v.add_child(track)
 	var step: Label = wrapped("checking the game", TEXT)
 	step.name = "Step"
 	v.add_child(step)
-	card.add_child(v)
-	root.add_child(centered(card))
+	plate_.add_child(v)
+	root.add_child(centered(plate_))
 	return root
 
 
@@ -110,19 +141,19 @@ static func loading(title: String, look: String) -> Control:
 static func message(title: String, text: String, kind: String, back: String, on_leave: Callable) -> Control:
 	var root: Control = screen("Card_" + kind)
 	root.add_child(dim() if kind == "error" else UI.sky_backdrop())
-	var card: PanelContainer = UI.card()
+	var plate_: PanelContainer = card()
 	var v: VBoxContainer = VBoxContainer.new()
-	v.add_theme_constant_override("separation", 14)
-	v.custom_minimum_size = Vector2(1000, 0)
-	v.add_child(wrapped(title if not title.is_empty() else "This game", 48))
-	v.add_child(wrapped(text, TEXT))
-	var b: Button = UI.button(back)
+	v.add_theme_constant_override("separation", GRID)
+	v.custom_minimum_size = Vector2(1008, 0)
+	v.add_child(wrapped(title if not title.is_empty() else "This game", int(30 * AT), "black"))
+	v.add_child(wrapped(text, int(18 * AT)))
+	var b: Button = button(back)
 	b.name = "Leave"
 	if on_leave.is_valid():
 		b.pressed.connect(on_leave)
 	v.add_child(b)
-	card.add_child(v)
-	root.add_child(centered(card))
+	plate_.add_child(v)
+	root.add_child(centered(plate_))
 	b.grab_focus.call_deferred()
 	return root
 
@@ -137,28 +168,28 @@ func pause(spec: Dictionary, on: Dictionary) -> Control:
 	_level_btn = null
 	var root: Control = screen("Pause")
 	root.add_child(dim())
-	var card: PanelContainer = UI.card()
+	var plate_: PanelContainer = card()
 	var v: VBoxContainer = VBoxContainer.new()
 	v.name = "Rows"
-	v.add_theme_constant_override("separation", 14)
-	v.custom_minimum_size = Vector2(760, 0)
-	v.add_child(wrapped(str(spec.get("title", "")), 48))
-	v.add_child(UI.label("paused", TEXT))
+	v.add_theme_constant_override("separation", GRID)
+	v.custom_minimum_size = Vector2(768, 0)
+	v.add_child(wrapped(str(spec.get("title", "")), int(30 * AT), "black"))
+	v.add_child(chip("paused"))
 	_rows.append(_row(v, "Resume", "Resume", "resume"))
 	if bool(spec.get("restart", true)):
 		_rows.append(_row(v, "Restart", "Restart", "restart"))
 	if not _levels.is_empty():
 		var h: HBoxContainer = HBoxContainer.new()
 		h.name = "LevelRow"
-		h.add_theme_constant_override("separation", 10)
-		var down: Button = UI.button("<")
+		h.add_theme_constant_override("separation", GRID)
+		var down: Button = button("<")
 		down.name = "LevelDown"
 		down.pressed.connect(func() -> void: turn(-1))
-		_level_btn = UI.button("")
+		_level_btn = button("")
 		_level_btn.name = "Level"
 		_level_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		_level_btn.pressed.connect(_play_pick)
-		var up: Button = UI.button(">")
+		var up: Button = button(">")
 		up.name = "LevelUp"
 		up.pressed.connect(func() -> void: turn(1))
 		h.add_child(down)
@@ -172,14 +203,13 @@ func pause(spec: Dictionary, on: Dictionary) -> Control:
 		var g: GridContainer = GridContainer.new()
 		g.name = "Controls"
 		g.columns = 4 if ctl.size() > 5 else 2
-		g.add_theme_constant_override("h_separation", 22)
-		g.add_theme_constant_override("v_separation", 4)
+		g.add_theme_constant_override("h_separation", GRID)
+		g.add_theme_constant_override("v_separation", GRID / 2)
 		for r: Variant in ctl:
-			var cap: Label = UI.label(str((r as Array)[0]), TEXT)
-			cap.name = "Cap"
-			cap.add_theme_color_override("font_color", UI.colors()["accent_dark"])
-			g.add_child(cap)
-			var word: Label = UI.label(str((r as Array)[1]), TEXT)
+			var key_cap: Label = cap(str((r as Array)[0]))
+			key_cap.name = "Cap"
+			g.add_child(key_cap)
+			var word: Label = label(str((r as Array)[1]), TEXT)
 			word.name = "Word"
 			g.add_child(word)
 		v.add_child(g)
@@ -187,17 +217,17 @@ func pause(spec: Dictionary, on: Dictionary) -> Control:
 	var hint: String = "Esc  resume     Up / Down  choose     Enter  select"
 	if not _levels.is_empty():
 		hint += "     Left / Right  level"
-	var hl: Label = UI.label(hint, 24)
+	var hl: Label = label(hint, TEXT, "bold_condensed", Kit.DIM)
 	hl.name = "Hint"
 	v.add_child(hl)
-	card.add_child(v)
-	root.add_child(centered(card))
+	plate_.add_child(v)
+	root.add_child(centered(plate_))
 	(_rows[0] as Button).grab_focus.call_deferred()
 	return root
 
 
 func _row(v: VBoxContainer, node_name: String, text: String, what: String) -> Button:
-	var b: Button = UI.button(text)
+	var b: Button = button(text)
 	b.name = node_name
 	var cb: Callable = _on.get(what, Callable())
 	if cb.is_valid():
