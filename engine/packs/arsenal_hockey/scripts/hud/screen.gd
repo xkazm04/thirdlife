@@ -56,6 +56,7 @@ static func frame_of(screen, ctx, snap: Dictionary, human, last_in: Dictionary, 
 		var skin: Dictionary = GameSkin.of(ctx)                # the game's words and banks (data/skin.json, lane E1)
 		screen.view = Hud.new(screen.tl_hud.add_layer(&"hokej"), cart["game"], level, ctx.seed, GameSkin.bark_rows(ctx, skin), skin, GameSkin.commentary_rows(ctx, skin))
 		screen.ctx_ = ctx
+		screen.view.broadcast.tl = screen.tl_hud         # Arsenal fork (lane hudkit): the broadcast kit draws on this TLHud
 		screen.kit = Kit.new(screen.view.lay)
 		screen.card = PauseCard.new(screen.kit)
 		screen.front = Front.new(screen.kit, "rookie" if ctx.can_pause() and not ctx.root.has_meta(&"hokej_level") else level, skin)   # WP-10-03: a person's HOME lights ROOKIE

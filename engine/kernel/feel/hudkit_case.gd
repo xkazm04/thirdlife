@@ -341,6 +341,21 @@ func compat_cases() -> void:
 	var bars_ok: bool = hud.tag_bars_of(&"rival").size() == 2 and is_equal_approx(float(hud.tag_bars_of(&"rival")[1][0]), 0.4)
 	hud.set_tag_bars(&"rival", [[1.0, Color.RED], [1.0, Color.RED], [1.0, Color.RED]])
 	check("hud.kit.tag_bars", bars_ok and hud.tag_bars_of(&"rival").size() == 2, str(hud.tag_bars_of(&"rival")))
+	var h4 := make_hud()
+	h4.set_status(&"t", {"label": "SLOW PCK", "value": "x3", "frac": 1.0})
+	var lay4 := TLHudLayer.new()
+	lay4.unit_h = 720.0
+	D.draw(h4._bc, lay4, Vector2(1280, 720), 0.0)
+	var bar_end := 0.0
+	var val_x := 99999.0
+	for op: Array in lay4._ops:
+		if int(op[0]) == 0 and is_equal_approx((op[2] as Vector2).y, 4.0):
+			bar_end = maxf(bar_end, (op[1] as Vector2).x + (op[2] as Vector2).x)
+		if int(op[0]) == 1 and (op[2] == "x" or op[2] == "3"):
+			val_x = minf(val_x, (op[1] as Rect2).position.x)
+	lay4.free()
+	h4.free()
+	check("hud.kit.status_clear", bar_end > 0.0 and bar_end <= val_x, "bar ends %.1f, value starts %.1f" % [bar_end, val_x])
 	check("hud.kit.strict", hud.broadcast_state()["status"] == [] and hud.broadcast_state()["banner"] == "" and hud._bc.sides.size() == 2, "unknown keys are errors and change nothing")
 	hud.free()
 	rules.free()

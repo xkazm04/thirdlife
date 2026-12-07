@@ -1,57 +1,47 @@
-Lane hudkit, day of 7 Dec: packages 1 (the broadcast HUD kit, kernel API 1.41) and 2 (proof on seed_paddle)
+Lane hudkit, day of 7 Dec, round 3: Arsenal hockey's HUD on the broadcast kit (moved from lane huda)
 
-Acceptance
-- Score bar (top centre, side colours from Color or palette key, tabular digit cells, clock / free clock text, period +
-  level chip, optional side meters): met. 970 hud.kit.layout.* (15 window/placement cases), hud.kit.digits (0:00-9:59
-  widths equal to 0.01 px), hud.kit.layout.bar_width (<= 416 px with 1, 2, 4 sides, 3-digit scores, text clock).
-- Text floor (Director fix 1): no text under 11 px cap height at 720; hud.kit.layout.floor measures the H glyph of every
-  type role and every text the kit queues on a layer. Bar 36 px (fix 2).
-- Key strip (WP-10-11): met; strip defaults to false (Q1 b). 971 hud.strip.rows, .rebind_text, .compact (1199 -> 1.0,
-  1200 -> 0.55), .rows_max, .default_off, .fits, .swap_in_place, .timer_first_call (huda need 4).
-- Event banners: met. 972 preempt, queue_order, expiry, repeat, cap 4, side_accent (fix 3), hold (frames 0 +
-  clear_banner, look need b), one on screen (fix 4).
-- Lower banner never over strip or status (fix 4): hud.kit.layout.lower_clear at 1280x720, 1920x1080, 2560x1440,
-  1024x768, 2560x1080 (fix 5); narrower in a narrow window so it clears the status column.
-- Status slot (up to 2 rows), tag bars (huda need 3), broadcast_rects as reserved rects (huda need 2), set_clock_text
-  (huda need 1, look need c), palette-key colours (look need a): 973 hud.kit.compat / rules / pushed / clock_text /
-  headless / tag_bars / strict.
-- Old calls keep working: hud.kit.compat (a 1.40-style HUD builds no kit, same Controls, same texts); the kernel blocks
-  that read the HUD all pass (below).
-- Nothing built headless that moves a hash: hud.kit.headless; seed_paddle bot_win seed 1 hash fec6d9c5... equal on
-  main and on this tree (4486 frames).
-- Proof: stills in this folder, proof-paddle-*.jpg (strip full at f300 1280; a point banner at f2970 1280 and 1920; the
-  win banner at f4560 1280 and 1920), windowed captures through slot.sh.
+(Rounds 1-2, the kit 1.41 and the seed_paddle proof, landed as cbda5e2f.)
 
-Gates (all through slot.sh)
-- Blocks as the gate runs them (TL_QUIET=1 selftest.sh --block=N): 970 21/21, 971 9/9, 972 9/9, 973 8/8 PASS (incl.
-  selftest.manifest); manifest rows written (43 cases, 4 weights).
-- Kernel blocks that read the HUD (counts equal the manifest): hud 74/74, dungeon. 15/15, menu. 9/9, ui.census 5/5,
-  style. 27/27; ui.sh selftest 234 PASS 0 FAIL.
-- tl check --tier fast: PASS (arch 15/15, devx.test 355 pass 0 fail, assets, cards, foreman.typecheck, lineage), after
-  `tl arch --index` in this tree (API-V1.json, API-INDEX.md, REPORTS.md regenerated for 1.41: additions only).
-- tl check --tier full --only seeds: PASS 39/39.
-- tl check --tier full --only packs,world: PASS. packs 266/266 verb runs, hashes 266 of 266 rows as recorded (10 ledgers,
-  no hash moved, nothing accepted); world 16/16 games world = alone (seed.paddle fec6d9c5@4486).
+What changed on screen (lane huda's spec, arsenal_hockey-INVENTORY.md)
+- Score bar: BLUE | score | FIRST TO 3 | score | ORANGE, team colours, PRO chip (replaces thirdjam's scoreboard; the
+  "PERIOD n" goal count is gone, the score says it).
+- Banners: GOAL centre in the scorer's colour with "BLUE SCORES · 1 : 0" (flow.gd keeps the goal timing and the end
+  card; its GOAL texture is not drawn); FACEOFF top with "SHOOT AT THE DROP" (first 3) and "MATCH POINT" when a side
+  is one goal away, then DROP; "<TRICK> ON F · 3 USES" lower when a trick is picked up; a refused shot ("NO SHOT" +
+  its reason) lower instead of the hint line over the ice.
+- Status: the trick on F (SLOW PCK, x3, ready bar; yellow while live), hidden when none and at the end.
+- Strip: the verbs of now from the live bindings, swapped in place with/without the puck; F trick before skate/sprint
+  so the width cut drops sprint, not the trick.
+- Radar kept (5 v 5, low camera), at three quarters, above the status row on the kit's safe line.
+- Cut: MATCH card, faceoff dial and hint, YOU tag (chevron stays), distance plates (diamond and arrows stay), caption
+  plate, barks, controls panel, ability plate, hint slot.
+- Stills: AFTER-arsenal_hockey_{start_f60,mid_f1500,goal_f3010,end_f9560}_{720p,1080p}.jpg beside lane huda's BEFORE set
+  (same test, cam, frames, sizes; windowed through slot.sh).
+
+Kit fixes (kernel, no API change, covered by blocks)
+1. A top banner's `sub` is drawn dim beside its title on the one line (it was silently not drawn).
+2. A status row's bar never runs under its value (it overlapped "x3"); new case hud.kit.status_clear.
+
+Gates
+- tl pack check arsenal_hockey: PASS 20/20 (lint, smoke, 17 bots, invariants), hashes 20/20 as recorded. The first run
+  failed lint only (get_parent in broadcast.gd is outside the fence); fixed by the screen.gd one-line fork, stills retaken.
+- lineage PASS: 23 declared forks (new: arsenal scripts/hud/hud.gd +24/-34, scripts/hud/screen.gd +1).
+- Blocks as the gate runs them: 970 21/21, 971 9/9, 972 9/9, 973 9/9 (manifest row added for status_clear).
+- Fast tier: PASS 6/6 (arch 15/15, devx.test 355/0, assets, cards, foreman.typecheck, lineage).
 
 Changed files
-- new: engine/kernel/api/tl_hud_broadcast.gd (+.uid), tl_hud_broadcast_draw.gd (+.uid), engine/kernel/feel/hudkit_case.gd
-  (+.uid), engine/tools/selftest.d/970-973-hudkit-*.sh
-- engine/kernel/api/tl_hud.gd (forwarders, set_controls opts, add_tag opts, tag bars; 588 lines), engine/kernel/API.md
-  (header 1.41, section 31 row, new section 39), engine/kernel/runner/manifest.gd (KERNEL_API 1.41),
-  engine/tools/selftest.manifest.tsv + selftest.weights.tsv, docs/generated/* (tl arch --index)
-- engine/seeds/seed_paddle: pack.json (kernelApi 1.41), scripts/main.gd (bar, strip, point and win banners)
+- engine/packs/arsenal_hockey/scripts/hud/broadcast.gd (new, Arsenal's own), hud.gd (fork), screen.gd (fork, 1 line)
+- engine/packs/lineage.json (two fork rows with source sha256)
+- engine/kernel/api/tl_hud_broadcast.gd, tl_hud_broadcast_draw.gd, engine/kernel/API.md (top banner sub)
+- engine/kernel/feel/hudkit_case.gd, engine/tools/selftest.d/973-hudkit-compat.sh, selftest.manifest.tsv
 
-Behaviour changes
-- seed_paddle draws the broadcast bar ("FIRST TO 5" in the clock cell), the strip ("A D move", one row where the pause
-  card showed two: "paddle left", "paddle right"), a lower banner on each point, a centre banner on the win. Its
-  _pack_state "hud" entry keeps the 1.33 words ("YOU n", the old hint line, "PLAYER wins"), now built from the kit's
-  state and a kept line, so its bots and its hash are unchanged.
-- Departures from WP-10-11 (approved with the sketch): Roboto at hockey's real size, one-line strip.
+Hashes: none moved (the HUD draws nothing headless; pack check hashes as recorded).
 
-Questions for the Director
-- None blocking. docs/generated was regenerated in this tree for the fast tier; regenerate again on main if you prefer.
+Questions
+- Robot soccer shares the template HUD; this round touched no template file. broadcast.gd is pack-local and could be
+  lifted into the template if lane huda's robot soccer wants the same glue (Director's call).
 
 Next three
-1. A kit look pass on one restyled game with the owner's eye (lanes huda/look) and tune type/alpha from it.
-2. Strip and bar in the exe's dungeon frame with the pause card (ESC row seen live).
-3. A score "pop" (the changed score cell flashes 12 frames) and a goal stinger timed with the centre banner.
+1. A score pop on the changed score cell and a short goal stinger with the centre banner.
+2. Dim the strip while the human is down (the old panel did).
+3. Lift broadcast.gd into the rink template behind a skin switch so hokej/robot soccer opt in by data.

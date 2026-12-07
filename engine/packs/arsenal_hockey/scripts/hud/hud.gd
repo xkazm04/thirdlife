@@ -9,6 +9,7 @@ const Flow := preload("flow.gd")
 const Captions := preload("captions.gd")
 const Barks := preload("barks.gd")
 const Charge := preload("charge.gd")
+const Broadcast := preload("broadcast.gd")   # Arsenal fork (lane hudkit, 7 Dec): the house broadcast kit draws bar, banners, status, strip
 
 var lay                       # TLHudLayer
 var length_m: float = 90.0
@@ -55,6 +56,8 @@ var shown: Dictionary = {}   # what the last frame showed (tests read it)
 var ability = preload("ability.gd").new()   # lane E1b: the ability slot (ability.gd), shown while the human holds one
 var hint = preload("hint.gd").new()         # lane H2b: the pack's hint slot (hint.gd: ui "pack_hint"), never over the caption
 var top_view: bool = false                  # lane H2b: the frame is drawn for the "top" camera (ui "top_view", screen.gd): no rings
+var broadcast                               # Arsenal fork: broadcast.gd
+const RADAR_K := 0.75                       # Arsenal fork: the radar at three quarters, above the kit's status row (dots kept near full size)
 
 
 ## `skin`: data/skin.json as skin.gd reads it ({} = hokej's defaults); `commentary_rows`: the commentator's bank it names (null = thirdjam's built-in banks, [] = none).
@@ -77,6 +80,7 @@ func _init(layer, game: Dictionary, level_id: String = "pro", match_seed: int = 
 	barks = Barks.new(game, bark_rows, match_seed)
 	if String(skin.get("barks", "")) == "off":
 		barks.enabled = false
+	broadcast = Broadcast.new(skin, game)
 	if lay.has_method("image_of"):
 		art_ring = lay.image_of("assets/hud/T_UI_RingPlain.png")
 		art_dial = lay.image_of("assets/hud/T_UI_Ring.png")
@@ -173,8 +177,8 @@ func frame(snap: Dictionary, ui: Dictionary) -> void:
 	# ---- the human's figure box on the screen (UpdateKeepClear's HumanBoxNow: the bounds plus FigurePadCm 14, HUDClearDown.cpp)
 	var hbox: Rect2 = _bones_box(ui.get("bones", PackedVector3Array())) if not (ui.get("bones", PackedVector3Array()) as PackedVector3Array).is_empty() else _figure_box(hpos, float(hu["Yaw"]), down_now)
 
-	var panel_on: bool = R.show_controls_panel(phase, paused, banner)   # ---- the panel's state first: its top is what the markers keep clear of (ControlsPanelTopNow)
-	var panel_top: float = (R.EDGE_PX + R.PANEL_RESERVE_H) if panel_on else 0.0
+	var panel_on: bool = false                     # Arsenal fork: the kit's key strip replaces the controls panel
+	var panel_top: float = 72.0                    # the strip's band (16 + 28 px at 720 in 1080 units): the markers keep clear of it
 
 	# ================================================================ z -1: rings made on first use, under every element
 	var rings: Dictionary = _rings(snap, phase, me, hu, carrier, b_count, hbox, f, advanced)
@@ -192,7 +196,7 @@ func frame(snap: Dictionary, ui: Dictionary) -> void:
 		_ring(pr, Color(col(my_team), 1.0))
 		shown["pass_ring"] = pass_ring_at
 
-	_scoreboard(snap, vw, my_team)   # ================================================================ the scoreboard (cpp:522-569, one look HUDOneLook.cpp:59-78)
+	broadcast.frame(self, snap, ui, phase, b_count, b_drop)   # Arsenal fork: the kit's bar, banners, status and strip replace the scoreboard, cards, dial, panel, plates
 
 	if rings.has("you"):   # ================================================================ the rings (cpp:591-595)
 		_ring(rings["you"][0], rings["you"][1])
@@ -205,11 +209,13 @@ func frame(snap: Dictionary, ui: Dictionary) -> void:
 	var covered: bool = b_count or frames > 0 or f < R.PUCK_MARKER_CARD_FRAMES
 	var marks: Array = markers.build(snap, phase, hpos, attack, carrier, puck_pos, vw, vh, panel_top, covered, paused, advanced, f)
 	markers.label_boxes = []
+	for g: Dictionary in marks:                    # Arsenal fork: no distance plates over the ice (the diamond and the arrows stay)
+		g["label"] = false
 	if not R.labels_stand_down(match_card, banner, paused, end):     # HideLabelsUnderCards (HUDOneLook.cpp:277-295)
 		markers.paint(marks)
 
 	if phase == "play" or phase == "goal_pause":   # ================================================================ the YOU chevron and tag (UpdateYours cpp:1629-1687)
-		_you_marker(hu, puck_pos, rings.get("ring_ok", false), b_count, advanced)
+		_you_marker(hu, puck_pos, rings.get("ring_ok", false), false, advanced)   # Arsenal fork: the chevron says YOU; no tag
 
 	if panel_on:   # ================================================================ the controls panel (HUDControlsPanel.cpp)
 		var team_c: Color = col(my_team)
@@ -227,34 +233,17 @@ func frame(snap: Dictionary, ui: Dictionary) -> void:
 		panel.hide()
 
 	# ================================================================ the commentator's caption ... [base README: scripts/hud/hud.gd §3]
-	var hint_up: bool = b_count and faceoffs_this_session <= R.FACEOFF_HINT_COUNT and not R.faceoff_cue_hidden_in_box(int(hu.get("PenaltyFrames", 0)))
-	var cap: String = captions.paint(lay, vw, vh, flow.tick, paused, hint_up, hbox, markers.label_boxes)
-	if cap != "":
-		shown["caption"] = cap
+	# Arsenal fork: no caption plate during play (the goal's line is the GOAL banner's sub)
 
 	# ================================================================ the radar (cpp:724-733, RadarWidget.cpp; one look frame HUDOneLook.cpp:110-112)
 	_radar(snap, vw, vh, me)
-	ability.paint(lay, snap, vw, vh, hu, shown)   # lane E1b: the ability slot (HUDWidget.cpp:656-668, 934-947)
-	hint.paint(lay, vw, vh, String(ui.get("pack_hint", "")) if not paused else "", captions.last_rect, shown)   # lane H2b: a game's own hint line
+	# Arsenal fork: the ability plate is the kit's status row, the hint line a lower banner, the faceoff dial a top banner
 
-	# ================================================================ the faceoff dial and its hint (cpp:1017-1062)
-	var cue_hidden: bool = R.faceoff_cue_hidden_in_box(int(hu.get("PenaltyFrames", 0)))
-	if (b_count or b_drop or b_result) and not cue_hidden:
-		_dial(vw, vh, frames, b_count, b_drop, b_result, col(my_team))
-	if b_count and faceoffs_this_session <= R.FACEOFF_HINT_COUNT and not cue_hidden:
-		_faceoff_hint(vw, vh)
-
+	flow.banner_alpha = 0.0                        # Arsenal fork: the kit draws GOAL; flow.gd keeps the goal's timing and the end card
 	flow.paint()   # ================================================================ the GOAL banner (z 40), IN THE BOX, the end card (flow.gd)
 	shown.merge(flow.shown)
 
-	if match_card:   # ================================================================ the MATCH card (UJamDirectorsCallHudWidget, viewport z 5: over the HUD)
-		cards.paint(lay, vw)
-		shown["match_card"] = cards.sub_line()
-
-	# ================================================================ the barks' lane (UJamBarkWidget, viewport z 50)
-	var drawn: Array = barks.paint(lay, snap, vw, vh, f, paused, cap != "" or hint_up, hbox, team_col)
-	if not drawn.is_empty():
-		shown["bark"] = drawn
+	# Arsenal fork: no MATCH card (the bar carries level and target) and no bark plates
 
 
 # ---------------------------------------------------------------- the scoreboard
@@ -474,14 +463,15 @@ func _you_marker(hu: Dictionary, puck_pos: Vector2, ring_ok: bool, counting: boo
 
 # ---------------------------------------------------------------- the radar (RadarWidget.cpp), framed in the one look
 func _radar(snap: Dictionary, vw: float, vh: float, me: int) -> void:
-	var frame_sz := Vector2(R.RADAR_W + 12.0, R.RADAR_H + 12.0)
-	var at := Vector2(vw - R.EDGE_PX - frame_sz.x, vh - R.EDGE_PX - frame_sz.y)
+	var k: float = RADAR_K                         # Arsenal fork: three quarters, right on the kit's safe line, above its status row
+	var frame_sz := Vector2(R.RADAR_W, R.RADAR_H) * k + Vector2(8, 8)
+	var at := Vector2(vw - 36.0 - frame_sz.x, vh - 24.0 - 42.0 - 12.0 - frame_sz.y)
 	var fill := R.ML_PANEL
 	fill.a = 0.82
 	lay.box(at, frame_sz, fill, 4.0, R.ML_EDGE, 1.0)
-	var o: Vector2 = at + Vector2(6, 6)
-	var w: float = R.RADAR_W
-	var h: float = R.RADAR_H
+	var o: Vector2 = at + Vector2(4, 4)
+	var w: float = R.RADAR_W * k
+	var h: float = R.RADAR_H * k
 	lay.box(o, Vector2(w, h), Color(0.02, 0.05, 0.10, 0.65).linear_to_srgb())     # FLinearColor literals are linear (Slate draws in sRGB)
 	var line_c := Color(1, 1, 1, 0.45)
 	lay.box(o + Vector2(w * 0.5 - 0.5, 0), Vector2(1, h), line_c)
@@ -497,14 +487,14 @@ func _radar(snap: Dictionary, vw: float, vh: float, me: int) -> void:
 	for i: int in sk.size():
 		var s: Dictionary = sk[i]
 		if i == me:
-			dots.append({"at": s["Pos"], "size": 16.0, "color": Color(1.0, 0.9, 0.2).linear_to_srgb()})   # the yellow square under the human
-		dots.append({"at": s["Pos"], "size": 12.0 if i == me else 9.0, "color": col(int(s["Team"]))})
+			dots.append({"at": s["Pos"], "size": 14.0, "color": Color(1.0, 0.9, 0.2).linear_to_srgb()})   # the yellow square under the human
+		dots.append({"at": s["Pos"], "size": 10.0 if i == me else 8.0, "color": col(int(s["Team"]))})
 	for s: Dictionary in sk:                                         # jam.hit.OffScreen 1: the downed men (HokejGameMode.cpp:1583)
 		if bool(s.get("IsDown", false)):
 			var kd: Vector2 = s.get("KnockDir", Vector2.ZERO)
 			var mid: Vector2 = (s["Pos"] as Vector2) + kd.normalized() * (1.7 * 0.5)
-			dots.append({"at": mid, "size": 15.0, "color": col(int(s["Team"])), "mark": "hollow" if int(s["Team"]) == my_team else "x"})
-	dots.append({"at": (snap["Puck"] as Dictionary)["Pos"], "size": 6.0, "color": Color.WHITE})
+			dots.append({"at": mid, "size": 12.0, "color": col(int(s["Team"])), "mark": "hollow" if int(s["Team"]) == my_team else "x"})
+	dots.append({"at": (snap["Puck"] as Dictionary)["Pos"], "size": 5.0, "color": Color.WHITE})
 	lay.minimap(o, Vector2(w, h), field, dots)
 	shown["radar"] = dots.size()
 

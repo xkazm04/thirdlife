@@ -92,8 +92,11 @@ static func _draw_status(bc, lay, r: Rect2, row: Dictionary) -> void:
 	var lw: float = _text(bc, lay, Vector2(r.position.x + 8.0, cy), row["label"], "status_label", B.DIM, 0.0)
 	if row.has("frac"):
 		var bx: float = maxf(r.position.x + 8.0 + lw + 8.0, r.position.x + 64.0)
-		lay.box(Vector2(bx, cy - 2.0), Vector2(56, 4), B._a(B.INK, 0.7), 2.0)
-		lay.box(Vector2(bx, cy - 2.0), Vector2(56.0 * float(row["frac"]), 4), row["color"], 2.0)
+		var vw: float = bc._digits_width(str(row["value"]), "status_value")
+		var bw: float = clampf(r.end.x - 8.0 - vw - 8.0 - bx, 0.0, 56.0)     # the bar never runs under the value
+		if bw >= 12.0:
+			lay.box(Vector2(bx, cy - 2.0), Vector2(bw, 4), B._a(B.INK, 0.7), 2.0)
+			lay.box(Vector2(bx, cy - 2.0), Vector2(bw * float(row["frac"]), 4), row["color"], 2.0)
 	_digits(bc, lay, Vector2(r.end.x - 8.0, cy), row["value"], "status_value", B.TEXT, 1.0)
 
 
@@ -114,7 +117,12 @@ static func _draw_banner(bc, lay, r: Rect2, b: Dictionary, ext: Vector2) -> void
 		&"top":
 			lay.box(r.position, r.size, B._a(B.PANEL, 0.88 * a), 4.0, B._a(B.EDGE, a), 1.0)
 			lay.box(Vector2(r.position.x, r.end.y - 2.0), Vector2(r.size.x, 2), B._a(acc, a))
-			_text(bc, lay, r.get_center(), b["text"], "top", B._a(B.TEXT, a), 0.5)
+			if (b["sub"] as String).is_empty():
+				_text(bc, lay, r.get_center(), b["text"], "top", B._a(B.TEXT, a), 0.5)
+			else:
+				var x: float = r.position.x + 20.0
+				x += _text(bc, lay, Vector2(x, r.get_center().y), b["text"], "top", B._a(B.TEXT, a), 0.0) + 14.0
+				_text(bc, lay, Vector2(x, r.get_center().y), bc._fit(b["sub"], "tab", r.end.x - 20.0 - x), "tab", B._a(B.DIM, a), 0.0)
 		_:
 			var slide: float = (1.0 - a) * 12.0
 			var p := r.position + Vector2(0, slide)

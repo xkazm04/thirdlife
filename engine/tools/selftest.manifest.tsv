@@ -1017,5 +1017,6 @@
 973-hudkit-compat.sh	hud.kit.clock_text
 973-hudkit-compat.sh	hud.kit.headless
 973-hudkit-compat.sh	hud.kit.tag_bars
+973-hudkit-compat.sh	hud.kit.status_clear
 973-hudkit-compat.sh	hud.kit.strict
 985-half-court-fake.sh	half_court.fake_window
