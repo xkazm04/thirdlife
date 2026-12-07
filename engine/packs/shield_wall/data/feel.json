@@ -1,0 +1,25 @@
+{
+  "_about": "Shield wall's feel sheet (WP-04-05, night of 5 Dec 2026; read by scripts/sound.gd and tests/bot_feel.gd). events: per event the show gets, its class (press, whiff, light, big, win: the laws bot_feel holds) and the cues of the kernel's sound bank it plays (TLAudio.cues()); a hit's strength is its damage over the heaviest move's. release: the cue heard the frame a wind-up lets go, by move. bed: the crowd loop, its level from quiet_db to loud_db as the fight's crowd figure rises to full_at, reached over ramp_frames. other_fight_db: the gain of a fight that is not yours (the mate's). shake: the shake each class may have (light: none, by the house spec: a light hit does not shake). Classes are the law, cues are the start: change a cue here, never in the scripts.",
+  "events": {
+    "hit_light": {"class": "light", "cues": ["impact_body"]},
+    "hit_big": {"class": "big", "cues": ["impact_big"]},
+    "hit_ko": {"class": "win", "cues": ["impact_big", "crowd_roar"], "you_win": "sting_win", "you_lose": "sting_lose"},
+    "blocked": {"class": "light", "cues": ["impact_block"]},
+    "parry": {"class": "big", "cues": ["impact_parry"]},
+    "clash": {"class": "big", "cues": ["impact_parry", "impact_block"]},
+    "guardbreak": {"class": "big", "cues": ["bump"]},
+    "splat": {"class": "big", "cues": ["wall_crash", "crowd_ooh"]},
+    "whiff": {"class": "whiff", "cues": ["step"]},
+    "evade": {"class": "light", "cues": ["whoosh_light"]},
+    "roll": {"class": "light", "cues": ["whoosh_light"]},
+    "dodge": {"class": "light", "cues": ["whoosh_light"]},
+    "star": {"class": "win", "cues": ["crowd_cheer"]},
+    "charged_flash": {"class": "press", "cues": ["power_on"]},
+    "tell": {"class": "press", "cues": ["tick"]},
+    "phase2": {"class": "big", "cues": ["crowd_ooh", "buzzer"]}
+  },
+  "release": {"light": "whoosh_light", "heavy": "whoosh_heavy", "bash": "whoosh_heavy", "charged": "whoosh_heavy"},
+  "bed": {"cue": "bed_crowd", "quiet_db": 0.0, "loud_db": 6.0, "full_at": 12.0, "ramp_frames": 30},
+  "other_fight_db": -6.0,
+  "shake": {"light": 0.0, "big": 0.14, "win": 0.18}
+}

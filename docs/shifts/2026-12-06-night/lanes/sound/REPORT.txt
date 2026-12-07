@@ -1,33 +1,35 @@
-Lane sound, night of 6 Dec, round 1: WP-04-02 the ear instrument (record a round, read its mix)
+Lane sound, night of 6 Dec, round 2: WP-04-05 shield wall answers to the ear (and its light hits stop shaking)
 
-Acceptance (plan 04, WP-04-02)
-- slot.sh 1 sound -- bash engine/tools/audio/record.sh engine/packs/hokej .tl/audio/hokej06.wav 3600
-  "PASS record hokej tests/bot_match_hand.gd 3600 frames" (7 Dec 01:01, tonight's tree); mix.py: median second -27.3 dB,
-  loudest tenth -21.2, quietest tenth -31.4, whole -26.0, peak -3.8 dBFS, silent 0 %: the same figures as on 5 Dec.
-- the instrument's own proof, hokej against K6 (REPORT-r3: median second -27.1, peak -3.8): -27.3 and -3.8, within 2 dB.
-- node devx/bin/tl.mjs arch: PASS reports-index-fresh (86 reports) and the other 14 rules.
-- KEEP_MP4=1 (picture and sound for a person's before / after): PASS record 600 frames; hokej_clip.mp4 h264 + aac, 10 s (5.2 MB, kept under .tl/).
-- node devx/bin/tl.mjs check --tier fast: 6/6 PASS (arch 15/15, devx.test 347/347, lineage 4/4).
+Acceptance (plan 04, WP-04-05)
+- red first (tests/bot_feel.gd + data/feel.json on the unchanged game): ok false, distinct_contact_cues 1 (hit_metal for
+  hit, block, parry, clash), light_shakes 1 of 1 light hits, whiff_sounds 0 of 1 (red-bot_feel-shield_wall.json).
+- tl.sh bot --pack=engine/packs/shield_wall --test=tests/bot_feel.gd: "ok":true,"outcome":"passed" at 1212 frames;
+  rows 13 = sound_rows 13, distinct_contact_cues 4 (impact_body, impact_big, impact_block, impact_parry), light_shakes 0,
+  whiff_sounds 1 of 1, whiff_bursts 0, event_to_sound_max_f 0.
+- node devx/bin/tl.mjs pack check shield_wall (slot k=1): lint, smoke, all 49 manifest bots, invariants (incl.
+  invariants.bot_deterministic) PASS; hashes:shield_wall 51/51 as recorded, bot:bot_feel new.
+- hash ledger: tl hashes accept --pack shield_wall: 52 rows, 0 moved, 1 new (bot:bot_feel 0c215ec8c9b90805@1212).
+- 60 s recording against T5 (bot_clumsy, 3600 frames): median second -28.0 dB (baseline -35.0), loudest tenth -17.8,
+  quietest -36.4, peak -1.0 dBFS, silent seconds 0 (baseline 8): T5 met. Added to docs/reports/FEEL-AUDIO-BASELINE.md.
+- node devx/bin/tl.mjs check --tier fast: 6/6 PASS (devx.test 356/356, lineage 4/4: show.gd is a declared fork).
 
-The baseline (docs/reports/FEEL-AUDIO-BASELINE.md): 7 games, 60 s from frame 0 of the bot that plays a round, recorded
-6 Dec 00:41-01:12 on main 17692ac2 (the bank in); the engine code on main is unchanged since (only three READMEs).
-  hokej -27.3 median / peak -3.8; robot soccer -30.3 / -3.6; arsenal -26.6 / -3.8: T5 met.
-  half-court silent 48 of 60 s (median: no sound), karts 28 s, shield wall 8 s, biplane 3 s (and flat: loudest tenth
-  3.7 dB over its median): T5 not met. The four games lack a bed; WP-04-05 / 06 add one.
+What a person hears: shield_wall-sound-30s.mp4 (30 s of bot_clumsy at level 0, picture and sound, 720p) and its still.
 
-The limiter's measured effect on hokej (the Director's ask): the same 3600 frames recorded back to back on main
-bc2fe503 (no bank, no limiter) and on 17692ac2 (the bank, a hard limiter at -1 dBFS on Master): identical figures to
-0.1 dB (median -27.3, loudest tenth -21.2, quietest -31.4, whole -26.0, peak -3.8 both); per second the two differ by
-at most 0.13 dB, mean 0.013 dB. Hokej peaks at -3.8 dBFS, so the limiter never acts on it. Within the plan's 1 dB.
+Changed files (all in engine/packs/shield_wall unless named)
+- new scripts/sound.gd, data/feel.json, tests/bot_feel.gd
+- scripts/show.gd: show.setup loads sound.gd; show.tick calls sound.tick; on_event hands every event to sound.on_event;
+  the TLAudio lines of hit, blocked, parry, clash, guardbreak, splat, KO, star, charged_flash, phase2, tell and
+  ko_moment removed (the sheet plays them); a light hit no longer shakes; banner() writes TLFeel.note(&"word", text).
+  451 lines (was 458). The glint's beep stays.
+- pack.json: tests + bot_feel.gd, version 0.1.2; README.md: "What you hear" table, two Files rows
+- devx/hashes/shield_wall.json (the new row); docs/reports/FEEL-AUDIO-BASELINE.md (the after paragraph)
+- main.gd, contact.gd, fighter.gd, brain.gd, data/contacts.json untouched (main.gd stays at 597 lines; its win cheer and
+  horn now play bank cues through the kernel).
 
-Changed files
-- engine/tools/audio/record.sh, engine/tools/audio/mix.py (committed as WIP e13c3845; unchanged tonight)
-- new docs/reports/FEEL-AUDIO-BASELINE.md; docs/generated/REPORTS.md (tl arch --index)
+Behaviour: each outcome has its own sound scaled by the blow's damage; swings are heard as the wind-up lets go; a miss
+adds a step; the crowd bed rises with the fight (0 to +6 dB over the cue's -6); the mate's fight is 6 dB quieter; light
+hits do not shake. No state hash moved.
 
-Behaviour: none (tools and a report). No state hash moved (no engine file changed).
-
-Notes: the movie writer records at 1920x1080 whatever --resolution says (Godot's movie size follows the project's
-viewport), so a recording takes about 4.5 minutes for 60 s of game (the MJPEG encoding is most of it); the figures are
-not affected. The run ends with a script error at exit ("lock on a null value" in worker.gd _wd_run): --quit-after stops
-the bot before it finishes, as record_ours.sh of lane K6 did; the wav is whole.
-Wav files stay under .tl/audio/ (not in the repo).
+Code vs plan: the release whoosh comes from the WINDUP -> ACTIVE change seen in show.tick (the game has no release
+event). The bot ticks before the pack, so its state-derived rows (release, whiff) are dated frame - 1.
+Questions: none.

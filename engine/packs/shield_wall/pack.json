@@ -1,6 +1,6 @@
 {
   "id": "game.shield_wall",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "kernelApi": "1.33",
   "title": "Shield wall: two against two",
   "capabilities": [
@@ -68,7 +68,8 @@
     "tests/bot_timeline_shield_parry.gd",
     "tests/bot_first30.gd",
     "tests/bot_verbs.gd",
-    "tests/bot_clumsy.gd"
+    "tests/bot_clumsy.gd",
+    "tests/bot_feel.gd"
   ],
   "cameras": [
     "duel",
