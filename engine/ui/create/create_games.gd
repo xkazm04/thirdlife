@@ -71,9 +71,9 @@ static func draw(page: Control) -> void:
 			row.add_child(nb)
 	if pages > 1:
 		var at: float = 168 + PAGE * 88 + 14
-		var pl: Label = page.call("_label", "Page %d of %d  ·  %d games" % [at_page + 1, pages, rows.size()], 22, 700, Kit.MUTED, Kit.W, HORIZONTAL_ALIGNMENT_CENTER)
+		var pl: Label = page.call("_label", "Page %d of %d  ·  %d games" % [at_page + 1, pages, rows.size()], 22, 700, Kit.MUTED, Kit.W - 720.0, HORIZONTAL_ALIGNMENT_CENTER)
 		pl.name = "GamesPage"
-		page.call("_place", pl, Vector2(0, at + 14))
+		page.call("_place", pl, Vector2(360, at + 14))   # 7 Dec: between Newer and Older, not under them (census overlap)
 		if at_page > 0:
 			var nb: Button = page.call("_button", "GamesNewer", "Newer", "back", Kit.CREAM, Vector2(140, at), Vector2(200, 56), 22)
 			nb.pressed.connect(Callable(page, "games_turn").bind(-1))

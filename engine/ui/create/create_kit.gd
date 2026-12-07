@@ -8,27 +8,30 @@ const Model = preload("res://ui/create/create_model.gd")
 const JobModel = preload("res://ui/job_model.gd")
 const Door = preload("res://ui/foreman_door.gd")
 const Icon = preload("res://ui/create/icon.gd")
-const Stock = preload("res://style/hud/stock.gd")
+const UI = preload("res://kernel/dungeon/look_ui.gd")
+const Kit = preload("res://kernel/api/tl_hud_broadcast.gd")
+const Faces = preload("res://style/hud/faces.gd")
 
 const W: float = 1280.0
 const H: float = 720.0
 
-# The page's inks: the night of the menu, the house's cream paper and honey, one colour per state.
-const INK := Color("#1b1d32")
-const NIGHT := Color("#272b57")
-const NIGHT_DEEP := Color("#1c1f43")
-const NIGHT_LINE := Color("#3a3f78")
-const PAPER := Color("#fdf6e6")
-const CREAM := Color("#f3e6c8")
-const MUTED := Color("#c7c9ea")
-const HONEY := Color("#f6c445")
-const HONEY_LIGHT := Color("#ffe7a3")
+# The page's inks (7 Dec, lane look): the broadcast kit's, as the menu and the cards draw them (kernel/dungeon/look_ui.gd):
+# a dark ground, dark plates, white paper for the cards, the kit's yellow for the page's own call; one colour per state.
+const INK := Kit.INK
+const NIGHT := Color("#0e1117")
+const NIGHT_DEEP := Kit.PANEL
+const NIGHT_LINE := Color("#232936")
+const PAPER := Kit.TEXT
+const CREAM := Color("#dfe3ea")
+const MUTED := Kit.DIM
+const HONEY := Kit.CHIP
+const HONEY_LIGHT := Color("#ffecb0")
 const CRAZY := Color("#ff4f9a")
 const GREEN := Color("#6fd06a")
 const BLUE := Color("#62b0ff")
 const ORANGE := Color("#ff9b3d")
 const RED := Color("#ef5a45")
-const GREY := Color("#8d90b8")
+const GREY := Color("#6c7484")
 const STATE_COLOR: Dictionary = {"passed": GREEN, "building": BLUE, "done": HONEY, "held": ORANGE, "next": GREY,
 	"promoted": GREEN, "running": BLUE, "verifying": BLUE, "queued": GREY, "blocked": ORANGE, "failed": RED}
 
@@ -134,8 +137,11 @@ func _signature() -> String:
 
 # ---------------------------------------------------------------- building blocks
 
+## The kit's Roboto faces by weight (the page was drawn in Archivo weights): 880 and up black, 780 and up bold condensed
+## (titles, keycaps), 600 and up bold, else regular. A width over 100 (the CREATE mark) tracks the black face out.
 func _font(weight: int, width: int = 100) -> Font:
-	return Stock.font(weight, width)
+	var face: String = "black" if weight >= 880 else ("bold_condensed" if weight >= 780 else ("bold" if weight >= 600 else "regular"))
+	return Faces.font(face, 3 if width > 100 else 0)
 
 
 func _label(text: String, px: int, weight: int, color: Color, width: float = 0.0, align: int = HORIZONTAL_ALIGNMENT_LEFT) -> Label:
@@ -153,10 +159,14 @@ func _label(text: String, px: int, weight: int, color: Color, width: float = 0.0
 	return l
 
 
+## A plate. 7 Dec: the kit's flat plates: corners at most 6 px, and the cel's ink rim drawn in the fill (the rims keep
+## their widths, so every content margin and layout stays where it was); a coloured border (a state, the phase being
+## built, CRAZY) still shows.
 func _box(fill: Color, border: Color, bw: int, radius: int, bottom: int = 0) -> StyleBoxFlat:
 	var s: StyleBoxFlat = StyleBoxFlat.new()
 	s.bg_color = fill
-	s.border_color = border
+	s.border_color = fill if border == INK else border
+	radius = mini(radius, 6)
 	s.set_border_width_all(bw)
 	if bottom > 0:
 		s.border_width_bottom = bottom
@@ -165,7 +175,8 @@ func _box(fill: Color, border: Color, bw: int, radius: int, bottom: int = 0) -> 
 	return s
 
 
-## A cel keycap: fill, a thick ink rim, a deeper bottom rim; an icon at the left; big heavy type.
+## A keycap: a flat plate of its fill (7 Dec: the kit's; the hover is the kit's yellow with ink type, as the menu's
+## buttons); an icon at the left; big heavy type.
 func _button(name_: String, text: String, icon: String, fill: Color, at: Vector2, sz: Vector2, px: int = 28, fg: Color = INK) -> Button:
 	var b: Button = Button.new()
 	b.name = name_
@@ -179,7 +190,8 @@ func _button(name_: String, text: String, icon: String, fill: Color, at: Vector2
 		b.add_theme_color_override(st, fg)
 	b.add_theme_color_override("font_disabled_color", Color(fg, 0.45))
 	var normal: StyleBoxFlat = _box(fill, INK, 4, 16, 9)
-	var hover: StyleBoxFlat = _box(fill.lightened(0.12), INK, 4, 16, 9)
+	var hover: StyleBoxFlat = _box(HONEY, INK, 4, 16, 9)
+	b.add_theme_color_override("font_hover_color", INK)
 	var pressed: StyleBoxFlat = _box(fill.darkened(0.08), INK, 4, 16, 4)
 	var disabled: StyleBoxFlat = _box(fill.lerp(GREY, 0.6), Color(INK, 0.6), 4, 16, 9)
 	for s: StyleBoxFlat in [normal, hover, pressed, disabled]:
@@ -250,7 +262,7 @@ func _place(c: Control, at: Vector2, parent: Control = null) -> Control:
 func _chip(name_: String, text: String, icon: String) -> Button:
 	var w: float = 40.0 + _text_w(text, 22, 850) + (36.0 if not icon.is_empty() else 0.0)
 	var b: Button = _button(name_, text, icon, NIGHT_DEEP.lightened(0.2), Vector2.ZERO, Vector2(w, 54), 22, PAPER)
-	(b.get_theme_stylebox("normal") as StyleBoxFlat).border_color = MUTED
+	(b.get_theme_stylebox("normal") as StyleBoxFlat).border_color = Color(MUTED, 0.35)   # 7 Dec: a thin-reading kit pill
 	_body.add_child(b)
 	return b
 

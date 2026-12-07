@@ -1,7 +1,7 @@
 extends CanvasLayer
-## Lane P (M6 rules and runs, 27 Nov 2026): what a person sees of the Home's rules while he plays them. In the crisp 2D
-## look of the menu and the dungeon results card (kernel/dungeon/look_ui.gd: paper cards, a thick ink border, ink
-## text), laid out for 1080p and scaled to the window:
+## Lane P (M6 rules and runs, 27 Nov 2026): what a person sees of the Home's rules while he plays them. In the look of
+## the menu and the dungeon results card (7 Dec: the broadcast kit's, from kernel/dungeon/look_ui.gd: dark plates, the
+## kit's white text and its yellow, Roboto), laid out for 1080p and scaled to the window:
 ##   the run pill    top centre while a run goes: the run's name and its clock (mm:ss.cc from the run's frames)
 ##   the counters    under it: each counter a rule uses, an icon and its count (a coin token for a name with "coin")
 ##   the say line    lower third: a rule's `say`, for its frames (a later line replaces it), faded in and out
@@ -15,6 +15,7 @@ extends CanvasLayer
 
 const UI: GDScript = preload("res://kernel/dungeon/look_ui.gd")
 const Faces: GDScript = preload("res://style/hud/faces.gd")
+const Kit: GDScript = preload("res://kernel/api/tl_hud_broadcast.gd")
 const DESIGN := Vector2(1920, 1080)
 const CARD_FRAMES := 300                 # the finish card stays 5 s
 const FADE := 12                         # frames a line or a card takes to come in or go
@@ -76,16 +77,16 @@ func _ready() -> void:
 	_screen.add_child(top)
 	_pill = PanelContainer.new()
 	_pill.name = "Pill"
-	_pill.add_theme_stylebox_override("panel", _box(k["paper"], k["ink"], 5, 22, 26, 8))
+	_pill.add_theme_stylebox_override("panel", _plate(Color(Kit.PANEL, 0.95), 26, 8, SIDE_TOP))
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 22)
 	row.alignment = BoxContainer.ALIGNMENT_CENTER
 	_pill.add_child(row)
-	_run = UI.label("", 26)
+	_run = UI.kit_label("", 30, "bold_condensed", Kit.DIM)
 	_run.name = "Run"
 	_run.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	row.add_child(_run)
-	_clock = UI.label("00:00.00", 46)
+	_clock = UI.kit_label("00:00.00", 46, "black")
 	_clock.name = "Clock"
 	_clock.add_theme_font_override("font", _digits())
 	row.add_child(_clock)
@@ -98,8 +99,8 @@ func _ready() -> void:
 	# the say line, lower third
 	_say_box = PanelContainer.new()
 	_say_box.name = "Say"
-	_say_box.add_theme_stylebox_override("panel", _box(Color(k["ink"], 0.82), k["paper"], 3, 16, 30, 12))
-	_say = UI.label("", 34, false)
+	_say_box.add_theme_stylebox_override("panel", _plate(Color(Kit.PANEL, 0.92), 30, 12, SIDE_LEFT))
+	_say = UI.kit_label("", 34, "bold")
 	_say.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_say_box.add_child(_say)
 	var low := CenterContainer.new()
@@ -111,20 +112,20 @@ func _ready() -> void:
 	# the E prompt, under the centre (where his figure stands on the screen)
 	_prompt_box = PanelContainer.new()
 	_prompt_box.name = "Prompt"
-	_prompt_box.add_theme_stylebox_override("panel", _box(k["paper"], k["ink"], 4, 14, 14, 8))
+	_prompt_box.add_theme_stylebox_override("panel", _plate(Color(Kit.PANEL, 0.95), 14, 8, -1))
 	var prow := HBoxContainer.new()
 	prow.add_theme_constant_override("separation", 14)
 	_prompt_box.add_child(prow)
 	var cap := PanelContainer.new()
 	cap.custom_minimum_size = Vector2(46, 46)
-	cap.add_theme_stylebox_override("panel", _box(k["accent"], k["ink"], 4, 9, 0, 0))
-	var ek: Label = UI.label("E", 30)
+	cap.add_theme_stylebox_override("panel", UI.kit_plate(Color(Kit.TEXT, 0.92), 4, Vector2.ZERO))   # the strip's key cap
+	var ek: Label = UI.kit_label("E", 30, "black", Kit.INK)
 	ek.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	ek.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	ek.add_theme_font_override("font", _digits())
 	cap.add_child(ek)
 	prow.add_child(cap)
-	_prompt = UI.label("", 30)
+	_prompt = UI.kit_label("", 30)
 	_prompt.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	prow.add_child(_prompt)
 	var pc := CenterContainer.new()
@@ -136,18 +137,18 @@ func _ready() -> void:
 	pc.add_child(_prompt_box)
 	_screen.add_child(pc)
 	_prompt_box.visible = false
-	# the finish card, centre (the results card's look: UI.card, a head line, the title, the counts)
-	_card = UI.card()
+	# the finish card, centre (the results card's look: UI.kit_card, a head line, the title, the counts)
+	_card = UI.kit_card()
 	_card.name = "FinishCard"
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", 10)
 	v.custom_minimum_size = Vector2(620, 0)
 	_card.add_child(v)
-	_card_head = UI.label("", 28)
-	_card_title = UI.label("", 52)
-	_card_time = UI.label("", 64)
+	_card_head = UI.kit_label("", 30, "bold_condensed", Kit.DIM, 80)
+	_card_title = UI.kit_label("", 52, "black")
+	_card_time = UI.kit_label("", 64)
 	_card_time.add_theme_font_override("font", _digits())
-	_card_best = UI.label("", 28)
+	_card_best = UI.kit_label("", 30, "bold_condensed", Kit.DIM)
 	for l: Label in [_card_head, _card_title, _card_time, _card_best]:
 		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		v.add_child(l)
@@ -171,12 +172,12 @@ static func _center(c: Control) -> Control:
 	return cc
 
 
-static func _box(fill: Color, border: Color, width: int, radius: int, mx: int, my: int) -> StyleBoxFlat:
-	var s: StyleBoxFlat = UI.box(fill, border, width, radius)
-	s.content_margin_left = mx
-	s.content_margin_right = mx
-	s.content_margin_top = my
-	s.content_margin_bottom = my
+## The kit's plate (radius 6), with the kit's yellow rule on one side (`rule` a Side; -1 none).
+static func _plate(fill: Color, mx: int, my: int, rule: int) -> StyleBoxFlat:
+	var s: StyleBoxFlat = UI.kit_plate(fill, 6, Vector2(mx, my))
+	if rule >= 0:
+		s.set_border_width(rule as Side, 6 if rule == SIDE_LEFT else 4)
+		s.border_color = Kit.CHIP
 	return s
 
 
@@ -273,28 +274,26 @@ static func _any(values: Dictionary) -> bool:
 
 ## A counter chip: a round gold token (a name with "coin") or the name's first letter in a tile, then the count.
 func _counter_chip(c: String) -> Label:
-	var k: Dictionary = UI.colors()
 	var chip := PanelContainer.new()
 	chip.name = "Counter_" + c
-	chip.add_theme_stylebox_override("panel", _box(k["paper"], k["ink"], 4, 18, 14, 4))
+	chip.add_theme_stylebox_override("panel", _plate(Color(Kit.PANEL, 0.92), 14, 4, -1))
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 10)
 	chip.add_child(row)
 	var icon := PanelContainer.new()
 	icon.custom_minimum_size = Vector2(36, 36)
 	var round := c.contains("coin")
-	icon.add_theme_stylebox_override("panel", _box(k["accent"] if round else k["muted"], k["ink"], 4, 18 if round else 8, 0, 0))
+	icon.add_theme_stylebox_override("panel", UI.kit_plate(Kit.CHIP if round else Color(Kit.TEXT, 0.92), 18 if round else 4, Vector2.ZERO))
 	if not round:
-		var m: Label = UI.label(c.substr(0, 1).to_upper(), 22, false)
+		var m: Label = UI.kit_label(c.substr(0, 1).to_upper(), 24, "black", Kit.INK)
 		m.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		icon.add_child(m)
 	row.add_child(icon)
-	var n: Label = UI.label("0", 32)
+	var n: Label = UI.kit_label("0", 32, "black")
 	n.add_theme_font_override("font", _digits())
 	row.add_child(n)
-	var tip: Label = UI.label(word_of(c, 0), 18)
+	var tip: Label = UI.kit_label(word_of(c, 0), 24, "bold_condensed", Kit.DIM)
 	_counter_tips[c] = tip
-	tip.add_theme_color_override("font_color", k["muted"])
 	tip.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	row.add_child(tip)
 	_counters.add_child(chip)
@@ -335,8 +334,7 @@ func finished(run_name: String, frames: int, best_frames: int, new_best: bool) -
 		_card_title.text = run_name
 		_card_time.text = clock(frames)
 		_card_best.text = best
-		var k: Dictionary = UI.colors()
-		_card_head.add_theme_color_override("font_color", k["accent_dark"] if new_best else k["ink"])
+		_card_head.add_theme_color_override("font_color", Kit.CHIP if new_best else Kit.DIM)
 
 
 func _tick_card() -> void:
