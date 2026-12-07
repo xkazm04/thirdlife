@@ -1,0 +1,21 @@
+{
+  "_about": "Biplane duel's feel sheet (WP-04-11, night of 6 Dec 2026; read by scripts/sound.gd and tests/bot_feel.gd). events: per event of main.gd its class (press, light, big, cue, win: the laws bot_feel holds) and the cues of the kernel's sound bank ([cue, dB]); a sting row names you_win / you_lose by the event's winner. gun: the cue of every shot (you at db, the rival placed at her plane at rival_db). drone: your engine loop, pitch from pitch[0] at speed[0] to pitch[1] at speed[1] m/s, +boost_pitch while the boost burns, level db[0] to db[1] by the same speed; the rival's drone a second loop, rival_db[0] at near_m falling to rival_db[1] at far_m (unplaced: TLAudio.loop has no position). wind: a loop whose level follows your speed. Classes are the law, cues are the start.",
+  "events": {
+    "hit": {"class": "light", "cues": [["impact_parry", 0.0]], "strength": 0.5},
+    "shot_down": {"class": "big", "cues": [["cannon", 0.0], ["impact_big", 0.0]]},
+    "crash": {"class": "big", "cues": [["wall_crash", 0.0]]},
+    "ram": {"class": "big", "cues": [["bump", 0.0], ["impact_big", -6.0]]},
+    "skid": {"class": "light", "cues": [["impact_block", -4.0]], "strength": 0.6},
+    "roll": {"class": "press", "cues": [["whoosh_heavy", 0.0]]},
+    "loop": {"class": "press", "cues": [["whoosh_heavy", 2.0]]},
+    "stall": {"class": "cue", "cues": [["power_off", -6.0]]},
+    "dodged": {"class": "light", "cues": [["whoosh_light", -6.0]]},
+    "fight": {"class": "cue", "cues": [["buzzer", -4.0]]},
+    "round_over": {"class": "win", "cues": [["buzzer", -2.0]], "you_win": "sting_win", "you_lose": "sting_lose"},
+    "match_over": {"class": "win", "cues": [], "you_win": "sting_win", "you_lose": "sting_lose"}
+  },
+  "gun": {"cue": "gun", "db": -3.0, "rival_db": -4.0},
+  "drone": {"cue": "prop_drone", "speed": [20.0, 46.0], "pitch": [0.8, 1.4], "boost_pitch": 0.15, "db": [-20.0, -14.0], "ramp_frames": 4,
+    "rival_near_m": 40.0, "rival_far_m": 300.0, "rival_db": [-24.0, -40.0]},
+  "wind": {"cue": "wind", "speed": [20.0, 46.0], "db": [-30.0, -18.0], "ramp_frames": 8}
+}
