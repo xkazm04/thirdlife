@@ -1,17 +1,24 @@
 extends RefCounted
-## What the player sees and hears: the HUD (health, stamina and posture bars, rounds, clock, the rival's name and line),
-## banners for the big moments (PARRY, GUARD BREAK, WALL SPLAT, CLASH, COUNTER, K.O.), the charged heavy's red flash,
-## cues that teach in the first round, effects, sounds and shake, and the cameras. Drawing only: nothing here is read
-## by the rules or the state hash.
+## What the player sees and hears. The HUD (day of 7 Dec 2026, the broadcast kit of kernel API 1.41): the score bar top
+## centre (YOU | round wins | round clock | round wins | the rival, both healths as the side meters, the round in the
+## tab, the taunt stars won (else CHAMPION from rung 3) in the chip), your STAMINA and POSTURE as status rows, the key strip, one banner at a time
+## for the big moments (PARRY, GUARD BREAK, WALL SPLAT, CLASH, COUNTER, K.O.; ROUND n, the round and match results in
+## the centre while play waits) and for the cues that teach; on the world, over the rival: his health and posture bars
+## and the word of what he is about to do (HEAVY, BASH, the red UNBLOCKABLE, OPEN). Also the charged heavy's red flash,
+## effects, sounds and shake, and the cameras. Drawing only: nothing here is read by the rules or the state hash.
 
-const BAR: int = 16
+const TITLE_MAX: int = 30                ## a lower banner's title in glyphs; a longer cue becomes TIP over its line
+const SUB_MAX: int = 78                  ## its sub line in glyphs (at 1280x720)
 
 var g
 var hud: TLHud
 var banner_left: int = 0
 var cue_left: int = 0
-var hint_left: int = 0
 var rally_told: bool = false             ## RALLY explained once a match (round 8)
+var _rival_name: String = ""            ## the rival the score bar names
+var _last: Dictionary = {}              ## the last banner asked: a cue in the same moment becomes its sub line
+var _last_f: int = -1
+var _tag_body = null                    ## the body the tag (and its bars) stands over
 var tag_left: int = 0                   ## frames the tag over the rival still shows
 var tag_st: String = ""                 ## the state the tag lasts through ("" = by time)
 var cam_pos: Vector3 = Vector3.ZERO
@@ -30,70 +37,90 @@ func setup(main) -> void:
 	g = main
 	hud = TLHud.create()
 	g.ctx.root.add_child(hud)
-	hud.font_size = 21
-	hud.add_label(&"you", "", &"top_left")
-	hud.add_label(&"rival", "", &"top_right")
-	hud.set_align(&"rival", &"right")
-	hud.add_label(&"round", "", &"top")
-	hud.set_align(&"round", &"center")
-	hud.font_size = 44
-	hud.add_label(&"banner", "", &"center")
-	hud.font_size = 20
-	hud.set_align(&"banner", &"center")
-	hud.set_plate(&"banner", true)               # a coloured word on the sand needs its plate (round 7)
-	hud.font_size = 30                          # the cue teaches: it must read at a glance (round 1 of N2's loop)
-	hud.add_label(&"cue", "", &"bottom")
-	hud.set_align(&"cue", &"center")
-	hud.set_plate(&"cue", true)
+	_bar_sides()
 	hud.font_size = 26
 	hud.add_tag(&"tag", g.rival.body, "", Vector3(0, 2.45, 0))   # what he is about to do, over his head (E4)
+	_tag_body = g.rival.body
 	hud.set_plate(&"tag", true)
-	hud.font_size = 20
-	hud.add_label(&"keys", "", &"bottom")
-	hud.set_align(&"keys", &"center")
-	for id: StringName in [&"you", &"rival", &"round"]:
-		hud.set_plate(id, true)
+	hud.set_controls([[[&"up", &"down", &"left", &"right"], "move"], [&"light", "light"], [&"heavy", "heavy"],
+		[&"block", "block"], [&"roll", "roll"], [&"bash", "bash"], [&"taunt", "taunt"], [&"view", "camera"],
+		[&"restart", "restart"], [&"next", "next rival, after a win"]], {"strip": true, "rows_max": 6})   # short words: six fit the strip
 	var c: Dictionary = g.tune["camera"]
 	g.ctx.cameras.add_view(&"duel", Vector3(0, 3, 9), Vector3(0, 1, 0), float(c["fov"]))
 	g.ctx.cameras.add_view(&"side", Vector3(8, 2, 0), Vector3(0, 1, 0), 50.0)
 	g.ctx.cameras.add_view(&"arena", Vector3(0, 15, 15), Vector3(0, 0, 0), 55.0)
 	g.ctx.cameras.add_view(&"ko", Vector3(4, 1.2, 0), Vector3(0, 0.7, 0), 44.0)
 	g.ctx.cameras.activate(&"duel")
-	hint_left = int(g.tune["hand_hint"]) if g.tune.has("hand_hint") else 1500
 
 
-func bar(v: float, top: float) -> String:
-	var n: int = clampi(roundi(v / maxf(top, 1.0) * BAR), 0, BAR)
-	return "█".repeat(n) + "░".repeat(BAR - n)
-
-
-func _side(f, title: String) -> String:
-	var tags: String = ""
-	if f.exhausted:
-		tags += "  EXHAUSTED"
-	if f.rally():
-		tags += "  RALLY"
-	if f.st == "BROKEN":
-		tags += "  BROKEN"
-	return "%s%s\nHP %s %d\nST %s\nPO %s%s" % [title, tags, bar(f.hp, f.hp_max), ceili(f.hp), bar(f.stamina, 100.0),
-		bar(f.posture, 100.0), "  ★%d" % f.stars if f.stars > 0 else ""]
-
-
-func _pips(n: int) -> String:
-	return "●".repeat(n) + "○".repeat(maxi(0, int(g.tune["rules"]["score_to_win"]) - n))
+## The bar's two sides; again when the rival changes (the next rival). Names fit the bar's 8 glyphs ("THE " goes).
+func _bar_sides() -> void:
+	_rival_name = str(g.rival.name)
+	hud.score_bar([{"id": "you", "name": "YOU", "color": &"cabin_trim"}, {"id": "rival", "name": _rival_name.trim_prefix("THE "), "color": &"curb_red"}],
+		{"clock": &"up"})
 
 
 ## Colours carry the meaning (E3): red is a threat you cannot block, gold a win of timing (a parry), the accent a
 ## call to act; "" is the theme's paper.
 func banner(text: String, frames: int = 50, color: String = "") -> void:
-	hud.set_text(&"banner", text)
-	hud.set_color(&"banner", color)
+	if text == "":
+		hud.clear_banners()
+		_last = {}
+		return
+	var lines: PackedStringArray = text.split("\n", false)
+	var title: String = lines[0]
+	var opts: Dictionary = {"place": &"lower", "priority": 2, "frames": 0 if frames >= 100000 else frames}
+	if title.begins_with("ROUND ") or title.begins_with("TIME") or title.begins_with("K.O.") or title.begins_with("YOU BEAT") or title.ends_with(" WINS"):
+		opts["place"] = &"centre"                # play waits: the round's start and its end, the match's end
+		opts["priority"] = 4 if lines.size() > 1 or title.contains("ROUND TO") or title.contains("DRAW") else 3
+	elif title == "FIGHT!":
+		opts["place"] = &"top"
+	if lines.size() > 1:
+		opts["sub"] = "   ".join(lines.slice(1)).strip_edges()
+	if color != "":
+		opts["color"] = StringName(color)
+	_last = {"title": title, "opts": opts}
+	_last_f = int(g.ctx.frame)
+	hud.banner(title, opts)
 	banner_left = frames
 
 
+## A cue that teaches: a lower banner, its part before ":" the title and the rest the sub line. Asked in the same frame
+## as a centre banner (the round's start: the rival's name and line; its end: why), it becomes that banner's sub line.
 func cue(text: String, frames: int = 100, color: String = "") -> void:
-	hud.set_text(&"cue", say(text))
-	hud.set_color(&"cue", color)
+	var t: String = say(text)
+	if not _last.is_empty() and _last_f == int(g.ctx.frame) and _last["opts"]["place"] == &"centre" and not (_last["opts"] as Dictionary).has("sub"):
+		var o: Dictionary = (_last["opts"] as Dictionary).duplicate()
+		o["sub"] = "   ".join(t.split("\n", false))
+		hud.clear_banners()
+		hud.banner(str(_last["title"]), o)
+		_last = {"title": _last["title"], "opts": o}
+		return
+	var lines: PackedStringArray = t.split("\n", false)
+	var title: String = lines[0]
+	var sub: String = "   ".join(lines.slice(1))
+	if sub == "":                              # one sentence: its head is the title ("RED = UNBLOCKABLE: roll, or ...")
+		var best: int = -1
+		for mark: String in [": ", "! ", ". ", " - "]:
+			var at: int = title.find(mark)
+			if at > 0 and (best < 0 or at < best):
+				best = at
+		if best > 0 and best <= TITLE_MAX:
+			var keep: int = best + (1 if title[best] == "!" else 0)
+			sub = title.substr(best + 2).strip_edges()
+			title = title.left(keep)
+	if title.length() > TITLE_MAX:             # still long: a plain TIP over the whole line
+		sub = (title + "   " + sub).strip_edges()
+		title = "TIP"
+	if sub.length() > SUB_MAX:                 # the lower banner holds about 80 glyphs: end at the last whole sentence that fits
+		var end: int = sub.left(SUB_MAX).rfind(". ")
+		sub = sub.left(end + 1) if end > 0 else sub.left(SUB_MAX)
+	var opts: Dictionary = {"place": &"lower", "priority": 1, "frames": frames}   # low: the rival's face stays clear (round 9)
+	if sub != "":
+		opts["sub"] = sub
+	if color != "":
+		opts["color"] = StringName(color)
+	hud.banner(title, opts)
 	cue_left = frames
 
 
@@ -113,6 +140,7 @@ func tag(text: String, color: String, frames: int, st: String = "") -> void:
 	if g.rival == null or g.rival.body == null:
 		return
 	hud.add_tag(&"tag", g.rival.body, text, Vector3(0, 2.45, 0))
+	_tag_body = g.rival.body
 	hud.set_color(&"tag", color)
 	tag_left = frames
 	tag_st = st
@@ -131,24 +159,36 @@ func _tag_tick() -> void:
 func tick() -> void:
 	var you = g.you
 	var rv = g.rival
-	hud.set_text(&"you", _side(you, "YOU"))
-	hud.set_text(&"rival", _side(rv, rv.name))
+	if str(rv.name) != _rival_name:
+		_bar_sides()
 	var w: Dictionary = g.wins
-	var time_text: String = g.round_rules.clock_text() if g.round_rules != null else ""
-	hud.set_text(&"round", "ROUND %d   %s  %s  %s   %s
-CROWD %s" % [g.round_no, _pips(int(w["you"])), time_text,
-		_pips(int(w["rival"])), g.rung_name(), "▮".repeat(clampi(int(g.crowd_level), 0, 12))])
+	hud.set_score(&"you", int(w["you"]))
+	hud.set_score(&"rival", int(w["rival"]))
+	hud.set_clock_text(g.round_rules.clock_text() if g.round_rules != null else "")
+	hud.set_period("ROUND %d" % g.round_no)
+	if you.stars > 0 or rv.stars > 0:                 # the taunt stars won (Roboto has no star glyph)
+		hud.set_level("STARS %d:%d" % [you.stars, rv.stars])
+	else:
+		hud.set_level("CHAMPION" if g.rung >= 3 else "")
+	hud.set_meter(&"you", clampf(you.hp / maxf(you.hp_max, 1.0), 0.0, 1.0))
+	hud.set_meter(&"rival", clampf(rv.hp / maxf(rv.hp_max, 1.0), 0.0, 1.0))
+	var st_label: String = "TIRED" if you.exhausted else ("RALLY" if you.rally() else "STAMINA")
+	hud.set_status(&"stamina", {"label": st_label, "value": str(int(you.stamina)), "frac": clampf(you.stamina / 100.0, 0.0, 1.0),
+		"color": &"hazard_red" if you.exhausted else (&"yellow" if you.rally() else &"mint_deep")})
+	hud.set_status(&"posture", {"label": "BROKEN" if you.st == "BROKEN" else "POSTURE", "value": str(int(you.posture)),
+		"frac": clampf(you.posture / 100.0, 0.0, 1.0), "color": &"hazard_red" if you.st == "BROKEN" else &"yellow"})
+	if rv.body != null and rv.body != _tag_body and tag_left <= 0:
+		_tag_body = rv.body                     # a new round builds a new body: the tag follows it (the kit reads its transform)
+		hud.add_tag(&"tag", rv.body, "", Vector3(0, 2.45, 0))
+	if rv.body == null or not rv.body.is_inside_tree() or rv.body != _tag_body:
+		hud.set_tag_bars(&"tag", [])
+	else:
+		hud.set_tag_bars(&"tag", [[clampf(rv.hp / maxf(rv.hp_max, 1.0), 0.0, 1.0), &"curb_red"],
+			[clampf(rv.posture / 100.0, 0.0, 1.0), &"hazard_red" if rv.st == "BROKEN" else &"yellow"]])
 	if banner_left > 0:
 		banner_left -= 1
-		if banner_left == 0:
-			hud.set_text(&"banner", "")
 	if cue_left > 0:
 		cue_left -= 1
-		if cue_left == 0:
-			hud.set_text(&"cue", "")
-	if hint_left > 0:
-		hint_left -= 1
-		hud.set_text(&"keys", "WASD move    LMB / J light    RMB / K heavy (hold = unblockable)    SPACE block (tap = parry)    SHIFT roll    E bash" if hint_left > 0 else "")
 	_glint(rv)
 	_tag_tick()
 	if not rally_told and g.phase == "fight" and you.rally():
@@ -363,7 +403,7 @@ func on_event(f, e: Array) -> void:
 			TLVfx.burst(&"sparks", root.to_global(f.pos() + Vector3.UP * 1.9), root, {"scale": 0.7, "color": Color(0.6, 0.9, 1.0)})
 			TLAudio.play(&"beep", root.to_global(f.pos()), -6.0)
 		"star":
-			banner("★ STAR!", 40)
+			banner("STAR!", 40)                     # the kit's Roboto has no star glyph
 			TLAudio.play(&"cheer")
 		"broken":
 			banner("POSTURE BROKEN" if f.id != "you" else "YOUR GUARD IS BROKEN", 50, "yellow" if f.id != "you" else "hazard_red")

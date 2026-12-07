@@ -5,3 +5,6 @@
 09:55 | state: blocked | did: scope change noted: half-court's HUD goes to lane fake; I keep kart and biplane | next: build kart then biplane HUD when the kit (1.41) lands | gates: -
 10:33 | state: done | did: kart broadcast HUD landable: bot_hud 10816 frames 0 faults at 2 sizes; first_match 0 lies; hashes 12/12 + new bot_hud; block 980 PASS (gate style) | next: biplane HUD | gates: PASS fast tier 6/6
 10:52 | state: done | did: biplane broadcast HUD landable: bot_hud 10950 frames 0 faults at 2 sizes; hashes 8/8 + new bot_hud; block 981 PASS (gate style) | next: kit polish adoption when it lands | gates: PASS fast tier 6/6
+10:57 | state: working | did: biplane landed; duel started: BEFORE captures (bot_ladder_duelist_regular, f60/600/1500, 2 sizes) | next: duel inventory + spec, then build on the kit (scripts/show.gd) | gates: -
+11:20 | state: blocked | did: duel broadcast HUD built: bot_hud 3408 frames 0 faults; hashes 49/49 + new; 982 PASS | next: the Director's card edit (engine/cards/duel.json api TLHud.add_label -> score_bar), then LANDABLE | gates: FAIL fast tier: cards.references only
+11:22 | state: done | did: duel broadcast HUD landable after the card edit (cards check PASS) | next: the kit polish adoption when it lands | gates: PASS fast tier 6/6, 382/382

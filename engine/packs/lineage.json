@@ -133,8 +133,8 @@
             },
             {
               "file": "scripts/show.gd",
-              "why": "lane G-shield: names and health strips over every head, your lock in gold, the off-screen cue for a raider winding up at you",
-              "source_sha256": "1ba357e65cff393a98109aef8990de5d7b1594ce188f125c903bcf7ec9646ce4"
+              "why": "lane G-shield: names and health strips over every head, your lock in gold, the off-screen cue for a raider winding up at you; 7 Dec (lane look): the duel's show.gd moved to the broadcast kit (score bar, status rows, banners, strip); shield wall keeps its own HUD (lane huda), so the fork stands",
+              "source_sha256": "723be8c2dac1a76cdb28efe6cabce9d3ba1f29ace45791c2b03360471d54ef6e"
             },
             {
               "file": "tests/support/drill_bot.gd",

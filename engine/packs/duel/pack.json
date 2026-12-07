@@ -1,7 +1,7 @@
 {
   "id": "game.duel",
   "version": "0.1.0",
-  "kernelApi": "1.15",
+  "kernelApi": "1.41",
   "title": "Duel: the ring and three rivals",
   "capabilities": [
     "physics",
@@ -66,7 +66,8 @@
     "tests/bot_hand_perfect.gd",
     "tests/bot_contact_wall_quake.gd",
     "tests/bot_contact_dancer_roll_cut.gd",
-    "tests/bot_contact_ko.gd"
+    "tests/bot_contact_ko.gd",
+    "tests/bot_hud.gd"
   ],
   "cameras": [
     "duel",
