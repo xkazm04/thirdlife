@@ -1,52 +1,38 @@
 {
  "roll_jump_m": 2.0,
  "colors": {
-  "red": "#c8342c",
-  "mint": "#8fd9b6",
-  "cream": "#f2e6c8",
-  "dark": "#1c1a1e",
-  "steel": "#b8bcc4",
-  "skin": "#e8ac84",
-  "brass": "#d9a33a",
-  "lamp": "#ffb52e",
-  "lamp_core": "#fff6c0",
-  "hot": "#ff4a1c",
-  "leather": "#f2e6c8",
-  "leather_dark": "#2d62b0",
-  "stitch": "#fff8e8",
-  "mint_deep": "#3fae86",
-  "iron": "#2f7050",
-  "iron_dark": "#1d4a36",
-  "warm": "#ffc450",
-  "silhouette": "#5a3560",
-  "planks": [
-   "#b9804a",
-   "#a96f3e",
-   "#c48c55"
-  ],
-  "gap": "#6e4526",
-  "walk": "#8a5a36",
-  "wood_dark": "#5a3520",
-  "panels": [
-   "#c8342c",
-   "#f2e6c8",
-   "#2f7f86",
-   "#f2e6c8"
-  ],
-  "flags": [
-   "#c8342c",
-   "#f2e6c8",
-   "#ffb52e",
-   "#2f7f86"
-  ],
-  "flash": "#ffffff",
-  "shadow": "#5a3018",
-  "skid": "#33221c",
-  "glow": "#fff0a0",
-  "lamp_off": "#6a5a48",
-  "pad_lamp_off": "#c99a55",
-  "lantern_off": "#8a4030",
-  "lantern_on": "#ffe066"
+  "red": "curb_red",
+  "mint": "mint",
+  "cream": "plaster",
+  "dark": "tire",
+  "steel": "rim_metal",
+  "skin": "skin",
+  "brass": "yellow_dark",
+  "lamp": "beacon",
+  "lamp_core": "head_light",
+  "hot": "tail_light",
+  "leather": "plaster",
+  "leather_dark": "cabin_trim",
+  "stitch": "car_white",
+  "mint_deep": "mint_deep",
+  "iron": "pine",
+  "iron_dark": "pine",
+  "warm": "window",
+  "silhouette": "roof_slate",
+  "planks": ["wood", "plank", "wood_light"],
+  "gap": "wood_dark",
+  "walk": "wood_dark",
+  "wood_dark": "rebar",
+  "panels": ["curb_red", "plaster", "teal", "plaster"],
+  "flags": ["curb_red", "plaster", "beacon", "teal"],
+  "flash": "white",
+  "shadow": "rebar",
+  "skid": "tire",
+  "glow": "nitro_core",
+  "lamp_off": "trunk",
+  "pad_lamp_off": "pack",
+  "lantern_off": "roof",
+  "lantern_on": "sign"
  },
  "hits": {
   "power": {
@@ -88,69 +74,6 @@
   "mark_jump_m": 2.5,
   "wheel_x": 0.85,
   "wheel_z": 0.5
- },
- "sky": {
-  "step_s": [
-   0,
-   60,
-   120
-  ],
-  "lamps_s": 90,
-  "band_tops": [
-   0.0,
-   3.0,
-   7.0,
-   70.0
-  ],
-  "sun_r": 7.0,
-  "sun_x": 9.0,
-  "glints": 12,
-  "steps": [
-   {
-    "bands": [
-     "#ffd25a",
-     "#ffab62",
-     "#ff8aa6",
-     "#e57cb4"
-    ],
-    "sea": "#4a6c98",
-    "foam": "#ffd7a8",
-    "sun": "#fff0a8"
-   },
-   {
-    "bands": [
-     "#ffb848",
-     "#ff8660",
-     "#f26a9a",
-     "#b866ac"
-    ],
-    "sea": "#47588a",
-    "foam": "#ffc090",
-    "sun": "#ffdc78"
-   },
-   {
-    "bands": [
-     "#ff9458",
-     "#f0608a",
-     "#c0529c",
-     "#6c4c94"
-    ],
-    "sea": "#3d4878",
-    "foam": "#f7a0a8",
-    "sun": "#ffb060"
-   },
-   {
-    "bands": [
-     "#a8527a",
-     "#5c3f78",
-     "#36335f",
-     "#1c2244"
-    ],
-    "sea": "#1d2c4c",
-    "foam": "#7a70a8",
-    "sun": "#ff7a50"
-   }
-  ]
  },
  "driver": {
   "helmet_r": 0.56,

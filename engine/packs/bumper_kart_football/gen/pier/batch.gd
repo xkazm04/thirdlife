@@ -86,10 +86,22 @@ func torus(col: String, major: float, minor: float, at: Vector3, basis: Basis = 
 	lathe([col], p, seg, at, basis)
 
 
-## Adds the collected meshes under parent; returns colour -> MeshInstance3D.
+## Adds the collected meshes under parent; returns colour -> MeshInstance3D. WP-02-06: bins named by palette keys go
+## into one TLMesh (the style's own material, drawn surfaces and glow by key), one MeshInstance3D for all of them; a bin
+## named by a "#rrggbb" colour keeps its flat material (TLStyle.flat_material).
 func commit(parent: Node3D) -> Dictionary:
 	var out: Dictionary = {}
+	var mk: TLMesh = null
+	var keyed: Array = []
 	for col: String in bins:
+		if not col.begins_with("#") and TLStyle.has_key(col):
+			if mk == null:
+				mk = TLMesh.new()
+			var v: PackedVector3Array = bins[col][0]
+			for i: int in range(0, v.size(), 3):
+				mk.tri(v[i], v[i + 2], v[i + 1], col)     # stored clockwise (Godot's front face); TLMesh.tri takes counter-clockwise
+			keyed.append(col)
+			continue
 		var arrays: Array = []
 		arrays.resize(Mesh.ARRAY_MAX)
 		arrays[Mesh.ARRAY_VERTEX] = bins[col][0]
@@ -101,5 +113,10 @@ func commit(parent: Node3D) -> Dictionary:
 		mi.material_override = TLStyle.flat_material(Color(col))
 		parent.add_child(mi)
 		out[col] = mi
+	if mk != null:
+		var one: MeshInstance3D = mk.instance("Keyed")
+		parent.add_child(one)
+		for col: String in keyed:
+			out[col] = one
 	bins = {}
 	return out
