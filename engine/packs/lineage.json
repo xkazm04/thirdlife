@@ -88,8 +88,8 @@
             },
             {
               "file": "scripts/hud/rules.gd",
-              "why": "robot soccer's words: ROUND, kick at the drop, the verb labels (KICK, SHOVE, BUMP, TACKLE, FEINT, BOOST, DRIVE, LOB)",
-              "source_sha256": "bb36d65fec29d63be31470bc56a1aba4b80310d41aa4f89c6d904a8fb8149765"
+              "why": "robot soccer's words: ROUND, kick at the drop, the verb labels (KICK, SHOVE, BUMP, TACKLE, FEINT, BOOST, DRIVE, LOB); re-pinned 7 Dec (the Director: the base's doubled blank lines removed to keep its 300 lines of room)",
+              "source_sha256": "e50def4c8b930f11d1029a94d200ed400796710189c9c3b49f061e38343a4e86"
             }
           ]
         }

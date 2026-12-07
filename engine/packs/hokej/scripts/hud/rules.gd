@@ -80,45 +80,35 @@ const BRACE_HOLD_FRAMES := 13              # JamControls::BraceHoldFrames (lane 
 const RADAR_W := 200.0   # ---- radar (RadarWidget.h:44-45)
 const RADAR_H := 100.0
 
-
 # ---------------------------------------------------------------- formats
 static func format_period(take: int) -> String:              # h:354
 	return "PERIOD %d" % maxi(1, take)
 
-
 static func format_goal_rule(score_to_win: int) -> String:    # h:355
 	return "FIRST TO %d" % score_to_win if score_to_win > 0 else ""
-
 
 static func format_timer(frames_remaining: int) -> String:    # cpp:431-435
 	var secs: int = maxi(0, ceili(frames_remaining / 60.0))
 	return "%d:%02d" % [secs / 60, secs % 60]
 
-
 static func own_label_text(distance_m: int) -> String:        # h:1184 (jam.hud.OneLook 1)
 	return "OWN  %d M" % distance_m
-
 
 static func box_plate_text(frames_left: int) -> String:       # h:148
 	return "IN THE BOX  %d" % ((frames_left + 59) / 60) if frames_left > 0 else ""
 
-
 static func faceoff_cue(countdown_frames: int, dropped: bool) -> String:   # h:798
 	return "HOLD" if countdown_frames > 0 else ("DROP" if dropped else "")
-
 
 static func draw_result_text(won: bool) -> String:            # h:804
 	return "WON" if won else "LOST"
 
-
 static func faceoff_hint_text() -> String:                    # h:801, upper-cased by the one look (HUDOneLook.cpp:86)
 	return "press shoot at the drop, not before".to_upper()
-
 
 # ---------------------------------------------------------------- show rules
 static func ring_alpha_at(camera_distance_m: float) -> float:              # h:793-796
 	return 1.0 - clampf((camera_distance_m - RING_FADE_START_M) / (RING_FADE_END_M - RING_FADE_START_M), 0.0, 1.0)
-
 
 ## jam.hud.ClearDown 1: 0 while down, a ramp over RingBackFrames from the get-up frame (h:246-252).
 static func ring_down_alpha(down: bool, sim_frame: int, up_since: int) -> float:
@@ -128,28 +118,22 @@ static func ring_down_alpha(down: bool, sim_frame: int, up_since: int) -> float:
 		return 1.0
 	return clampf(float(sim_frame - up_since + 1) / float(RING_BACK_FRAMES), 0.0, 1.0)
 
-
 ## jam.hud.BoxedRing 0: no ring under a skater in the box (h:244).
 static func ring_on_ice(in_box: bool) -> bool:
 	return not in_box
-
 
 ## The YOU tag (jam.hud.YouMarker 1, jam.hud.ClearMiddle 1): while a faceoff counts down (h:344-347).
 static func show_you_tag_live(counting_down: bool) -> bool:
 	return counting_down
 
-
 static func marker_box_has_puck(lo: Vector2, hi: Vector2, puck: Vector2, pad: float = MARKER_YIELD_PAD_PX) -> bool:   # h:337-340
 	return puck.x >= lo.x - pad and puck.x <= hi.x + pad and puck.y >= lo.y - pad and puck.y <= hi.y + pad
-
 
 static func you_chevron_box(tip: Vector2) -> Rect2:           # h:325-328
 	return Rect2(tip + Vector2(-YOU_MARKER_SIZE_PX * 0.5, -YOU_MARKER_SIZE_PX), Vector2(YOU_MARKER_SIZE_PX, YOU_MARKER_SIZE_PX))
 
-
 static func you_tag_box(tip: Vector2) -> Rect2:               # h:329-332
 	return Rect2(tip + Vector2(-38.0, -(YOU_MARKER_SIZE_PX + 4.0 + 34.0)), Vector2(76.0, 34.0))
-
 
 ## The pulse at a pickup: 1 + Grow at the pickup, easing to 1 at PossessPulseFrames (h:516-521).
 static func possess_pulse_scale(age: int) -> float:
@@ -158,10 +142,8 @@ static func possess_pulse_scale(age: int) -> float:
 	var t: float = 1.0 - float(age) / float(POSSESS_PULSE_FRAMES)
 	return 1.0 + POSSESS_PULSE_GROW * t * t
 
-
 static func take_grace_ring_scale(left: int, total: int) -> float:         # h:465-468
 	return 1.0 if left <= 0 or total <= 0 else 1.0 + TAKE_GRACE_RING_GROW * clampf(float(left) / float(total), 0.0, 1.0)
-
 
 ## jam.hud.SwellAtHit 0: a grace won by the carrier's own hit keeps the ring's size (h:462). [base README: scripts/hud/rules.gd §2]
 static func scaled(r: Rect2, k: float) -> Rect2:
@@ -170,10 +152,8 @@ static func scaled(r: Rect2, k: float) -> Rect2:
 	var s: Vector2 = r.size * k
 	return Rect2(r.get_center() - s * 0.5, s)
 
-
 static func grace_ring_scale_for(from_hit: bool, left: int, total: int) -> float:
 	return 1.0 if from_hit else take_grace_ring_scale(left, total)
-
 
 ## 0 loose, 1 you, 2 mate, 3 opponent (h:497-503).
 static func possess_of(carrier: int, human: int, carrier_team: int, human_team: int) -> int:
@@ -183,45 +163,36 @@ static func possess_of(carrier: int, human: int, carrier_team: int, human_team: 
 		return 1
 	return 2 if carrier_team == human_team else 3
 
-
 static func in_middle_third(lo: Vector2, hi: Vector2, vw: float, vh: float) -> bool:   # h:217-220
 	return hi.x > vw / 3.0 and lo.x < vw * 2.0 / 3.0 and hi.y > vh / 3.0 and lo.y < vh * 2.0 / 3.0
-
 
 ## jam.hud.LabelPlates 1: no net badge during the goal pause (h:212). Phase: the presentation phase (see phase_of).
 static func show_net_badges(phase: String) -> bool:
 	return phase != "goal_pause"
 
-
 ## jam.hud.OwnMarkOnNet 0: the own-net marker only while that net is off the frame (h:281).
 static func show_own_marker(on_screen: bool) -> bool:
 	return not on_screen
-
 
 ## jam.hud.OwnThird 1: the own-net marker only in his own third (h:548).
 static func in_own_third(human_x: float, attack_sign: float, rink_length: float) -> bool:
 	return -attack_sign * human_x > rink_length / 6.0
 
-
 static func clamp_marker(sp: Vector2, vw: float, vh: float, half_w: float, top: float, bottom: float) -> Vector2:   # h:809-812
 	return Vector2(clampf(sp.x, MARKER_EDGE_PX + half_w, vw - MARKER_EDGE_PX - half_w), clampf(sp.y, top, vh - MARKER_EDGE_PX - bottom))
-
 
 static func keep_off_panel(p: Vector2, vh: float, panel_top: float, pad: float, edge_px: float) -> Vector2:   # h:182-186
 	if panel_top <= 0.0 or p.x >= edge_px + PANEL_MAX_W + pad or p.y <= vh - panel_top - pad:
 		return p
 	return Vector2(p.x, vh - panel_top - pad)
 
-
 static func keep_off_radar(p: Vector2, vw: float, vh: float, half_w: float, below: float) -> Vector2:   # h:311-315
 	if p.x + half_w > vw - CORNER_FURNITURE_W and p.y + below > vh - CORNER_FURNITURE_H:
 		p.y = vh - CORNER_FURNITURE_H - below
 	return p
 
-
 static func outside_inner_frame(sp: Vector2, vw: float, vh: float, frac: float = PUCK_MARKER_INNER_FRAC) -> bool:   # h:848-851
 	return sp.x < vw * (1.0 - frac) * 0.5 or sp.x > vw * (1.0 + frac) * 0.5 or sp.y < vh * (1.0 - frac) * 0.5 or sp.y > vh * (1.0 + frac) * 0.5
-
 
 static func puck_marker_edge_point(dir: Vector2, vw: float, vh: float, left: float, right: float, top: float, bottom: float) -> Vector2:   # h:853-860
 	if dir.is_zero_approx():
@@ -231,29 +202,23 @@ static func puck_marker_edge_point(dir: Vector2, vw: float, vh: float, left: flo
 	var ty: float = ((bottom - c.y) if dir.y > 0 else (c.y - top)) / absf(dir.y) if absf(dir.y) > 1e-4 else INF
 	return c + dir * minf(tx, ty)
 
-
 static func label_plate_pos(label_pos: Vector2, align: Vector2) -> Vector2:   # h:214
 	return label_pos + Vector2(LABEL_PLATE_PAD_X * (2.0 * align.x - 1.0), LABEL_PLATE_PAD_Y * (2.0 * align.y - 1.0))
-
 
 ## The controls panel shows while play runs: not paused, no GOAL banner (h:108).
 static func show_controls_panel(phase: String, paused: bool, goal_banner_up: bool) -> bool:
 	return phase == "play" and not paused and not goal_banner_up
 
-
 static func legs_spent(stamina01: float, sprinting: bool) -> bool:          # h:141
 	return not sprinting and stamina01 < SPRINT_SPENT_BELOW
-
 
 ## The one look: markers stand down while a card is up (h:1161, jam.hud.OneLook 1).
 static func labels_stand_down(match_card: bool, banner: bool, pause: bool, end: bool) -> bool:
 	return match_card or banner or pause or end
 
-
 ## W7 (jam.hud.FaceoffCueInBox 0): the dial and its hint are not drawn for a man in the box (h:1182).
 static func faceoff_cue_hidden_in_box(penalty_frames: int) -> bool:
 	return penalty_frames > 0
-
 
 ## thirdjam's presentation phase from the sim's (HokejGameMode.cpp:1622-1628): play (also the faceoff), goal_pause, win, lose.
 static func phase_of(snap: Dictionary) -> String:
@@ -267,13 +232,11 @@ static func phase_of(snap: Dictionary) -> String:
 		_:
 			return "play"
 
-
 # ---------------------------------------------------------------- the controls panel's rows ... [base README: scripts/hud/rules.gd §3]
 const KEYCAP := {"Shoot": "LMB", "CrossCheck": "LMB", "Pass": "RMB", "Check": "RMB", "Poke": "SPACE", "Deke": "WHEEL", "Spin": "E",
 	"Ability": "F", "Sprint": "SHIFT", "Brake": "CTRL", "Skate": "WASD"}
 const LABEL := {"Shoot": "SHOOT", "CrossCheck": "CROSS-CHECK", "Pass": "PASS", "Check": "CHECK", "Poke": "POKE", "Deke": "DEKE",
 	"Spin": "SPIN", "Ability": "ABILITY", "Sprint": "SPRINT", "Brake": "BRAKE", "Skate": "SKATE"}   # GVerbs (InputMapping.cpp:82-87); the skate row says SKATE
-
 
 ## Rows: [{verb, key, word, lit, poss}]. held: {verb: true}; saucer / braced: the hold's words.
 static func panel_rows(with_puck: bool, ability: bool, held: Dictionary, saucer: bool, braced: bool) -> Array:
@@ -294,10 +257,8 @@ static func panel_rows(with_puck: bool, ability: bool, held: Dictionary, saucer:
 		rows.append(_row("Ability", LABEL["Ability"], false, held))
 	return rows
 
-
 static func _row(v: String, word: String, poss: bool, held: Dictionary) -> Dictionary:
 	return {"verb": v, "key": KEYCAP[v], "word": word, "lit": held.has(v), "poss": poss}
-
 
 ## FControlsPanelSwap::Step (HUDControlsPanel.cpp:87-104): the half shown. [base README: scripts/hud/rules.gd §4]
 static func panel_swap_step(st: Dictionary, with: bool, press: bool, frame: int, hold: int = PANEL_HOLD_FRAMES) -> bool:
@@ -331,7 +292,6 @@ static func panel_swap_step(st: Dictionary, with: bool, press: bool, frame: int,
 	st["last_swap"] = frame
 	return true
 
-
 # ---------------------------------------------------------------- the teaching pulse (HUDTeach.cpp; HUDWidget.h:590-622)
 const TEACH_MAX_SHOWS := 3                 # h:598
 const TEACH_SHOW_FRAMES := 90              # h:599
@@ -341,7 +301,6 @@ const TEACH_DROP_QUIET_FRAMES := 60        # HUDTeach.cpp:88: no teaching in the
 const PASS_FLIGHT_RING_FRAMES := 45        # HUDChargeLook.cpp:34
 const PASS_RING_SCALE := 1.15              # HUDChargeLook.cpp:87, :104: CarrierRingRadiusM * 1.15
 const POWER_FULL_FRAMES := 30              # FJamPassConfig::PowerFullFrames (JamCartridge.h:363); the cartridge has no game.pass
-
 
 ## One sim frame of a kind's rule (TeachStep, h:604-616): true while its pulse shows this frame. [base README: scripts/hud/rules.gd §5]
 static func teach_step(st: Dictionary, due: bool, did: bool, frame: int) -> bool:

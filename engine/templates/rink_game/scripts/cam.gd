@@ -1,7 +1,6 @@
 extends RefCounted
 ## thirdjam's follow camera, ported line by line (K3 shell, campaign night 23-24 Nov 2026). [base README: scripts/cam.gd §1]
 
-
 class Spring:
 	## FJamSpring (h:256-264, cpp:80-100): critically damped, stepped once per sim frame, exact over one frame.
 	var x: float = 0.0
@@ -22,7 +21,6 @@ class Spring:
 		var j1: float = v + omega * j0
 		x = target + (j0 + j1) * e
 		v = (v - j1 * omega) * e
-
 
 ## FJamCameraSettings (h:19-252) as the shipped game's StepSimFrame fills `Live` (cpp:1210-1230). [base README: scripts/cam.gd §2]
 static func settings(cart_cam: Dictionary) -> Dictionary:
@@ -56,7 +54,6 @@ static func settings(cart_cam: Dictionary) -> Dictionary:
 		push_error("hokej cam: a setting that turns on a stage this port leaves out (KeepHumanInFrame, the bound, KeepYaw, the yaw budget)")
 	return c
 
-
 var pivot: Vector2 = Vector2.ZERO   # FJamCameraFilter (h:267-320): the lag filter and every spring, one value per camera.
 var yaw_deg: float = 0.0
 var init: bool = false
@@ -79,10 +76,8 @@ var pose: Dictionary = {}
 
 var C: Dictionary
 
-
 func _init(cfg: Dictionary) -> void:
 	C = cfg
-
 
 static func unwind(a: float) -> float:   # FMath::UnwindDegrees
 	while a > 180.0:
@@ -91,16 +86,13 @@ static func unwind(a: float) -> float:   # FMath::UnwindDegrees
 		a += 360.0
 	return a
 
-
 static func alpha_for_lag(lag: int) -> float:   # cpp:102-105
 	return 1.0 if lag <= 0 else 1.0 - exp(-1.0 / float(lag))
-
 
 func filter_reset(target: Vector2, target_yaw: float) -> void:   # cpp:107-112
 	pivot = target
 	yaw_deg = target_yaw
 	init = true
-
 
 func filter_step(target: Vector2, target_yaw: float, lag: int) -> void:   # cpp:114-125
 	if not init:
@@ -111,10 +103,8 @@ func filter_step(target: Vector2, target_yaw: float, lag: int) -> void:   # cpp:
 	yaw_deg += unwind(target_yaw - yaw_deg) * a
 	yaw_deg = unwind(yaw_deg)
 
-
 static func derived_pitch(c: Dictionary) -> float:   # cpp:167-170
 	return -rad_to_deg(atan(float(c["HeightM"]) / (float(c["DistanceM"]) + float(c["LookAheadM"]))))
-
 
 # ---- the boards' inset region (cpp:181-233); rink = {"L", "W", "R"} (FJamCameraRink, h:323-330)
 
@@ -124,21 +114,17 @@ static func _inset(rink: Dictionary, margin: float) -> Array:   # cpp:184-195
 	var r: float = clampf(float(rink["R"]) - margin, 0.0, minf(hx, hy))
 	return [hx, hy, r]
 
-
 static func _in_corner_square(p: Vector2, i: Array) -> bool:
 	return i[2] > 0.0 and absf(p.x) > i[0] - i[2] and absf(p.y) > i[1] - i[2]
 
-
 static func _corner_centre(p: Vector2, i: Array) -> Vector2:
 	return Vector2(signf(p.x) * (i[0] - i[2]), signf(p.y) * (i[1] - i[2]))
-
 
 static func is_inside(p: Vector2, rink: Dictionary, margin: float) -> bool:   # cpp:198-206
 	var i: Array = _inset(rink, margin)
 	if absf(p.x) > i[0] or absf(p.y) > i[1]:
 		return false
 	return not _in_corner_square(p, i) or p.distance_squared_to(_corner_centre(p, i)) <= i[2] * i[2] + 1e-9
-
 
 static func nearest_inside(p: Vector2, rink: Dictionary, margin: float) -> Vector2:   # cpp:208-223
 	var i: Array = _inset(rink, margin)
@@ -151,7 +137,6 @@ static func nearest_inside(p: Vector2, rink: Dictionary, margin: float) -> Vecto
 			q = k + d * (i[2] / ln)
 	return q
 
-
 ## Returns [the point, s (displacement over the arm, 0..1), its unit direction] (cpp:225-233).
 static func clamp_to_boards(want: Vector2, rink: Dictionary, margin: float, arm: float) -> Array:
 	var p: Vector2 = nearest_inside(want, rink, margin)
@@ -160,7 +145,6 @@ static func clamp_to_boards(want: Vector2, rink: Dictionary, margin: float, arm:
 	var s: float = clampf(ln / arm, 0.0, 1.0) if arm > 1e-6 else 0.0
 	var n: Vector2 = d / ln if ln > 1e-9 else Vector2.ZERO
 	return [p, s, n]
-
 
 static func far_net_lead(c: Dictionary, pv: Vector2, yaw: float, net: Vector2) -> float:   # cpp:250-264
 	var to_net: Vector2 = net - pv
@@ -173,7 +157,6 @@ static func far_net_lead(c: Dictionary, pv: Vector2, yaw: float, net: Vector2) -
 	var toward: float = clampf((cos(y) * to_net.x + sin(y) * to_net.y) / dist, 0.0, 1.0)
 	var band: float = clampf((dist - float(c["FarNetBiasNearM"])) / maxf(float(c["FarNetBiasFarM"]) - float(c["FarNetBiasNearM"]), 1e-3), 0.0, 1.0)
 	return float(c["FarNetBias"]) * toward * band * delta
-
 
 static func ray_to_boards(p: Vector2, yaw: float, rink: Dictionary, max_m: float = 200.0) -> float:   # cpp:601-611
 	if not is_inside(p, rink, 0.0):
@@ -192,11 +175,9 @@ static func ray_to_boards(p: Vector2, yaw: float, rink: Dictionary, max_m: float
 			hi = mid
 	return lo
 
-
 static func _smooth(t: float) -> float:
 	t = clampf(t, 0.0, 1.0)
 	return t * t * (3.0 - 2.0 * t)
-
 
 ## BoardsViewTarget (cpp:613-668): [foot, height, pitch, weight] for the pivot P and the rig's yaw.
 static func boards_view_target(c: Dictionary, rink: Dictionary, p: Vector2, yaw: float) -> Array:
@@ -249,7 +230,6 @@ static func boards_view_target(c: Dictionary, rink: Dictionary, p: Vector2, yaw:
 	down = minf(down, float(c["BoardsPitchCapDeg"]))
 	return [foot, h, -down, weight]
 
-
 ## FrameFraction (cpp:978-985): where a world point (metres, z up) lands in the frame of a pose: x, y in [-1, 1].
 static func frame_fraction(pos: Vector2, height: float, pitch: float, yaw: float, hfov: float, aspect: float, world: Vector3) -> Vector2:
 	# FTransform(FRotator(pitch, yaw, 0)).InverseTransformPositionNoScale in centimetres (UE's rotation matrix, roll 0)
@@ -267,13 +247,11 @@ static func frame_fraction(pos: Vector2, height: float, pitch: float, yaw: float
 	var tan_v: float = tan_h / maxf(aspect, 0.1)
 	return Vector2((ly / lx) / tan_h, (lz / lx) / tan_v)
 
-
 func _desired(yaw_cam: float) -> Vector2:   # cpp:290-295
 	var y: float = deg_to_rad(yaw_cam)
 	var fwd: Vector2 = Vector2(cos(y), sin(y))
 	var right: Vector2 = Vector2(-sin(y), cos(y))
 	return pivot - fwd * float(C["DistanceM"]) + right * float(C["OffAxisM"])
-
 
 ## One simulation frame of StepThirdPerson (cpp:266-599). [base README: scripts/cam.gd §3]
 func step(frame: Dictionary) -> Dictionary:
@@ -428,7 +406,6 @@ func step(frame: Dictionary) -> Dictionary:
 	last_yaw_out = yaw_out
 	pose = {"pos": pos_m, "height": height_m, "pitch": pitch, "yaw": yaw_out}
 	return pose
-
 
 ## The guard's test (cpp:528-542): with the correction `cr`, is his chest, head or skates (1, 1.8, 0.2 m) inside 0.95 of the frame?
 func _sees(c: Dictionary, rink: Dictionary, rig_foot: Vector2, rig_pitch: float, yaw_rig: float, s_pos: Vector2, cr: Array) -> bool:

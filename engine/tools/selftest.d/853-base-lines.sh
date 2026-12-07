@@ -1,10 +1,10 @@
 # A pack started from a base counts only its own game lines against lint's 6,000 (lane E3g, 25 Nov; E5c's real job 3:
-# the rink_game base alone was 5,943 of the 6,000, 5,693 since 4b7c72ed, 5,697 since WP-04-08 of 2 Dec, 5,700 since R2 of 7 Dec (keys and levels; a comment moved to the README), 5,754 since the rink pause card's level row and key list (HUD kit 1.42, 7 Dec), so its `banks` script package overflowed and asked the person whether
+# the rink_game base alone was 5,943 of the 6,000, 5,693 since 4b7c72ed, 5,697 since WP-04-08 of 2 Dec, 5,700 since R2 of 7 Dec (keys and levels; a comment moved to the README), 5,754 with the rink pause card's level row and key list (HUD kit 1.42, 7 Dec), 5,690 once its doubled blank lines went (7 Dec), so its `banks` script package overflowed and asked the person whether
 # the limit may be raised). A pack declares its base in pack.json ("base": "rink_game", a directory of engine/templates/);
 # a line the base's file at the same path holds is the base's (kernel/runner/lint_base.gd). One copy of the base, changed
 # between the cases:
 #   base.lines_own_500      the base + 500 lines of its own in two new scripts: lint.size ok, the detail says 500 own
-#   base.lines_undeclared   the same files without "base": 6,254 game lines, lint.size fails (the rule before E3g)
+#   base.lines_undeclared   the same files without "base": 6,190 game lines, lint.size fails (the rule before E3g)
 #   base.lines_own_6001     the base + 6,001 own lines: lint.size fails and says "6001 lines of game GDScript of its own"
 #   base.lines_edited       the base + 5,995 own lines passes; 10 lines changed in the base's scripts/main.gd fail it
 #   base.lines_unknown      "base": "no_such_base" is a layout error
@@ -22,9 +22,9 @@ if [ "$bl_want" = 1 ]; then
   bl_set rink_game; bl_own 500
   check base.lines_own_500 0 lint "--pack=$bl_n" -- '"id":"lint.size","ok":true,"detail":"[0-9]+ lines of GDScript \(500 game lines of its own over the base rink_game\)'
   bl_set ""
-  check base.lines_undeclared 1 lint "--pack=$bl_n" -- '"id":"lint.size","ok":false' '"message":"6254 lines of game GDScript \(scripts/, gen/; at most 6000\)'
+  check base.lines_undeclared 1 lint "--pack=$bl_n" -- '"id":"lint.size","ok":false' '"message":"6190 lines of game GDScript \(scripts/, gen/; at most 6000\)'
   bl_set rink_game; bl_own 6001
-  check base.lines_own_6001 1 lint "--pack=$bl_n" -- '"id":"lint.size","ok":false' '"message":"6001 lines of game GDScript of its own \(scripts/, gen/; at most 6000; 5754 more are the base templates/rink_game/ unchanged, not counted\)'
+  check base.lines_own_6001 1 lint "--pack=$bl_n" -- '"id":"lint.size","ok":false' '"message":"6001 lines of game GDScript of its own \(scripts/, gen/; at most 6000; 5690 more are the base templates/rink_game/ unchanged, not counted\)'
   if [ -z "$FILTER" ] || [[ "base.lines_edited" == *"$FILTER"* ]]; then
     bl_own 5995
     check base.lines_edited_before 0 lint "--pack=$bl_n" -- '"id":"lint.size","ok":true' '5995 game lines of its own'
