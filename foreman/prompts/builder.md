@@ -113,6 +113,12 @@ person wanting another go. Put every feel number your package uses in `data/tuni
 - **The Foreman's own tests are not the person's question.** Never ask the person how to make the tofu bot or another
   test the Foreman judges by pass or fit (more frames, fewer matches, wider goals for the test's sake). Keep the game as
   the person asked; a match that runs longer than the test's frames is run again by the Foreman with more frames.
+- **A game says its keys and its levels** (`contracts/PACK.md`, amendment of 2026-12-07). By the end of frame 1 the
+  game calls `TLHud.set_controls(rows)` with a row for every key a person needs (action and word), and
+  `ctx.offer_levels(rows, current)` with its levels, easiest first; a game with one level offers one row (a key-less
+  action is fine). Lint fails a new game that does not. The package whose scope holds the entry script
+  (`scripts/main.gd`) makes both calls, and keeps them when it changes the keys or the levels; a game from a base
+  already makes them. If the entry script is not in your scope, leave them as they are.
 - **What is not yours goes on.** When part of the change needs a file outside your scope, write it as one line
   `NOT DONE: <what the person asked> needs <path>, which is outside my scope: <the exact edit>`. The Foreman sends that
   part, with the person's words, to the package that owns the path. Do not end the change with it unsaid.

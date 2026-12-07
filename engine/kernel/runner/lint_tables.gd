@@ -177,3 +177,34 @@ const CAPABILITY_USE: Dictionary = {
 	"style": "\\bTLStyle\\b",
 }
 const GEOMETRY_RE: String = "\\b(ArrayMesh|SurfaceTool|ImmediateMesh|MeshDataTool|\\w+Mesh\\s*\\.\\s*new|CSG\\w+|MeshInstance3D\\s*\\.\\s*new)\\b"
+
+## PACK.md amendment of 2026-12-07: a game (id `game.*`) calls TLHud.set_controls and ctx.offer_levels. The games that
+## existed before that date and miss a call somewhere (house packs, promoted job games under site/, the proof and spike
+## games under .tl/proof-games and the lanes' trees, the juice-day packs in docs/shifts; census of 7 Dec over every pack.json
+## on the machine) are reported, not failed. The house games that make both calls (half_court, biplane_duel,
+## bumper_kart_football, shield_wall, and hokej from the rink-game base since R2) are held to the rule. This list only shrinks.
+const GAME_PREFIX: String = "game."
+const GAME_GRANDFATHER: Array = [
+	"game.against_3_hockey", "game.arsenal_hockey", "game.arsenal_j2b", "game.arsenal_j2b2", "game.arsenal_jb1",
+	"game.arsenal_jb2", "game.arsenal_jb3", "game.arsenal_jb4", "game.arsenal_meteor_bots_core",
+	"game.arsenal_meteor_hand", "game.arsenal_n", "game.arsenal_spike4b", "game.arsenal_t_nocarry",
+	"game.biplane_duel_j2nd", "game.biplane_duel_j2nd2", "game.biplane_duel_n", "game.biplane_duel_spike3a",
+	"game.biplane_duel_spike3a_hand", "game.biplane_duel_t2", "game.biplane_duel_two_biplanes",
+	"game.bumper_kart_football_3", "game.bumper_kart_j2nd", "game.bumper_kart_j2nd2", "game.bumper_kart_n",
+	"game.bumper_kart_spike1a", "game.bumper_kart_spike1a_off", "game.bumper_kart_spike1b", "game.bumper_kart_spike3a",
+	"game.bumper_kart_t_cleanup", "game.duel", "game.fight_colosseum", "game.half_court_3_v", "game.half_court_hand",
+	"game.half_court_j2nd", "game.half_court_j2nd2", "game.half_court_j2nd_cue", "game.half_court_n",
+	"game.half_court_spike1a", "game.half_court_spike1a2", "game.half_court_spike1b", "game.half_court_spike1b2",
+	"game.hockey_where_ice_has", "game.ice_hockey_three_against", "game.marble_run_three_marbles",
+	"game.paddle_court", "game.parkour", "game.pirate_hockey_sharks_against", "game.robot_soccer",
+	"game.robot_soccer_3_v", "game.robot_soccer_hand", "game.robot_soccer_j2b", "game.robot_soccer_jb1",
+	"game.robot_soccer_jb2", "game.robot_soccer_jb3", "game.robot_soccer_n", "game.robot_soccer_spike2a",
+	"game.robot_soccer_spike2a2", "game.robot_soccer_spike2b2", "game.robot_soccer_spike2b3",
+	"game.robot_soccer_spike2b_juicy", "game.robot_soccer_spike2b_plain", "game.shield_wall_3_v",
+	"game.shield_wall_hand", "game.shield_wall_j2b", "game.shield_wall_jb1", "game.shield_wall_jb2",
+	"game.shield_wall_jb3", "game.shield_wall_jb4", "game.shield_wall_jb5", "game.shield_wall_n",
+	"game.shield_wall_n2", "game.shield_wall_spike1a", "game.shield_wall_spike1a2", "game.shield_wall_spike1b",
+	"game.shield_wall_spike1b2", "game.shield_wall_spike2a", "game.shield_wall_spike2b_juicy",
+	"game.shield_wall_spike2b_plain", "game.shield_wall_spike5a", "game.shield_wall_spike5b",
+	"game.shield_wall_spike5b_hand", "game.three_against_three_hockey", "game.topple_tower_crates_three"
+]

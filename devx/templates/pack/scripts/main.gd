@@ -28,6 +28,13 @@ func _pack_setup(c) -> void:
 		ctx.root.add_child(ball)
 		balls.append(ball)
 	ctx.input.declare(&"nudge", [KEY_SPACE])
+	# a game says its keys and its levels (contracts/PACK.md, amendment of 2026-12-07): the exe's pause card shows them,
+	# and lint fails a game.* pack that does not. One level is one row; a level's action may be key-less.
+	var hud: TLHud = TLHud.create()
+	ctx.root.add_child(hud)
+	hud.set_controls([[&"nudge", "nudge the balls"]])
+	ctx.input.declare(&"level_normal", [])
+	ctx.offer_levels([["normal", &"level_normal"]], 0)
 	ctx.cameras.add_view(&"hero", Vector3(4, 5, 12), Vector3(0, 1, 0), 55.0)
 
 
