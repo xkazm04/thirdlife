@@ -662,3 +662,4 @@ Handshake 7 Dec ~01:00 ("lets run nightly scope with all held packages"): held +
 - 03:10: world = alone 16/16 on main 6c716549 (robot soccer's stadium bodies and the rivals merged). Stamps of this entry corrected from commit times at 03:10 (they had been written 20-60 min ahead).
 - 03:20: rules R4 landed (3249b896: Foreman's fake runner runs lint.game from the real lint's list; Director's foreman.test 598/0); fast 6/6. Both owner rulings complete; rules and easy lanes done for the night. Running: look 02-06, rivals 05-08, sound 04-12.
 - 03:25: sound WP-04-12 landed (the spec, GAME-QUALITY.md, packs README and juice_pass.md name the bank, TLFeel, shake_share, the ear instrument and feel sheets; docs/reports/FEEL-AUDIO.md; foreman 594/0). Sound done for the night; WP-04-06/07 next night.
+- 03:34 standup: 18 landings by 03:25; easy, sound, rules done; look idle 03:02-03:34 (the Director missed its go-ahead), resumed on WP-02-06; rivals on WP-05-08. CPU 2 %.
