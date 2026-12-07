@@ -16,9 +16,19 @@ func _bot_setup(c) -> void:
 	ctx = c
 
 
+# the level line as a person reads it: since the broadcast HUD (7 Dec) the bar's level chip and the key strip's rows
+# (the level keys are a strip row while they work); before, one label of that id
 func _line(id: StringName) -> String:
 	for h in ctx.huds:
-		if is_instance_valid(h) and h.text_of(id) != "":
+		if not is_instance_valid(h):
+			continue
+		var b: Dictionary = h.broadcast_state()
+		if id == &"level" and String(b.get("level", "")) != "":
+			var words := [String(b["level"])]
+			for r: Array in b.get("strip", []):
+				words.append("%s %s" % [String(r[0]), String(r[1])])
+			return "   ".join(words)
+		if h.text_of(id) != "":
 			return h.text_of(id)
 	return ""
 
