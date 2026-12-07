@@ -1,20 +1,18 @@
-LANDABLE: R3 (lane rules, night of 6 Dec): the seeds say their keys and their level; fake runner left as is
+LANDABLE: R4 (lane rules, night of 6 Dec): Foreman's fake runner knows lint.game
 
-(1) Seeds
-- seed_paddle already had set_controls; it now also declares a key-less level_normal and offers it as its one level.
-- seed_drive: set_controls with its 6 actions (steer, gas, reverse, brake, nitro); one level.
-- seed_wall: set_controls (walk WASD, run, throw); one level.
-- Lint: all three PASS. Seeds step: PASS 39/39 (through slot.sh). World: PASS 16/16, world = alone.
-- Blocks (TL_QUIET=1): 110 p7, 640 dungeon (incl. dungeon.hash_alone seed_paddle), 894 and 950 all PASS. Fast tier: PASS (devx.test 356/356).
+Acceptance
+- foreman npm test: 598 pass, 0 fail, 6 skipped of 604 (594 before + 4 new tests in r4_lint_game.test.ts).
+- foreman.typecheck: PASS. Fast tier: PASS (arch 15/15, devx.test 356/356, lineage 4/4).
+- Block 960 (TL_QUIET=1): 9/9 PASS. No GDScript changed in R4.
+- Red first: before the fixtures got the marker, the new check failed 10 tests in 5 files (cli, grow, phases x5, s1_bots_default x2, wp3b runner). These are the fake game.* packs that make neither call.
 
-Hashes that moved: the state_hash of all three seeds. Why: the state hash covers every declared input action by name (kernel/host/statehash.gd, input part), and each seed now declares level_normal. Nothing played changed. Proof in r3-hash-parts.txt: 1800 headless played frames each, main vs tree, the hash part bodies_and_state is identical (paddle bc93a9a4c892f2ab, drive 742033372490e30a, wall 8fa55140a0454456; the wall's rng_state is equal too); only the full hash differs.
-- seed_paddle bot_win_regular seed 1: 1dbba8e4... -> 64a0f9da... (re-pinned in 950 with this reason).
-- seed_drive 1 a2940a17... -> 81095bcc...; seed_wall 1 5896844e... -> afdaffe0... (not pinned anywhere live; no devx/hashes ledger for seeds).
-- 894 expectation: seed_paddle levels 0 -> 1.
+Built
+- foreman/src/testing/FAKE-RUNNER.md: the fake's 31-line header, word for word, plus a lint.game section. fake-runner-core.ts goes from 600 to 574 lines (a 2-line pointer, the import, 2 lines for the call). The check comes after lint.size, as in the real lint.
+- foreman/src/testing/fake-lint-game.ts (62 lines) mirrors lint.gd: same messages, kind layout, detail format, the one-argument test (TLVehicle's set_controls does not count), tests/ ignored. Marker FAKE_SAYS stands for both calls.
+- Grandfather ids: read from engine/kernel/runner/lint_tables.gd (const GAME_GRANDFATHER) through REPO_ROOT, the same way the fake already reads contracts/pack.schema.json. No copy. Throws if the list is missing, so it never passes empty. No area law crossed: foreman reads engine files; kit/rigs/style are untouched.
+- Fixtures given the marker: job-paddle and job-phases fake-builder.json (one comment line in the core package's main.gd); wp3b goodPack's main.gd and its fence override. The marker shares an existing line in wp3b so its 808-line size ratchet holds. My first cut added a line and arch failed.
+- r4_lint_game.test.ts: the list is the real one (83 ids; held games are absent); one-argument rule and decoys; new / keys-only / both / FAKE_SAYS / grandfathered / non-game; the fake runner's lint report.
 
-(2) Fake runner: not done. fake-runner-core.ts is at 600/600, and the check would also fail every fake game.* fixture in Foreman's tests (game.t, game.x, game.paddle_court...), none of which call the two functions. Split I would make:
-- move the WP3b header comment (~30 lines) to foreman/src/testing/FAKE-RUNNER.md;
-- add fake-lint-game.ts (the check plus the grandfather ids, reading a FAKE_SAYS marker or the real calls);
-- give the fixture builders (wp3b goodPack, the helpers' scripted builders) the calls or the marker in one change.
+Changed files: foreman/src/testing/{fake-runner-core.ts, fake-lint-game.ts (new), FAKE-RUNNER.md (new)}, foreman/src/test/{r4_lint_game.test.ts (new), wp3b.test.ts}, foreman/fixtures/job-{paddle,phases}/fake-builder.json, lane STANDUP and REPORT. No engine file, no hash.
 
-Changed: engine/seeds/{seed_paddle,seed_drive,seed_wall}/scripts/main.gd, selftest 894 and 950, lane STANDUP, r3-hash-parts.txt, REPORT.txt.
+Note: a test on game.paddle_court passes only because that id is grandfathered. The fake job's pack id changes with the sentence (cli test: game.ball_paddle_walled_court); that is why the fixtures carry the marker rather than relying on the list.

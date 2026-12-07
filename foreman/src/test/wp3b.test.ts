@@ -592,7 +592,7 @@ function goodPack(extra: Record<string, string> = {}): { pack: string; reports: 
   const pack = path.join(root, "pack");
   const files: Record<string, string> = {
     "pack.json": JSON.stringify({ id: "game.t", version: "0.1.0", kernelApi: "0.1", title: "T", capabilities: ["physics"], entry: "scripts/main.gd", assets: [], tests: ["tests/bot.gd"], cameras: ["hero"] }),
-    "scripts/main.gd": "extends Node\n",
+    "scripts/main.gd": "extends Node\n# FAKE_SAYS: the game's TLHud.set_controls and ctx.offer_levels (src/testing/FAKE-RUNNER.md)\n",
     "tests/bot.gd": "extends Node\n",
     ...extra,
   };
@@ -676,7 +676,7 @@ test("6 runner: the fake behaves as the real runner was observed to: not_run for
   assert.match(cam.report.errors[0]?.message ?? "", /no camera view 'nope'; the pack registered: hero/);
   const shot = run("capture", ["--cam=hero", `--out=${path.join(p.reports, "y.png")}`, "--res=1280x720", "--test=tests/bot.gd", "--frame=300"]);
   assert.deepEqual([shot.exit, shot.report.capture?.width, shot.report.checks.map((c) => c.id)], [0, 1280, ["smoke.loads", "smoke.no_script_errors", "smoke.no_engine_errors", "smoke.watchdog", "capture.written"]]);
-  const fence = goodPack({ "scripts/main.gd": "extends Node\nfunc f():\n\treturn randf_range(0.0, 1.0) # randi( in a comment is ignored\n" });
+  const fence = goodPack({ "scripts/main.gd": "extends Node\n# FAKE_SAYS\nfunc f():\n\treturn randf_range(0.0, 1.0) # randi( in a comment is ignored\n" });
   const fenced = run("lint", [], fence.pack);
   assert.deepEqual(fenced.report.errors.map((e) => [e.kind, e.file, e.message]), [["fence", "scripts/main.gd", "'randf_range(' is outside the fence"]]);
 });
