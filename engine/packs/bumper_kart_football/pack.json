@@ -1,7 +1,7 @@
 {
   "id": "game.bumper_kart_football",
-  "version": "0.2.3",
-  "kernelApi": "1.41",
+  "version": "0.2.4",
+  "kernelApi": "1.42",
   "title": "Bumper-kart football",
   "capabilities": [
     "physics",

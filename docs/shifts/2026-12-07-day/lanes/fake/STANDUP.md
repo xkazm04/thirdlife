@@ -8,3 +8,4 @@
 11:09 | state: done | did: HUD QA of six games at 4 sizes in the dungeon frame (148 shots in .tl/qa), HUD-QA.md + HUD-QA-sheet.jpg | next: wait for Director | gates: - (read-only)
 11:11 | state: working | did: kart move caps now W A S D (hud.gd row order forward, left, back, right) | next: wait for hudkit's polish round, then adopt in half-court and the kart, recheck at 1024x768 and 1280x720 | gates: -
 13:50 | state: done | did: block 894 PASS (half-court full key list again) + kart W A S D; pack checks hc 15/15, kart 13/13, hashes as recorded | next: adopt the kit's card/strip split when it lands | gates: 894 PASS (TL_QUIET); fast 6/6
+14:45 | state: done | did: kit 1.42 adopted in half-court + kart (strip_rows of now, card full, turbo/boost warn); strip_dropped [] at 1024/1280; stills; 894 PASS; pack checks as recorded; fast 6/6 | next: wait for Director | gates: 894 PASS; fast 6/6; hc 15/15, kart 13/13
