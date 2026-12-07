@@ -1,6 +1,6 @@
 {
   "schema": "thirdlife.ui-census/1",
-  "note": "WP-10-01 (2 Dec 2026): the census counts of day 1 (ui/census/census_case.gd over ui/census/screens.gd, 19 screens). A rule passes at or under its count here; a package that fixes screens lowers the number in the same commit. Never raise one to make a rule pass.",
-  "1280x720": {"small": 6, "focus": 131, "outside": 0, "overlap": 9, "default_focus": 16},
-  "1920x1080": {"small": 6, "focus": 131, "outside": 0, "overlap": 9, "default_focus": 16}
+  "note": "WP-10-01 (2 Dec 2026): the census counts of day 1 (ui/census/census_case.gd over ui/census/screens.gd, 19 screens). A rule passes at or under its count here; a package that fixes screens lowers the number in the same commit. Never raise one to make a rule pass. 7 Dec (lane look): small 6 -> 0, the menu, the Dungeons list and the results card at the broadcast kit's type scale.",
+  "1280x720": {"small": 0, "focus": 131, "outside": 0, "overlap": 9, "default_focus": 16},
+  "1920x1080": {"small": 0, "focus": 131, "outside": 0, "overlap": 9, "default_focus": 16}
 }

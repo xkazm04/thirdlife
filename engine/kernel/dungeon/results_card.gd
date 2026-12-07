@@ -1,6 +1,7 @@
 extends CanvasLayer
 ## Lane K (spark world-sandbox M5, 27 Nov 2026): the results card a person sees after leaving a dungeon, before the menu.
-## No class_name; boot/hub.gd loads it by path. In the menu's crisp look (look_ui.gd): the sky, one card.
+## No class_name; boot/hub.gd loads it by path. Over the menu's crisp sky, one card in the broadcast kit's look (7 Dec:
+## look_ui.gd kit_*: the dark plate with the yellow rule, the chip, Roboto at the kit's type scale).
 ##
 ## Its data is the dungeon's `result.trophies` (dungeon.gd `close`, from what kernel/world/build/trophies.gd `record`
 ## just wrote to `<home>/trophies.json`): {title, plays, wins, best?, won?, unlocked?, judged?}. `judged` is present
@@ -16,7 +17,9 @@ signal closed
 
 const UI: GDScript = preload("res://kernel/dungeon/look_ui.gd")
 const Blocks: GDScript = preload("res://kernel/world/build/blocks.gd")
-const DESIGN: Vector2 = Vector2(1920, 1080)       # as boot/menu.gd: laid out for 1080p, scaled down to the window
+const DESIGN: Vector2 = Vector2(1920, 1080)       # as boot/menu.gd: laid out for 1080p, scaled by the window's height
+const MIN_W: float = 1200.0                       # (by its width when that leaves fewer design units than this)
+const Kit: GDScript = preload("res://kernel/api/tl_hud_broadcast.gd")   # the broadcast kit's colours (read only)
 const HOLD: int = 12                              # drawn frames before a key or a click closes it
 const KIND_ORDER: Array = ["parts", "stamps", "shapes", "mats"]
 
@@ -99,34 +102,36 @@ func open(result: Dictionary) -> void:
 	var cc := CenterContainer.new()
 	cc.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	root.add_child(cc)
-	var card: PanelContainer = UI.card()
+	var card: PanelContainer = UI.kit_card()
 	card.name = "Card"
 	cc.add_child(card)
 	var v := VBoxContainer.new()
-	v.add_theme_constant_override("separation", 16)
-	v.custom_minimum_size = Vector2(820, 0)
+	v.add_theme_constant_override("separation", UI.GRID)
+	v.custom_minimum_size = Vector2(816, 0)
 	card.add_child(v)
-	v.add_child(_named(UI.label(str(lines.head), 26), "Head"))
-	v.add_child(_named(UI.label(str(lines.title), 52), "Title"))
-	v.add_child(_named(UI.label(str(lines.counts), 30), "Counts"))
+	v.add_child(_named(UI.kit_chip(str(lines.head)), "Head"))
+	v.add_child(_named(UI.kit_label(str(lines.title), 45, "black", Kit.TEXT, 30), "Title"))
+	v.add_child(_named(UI.kit_label(str(lines.counts), 30), "Counts"))
 	if str(lines.unlocked) != "":
 		var tile: PanelContainer = PanelContainer.new()
 		tile.name = "Unlocked"
-		var k: Dictionary = UI.colors()
-		tile.add_theme_stylebox_override("panel", UI.box(Color(k["accent"], 0.3), k["ink"], 3, 12))   # not the button's fill
-		var u: Label = UI.label(str(lines.unlocked), 30)
+		var ts: StyleBoxFlat = UI.kit_plate(Color(1, 1, 1, 0.07), 4, Vector2(UI.GRID * 2, UI.GRID))   # not the button's fill
+		ts.border_width_left = 6
+		ts.border_color = Kit.CHIP
+		tile.add_theme_stylebox_override("panel", ts)
+		var u: Label = UI.kit_label(str(lines.unlocked), 30)
 		u.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		var hint: Label = UI.label("new in the Home's build tools", 20)
+		var hint: Label = UI.kit_label("new in the Home's build tools", UI.TEXT_PX, "bold_condensed", Kit.DIM)
 		var uv := VBoxContainer.new()
 		uv.add_child(u)
 		uv.add_child(hint)
 		tile.add_child(uv)
 		v.add_child(tile)
-	var back: Button = UI.button("Back to the menu", 30)
+	var back: Button = UI.kit_button("Back to the menu", 30)
 	back.name = "Back"
 	back.pressed.connect(close)
 	v.add_child(back)
-	v.add_child(_named(UI.label(str(lines.keys), 20), "Keys"))
+	v.add_child(_named(UI.kit_label(str(lines.keys), UI.TEXT_PX, "bold_condensed", Kit.DIM), "Keys"))
 	back.grab_focus.call_deferred()
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	print(JSON.stringify({"schema": "thirdlife.exe/1", "kind": "results_card", "title": lines.title, "counts": lines.counts,
@@ -142,7 +147,9 @@ func _fit() -> void:
 	if _screen == null or not _screen.is_inside_tree():
 		return
 	var vp: Vector2 = _screen.get_viewport().get_visible_rect().size
-	var k: float = minf(1.0, minf(vp.x / DESIGN.x, vp.y / DESIGN.y))
+	var k: float = minf(1.0, vp.y / DESIGN.y)
+	if vp.x / maxf(k, 0.0001) < MIN_W:
+		k = vp.x / MIN_W
 	_screen.scale = Vector2(k, k)
 	_screen.size = vp / k
 
