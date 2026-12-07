@@ -1,11 +1,13 @@
 extends Node
-## Smoke: the bots play a whole match alone (the player idle); the match must end with goals and no car stuck.
+## Smoke: the bots play a whole match alone (the player idle) at PRO; the match must end with goals and no car stuck.
 var ctx
 var over: bool = false
 var res: Dictionary = {}
 func _bot_setup(c) -> void:
 	ctx = c
-func _bot_tick(_frame: int) -> void:
+func _bot_tick(frame: int) -> void:
+	if frame == 0:
+		ctx.input.tap(&"t_level_pro")     # WP-01-11: measured at pro; the game now opens at rookie
 	var s: Dictionary = ctx.pack_state()
 	if s.is_empty():
 		return

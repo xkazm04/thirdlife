@@ -13,7 +13,9 @@ Play it with `tl play bumper_kart_football`.
 | SPACE or right mouse | jump (hold for the full height); again in the air: a double jump, or with W A S D held a flip that way (+500 uu/s, the hardest hit) |
 | C | ball cam on / off (on: the camera keeps the ball in view) |
 | H | show or hide the keys |
-| R | after the final whistle: a new match |
+| R | after the final whistle: a new match; held 45 frames during play: start the match again (a tap does nothing) |
+| 1 2 3 | the bots' level (rookie, pro, allstar), before a match's first GO and on the final card |
+| Enter | on the final card after a win below allstar: the next level |
 
 Contact: touch the ball with the kart, it leaves faster than you came; a flip into it hits hardest. Hit a rival at speed
 and you bump him off the line; at supersonic speed (boost to the top) nose first, he is demolished for 3 s.
@@ -33,6 +35,7 @@ and you bump him off the line; at supersonic speed (boost to the top) nose first
 |---|---|
 | `tests/bot_gym.gd` | 1: every key's first drawn answer (frames), the tempo rows against RL, the eye (support/eye.gd) every frame |
 | `tests/bot_object.gd` | 2: the ball's staged scenes (`data/scenes.json`) against RL's law: the touch, the boost touch, the flip shot, a jump into a dropping ball, a ball into a still kart, the boards, a drop, a shot, the bar, the roof |
+| `tests/bot_first_level.gd` | 0.2.2 (WP-01-11, the first match): a fresh start is rookie and the level line names 1 2 3 during the first countdown; level_2 there gives pro without a restart; level_3 while live changes nothing; R tapped does nothing, R held 45 frames starts one new match |
 | `tests/bot_contact.gd` | 3: bump, being bumped (p1's keys dead for the stun), demolition (3 s out), a soft push, a mate: the frame timelines |
 | `tests/bot_bots.gd` | 4: the bots' event rates at each level (every verb a minute, the kickoff, chasing, standing, the answer); `metrics`: the longest stretch one rival stands still (`idle_max_f`) and the rarest given verb a live minute (`verbs_min_per_min`), reported, not judged |
 | `tests/bot_first_match.gd` | 5: a newcomer's first match at rookie: the HUD read against the game every frame, the first 30 s, the end card |

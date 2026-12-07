@@ -1,19 +1,20 @@
 {
   "schema": "tl.hashes/1",
   "machine": "AMD Ryzen 7 7800X3D 8-Core Processor/16t/win32",
-  "kernelApi": "1.32",
-  "why": "first ledger: rows equal in two recordings of each pack (tl pack check, 5 Dec 2026, main 039df917)",
+  "kernelApi": "1.38",
+  "why": "WP-01-11 first match: four new input actions (level_1..3 on 1 2 3, next on Enter) enter every run's input hash, so all 11 rows move; the 8 manifest bots keep their results and frame counts (before/after run on seed 1; bot_smoke_match now taps t_level_pro on frame 0 to stay at the level it was measured at); smoke and invariants (no bot) also play at ROOKIE now (data/match.json level rookie); bot_first_level is new",
   "rows": {
-    "bot:bot_bots": "86158993c6c9b6bc@23223",
-    "bot:bot_camera": "ddb57888bbd00d5d@10819",
-    "bot:bot_contact": "e5602793261451f7@690",
-    "bot:bot_first_match": "c3ee9da7a712c422@19982",
-    "bot:bot_gym": "5443bba13bfcb7f4@2190",
-    "bot:bot_object": "97ed8404583db70c@1394",
-    "bot:bot_round_film": "ddb57888bbd00d5d@10819",
-    "bot:bot_smoke_match": "6d5f26f068ffee8d@19621",
-    "invariants": "8014bc8bf99c3228@3600",
-    "invariants.bot": "5443bba13bfcb7f4@2190",
-    "smoke": "8014bc8bf99c3228@3600"
+    "bot:bot_bots": "665ccfbe42a83ac3@23223",
+    "bot:bot_camera": "ec9e7f093717737a@10819",
+    "bot:bot_contact": "de54e5058139370c@690",
+    "bot:bot_first_level": "96973baaae586186@286",
+    "bot:bot_first_match": "9210632078e4dff5@19982",
+    "bot:bot_gym": "19758f35c7c13825@2190",
+    "bot:bot_object": "f7e96a095a94b358@1394",
+    "bot:bot_round_film": "ec9e7f093717737a@10819",
+    "bot:bot_smoke_match": "e983ee0849e10568@19621",
+    "invariants": "129b1bd6ed735134@3600",
+    "invariants.bot": "19758f35c7c13825@2190",
+    "smoke": "129b1bd6ed735134@3600"
   }
 }
