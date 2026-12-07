@@ -22,6 +22,17 @@ How to play it, what it is and how it is tested: `hockey/README.md`.
 
 [Robot soccer](robot_soccer/README.md) (`game.robot_soccer` 0.2.0): three robots a side on hockey's rink core (a cartridge and a skin; Rocket League the reference), 3:00 and a golden goal. A fresh start plays ROOKIE; a goal must be kicked (R1, 2 Dec). Its ladder and verb matrix are read in the native lab at 100 seeds (`node engine/cores/rink/lab/pack_cells.mjs engine/packs/robot_soccer/data/robot.soccer.cartridge.json --rules engine/packs/robot_soccer/data/robot.soccer.rules.json --set ladder,matrix`); its design page is `docs/design/ROBOT-SOCCER.md`, its card `docs/design/PLAYTEST-CARDS.md`. A person's hand: unplayed. Play with `tl play robot_soccer`.
 
+## Sound and feedback (plan 04, WP-04-05 / 11)
+
+A game's sound is a feel sheet, `data/feel.json`: per event a class (press, light, big, whiff, win, ...) and the cues
+of the kernel's sound bank it plays (`TLAudio.cues()`, heard on the sound board in the Dungeons menu), plus its loops
+(a crowd bed, an engine) and its shake shares (`ctx.cameras.shake_share`). One small `scripts/sound.gd` reads it; the
+game's own scripts hand it their events. `tests/bot_feel.gd` holds the sheet through the feedback ledger (`TLFeel`):
+every event answered by a sound within 2 frames, a light contact without shake, a whiff with its own sound and no
+burst, one cue per contact outcome. Its mix is read with `engine/tools/audio/record.sh` and `mix.py` against the table
+in `docs/reports/FEEL-AUDIO-BASELINE.md`. Shield wall and biplane duel have one; half-court and bumper-kart football
+are next.
+
 ## Ladders
 
 A ladder is a game's difficulty read through a person's hand: one cell per level and hand,

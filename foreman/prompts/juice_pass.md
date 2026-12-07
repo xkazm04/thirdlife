@@ -5,7 +5,8 @@ robot hammer, a shield charge, a slapshot and a dunk beat the editor's on exactl
 
 1. SIZE THE MOVE FIRST, then give it only its size of juice (juice on everything is slop; a small move gets a small pass):
    - SMALL: a quick move used many times a minute that floors nobody (a tap, a hop, a poke, a feint): a 4-8 frame pose
-     or squash as its tell, 2-3 frames of hit-stop on contact, a 0.05 m shake, one small burst, one sound. No word, no
+     or squash as its tell, 2-3 frames of hit-stop on contact, a tap of shake (`ctx.cameras.shake_share(0.005, 8)`), one
+     small burst, one sound. No word, no
      slow beat, no camera move.
    - BIG: a move that floors, launches or steals, used a few times a minute (a charge, a slam, a hammer blow): all of
      2 to 7 below.
@@ -24,22 +25,27 @@ robot hammer, a shield charge, a slapshot and a dunk beat the editor's on exactl
    gives without the pass, damage and cooldowns stay as asked, and a match must not get longer by more than 10 %.
 
 4. IMPACT: on contact, hit-stop on both bodies (`TLHit.impact`, 5-9 frames by force for a BIG move), a camera kick
-   (`ctx.cameras.shake`, 0.25-0.45 m by force) plus a lens kick (the active camera's fov narrowed 5-9 degrees and sprung
-   back over about 12 frames), full when it is the player's own fight and at least 40 % across the field. When the
+   (`ctx.cameras.shake_share`, 0.025-0.045 of the frame height by force: the same look in every game) plus a lens kick
+   (the active camera's fov narrowed 5-9 degrees and sprung back over about 12 frames; `TLFeel.note(&"lens", "kick", degrees)`), full when it is the player's own fight and at least 40 % across the field. When the
    player himself is the one launched, the camera follows him up so he never leaves the frame.
 
 5. AN IMPACT WORD MID-SCREEN: a short comic word where the blow landed (`hud.add_tag` on the victim or a node at the
    contact point, or a large centred label), 30-45 frames, a bigger word at full force ("BONK!" / "KA-BONK!!",
-   "BOWLED!", "SLAM!"). Never in the score line, never over the clock, at most one word at a time per fight.
+   "BOWLED!", "SLAM!"; `TLFeel.note(&"word", text)` so a bot can count it). Never in the score line, never over the
+   clock, at most one word at a time per fight.
 
 6. PARTICLES AND SOUND, and THE SLOW BEAT:
    - a burst thrown along the blow (`TLVfx.burst`: sparks for metal, dust and debris for stone and wood), a second
      burst at full force, a trail on a fast weapon or body (`TLHit.swing_trail`, `TLVfx.trail`); a sound for the
-     wind-up, the release and the impact (`TLAudio.play` or the pack's `TLSound`), the impact louder or lower by force;
+     wind-up, the release and the impact (`TLAudio.play(cue, position, db, {"strength": k})` with a cue of the kernel's
+     sound bank, `TLAudio.cues()`: `whoosh_light` / `whoosh_heavy` for a release, `impact_body` / `impact_big` /
+     `impact_block` / `impact_parry` for contacts, `TLAudio.loop` for an engine or a crowd; or the pack's `TLSound`), the
+     impact louder or lower by force, each outcome its own cue;
      a miss gets its own small cue (dust where the head hits the ground), never the hit's;
    - the SIGNATURE moment only: a slow beat of 18-30 frames where the pack's own simulation advances at half or a third
      rate (the pack skips its own step on the other frames: frame-counted and deterministic, never `Engine.time_scale`,
-     never a wall clock), with the camera closing in on it and snapping back on release. At most once every 5 seconds.
+     never a wall clock), with the camera closing in on it and snapping back on release (`TLFeel.note(&"hold", "slow",
+     frames)`). At most once every 5 seconds.
 
 7. THE WORLD ANSWERS: a body that is hit tumbles and drops what it carries; a body that lands among others bowls them
    over or bounces off a wall with a spark; a net, rim, board or wall that is struck bulges or shakes; the crowd or

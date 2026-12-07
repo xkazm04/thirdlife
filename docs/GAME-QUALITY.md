@@ -56,7 +56,8 @@ Each line is a check. The engine call is named where one exists.
   hurt pose); a stumble for solid hits; a knock-down only for big ones, so most hits are an exchange. Engine:
   `TLHit.react(victim, attacker.global_position - victim.global_position, strength)` (about 0.3 a tap, 0.7 solid, 1.2+ big)
   and `TLHit.down(victim, frames, from_dir)` for a floor. Never call `stumble` or `down` directly for a hit.
-- **A whiff reads as a whiff.** A miss plays its full recovery, makes its own sound (`TLAudio.play`), and fires no burst. The
+- **A whiff reads as a whiff.** A miss plays its full recovery, makes its own sound (`TLAudio.play(&"whoosh_light")` or a `step`, never the
+  hit's cue), and fires no burst. The
   missed fighter is open; the other side can see it.
 - **Dodge and roll i-frames from frame 1, with a tell.** About 14-26 f invulnerable. Elden Ring's light or medium roll is
   about 13-14 i-frames at 30 fps (about 26-28 at 60 Hz, per its wikis); a short side step sits at the low end. The figure
@@ -72,6 +73,11 @@ Each line is a check. The engine call is named where one exists.
   height at the blow, the same in every game): about 0.005 a tap, 0.025 a solid hit, 0.045 a crash (`shake(amount, frames)`
   still takes metres at the lens).
   A light hit does not shake; a knock-down does. Sakurai: the screen shakes when the move is especially powerful.
+- **Sound answers every verb within 2 frames; different outcomes sound different; a repeated cue has takes.** Use the
+  kernel's sound bank (`TLAudio.cues()`; hear them on the sound board): `TLAudio.play(cue, position, db, {"strength": k})`
+  picks soft / mid / hard takes by force, `TLAudio.loop` holds an engine or a crowd bed. A block must not sound like a
+  hit. Put the map from event to cue in the pack's `data/feel.json` and hold it with `tests/bot_feel.gd`, which reads
+  the feedback ledger (`TLFeel.answers(frame, 2)`; shield wall and biplane duel are the examples).
 - **The camera is never behind scenery and keeps both fighters in frame.** The camera API cannot fade occluders, so place
   it: a raised orbit (`ctx.cameras.orbit`, pitch 30-60 degrees) or a chase camera with `avoid_space` (it never enters a
   body), and cut or lower the scenery on the camera side (a low wall, no pillar between lens and ring). Frame a pivot the
@@ -302,7 +308,7 @@ critic, the card's hand checks (`tl ladder`), or a person.
 | 21 | Variation is perceptual, not only numeric | [C]; [H] | critic, person |
 | 22 | Failure gives something: progress, unlock, knowledge or a laugh | [C]; [B] | design review, critic |
 | 23 | Stakes framed as a bonus, not a penalty | [C] | design review |
-| 24 | Juice on every hit or score: >= 3 of hit pause, shake, particle, sound, number pop | [C] | critic on strips |
+| 24 | Juice on every hit or score: >= 3 of hit pause, shake, particle, sound, number pop | [C]; [B] for the count | critic on strips; `tests/bot_feel.gd` counts the channels on the TLFeel ledger (whether it feels good stays a person's) |
 | 25 | Forgiveness windows: coyote time, input buffer, generous hitboxes | [B] | design (the template's buffer) |
 | 26 | State readable at a glance: score, threat, goal | [C]; [H] | critic, person |
 | 27 | One-line hook absent from the genre baseline | [C] | design review (`hook`) |
