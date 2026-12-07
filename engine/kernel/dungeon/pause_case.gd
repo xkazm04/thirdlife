@@ -14,6 +14,7 @@ extends SceneTree
 ##   dungeon.pause_menu.first_play  no prefs: the meta is lvl_a although the pack said 1; with the stored pick: lvl_b
 ##   dungeon.pause_menu.counted     a run with `frames` set: no meta, no prefs read or written; its result line holds
 ##                                  the controls, the levels and the level
+##   dungeon.pause_menu.hud_hidden  WP-10-11: the pack's HUD is hidden while the frame's card is up and shown again at Resume
 
 const DUNGEON: String = "res://kernel/dungeon/dungeon.gd"
 
@@ -300,6 +301,21 @@ func _run() -> void:
 	if str(res.get("controls", [])) != str([["Space", "go"]]) or str(res.get("levels", [])) != str([["EASY", "lvl_a"], ["HARD", "lvl_b"]]) or str(res.get("level", "")) != "HARD":
 		why += ("; " if why != "" else "") + "result controls %s levels %s level %s" % [str(res.get("controls")), str(res.get("levels")), str(res.get("level"))]
 	_verdict("dungeon.pause_menu.counted", why, "meta %s / %s, prefs written %s, result level %s, controls %s" % [c_meta, c_meta2, str(c_file), str(res.get("level", "")), str(res.get("controls", []))])
+
+	# hud_hidden (WP-10-11)
+	d = await _open(a, {})
+	await _frames(5)
+	var hud: CanvasLayer = (d.get("ctx") as TLContext).huds[0]
+	var before: bool = hud.visible
+	_key(d, KEY_ESCAPE)
+	await _frames(2)
+	var under: bool = hud.visible
+	_key(d, KEY_ESCAPE)
+	await _frames(2)
+	var after: bool = hud.visible
+	await _done(d)
+	why = "" if before and not under and after else "the pack's HUD visible: before %s, under the card %s, after Resume %s" % [str(before), str(under), str(after)]
+	_verdict("dungeon.pause_menu.hud_hidden", why, "HUD visible %s -> under the card %s -> after Resume %s" % [str(before), str(under), str(after)])
 
 	_rm(tmp)
 	print("[pause_case] %d passed, %d failed" % [passed, failed])

@@ -943,6 +943,7 @@
 893-dungeon-pause-menu.sh	dungeon.pause_menu.level
 893-dungeon-pause-menu.sh	dungeon.pause_menu.first_play
 893-dungeon-pause-menu.sh	dungeon.pause_menu.counted
+893-dungeon-pause-menu.sh	dungeon.pause_menu.hud_hidden
 894-dungeon-controls.sh	dungeon.controls
 894-dungeon-controls.sh	dungeon.levels_take
 910-kart.sh	kart.gym
