@@ -1,22 +1,23 @@
 {
   "schema": "tl.hashes/1",
   "machine": "AMD Ryzen 7 7800X3D 8-Core Processor/16t/win32",
-  "kernelApi": "1.39",
-  "why": "WP-05-08 rivals help: on a drive past his own guard the nearest free defender steps into the line by level (help 0 / 0.5 / 0.9) and the man he left goes to an open spot inside the arc; the brain's defence moved to brain_def.gd (a move); drills and the first-level test unchanged",
+  "kernelApi": "1.40",
+  "why": "owner's yes of 7 Dec: shoot.fake_before_f 3 -> 9 (a person's tap fakes; moves playtest_newcomer, bot_bite now taps 6 frames, bot_ball_scenes' early release held 11), ALL-STAR aim 1.05 -> 1.0 (sheet_allstar), the legend says 'tap = fake' (the view state: smoke, invariants, contact_timelines, first_level, checked by re-running them with the old window); new test bot_fake_window",
   "rows": {
-    "bot:bot_ball_scenes": "3e2a137c8375bec0@9140",
-    "bot:bot_bite": "108b0de0ca0e595f@29020",
-    "bot:bot_contact_timelines": "8219b371ef5ac699@668",
-    "bot:bot_first_level": "67336abc2b52f25a@1041",
+    "bot:bot_ball_scenes": "af7d7055e35bf5b2@9140",
+    "bot:bot_bite": "91fa50ba257cc268@20483",
+    "bot:bot_contact_timelines": "473d0e5f9fe58951@668",
+    "bot:bot_fake_window": "cf28909366b55ed5@543",
+    "bot:bot_first_level": "efed10137e04e722@1041",
     "bot:bot_gym_moves": "11415a0e0292d71b@937",
     "bot:bot_match_auto": "caa530e04e4bc628@8177",
     "bot:bot_match_rules": "2362142240b1dfd1@14778",
-    "bot:bot_playtest_newcomer": "9300ef5bf6aadc9e@10449",
-    "bot:bot_sheet_allstar": "45cdc026a859523c@14402",
+    "bot:bot_playtest_newcomer": "5a96a677ad2ae5ea@12628",
+    "bot:bot_sheet_allstar": "30381e84d8b2d280@14402",
     "bot:bot_sheet_pro": "6d5f3e879cd2b20b@8178",
     "bot:bot_sheet_rookie": "11a42fdc396f9bab@8829",
-    "invariants": "5c7f694b8af4978c@3600",
+    "invariants": "e23857f52f8cb45e@3600",
     "invariants.bot": "11415a0e0292d71b@937",
-    "smoke": "5c7f694b8af4978c@3600"
+    "smoke": "e23857f52f8cb45e@3600"
   }
 }

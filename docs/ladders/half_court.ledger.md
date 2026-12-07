@@ -77,3 +77,29 @@ Guard screen of WP-05-08 against `docs/ladders/half_court.json` (`tl ladder --co
 No interval apart from the baseline. The fall of rookie newcomer on seeds 1-20 (17 to 11) is the reshuffled stream, not
 the help: the rookies never help (`help` 0) and the person's mates helped once in ten ROOKIE sheets; seeds 21-40 read 19
 of 20 and the forty seeds equal the baseline. 0 hashes equal (the stream moved).
+
+## Day of 7 Dec: the owner's yes to the pump fake (lane fake)
+
+The owner (7 Dec): "Yes to both": widen the fake window to 9 frames, and ALL-STAR's hidden shooting bonus to 1.0.
+
+| # | Change | Hypothesis | Figure | Verdict |
+|---|---|---|---|---|
+| P1' | `shoot.fake_before_f` 3 -> 9: Space let go within 9 frames of the press is a pump fake, held longer a shot | a person's tap (4 to 9 frames) fakes; a hold shoots; before, no finger could fake on a cleared ball | `tests/bot_fake_window.gd` (selftest `half_court.fake_window`, block 985): on main 4, 6, 9, 10, 12, 20 frames all shoot; now 4, 6, 9 fake and 10, 12, 20 shoot | **kept** (the owner's ruling) |
+| E3 | ALL-STAR `aim` 1.05 -> 1.0 | no level shoots better than the shot is worth (`docs/GAME-QUALITY.md`: never hidden help); the sheets now fail any `aim` over 1.0 | `aim_max` 1.05 -> 1.0 | **kept** (the owner's ruling) |
+
+`bot_bite.gd` now fakes with a person's 6-frame tap (it pressed for 1 frame before) and shares its 34000 frames across the
+levels, so a level where you seldom hold the ball (ROOKIE) reads enough fakes. `bot_ball_scenes`' early release is now
+held 11 frames (8 is a fake).
+
+Guard screen (pack 0.2.5, `tl ladder --compare docs/ladders/half_court.json`):
+
+| Band cell | Working band | Baseline 6 Dec | 7 Dec | In band |
+|---|---|---|---|---|
+| rookie newcomer | at least 10 of 20, aim 14 to 18 | 30 of 40 (60..86) | seeds 1-20: 12 of 20; 21-40: 17 of 20; together 29 of 40 (57..84) | yes |
+| pro regular | 8 to 12 of 20 | 20 of 40 (35..65) | seeds 1-20: 8 of 20; 21-40: 7 of 20; together 15 of 40 (24..53) | at its lower edge (7.5 of 20) |
+| allstar sharp | 3 to 7 of 20 | 2 of 40 (1..17) | 5 of 20 (11..47) | yes |
+| rookie idle | at most 5 of 20 | 0 of 40 | 0 of 20 | yes |
+
+The fake window does not move pro regular: six seeds of that cell played with `fake_before_f` 3 and 9 hash the same
+(the pilot never taps Space short with the ball at PRO). Its fall from the baseline came with the rivals of WP-05-07/08
+(11 of 20, then 9 of 20, seeds 1-20); the intervals overlap. A finding for the next rivals package, not this one.

@@ -81,7 +81,8 @@ func _drive(name: String, k: int, s: Dictionary) -> void:
 			# 12 frames of set, 18 to the top of the jump: let go on frame 30
 			_hold("shoot", k < 30)
 		"shot_tap":
-			_hold("shoot", k < 8)
+			# let go early, before the take-off (gather_f 12): held 11, since a press of 9 frames or less is a pump fake (7 Dec)
+			_hold("shoot", k < 11)
 		"pass":
 			_hold("right", k < 10)
 			_hold("pass", k >= 2 and k < 7)

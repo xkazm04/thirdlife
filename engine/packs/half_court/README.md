@@ -24,6 +24,7 @@ WINS"; drills stage their rivals at PRO (`drill_level`) whatever the match level
 | W A S D (or the arrows) | move; W is toward the hoop |
 | Shift (held) | turbo: faster, a higher jump. The bar (top left) lasts 3 s and refills when you rest |
 | Space with the ball | shoot: hold, and let go at the top of the jump (perfect within 3 frames of the top) |
+| a tap of Space with the ball (let go within 9 frames, 0.15 s) | pump fake: a guard who bites jumps; then shoot past him |
 | Shift + Space near the rim (up to 4.2 m) | dunk |
 | Space while running in close (2.4 m) | layup |
 | Space without the ball | jump: block a shot (jump with the shooter), take a rebound |
@@ -40,7 +41,8 @@ WINS"; drills stage their rivals at PRO (`drill_level`) whatever the match level
   - No physics body is used, so it is deterministic and a game in a world plays as it does alone.
 - **One brain for the five bots** (`scripts/brain.gd`, its defence in `scripts/brain_def.gd`): the human's mates at PRO, the rivals at the chosen level. A level
   differs only in clumsiness: how late it sees, how often it re-plans, how wrong its jump and its release are, how loose
-  it guards, how often it bites on a pump fake.
+  it guards, how often it bites on a pump fake. No level shoots better than the shot is worth: every
+  level's `aim` is at most 1.0 (ALL-STAR's 1.05 went to 1.0 on 7 Dec; the sheets hold it).
 - **Rivals you can read** (WP-05-07, `brain` and the `levels` rows in `data/tuning.json`; the experiments and their
   figures are in `docs/ladders/half_court.ledger.md`):
   - a reach you can see coming: a defender reaches or shoves only after you have been inside his reach for
@@ -48,8 +50,8 @@ WINS"; drills stage their rivals at PRO (`drill_level`) whatever the match level
     for that whole count.
   - a pump fake works: a defender sees your fake as late as he sees a shot (`react_f`) and jumps at it with his level's
     `bite`: ROOKIE 0.7, PRO 0.35, ALL-STAR 0.1. The same rule holds for your mates against the rivals' fakes. On a
-    cleared ball a fake is Space let go within `shoot.fake_before_f` (3 frames), quicker than most fingers; before the
-    clear every Space is a fake.
+    cleared ball a fake is Space let go within `shoot.fake_before_f` (9 frames: a person's tap is 4 to 9; it was 3 until
+    7 Dec, quicker than any finger); before the clear every Space is a fake.
   - nobody parks: every `brain.spot_f` 90 frames a man without the ball looks for a spot again and never picks the one
     he stands on, so he cuts and his guard goes with him.
   - harder rivals help, and the pass answers it (WP-05-08): when you beat your own guard inside `brain.help_d` 7 m
@@ -74,6 +76,7 @@ WINS"; drills stage their rivals at PRO (`drill_level`) whatever the match level
 | `bot_contact_timelines.gd` | 3 contact | the shove, steal, block and bump as frame timelines of both bodies (hit-stop, down, get-up, stagger) |
 | `bot_match_auto.gd` | 4 bots | a whole match with the brain at every place: it ends, every verb is used, 0 visual defects |
 | `bot_sheet_rookie.gd`, `bot_sheet_pro.gd`, `bot_sheet_allstar.gd` (`support/sheet.gd`) | bot sheet | one autopilot match a level, the three rivals read as a referee would (WP-05-06): fair (fastest free run and turbo against the tuning, the level row's `aim`), present (longest stand while the ball is live; verbs a live minute), readable (frames from coming into reach to a reach or a shove). ok: the match ended, no rival outruns the tuning by more than 2 %, and every rival reach or shove comes 20 frames or more after he came into reach (WP-05-07); bites per fake are judged when the match had 3 fakes at a rival; the rest is reported |
+| `bot_fake_window.gd` | 2 the ball | the pump fake is a person's verb: you alone with the ball press Space for 4, 6, 9 frames (each a fake) and 10, 12, 20 (each a shot) through the input; selftest case `half_court.fake_window` (block 985) |
 | `bot_bite.gd` | bot sheet | rookies who bite (WP-05-07): one match a level, you walk at your guard and pump-fake 20 times; bites per fake a rival saw, at least 0.5 at ROOKIE and at most 0.25 at ALL-STAR (a match seldom has a bot fake into a hand, so the sheets only report it) |
 | `bot_match_rules.gd` | 5 match | the first possession, the shot clock, the clear past the arc, 1 and 2 points, the inbound after a basket, the end |
 | `bot_first_level.gd` | first match | WP-01-10: no key is ROOKIE and the line names 1 2 3; level_2 in the first 10 s starts PRO; level_3 at 0:0 past 10 s changes nothing; a staged win (key-less `t_win`) offers ENTER: NEXT LEVEL and `next` plays it; 1 2 3 work after the end; R tapped does nothing, R held 45 frames starts one new match |
