@@ -128,8 +128,8 @@
             },
             {
               "file": "scripts/show.gd",
-              "why": "lane G-shield: names and health strips over every head, your lock in gold, the off-screen cue for a raider winding up at you; 7 Dec (lane look): the duel's show.gd moved to the broadcast kit (score bar, status rows, banners, strip); shield wall keeps its own HUD (lane huda), so the fork stands",
-              "source_sha256": "723be8c2dac1a76cdb28efe6cabce9d3ba1f29ace45791c2b03360471d54ef6e"
+              "why": "lane G-shield: names and health strips over every head, your lock in gold, the off-screen cue for a raider winding up at you; 7 Dec (lane look): the duel's show.gd moved to the broadcast kit (score bar, status rows, banners, strip); shield wall keeps its own HUD (lane huda), so the fork stands; re-pinned 7 Dec (lane look) after the duel's kit 1.42 adoption (the strip's keys of now, the stamina row warns): HUD only, nothing for shield wall's fork",
+              "source_sha256": "4d610a549789d7da4b2837c004d739f6871cf34ec5bd8bc219ce40df6dfce3c6"
             },
             {
               "file": "tests/support/drill_bot.gd",
