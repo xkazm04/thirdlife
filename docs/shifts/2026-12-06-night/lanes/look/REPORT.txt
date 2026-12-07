@@ -1,34 +1,32 @@
-LANDABLE: WP-02-05 the venue kit (lane look, night of 6 Dec)
+LANDABLE: WP-02-07 robot soccer gets a stadium (lane look, night of 6 Dec)
 
-Kernel API 1.39 (KERNEL_API, API.md section 37), the number the Director gave.
-
-What: new engine/kits/tl_kit_venue.gd (class TLKitVenue): paint helpers line, arc (zone/line layers at 0.003 / 0.006
-m), rect, stripes, disc into a caller's TLMesh, palette keys only; seats() (the stands' seat arithmetic); cheer().
-Three kit parts in TLKit.PARTS + TLKitParts.make branches: crowd (same params as stands plus fill and seed; six
-MultiMesh coat groups of one 36-triangle seated figure; tl_hash and tl_places metas; no body), awning (striped
-canopy, valance, steel posts with bodies), bunting (pennants along +X, no body).
+What: gen/pitch.gd builds a stadium round the pitch from the cartridge's length_m and width_m with TLKit.build (a
+Create change of the rink size moves it): stands + crowd on the long sides (9 m outside the wall, length L - 8) and
+behind each goal (12 m behind the goal line, length W - 10), four light_mast (16 m), two scoreboards, four flags
+(bot_body, car_blue), an entrance in a corner under bunting, twelve pines beyond the corners. react() makes the four
+crowds cheer for 90 frames after a goal event (drawing only). scripts/main.gd: 7 lines: keep the pitch script and node,
+TLStyleMood.apply(ctx.root, "noon", {"clouds": 0.0, "reach": 110.0}) at frame 0 in the branch that had no light call,
+and the react call beside react.frame(snap). No cartridge, rule, bot, HUD or match_view change.
 
 Acceptance
-- k.sh selftest: 129 passed, 0 failed (122 before + part crowd 20160 tris, part awning 148, part bunting 264 + four
-  venue cases): venue.paint.layers (zones at 0.003, lines at 0.006), venue.crowd.on_seats (176 figures on 258 seats,
-  0 off a seat, checked against the stands mesh's own seat vertices), venue.crowd.no_body (0), venue.cheer (0.000 /
-  0.220).
-- The kit's own part loop: defaults and random params, twice, equal hashes, for all three parts.
-- kit.selftest gate step: PASS 129/129 (+7).
-- k.sh validate: 9 files, 0 failed. k.sh docs: KIT.md tables regenerated (41 parts). tl assets scan + check: PASS all
-  six (41 kit parts re-derived, hashes equal; kit.awning, kit.bunting, kit.crowd rows added to assets/manifest.json).
-- tl arch: PASS (api-v1 one class more: TLKitVenue; module walls: the kit references only itself and the style).
-- Fast tier: PASS 6/6 steps.
-- Red first: not run as a separate red. The run with the cases before the class waited 10 minutes for a slot (the
-  Director's full tier held three of four) and I dropped it to write the class.
+- lookaudit.sh audit --targets robot_soccer: PASS sky_walls 0, kit_parts 32 (target 16+), crowd 1663 (target 400+);
+  before: FAIL kit_parts 0, crowd 0 (red first). mood "noon".
+- tl.sh bot bot_match_hand seed 1: bot.ok true, "13212 frames, score 11:0, ... core hash 95ff28f0dc6cf8df" before and
+  after (the core's own hash equal); state_hash f2a2ddeb128398a2 -> 8507f60c04050a7f.
+- tl pack check robot_soccer: lint, smoke, 12 bots, invariants PASS; hashes: 14 rows moved, every frame count equal.
+  Accepted with tl hashes accept --pack robot_soccer (reason: the stadium's static bodies; the state hash covers every
+  body under the pack; the sim did not move). Moved rows: smoke, invariants, invariants.bot and all 11 bot rows
+  (bot_ball, bot_contact, bot_first30, bot_first_match, bot_gym, bot_match_hand, bot_match_visual, bot_round, bot_skin,
+  bot_toys, bot_words). After accept: PASS hashes:robot_soccer [14/14] as recorded.
+- looksheet.sh: PASS band robot_soccer luma 0.89 sat 0.97 (before 0.93 / 1.04).
+- Block 880 (TL_QUIET, as the gate runs it): 14 passed, 0 failed. Fast tier: PASS 6/6 steps.
 
-Stills (stills/): wp0205-before.jpg (a small kit venue: two stands, two masts, the style's noon, cloud shadows off
-through TLStyleMood), wp0205-after.jpg (same camera: crowd on both stands, awning, bunting, painted pitch with stripes,
-lines, centre circle and spot), wp0205-after-cheer.jpg (the crowd at cheer amount 1, frame 9). The default crowd: 20160
-triangles, six draw calls (budget 40000 and six).
+Stills (stills/): wp0207-robot-f600-before-after.jpg and wp0207-robot-f1500-before-after.jpg (the house sheet's
+follow camera, same frames, before | after: a full stand behind the far wall instead of a lime field to the horizon);
+wp0207-robot-top-after.jpg (the top camera at frame 600: the end stands at both sides). Not captured: a cheer (needs a
+frame right after a goal).
 
-Changed: tl_kit_venue.gd (+uid), tl_kit.gd (+13), tl_kit_parts.gd (+10, 562 lines), kits_lab/tools/selftest.gd (the
-venue cases; the convention counts a MultiMeshInstance3D as a mesh), KIT.md (hand-written Venue section + regenerated
-tables; kept CRLF as in the index), assets/manifest.json, API.md, manifest.gd, docs/generated.
-Behaviour: no existing part changed; no pack uses the parts yet, so no state hash moves (assets procedural hashes equal).
-Next: WP-02-07 robot soccer's stadium (drafted), then WP-02-06.
+Lineage: scripts/main.gd is already a declared fork of rink_game (the fork compares the source's sha, unchanged).
+Triangles in the run: 144062 (look audit). Changed: gen/pitch.gd (+75), scripts/main.gd (+7, CRLF kept), README.md,
+devx/hashes/robot_soccer.json.
+Next: WP-02-06 kart part A (sky walls out, sea, mood, palette keys).
