@@ -1,0 +1,88 @@
+game.against_3_hockey	2	2	.tl/proof-games
+game.arsenal_hockey	13	13	.claude/worktrees/n1205-easy/.tl .claude/worktrees/n1205-easy/engine .claude/worktrees/n1205-gate/engine
+game.arsenal_j2b	1	1	.tl/proof-games
+game.arsenal_j2b2	1	1	.tl/proof-games
+game.arsenal_jb1	1	1	.tl/proof-games
+game.arsenal_jb2	1	1	.tl/proof-games
+game.arsenal_jb3	1	1	.tl/proof-games
+game.arsenal_jb4	1	1	.tl/proof-games
+game.arsenal_meteor_bots_core	9	9	.claude/worktrees/n1205-easy/docs .claude/worktrees/n1205-gate/docs .claude/worktrees/n1205-hockey/docs
+game.arsenal_meteor_hand	1	1	.tl/proof-games
+game.arsenal_n	1	1	.tl/proof-games
+game.arsenal_spike4b	1	1	.tl/proof-games
+game.arsenal_t_nocarry	1	1	.tl/proof-games
+game.biplane_duel	13	4	.claude/worktrees/n1205-easy/.tl .claude/worktrees/n1205-easy/engine .claude/worktrees/n1205-gate/engine
+game.biplane_duel_j2nd	1	1	.tl/proof-games
+game.biplane_duel_j2nd2	1	1	.tl/proof-games
+game.biplane_duel_n	1	1	.tl/proof-games
+game.biplane_duel_spike3a	1	1	.tl/proof-games
+game.biplane_duel_spike3a_hand	1	1	.tl/proof-games
+game.biplane_duel_t2	1	1	.tl/proof-games
+game.biplane_duel_two_biplanes	4	4	.tl/proof-games
+game.bumper_kart_football	13	4	.claude/worktrees/n1205-easy/.tl .claude/worktrees/n1205-easy/engine .claude/worktrees/n1205-gate/engine
+game.bumper_kart_football_3	2	2	.tl/proof-games
+game.bumper_kart_j2nd	1	1	.tl/proof-games
+game.bumper_kart_j2nd2	1	1	.tl/proof-games
+game.bumper_kart_n	1	1	.tl/proof-games
+game.bumper_kart_spike1a	1	1	.tl/proof-games
+game.bumper_kart_spike1a_off	1	1	.tl/proof-games
+game.bumper_kart_spike1b	1	1	.tl/proof-games
+game.bumper_kart_spike3a	1	1	.tl/proof-games
+game.bumper_kart_t_cleanup	1	1	.tl/proof-games
+game.duel	18	18	.claude/worktrees/n1205-easy/.tl .claude/worktrees/n1205-easy/engine .claude/worktrees/n1205-gate/engine
+game.fight_colosseum	59	59	site/fight-colosseum-20261120-1 site/fight-colosseum-20261120-2 site/fight-colosseum-20261121-1
+game.half_court	22	11	.claude/worktrees/n1205-easy/.tl .claude/worktrees/n1205-easy/engine .claude/worktrees/n1205-gate/engine
+game.half_court_3_v	4	4	.tl/proof-games
+game.half_court_hand	1	1	.tl/proof-games
+game.half_court_j2nd	1	1	.tl/proof-games
+game.half_court_j2nd2	1	1	.tl/proof-games
+game.half_court_j2nd_cue	1	1	.tl/proof-games
+game.half_court_n	1	1	.tl/proof-games
+game.half_court_spike1a	1	1	.tl/proof-games
+game.half_court_spike1a2	1	1	.tl/proof-games
+game.half_court_spike1b	1	1	.tl/proof-games
+game.half_court_spike1b2	1	1	.tl/proof-games
+game.hockey_where_ice_has	1	1	.tl/proof-games
+game.hokej	14	14	.claude/worktrees/n1205-easy/.tl .claude/worktrees/n1205-easy/engine .claude/worktrees/n1205-gate/engine
+game.ice_hockey_three_against	36	36	.claude/worktrees/n1205-easy/.tl .claude/worktrees/n1205-easy/engine .claude/worktrees/n1205-gate/engine
+game.marble_run_three_marbles	81	81	.claude/worktrees/n1205-easy/site .claude/worktrees/n1205-gate/site .claude/worktrees/n1205-hockey/site
+game.paddle_court	5	5	site/wp3c-fixture-20261110-1
+game.parkour	16	16	.claude/worktrees/n1205-easy/.tl .claude/worktrees/n1205-easy/engine .claude/worktrees/n1205-gate/.tl
+game.pirate_hockey_sharks_against	1	1	.tl/proof-games
+game.robot_soccer	13	13	.claude/worktrees/n1205-easy/.tl .claude/worktrees/n1205-easy/engine .claude/worktrees/n1205-gate/engine
+game.robot_soccer_3_v	2	2	.tl/proof-games
+game.robot_soccer_hand	1	1	.tl/proof-games
+game.robot_soccer_j2b	1	1	.tl/proof-games
+game.robot_soccer_jb1	1	1	.tl/proof-games
+game.robot_soccer_jb2	1	1	.tl/proof-games
+game.robot_soccer_jb3	1	1	.tl/proof-games
+game.robot_soccer_n	1	1	.tl/proof-games
+game.robot_soccer_spike2a	1	1	.tl/proof-games
+game.robot_soccer_spike2a2	1	1	.tl/proof-games
+game.robot_soccer_spike2b2	1	1	.tl/proof-games
+game.robot_soccer_spike2b3	1	1	.tl/proof-games
+game.robot_soccer_spike2b_juicy	1	1	.tl/proof-games
+game.robot_soccer_spike2b_plain	1	1	.tl/proof-games
+game.shield_wall	13	4	.claude/worktrees/n1205-easy/.tl .claude/worktrees/n1205-easy/engine .claude/worktrees/n1205-gate/engine
+game.shield_wall_3_v	3	3	.tl/proof-games
+game.shield_wall_hand	1	1	.tl/proof-games
+game.shield_wall_j2b	1	1	.tl/proof-games
+game.shield_wall_jb1	1	1	.tl/proof-games
+game.shield_wall_jb2	1	1	.tl/proof-games
+game.shield_wall_jb3	1	1	.tl/proof-games
+game.shield_wall_jb4	1	1	.tl/proof-games
+game.shield_wall_jb5	1	1	.tl/proof-games
+game.shield_wall_n	1	1	.tl/proof-games
+game.shield_wall_n2	1	1	.tl/proof-games
+game.shield_wall_spike1a	1	1	.tl/proof-games
+game.shield_wall_spike1a2	1	1	.tl/proof-games
+game.shield_wall_spike1b	1	1	.tl/proof-games
+game.shield_wall_spike1b2	1	1	.tl/proof-games
+game.shield_wall_spike2a	1	1	.tl/proof-games
+game.shield_wall_spike2b_juicy	1	1	.tl/proof-games
+game.shield_wall_spike2b_plain	1	1	.tl/proof-games
+game.shield_wall_spike5a	1	1	.tl/proof-games
+game.shield_wall_spike5b	1	1	.tl/proof-games
+game.shield_wall_spike5b_hand	1	1	.tl/proof-games
+game.three_against_three_hockey	23	23	.claude/worktrees/n1205-easy/docs .claude/worktrees/n1205-gate/docs .claude/worktrees/n1205-hockey/docs
+game.topple_tower_crates_three	10	10	dist/day dist/ThirdLife dist/ThirdLife-next

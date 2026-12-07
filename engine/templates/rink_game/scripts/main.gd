@@ -34,9 +34,7 @@ var toys                 # lane E1b: what the cartridge puts on the ice (scripts
 var refused: String = "" # D27 item 8: why the core did not open (a cartridge or rules file it refused); "" = it opened
 
 
-# D27 item 8 (S4: main's exe refused data/harbour.rules.json, "unknown rule bot_ability_share", then the base went on with a
-# null core and the exe crashed): the core did not open. The game says so in plain words in the middle of the screen,
-# with the files it read, and stops; the core's own reason is the error line ctx.cores.open printed just before.
+## D27 item 8: the core did not open; the game says so in plain words and stops. [base README: scripts/main.gd §10]
 func _refuse() -> void:
 	var side: String = cart_file.trim_suffix(".cartridge.json") + ".rules.json"
 	refused = "The rink core refused this game's rules (data/%s, or its rules file data/%s), so the game cannot start. The reason is the error line just before this one in the log." % [cart_file, side]
@@ -141,6 +139,11 @@ func _pack_start() -> void:
 func _pack_tick(frame: int) -> void:
 	if refused != "":
 		return                                      # D27 item 8: nothing plays on a core that did not open
+	if frame == 1:                                  # a game says its keys and its levels [base README: scripts/main.gd §11]
+		var keys_hud = screen.tl_hud if screen != null and screen.tl_hud != null else TLHud.create()
+		if not keys_hud.is_inside_tree(): ctx.root.add_child(keys_hud)
+		keys_hud.set_controls(ctx.read_json("keys.json")["controls"])
+		if ctx.input.declared().has("level_rookie"): ctx.offer_levels(ctx.read_json("keys.json")["levels"], maxi(0, Screen.LEVEL_IDS.find(Screen.applied_level(ctx, String(ctx.read_json("match.json").get("difficulty", "pro"))))))
 	var inp = ctx.input
 	if frame == 0 and arena != null:
 		arena.light(ctx.root)                       # thirdjam's rig light and post (lane K6)

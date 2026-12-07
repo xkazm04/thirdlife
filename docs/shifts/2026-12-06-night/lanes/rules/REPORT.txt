@@ -1,34 +1,25 @@
-LANDABLE: R1 (lane rules, night of 6 Dec): every engine sound file registered (ASSETS.md amendment of 2026-12-07)
+LANDABLE: R2 (lane rules, night of 6 Dec): a new game says its keys and its levels (PACK.md amendment of 2026-12-07)
 
 Acceptance
-- tl assets check --static: PASS manifest "825 assets (785 audio), schema ok"; files "787 foreign files present, hashes match";
-  budgets PASS; hygiene "787 registered, 2 files in owner dirs, 785 sound files in engine audio dirs, no executable content".
-- Red first (r1-red-proof.txt): stray engine/kernel/audio/x.ogg -> FAIL hygiene "engine/kernel/audio/x.ogg: sound file is not
-  registered in the manifest" (exit 1); one byte flipped in goal_v0_s100_t0.ogg -> FAIL files "engine.audio.goal_v0_s100_t0: hash
-  mismatch" (exit 1); both removed/restored -> PASS. No sound file moved or changed (git status: no .ogg).
-- devx.test 356/356 (1 skipped) across 28 files; new devx/test/assets-audio.test.mjs: 9 tests (path rule, checkOrigin, folder
-  walk, red/green, changed byte, flac/MZ/link, budget reported once, all-or-nothing bulk add, committed manifest == disk).
-- Gate step assets PASS 4/4. Fast tier PASS: arch 15/15, assets 4/4, cards 3/3, devx.test 356/356, foreman.typecheck, lineage 4/4.
+- Block 960 (TL_QUIET=1, as the gate runs it): 9/9 PASS. none / keys_only / decoys (TLVehicle.set_controls(steer, throttle) and calls in tests/ do not count) FAIL lint.game naming the missing call; both PASS + smoke clean; game.duel grandfathered = reported; a Create copy of the rink base (new game id) passes lint.game; the base run as a counted dungeon: "8 rookie,pro,all-star 0 pro" (8 controls, 3 levels, 0 script errors, pro in force).
+- Lint over all 68 tracked packs: no game pack newly fails. Failures are the bad_* examples (by design), plus probe/inner and w_pile_x, which fail the same way on main.
+- foreman npm test: 594 pass, 0 fail, 6 skipped. Rink blocks 803, 851, 853: PASS. tl pack check hokej: PASS, hashes 17/17 as recorded. Fast tier: PASS (devx.test 356/356, lineage 4/4).
 
-What was built
-- hygiene.mjs: isEngineAudioPath, findEngineAudioDirs (dot folders, node_modules, links not entered), checkSoundTree,
-  checkOrigin (engine-owned audio may lie under engine/**/audio/; anything else there is refused).
-- check.mjs: hygiene walks every engine audio folder; an unlisted sound file fails; registered files reported once.
-- add.mjs: buildEntry + addAssets (bulk: one write, one check, all or nothing); addAsset is the one-item form, same wording.
-- Registration: .tl/rules/register_audio.mjs (calls addAssets). Counted 785 = 49 bank + 316 sfx + 415 vo + 1 music + 1 crowd + 3 skate.
-  All 49 bank files are byte copies of rink files (verified by sha256): tool "copy of engine/cores/rink/audio/<path> (sound bank,
-  WP-04-04)", author thirdjam. Rink sfx/music/crowd/skate loops: tool engine/tools/arena/audio_bake.py, author thirdjam; vo:
-  engine/tools/arena/vo_bake.py, author thirdjam; skate/noise_pink_bp2450.ogg was synthesised offline by audio_bake.py: author engine.
-  All source imported, license owner. Ids engine.audio.<stem>, engine.rink.<folder>.<stem> (lower case; no collisions).
-- budgets.json: audio maxBytes engine 1 MiB (largest 660,883 x1.25, rounded up), pack 1 MiB, player_pack 512 KiB; derivation line added;
-  engine owner total unchanged (512 MiB covers 13,170,482 bytes).
-- gate step assets paths += engine/**/audio/**, devx/lib/assets/**.
+Static vs runtime: static. Lint never runs the pack. The play verb and the dungeon refuse a pack lint fails, so the rule holds wherever a game opens, at the cost of one text scan. Its limit: it proves the call is in the code, not that the call runs by frame 1. Block 960 checks frame 1 at run time for the base (counted dungeon result line).
 
-Changed files: assets/manifest.json, assets/budgets.json, devx/lib/assets/{hygiene,check,add}.mjs, devx/lib/gate/steps/assets.mjs,
-devx/test/assets-audio.test.mjs (new), lane STANDUP.md, r1-red-proof.txt, REPORT.txt. No behaviour change in any game; no hash moved.
+Built
+- lint.gd: check lint.game, only for ids game.*. Errors use the existing kind "layout" (RUNNER.md lists the kinds).
+- lint_tables.gd: GAME_GRANDFATHER, 83 ids from a census of every pack.json on the machine (r2-game-census.tsv). Excluded because they already make both calls: half_court, biplane_duel, bumper_kart_football, shield_wall, hokej.
+- Rink base main.gd: on frame 1, set_controls and offer_levels, rows in data/keys.json. Frame 1 because levels offered before frame 0 make the exe tap the easiest level on top of HOME's pick.
+- Hokej takes the base change (no fork, so 851 stays green); arsenal_hockey and robot_soccer forks re-pinned in lineage.json.
+- Base stays at 5,700 lines, the e3g budget: a comment moved to README §10, new §11.
+- tl new pack scaffold (devx/templates/pack) makes both calls (+ui). builder.md gets the rule.
 
-Notes and questions
-- Reading: only sound-extension files in engine audio folders are assets; rink_audio.gd, audio.json, review/*.gd beside them and
-  .import sidecars are left alone (the .gd ban of assets/<owner>/ cannot apply there as written).
-- contracts/assets.schema.json origin description still says "inside assets/<owner>/" (Director's file).
-- One honesty note: my first unit run of assets.test.mjs ran its Godot scan test outside slot.sh (2 short headless kit scans).
+Moved test expectation: 853 base line counts 5697->5700, 6197->6200 (the base grew 3 lines).
+
+Other areas' files: engine/packs/hokej, engine/templates/rink_game, foreman/prompts/builder.md, devx/templates/pack, selftest 853.
+
+Questions / next
+- Seeds (seed_paddle lacks offer_levels; seed_drive, seed_wall lack both): a Foreman job from a seed fails lint until its builder adds the calls. Make the seeds call both?
+- fake-runner-core.ts (600 lines, at the cap) does not mirror lint.game.
+- RUNNER.md: add lint.game to the check id list.
