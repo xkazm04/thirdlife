@@ -40,6 +40,27 @@ your shield: he rebounds 52, your light lands. Your bash: he is guard-broken 46,
 heavy. A light that hits: +2, the chain is yours. A blow from beside or behind goes round your shield (the loss card
 names it: "blows from the foe you were not facing").
 
+## What you hear (`data/feel.json`, `scripts/sound.gd`; held by `tests/bot_feel.gd`; WP-04-05)
+Cues of the kernel's sound bank (`TLAudio.cues()`; hear each on the sound board, Dungeons menu). Every contact and every
+miss is heard within 2 frames; each outcome has its own sound; a light blow does not shake the camera.
+
+| Moment | Class | Sound |
+|---|---|---|
+| a wind-up lets go (light / heavy, bash, charged) | press | `whoosh_light` / `whoosh_heavy` |
+| your swing misses | whiff | the whoosh, then `step`; no burst, no shake |
+| a light hit | light | `impact_body` by damage (soft / mid); one small burst, no shake |
+| a heavy, a counter, a finisher, a knockdown | big | `impact_big`; shake, burst, word |
+| a block | light | `impact_block` |
+| a parry | big | `impact_parry` |
+| a clash | big | `impact_parry` + `impact_block` |
+| a guard break; a wall splat | big | `bump`; `wall_crash` + `crowd_ooh` |
+| an evade, a roll, a dodge | light | `whoosh_light` |
+| a KO | win | `impact_big` + `crowd_roar`, then `sting_win` or `sting_lose` |
+| a star; the red charge; a tell; a raider's roar | win; press; press; big | `crowd_cheer`; `power_on`; `tick`; `crowd_ooh` + `buzzer` |
+| always | bed | `bed_crowd`, from 0 dB quiet to +6 dB (over the cue's own -6) as the fight's crowd figure rises, over 30 frames |
+
+A fight that is not yours (your mate's) is 6 dB quieter. The glint before a blow keeps its `beep`.
+
 ## Levels (`data/rivals.json` levels; ENTER after a win goes up)
 0 THE WALL AND THE DUELIST (slow minds, never two on one, and clumsy: half their defences come 10 frames late and about a third of their swings start 1.2 m too far, a whiff to punish; `scripts/clumsy.gd`); 1 the same, awake (a quarter of their lock checks join their
 partner on a man who shows them his back); 2 THE DUELIST AND THE DANCER (half); 3 THE CHAMPIONS (0.7). Your mate's mind
@@ -54,10 +75,12 @@ is fixed (the duel's rung-2 tier): a level is harder by the raiders' skill, neve
 | `scripts/clumsy.gd` | level 0's clumsiness (rivals.json tiers fumble / early; absent at the other levels) |
 | `scripts/drills.gd` | drills one against one and the shield's scenes with a second raider |
 | `data/tuning.json` `rig` | the rig's fight-feel opt-ins (`engine/rigs/RIGS.md` "Fight feel opt-ins"): no pose pops, soles on the floor (selftest block 930) |
+| `scripts/sound.gd`, `data/feel.json` | what the fight sounds like: the feel sheet maps each event to a class and bank cues (WP-04-05) |
 | `scripts/probe.gd` | the eye's tests every frame: soles, limb lengths, pops, pushbox gap, the shield through its owner, key answers |
 | `tests/bot_gym.gd`, `bot_scan_clips.gd` | step 1: you alone, every key; the clip scan |
 | `tests/bot_shield_*.gd` | step 2: the shield's scenes |
 | `tests/bot_contact_*.gd`, `bot_timeline_*.gd` | step 3: every contact both-change, and their frame timelines |
+| `tests/bot_feel.gd` | the feel sheet held: drills one after another, each contact and whiff answered by a sound in 2 frames, light ones without shake, four distinct contact cues (TLFeel ledger) |
 | `tests/bot_first30.gd` | step 5: a newcomer's first 30 seconds: the keys on screen, a blow landed, one stopped by the shield, a cue, no pop |
 | `tests/bot_ladder_ablno<verb>_regular.gd`, `bot_ladder_ablonly<verb>_regular.gd` | step 5: the mechanic matrix (level 1, regular hand without one verb, or with only one) |
 | `tests/bot_ladder_l<level>_<hand>.gd` | step 4: a match through a TLHand (`tl ladder --pack engine/packs/shield_wall`: the cells are not in the manifest; tl ladder finds them on disk, stages a copy at `.tl/ladder/shield_wall/` and prints the ablation cells apart from the l0..l3 grid; `--against last` gives before -> after) |
