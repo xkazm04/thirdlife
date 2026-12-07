@@ -3,7 +3,7 @@
 Generated from `docs/reports/**/*.md`, `briefs/` and `engine/kernel/runner/manifest.gd` by `node devx/bin/tl.mjs arch --index`; do not edit (rule `reports-index-fresh`).
 The reports are history and stay as written; this page only collects them.
 
-85 reports, 77 pack-author bullets (3 marked stale), 131 questions raised.
+86 reports, 77 pack-author bullets (3 marked stale), 131 questions raised.
 
 A stale mark is one of two mechanical tests on a pack-author bullet, nothing more:
 - `[stale: path gone]`: the bullet cites in backticks a repo path (first segment a top-level directory of the repo, an optional `:line` dropped) that no file or directory of the tree matches now.
@@ -15,6 +15,7 @@ An unmarked bullet passed both tests; it was not read for being right.
 
 | Report | Date | Brief | Status |
 |---|---|---|---|
+| FEEL-AUDIO-BASELINE | 2026-12-01 | - | - |
 | jam-lessons-home/T1 | 2026-11-16 | - | - |
 | CORE-R2-MERGED | 2026-11-11 | - | - |
 | JOB3-HOCKEY | 2026-11-11 | - | - |

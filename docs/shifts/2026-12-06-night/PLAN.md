@@ -38,3 +38,17 @@ merge; every suite that reads a touched file. The first merged tree of the night
 ## Times
 Standups hourly at :23. Last landing 05:45. Verdict list 06:00: full tier on main (about 90 min), `tl arch --index`,
 export + `export.sh check` after the last commit, push by 08:00, VERDICT.md and its page.
+
+## Launched (00:58-01:02)
+
+| Lane | Tree | Agent | Started |
+|---|---|---|---|
+| look | `.claude/worktrees/n1205-look` | afb05b20907f3e9e6 (resumed) | 00:58 |
+| easy | `.claude/worktrees/n1205-easy` | a9137923a3b6d0d4d (resumed) | 00:58 |
+| sound | `.claude/worktrees/n1205-sound` | aa5f1b03a2a05d573 (resumed) | 00:58 |
+| rules | `.claude/worktrees/n1206-rules` | a6578cdb1c6c5fbdf (new) | 01:00 |
+| rivals | `.claude/worktrees/n1205-rivals` | a89754b9e0aaf5090 (to resume after easy's WP-01-10) | - |
+
+Preflight: sleep off; disk 477 GB free; RAM 32.8 GB free; CPU 8 %; no other Godot; carried trees told to re-import
+first. Timers: standups at 02:23-05:23 hourly (job 5fac316a), verdict list 06:02 (job 695d0cfe). Director re-runs and
+the first full tier go in `.claude/worktrees/n1205-verify` (fast-forwarded to main before each run).
