@@ -1011,6 +1011,7 @@
 971-hudkit-strip.sh	hud.strip.compact_names
 971-hudkit-strip.sh	hud.strip.word_measure
 972-hudkit-banner.sh	hud.kit.banner.preempt
+972-hudkit-banner.sh	hud.kit.banner.latest_wins
 972-hudkit-banner.sh	hud.kit.banner.queue_order
 972-hudkit-banner.sh	hud.kit.banner.expiry
 972-hudkit-banner.sh	hud.kit.banner.repeat
@@ -1025,6 +1026,7 @@
 973-hudkit-compat.sh	hud.kit.pushed
 973-hudkit-compat.sh	hud.kit.clock_text
 973-hudkit-compat.sh	hud.kit.headless
+973-hudkit-compat.sh	hud.kit.tag_freed
 973-hudkit-compat.sh	hud.kit.tag_bars
 973-hudkit-compat.sh	hud.kit.status_whole
 973-hudkit-compat.sh	hud.kit.visible

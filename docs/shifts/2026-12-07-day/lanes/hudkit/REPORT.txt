@@ -49,3 +49,12 @@ Gates before the main merge: blocks 970 21, 971 16, 972 12, 973 13 (direct runs 
 hashes as recorded + world 16/16 (pw4, 11:51, before items 10-12 and 1.42: presentation and API surface only).
 
 Next three: a third strip line only if a game needs it; score pop; strip dim while the human is down.
+
+After the main merge (cc87a4c6), all through slot.sh in the foreground:
+- Blocks under TL_QUIET (manifest rewritten, 58 cases of 4 blocks): 970 21/21, 971 16/16, 972 12/12, 973 13/13 PASS.
+- menu. 9/9, ui.census 5/5, dungeon. 14/15 (FAIL dungeon.controls: half_court controls 4, want 5: the known red owned by
+  lane fake); counts equal the manifest.
+- Fast tier PASS 6/6. tl pack check shield_wall PASS 52/52, hashes 52/52 as recorded.
+- Stills: POLISH-shield_wall_f300_{1024x768,1280x720}.jpg (two-line strip, E bash and TAB foe kept, labels whole, bar
+  clear of 100), POLISH-bumper_kart_football_f1500_1280x720.jpg (faded strip at 85 % on the sand, readable; "flip" clear
+  of the C cap).
