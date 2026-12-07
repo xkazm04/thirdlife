@@ -291,7 +291,7 @@ func _replay_tick() -> void:
 
 
 func _camera_step() -> void:
-	cam.C["KeepAspect"] = ctx.cameras.aspect()   # StepSimFrame reads the viewport's size every frame (CameraFollow.cpp:1226-1230)
+	cam.C["KeepAspect"] = minf(ctx.cameras.aspect(), 16.0 / 9.0)   # lane huda (QA): wider windows frame as 16:9 and widen sideways (_view_fov); StepSimFrame reads the viewport's size every frame (CameraFollow.cpp:1226-1230)
 	var s: Dictionary = snap["Skaters"][snap["HumanIndex"]]
 	# GetFarNetWorldCm (HUDFeed.cpp:8-12) with F.AttackSign = human team 0 ? +1 : -1 and NetInsetM 4 (HokejGameMode.cpp:1616-1617)
 	var sign_: float = 1.0 if int(s.get("Team", 0)) == 0 else -1.0
@@ -353,7 +353,7 @@ func _present() -> void:
 	var yr: float = deg_to_rad(float(pose["yaw"]))
 	var eye := Vector3(cp.x, float(pose["height"]), cp.y)
 	var fwd := Vector3(cos(pr) * cos(yr), sin(pr), cos(pr) * sin(yr))   # FRotator(pitch, yaw, 0)'s forward, z up -> y up
-	ctx.cameras.add_view(&"follow", eye, eye + fwd, float(cam.C["FovDeg"]))
+	ctx.cameras.add_view(&"follow", eye, eye + fwd, _view_fov())
 	if view.has_method(&"probe") and ctx.root.has_meta(&"robot_probe_on"):
 		ctx.root.set_meta(&"robot_cam", eye)       # robot soccer: where the camera stands (the visual checks; not hashed)
 		ctx.root.set_meta(&"robot_cam_view", [fwd, float(cam.C["FovDeg"])])   # and where it looks (the framing check, step 5)
@@ -416,3 +416,14 @@ static func _in_state(i: Dictionary) -> Dictionary:
 		else:
 			o[k] = v
 	return o
+
+
+## Lane huda (QA 7 Dec): wider than 16:9 the follow camera keeps the 16:9 picture's height and widens sideways (its
+## field of view is horizontal, KEEP_WIDTH: left alone it would close in at 21:9 and sit the player on the key strip).
+## Headless the aspect is 16:9, so the core's camera state and every hash are unchanged.
+func _view_fov() -> float:
+	var hfov: float = float(cam.C["FovDeg"])
+	var a: float = float(ctx.cameras.aspect())
+	if a <= 16.0 / 9.0 + 0.001:
+		return hfov
+	return rad_to_deg(2.0 * atan(tan(deg_to_rad(hfov) * 0.5) * a / (16.0 / 9.0)))

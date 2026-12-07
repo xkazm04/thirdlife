@@ -9,6 +9,7 @@ const Flow := preload("flow.gd")
 const Captions := preload("captions.gd")
 const Barks := preload("barks.gd")
 const Charge := preload("charge.gd")
+const Broadcast := preload("broadcast.gd")   # lane huda: its below_kit keeps the markers off the kit
 
 var lay                       # TLHudLayer
 var length_m: float = 90.0
@@ -55,6 +56,7 @@ var shown: Dictionary = {}   # what the last frame showed (tests read it)
 var ability = preload("ability.gd").new()   # lane E1b: the ability slot (ability.gd), shown while the human holds one
 var hint = preload("hint.gd").new()         # lane H2b: the pack's hint slot (hint.gd: ui "pack_hint"), never over the caption
 var top_view: bool = false                  # lane H2b: the frame is drawn for the "top" camera (ui "top_view", screen.gd): no rings
+var keep_top: float = 0.0                   # lane huda (QA): the kit's bar + chip bottom in layer units (broadcast.gd); markers stay below
 var broadcast: bool = false                 # lane huda (7 Dec): the house broadcast kit draws the bar, keys, banners (broadcast.gd); this layer keeps only what lives in the world
 
 
@@ -210,6 +212,7 @@ func frame(snap: Dictionary, ui: Dictionary) -> void:
 	if broadcast:                                                    # the diamond and the edge arrows stay, their distance plates go (no text over the pitch)
 		for g: Dictionary in marks:
 			g["label"] = false
+		Broadcast.below_kit(marks, keep_top)
 	if not R.labels_stand_down(match_card, banner, paused, end):     # HideLabelsUnderCards (HUDOneLook.cpp:277-295)
 		markers.paint(marks)
 
@@ -594,3 +597,4 @@ func _faceoff_hint(vw: float, vh: float) -> void:
 	lay.box(tl, plate, fill, 4.0, R.ML_EDGE, 1.0)
 	lay.text(tl + Vector2(16, 6), t, R.LINE_PT, R.ML_TEXT, {"face": "bold_condensed", "tracking": R.TRACK_LABEL, "shadow": Vector2(0, 1), "shadow_color": Color(0, 0, 0, 0.45)})
 	shown["faceoff_hint"] = t
+

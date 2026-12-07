@@ -189,6 +189,7 @@ func level_name() -> String:
 	return str(rivals["levels"][level]["name"])
 
 
+
 func _pack_start() -> void:
 	match_rules.start()
 	_start_round()
@@ -226,7 +227,7 @@ func _start_round() -> void:
 	if probe != null:
 		probe.cut()
 	show.banner("ROUND %d" % round_no if round_no > 1 else "%s\nTWO AGAINST TWO" % level_name(), int(tune["rounds"]["intro_frames"]), "", &"centre", 3,
-		level_name() + ("  ·  TWO AGAINST TWO" if round_no == 1 else ""), "ROUND %d" % round_no)   # the bar's title fits; the level's name in the sub
+		"LEVEL %d · %s" % [level + 1, level_name()] + ("  ·  TWO AGAINST TWO" if round_no == 1 else ""), "ROUND %d" % round_no)   # the bar's title fits; the level's name in the sub
 
 
 ## --- frames ---------------------------------------------------------------------------------------------------------
@@ -595,4 +596,4 @@ func _pack_state() -> Dictionary:
 
 
 func _offer_levels() -> void:   # WP-10-05: the levels of data/rivals.json on the exe's pause card (key-less level_0..3)
-	ctx.offer_levels(range(rivals["levels"].size()).map(func(i: int) -> Array: return [str(rivals["levels"][i]["name"]), StringName("level_%d" % i)]), level)
+	ctx.offer_levels(range(rivals["levels"].size()).map(func(i: int) -> Array: return ["%d · %s" % [i + 1, str(rivals["levels"][i]["name"])], StringName("level_%d" % i)]), level)

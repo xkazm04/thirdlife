@@ -85,14 +85,18 @@ func _footer(lay, vw: float, vh: float, pairs: Array) -> void:
 
 func _landing(lay, vw: float, vh: float) -> void:
 	var cx: float = vw * 0.5
-	var h1: Vector2 = lay.measure(title, 176, "black", 120)
+	var title_pt: int = 176
+	var h1: Vector2 = lay.measure(title, title_pt, "black", 120)
+	if h1.x > vw - 2.0 * SIDE:                       # a long title fits the window's width too (lane huda, QA 7 Dec: ROBOT SOCCER was cut at 1024 and 1280)
+		title_pt = maxi(48, floori(176.0 * (vw - 2.0 * SIDE) / h1.x))
+		h1 = lay.measure(title, title_pt, "black", 120)
 	var tag: String = tagline
 	var h2: Vector2 = lay.measure(tag, 24, "bold_condensed", 160)
 	var h3: Vector2 = lay.measure("PRESS ENTER", 28, "black", 200)
 	var h4: Vector2 = lay.measure("A", 14, "bold_condensed", 160)
 	var total: float = h1.y + 8.0 + 6.0 + 24.0 + h2.y + 112.0 + h3.y + h4.y
 	var y: float = vh * 0.5 - total * 0.5
-	lay.text(Vector2(cx, y), title, 176, R.ML_TEXT, {"face": "black", "tracking": 120, "align": Vector2(0.5, 0), "shadow": Vector2(0, 6), "shadow_color": Color(0, 0, 0, 0.55)})
+	lay.text(Vector2(cx, y), title, title_pt, R.ML_TEXT, {"face": "black", "tracking": 120, "align": Vector2(0.5, 0), "shadow": Vector2(0, 6), "shadow_color": Color(0, 0, 0, 0.55)})
 	y += h1.y + 8.0
 	kit.team_rule(Vector2(cx - 240.0, y), 480.0, 6.0)
 	y += 6.0 + 24.0
