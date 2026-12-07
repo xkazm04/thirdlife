@@ -508,6 +508,9 @@
 722-sound-bank.sh	sound.bank_files
 722-sound-bank.sh	sound.board_lint
 722-sound-bank.sh	sound.board_smoke
+723-shake-share.sh	shake.share
+723-shake-share.sh	shake.subject
+723-shake-share.sh	shake.old
 730-hockey-play.sh	hockeyplay.bot_poke_bot
 730-hockey-play.sh	hockeyplay.bot_poke_replay
 730-hockey-play.sh	hockeyplay.bot_poke_same

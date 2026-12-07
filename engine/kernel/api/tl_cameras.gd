@@ -13,6 +13,7 @@ var _shake_amount: float = 0.0
 var _shake_frames: int = 0
 var _shake_left: int = 0
 var _shake_cam: Camera3D = null
+const SHARE_DEFAULT_DEPTH: float = 10.0       ## shake_share's depth when it has no point and no subject (m)
 var _tick: int = 0
 var _log_px: bool = false
 var _log_cam: FileAccess = null
@@ -220,6 +221,34 @@ func shake(amount: float, frames: int) -> void:
 	if frames <= 0 or amount <= 0.0:
 		return
 	TLFeel._row(TLContext.of(self), &"shake", &"", amount)      # every call, also one a stronger running shake overrides
+	_shake(amount, frames)
+
+
+## 1.40 (WP-04-09): an impact shake given as a share of the frame height at the subject, so one number reads the same in
+## every game whatever its lens: about 0.005 a tap, 0.025 a solid hit, 0.045 a crash. `at`: the world point the share is
+## measured at (default: the active view's subject from `frame` / `set_subject`; with neither, 10 m in front of the lens).
+## The offset in metres is share * 2 * depth * tan(fov / 2), then as `shake`. The ledger row carries the share.
+## Returns the metres used.
+func shake_share(share: float, frames: int, at: Variant = null) -> float:
+	TLContext.require("camera", "ctx.cameras")
+	if frames <= 0 or share <= 0.0 or active == null:
+		return 0.0
+	var depth: float = SHARE_DEFAULT_DEPTH
+	var point: Variant = at
+	if point == null:
+		var subject: Node3D = subject_of(_name_of(active))
+		if subject != null and subject.is_inside_tree():
+			point = subject.global_position
+	if point is Vector3 and active.is_inside_tree():
+		var d: float = ((point as Vector3) - active.global_position).dot(-active.global_transform.basis.z)
+		depth = d if d > 0.1 else (point as Vector3).distance_to(active.global_position)
+	var metres: float = share * 2.0 * maxf(depth, 0.1) * tan(deg_to_rad(active.fov) * 0.5)
+	TLFeel._row(TLContext.of(self), &"shake", &"share", share)
+	_shake(metres, frames)
+	return metres
+
+
+func _shake(amount: float, frames: int) -> void:
 	if _shake_left > 0 and _shake_amount * float(_shake_left) / float(maxi(_shake_frames, 1)) > amount:
 		return               # a stronger shake is still running
 	_shake_amount = amount

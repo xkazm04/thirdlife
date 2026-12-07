@@ -336,7 +336,7 @@ func _ko_camera() -> void:
 	g.ctx.cameras.add_view(&"ko", root.to_global(at), root.to_global(look), 44.0)
 	if ko_left == int(c["frames"]) - 24:              # he meets the sand
 		TLVfx.burst(&"dust", root.to_global(l), root, {"scale": 2.2})
-		g.ctx.cameras.shake(0.12, 12)
+		sound.shake("ko_fall", root.to_global(l), 1.0, 12)
 
 
 ## The tick's events from both fighters: juice and cues.
@@ -357,7 +357,7 @@ func on_event(f, e: Array) -> void:
 			var big: bool = str(data["mv"]) != "light"
 			TLVfx.burst(&"sparks", root.to_global(other.pos() + Vector3.UP * 1.3), root, {"scale": 1.4 if big else 0.9})
 			if big:                                    # a light hit does not shake (GAME-QUALITY 2: juice on everything)
-				g.ctx.cameras.shake(0.14 * shake_k, 12)
+				sound.shake("hit_big", root.to_global(mid), shake_k, 12)
 			var kind: String = str(data["kind"])
 			if not mine and kind != "ko":
 				pass
@@ -379,26 +379,26 @@ func on_event(f, e: Array) -> void:
 				cue("You blocked his HEAVY: he is open - LIGHT now!")
 		"parry":
 			TLVfx.burst(&"goal_flash", root.to_global(mid), root, {"color": Color(1.0, 0.85, 0.3), "scale": 0.8})
-			g.ctx.cameras.shake(0.1, 10)
+			sound.shake("parry", root.to_global(mid), 1.0, 10)
 			if is_you or f.foe == g.you:
 				banner("PARRY!" if is_you else "PARRIED", 45, "yellow" if is_you else "hazard_red")
 			if is_you:
 				cue("Parried his light: a HEAVY is guaranteed." if str(data["mv"]) == "light_parried" else "Parried his heavy: a LIGHT is guaranteed.", 90)
 		"clash":
 			TLVfx.burst(&"sparks", root.to_global(mid), root, {"scale": 2.0, "color": Color(1.0, 0.95, 0.7)})
-			g.ctx.cameras.shake(0.12 * shake_k, 12)
+			sound.shake("clash", root.to_global(mid), shake_k, 12)
 			if mine:
 				banner("CLASH!", 40)
 		"guardbreak":
 			TLVfx.burst(&"dust", root.to_global(other.pos() + Vector3.UP * 0.2), root, {"scale": 1.0})
-			g.ctx.cameras.shake(0.1, 10)
+			sound.shake("guardbreak", root.to_global(mid), 1.0, 10)
 			if is_you:
 				banner("GUARD BREAK!", 40)
 		"splat":
 			var at: Vector3 = other.pos() + (other.pos() - f.pos()).normalized() * 0.4 + Vector3.UP * 1.0
 			TLVfx.burst(&"debris", root.to_global(at), root, {"scale": 1.2})
 			TLVfx.burst(&"dust", root.to_global(at), root, {"scale": 1.6})
-			g.ctx.cameras.shake(0.26 * shake_k, 18)
+			sound.shake("splat", root.to_global(at), shake_k, 18)
 			if mine:
 				banner("WALL SPLAT!", 55)
 		"charged_flash":
@@ -416,7 +416,7 @@ func on_event(f, e: Array) -> void:
 		"phase2":
 			banner("%s ROARS" % f.name, 70, "hazard_red")
 			TLVfx.burst(&"dust", root.to_global(f.pos()), root, {"scale": 2.0})
-			g.ctx.cameras.shake(0.18, 20)
+			sound.shake("phase2", root.to_global(f.pos()), 1.0, 20)
 			if str(data) != "":
 				cue(str(data), 150)
 		"breathe":

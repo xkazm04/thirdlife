@@ -118,6 +118,8 @@ Consts: `OPTIONS`
 
 > Cameras: fixed named capture views (what `capture --cam=<name>` renders), a chase camera and an orbit camera.
 
+Consts: `SHARE_DEFAULT_DEPTH`
+
 Properties: `active: Camera3D`
 
 - `func activate(view_name: StringName) -> bool`
@@ -132,6 +134,7 @@ Properties: `active: Camera3D`
 - `func screen_fade(amount: float, color: Color = Color.BLACK) -> void`
 - `func set_subject(view_name: StringName, subject: Node3D) -> void`
 - `func shake(amount: float, frames: int) -> void`
+- `func shake_share(share: float, frames: int, at: Variant = null) -> float`
 - `func subject_of(view_name: StringName) -> Node3D`
 - `func subject_px(subject: Node3D) -> float`
 - `func view(view_name: StringName) -> Camera3D`

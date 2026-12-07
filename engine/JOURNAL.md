@@ -1145,3 +1145,6 @@ PASS, `selftest.sh world.` 15 passed 0 failed, `export.sh --commit p14c` built i
   (unheard); takes, pitch spread, gap and voices per cue, the old tone as fallback, a hard limiter at -1 dBFS on Master,
   `TLAudio.user_db`. The record is unchanged. The sound board `ex_soundboard` (exe: Dungeons, "Sound board"); 722.
 
+- 7 Dec 2026, night of 6 Dec (lane sound): WP-04-09 `ctx.cameras.shake_share(share, frames, at)` (kernel API 1.40,
+  API.md section 38): a shake as a share of the frame height at the point watched, so one number reads the same in
+  every game; `shake` unchanged. Selftest 723 (`kernel/feel/shake_share_case.gd`); shield wall's shakes are shares.

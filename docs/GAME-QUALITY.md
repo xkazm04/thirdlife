@@ -68,7 +68,9 @@ Each line is a check. The engine call is named where one exists.
 - **Visible feedback within 3 f, the full pose by 6 f.** Something the player sees answers the press within 3 frames
   (the step, the first frame of the clip, a flash on the weapon); the verb's pose is readable by frame 6 (checklist item
   1, section 10). The tofu bot reports it as `feedback_f` (section 12).
-- **Camera shake on meaningful hits only, decaying.** `ctx.cameras.shake(amount, frames)`: about 0.05 a tap, 0.3 a crash.
+- **Camera shake on meaningful hits only, decaying.** `ctx.cameras.shake_share(share, frames, at)` (a share of the frame
+  height at the blow, the same in every game): about 0.005 a tap, 0.025 a solid hit, 0.045 a crash (`shake(amount, frames)`
+  still takes metres at the lens).
   A light hit does not shake; a knock-down does. Sakurai: the screen shakes when the move is especially powerful.
 - **The camera is never behind scenery and keeps both fighters in frame.** The camera API cannot fade occluders, so place
   it: a raised orbit (`ctx.cameras.orbit`, pitch 30-60 degrees) or a chase camera with `avoid_space` (it never enters a
