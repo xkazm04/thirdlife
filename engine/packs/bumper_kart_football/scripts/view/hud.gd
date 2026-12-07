@@ -24,19 +24,22 @@ func setup(ctx, g, look: Dictionary) -> TLHud:
 	return hud
 
 
-## The rows in priority order (the strip shows the first that fit; the exe's pause card shows them all).
+## Every row for the exe's pause card; the strip shows the rows of play (drive, boost, jump, level while open, ball cam).
 func controls(levels_open: bool, ball_cam: bool) -> void:
 	var key: String = "%s|%s" % [levels_open, ball_cam]
 	if key == _strip_key:
 		return
 	_strip_key = key
 	var rows: Array = [[[&"forward", &"left", &"back", &"right"], "drive"], [&"boost", "boost"], [&"jump", "jump, again: flip"]]
+	var now: Array = rows.duplicate()     # the strip: what matters in play (1.42); the pause card keeps every row
 	if levels_open:
 		rows.append([[&"level_1", &"level_2", &"level_3"], "level"])
+		now.append([[&"level_1", &"level_2", &"level_3"], "level"])
 	rows.append([&"ball_cam", "ball cam %s" % ("on" if ball_cam else "off")])
+	now.append([&"ball_cam", "ball cam %s" % ("on" if ball_cam else "off")])
 	rows.append([&"restart", "new match after the whistle; hold in play: start again"])
 	rows.append([&"next", "next level, after a win"])
-	hud.set_controls(rows, {"strip": true, "rows_max": 5})
+	hud.set_controls(rows, {"strip": true, "strip_rows": now})
 
 
 ## Once a frame, after the match moved (main.gd `_screen`).
@@ -52,7 +55,7 @@ func frame(g) -> void:
 		hud.set_clock_text("%d:%02d" % [left / 60, left % 60])
 	hud.set_level(LEVEL_WORD.get(g.level, str(g.level).to_upper()))
 	var b: float = g.player.boost
-	hud.set_status(&"boost", {"label": "BOOST", "value": str(int(b)), "frac": b / 100.0, "color": &"beacon"})
+	hud.set_status(&"boost", {"label": "BOOST", "value": str(int(b)), "frac": b / 100.0, "warn": true})   # 1.42: green, yellow under 30 %, red under 10 %
 	_banners(g)
 
 

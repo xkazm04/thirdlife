@@ -429,7 +429,7 @@ func _hud(frame: int) -> void:
 	var e: float = sim.p_of("you").energy
 	var t: float = snappedf(e, 0.05) if e < 0.995 else -1.0
 	if _changed(&"turbo", t):
-		hud.set_status(&"turbo", {"label": "TURBO", "frac": t} if t >= 0.0 else {})
+		hud.set_status(&"turbo", {"label": "TURBO", "frac": t, "warn": true} if t >= 0.0 else {})
 	# the keys of NOW: the strip's rows are re-called when the meaning of a key changes (legend() names the context; the
 	# level keys are a row while they work); view.state()["legend"] keeps the one-line words the tests read
 	var l := legend()
@@ -437,9 +437,8 @@ func _hud(frame: int) -> void:
 	var moved := _changed(&"legend", l)
 	if _changed(&"open", open) or moved:
 		legend_shown = l
-		# until the kit keeps the card's full list apart from the strip's current rows (hudkit polish, 7 Dec), the full
-		# key list goes to both: the pause card must name every key (selftest 894); _strip_rows() is kept for that round
-		hud.set_controls(_full_rows(open), {"strip": true, "rows_max": 6})
+		# the pause card names every key (selftest 894); the strip shows the keys of now (kernel 1.42 strip_rows)
+		hud.set_controls(_full_rows(open), {"strip": true, "strip_rows": _strip_rows(open)})
 	if banner_f > 0:
 		banner_f -= 1
 		if banner_f == 0:
