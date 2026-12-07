@@ -688,3 +688,4 @@ Handshake ~09:05 (docs/shifts/2026-12-07-day/PLAN.md): broadcast sports HUD, 4 O
 - 12:32: look's Create pages + Home play HUD landed (45a6fef4; Create blocks 12/0, ui.census 6/0, ui.selftest 234/234; main re-imported; fast 6/6). look waits to adopt the kit polish in biplane and duel.
 - 12:41 standup: 14 landings; hudkit hung on finished background work (no line since 10:43), stopped and resumed 12:45 with 1.42 approved for set_broadcast_visible; polish lands ~13:30, then fake/huda/look adopt it. Block 894 red still owned by fake.
 - 13:41 standup: hudkit on its last check for 1.42; fake fixing block 894 alone; huda, look wait for 1.42.
+- 13:58 landed fake 4b221dbf: half-court lists every key again (block 894 PASS, re-run by the Director), kart keys W A S D; pack checks 15/15, 13/13 as recorded; fast 6/6.
