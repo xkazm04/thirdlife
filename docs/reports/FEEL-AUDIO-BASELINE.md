@@ -71,3 +71,14 @@ crowd bed: median second -28.0 dB (was -35.0), loudest tenth -17.8 (10.2 over th
 -24.4, peak -1.0 dBFS (the Master limiter's ceiling), silent seconds 0 % (was 13 %). T5 met. A first take with the bed
 at -20 dB gave -34.6 and 2 silent seconds: the crowd bed file itself is quiet (-35.8 dB RMS), so the sheet plays it at
 0 dB rising to +6 dB with the fight (over the cue's own -6 dB).
+
+## After WP-04-11 (biplane duel's sounds, 7 Dec)
+
+Your engine is a held `prop_drone` whose pitch and level follow speed and boost (it was a 400 ms tone restarted every 9
+frames), Vesper's drone fades with distance, the wind follows speed, every shot is a `gun`. The same bot as the baseline
+(`tests/bot_verbs.gd`, 20 s: it ends at frame 1200): median second -29.5 dB (was -43.6), loudest tenth -26.4 (3.1 over
+the median; was 3.7), quietest tenth -31.6, peak -10.3 dBFS, silent seconds 0 (was 1). This bot flies with the ACE on
+your tail the whole time, so the level hardly varies: the loudest-tenth line of T5 is not met by it. The scripted scenes
+of `tests/bot_feel.gd` (guns, a roll, a loop, the boost, a kill, a ram, a skid; 13 s): median -30.4, loudest tenth
+-21.0 (9.4 over), peak -4.6, silent 0: T5 met. A first take with the drone at -4..+2 dB gave a median of -14.8 (12.5 dB
+over hokej) and a flat mix; the sheet's levels were cut twice to these.

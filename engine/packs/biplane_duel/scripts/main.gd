@@ -15,6 +15,7 @@ var rival
 var pilot
 var cam
 var hud_art
+var sound                              ## scripts/sound.gd: what the duel sounds like (data/feel.json, WP-04-11)
 var scenery
 var fx: Node3D
 var bullets: Array = []
@@ -47,6 +48,8 @@ func _pack_setup(c) -> void:
 		push_error("valley.json does not build: %s" % "; ".join(built["errors"]))
 	world = ctx.load_script("scripts/world.gd").new()
 	world.setup(ctx.read_json("world.json"), float(tune["contact"]["ceiling"]))
+	sound = ctx.load_script("scripts/sound.gd").new()
+	sound.setup(self)
 	fx = Node3D.new()
 	fx.name = "Fx"
 	ctx.root.add_child(fx)
@@ -252,8 +255,7 @@ func _pack_tick(f: int) -> void:
 	scenery.tick(f)
 	cam.tick()
 	hud_art.draw()
-	if f % 9 == 0 and me.flying():
-		TLAudio.play("engine", me.pos, -20.0 + 6.0 * clampf((me.speed - 20.0) / 26.0, 0.0, 1.0))
+	sound.tick(f)
 
 
 func _fire(p) -> void:
@@ -263,8 +265,6 @@ func _fire(p) -> void:
 	var muzzle: Vector3 = p.pos + p.forward() * float(g["muzzle_ahead"]) + p.right() * float(g["muzzle_side"]) * (-1.0 if p.gun_left else 1.0)
 	bullets.append({"pos": muzzle, "vel": p.forward() * (p.speed + float(g["speed"])), "by": p.side, "life": int(g["life_f"])})
 	p.counts["shots"] += 1
-	if p == me and ctx.frame % 2 == 0:
-		TLAudio.play("beep", p.pos, -16.0)
 
 
 func _bullets(_f: int) -> void:
@@ -306,7 +306,6 @@ func _hit(by, on, dmg: float) -> void:
 	by.counts["hits"] += 1
 	_emit("hit", by.side, on.side, {"hull": on.hull})
 	TLVfx.burst("sparks", on.pos, fx, {"scale": 0.8})
-	TLAudio.play("hit_metal", on.pos, -6.0)
 	if on.hull <= 0.0 and on.flying():
 		_shot_down(on, by.side)
 
@@ -317,7 +316,6 @@ func _shot_down(p, by: String) -> void:
 	p.stall = false
 	TLVfx.burst("nitro_flame", p.pos, fx, {"scale": 1.5})
 	TLVfx.burst("smoke", p.pos, fx, {"scale": 2.0})
-	TLAudio.play("break", p.pos, 0.0)
 	ctx.cameras.shake(0.25, 20)
 	_emit("shot_down", by, p.side)
 
@@ -343,7 +341,6 @@ func _fall(p) -> void:
 		p.state_f = 0
 		TLVfx.burst("debris", p.pos, fx, {"scale": 2.5})
 		TLVfx.burst("nitro_flame", p.pos, fx, {"scale": 3.0})
-		TLAudio.play("break", p.pos, 4.0)
 		ctx.cameras.shake(0.4, 30)
 		_emit("crash", "", p.side)
 
@@ -416,7 +413,6 @@ func _ram(f: int) -> void:
 			p.wobble_f = int(c["ram_wobble_f"])
 			p.counts["rams"] += 1
 		TLVfx.burst("debris", (me.pos + rival.pos) * 0.5, fx, {"scale": 1.0})
-		TLAudio.play("hit_metal", me.pos, 0.0)
 		ctx.cameras.shake(0.3, 18)
 		_emit("ram", "", "")
 		for p in [me, rival]:
