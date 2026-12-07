@@ -55,6 +55,7 @@ var shown: Dictionary = {}   # what the last frame showed (tests read it)
 var ability = preload("ability.gd").new()   # lane E1b: the ability slot (ability.gd), shown while the human holds one
 var hint = preload("hint.gd").new()         # lane H2b: the pack's hint slot (hint.gd: ui "pack_hint"), never over the caption
 var top_view: bool = false                  # lane H2b: the frame is drawn for the "top" camera (ui "top_view", screen.gd): no rings
+var broadcast: bool = false                 # lane huda (7 Dec): the house broadcast kit draws the bar, keys, banners (broadcast.gd); this layer keeps only what lives in the world
 
 
 ## `skin`: data/skin.json as skin.gd reads it ({} = hokej's defaults); `commentary_rows`: the commentator's bank it names (null = thirdjam's built-in banks, [] = none).
@@ -192,7 +193,8 @@ func frame(snap: Dictionary, ui: Dictionary) -> void:
 		_ring(pr, Color(col(my_team), 1.0))
 		shown["pass_ring"] = pass_ring_at
 
-	_scoreboard(snap, vw, my_team)   # ================================================================ the scoreboard (cpp:522-569, one look HUDOneLook.cpp:59-78)
+	if not broadcast:
+		_scoreboard(snap, vw, my_team)   # ================================================================ the scoreboard (cpp:522-569, one look HUDOneLook.cpp:59-78)
 
 	if rings.has("you"):   # ================================================================ the rings (cpp:591-595)
 		_ring(rings["you"][0], rings["you"][1])
@@ -205,13 +207,16 @@ func frame(snap: Dictionary, ui: Dictionary) -> void:
 	var covered: bool = b_count or frames > 0 or f < R.PUCK_MARKER_CARD_FRAMES
 	var marks: Array = markers.build(snap, phase, hpos, attack, carrier, puck_pos, vw, vh, panel_top, covered, paused, advanced, f)
 	markers.label_boxes = []
+	if broadcast:                                                    # the diamond and the edge arrows stay, their distance plates go (no text over the pitch)
+		for g: Dictionary in marks:
+			g["label"] = false
 	if not R.labels_stand_down(match_card, banner, paused, end):     # HideLabelsUnderCards (HUDOneLook.cpp:277-295)
 		markers.paint(marks)
 
 	if phase == "play" or phase == "goal_pause":   # ================================================================ the YOU chevron and tag (UpdateYours cpp:1629-1687)
 		_you_marker(hu, puck_pos, rings.get("ring_ok", false), b_count, advanced)
 
-	if panel_on:   # ================================================================ the controls panel (HUDControlsPanel.cpp)
+	if panel_on and not broadcast:   # ================================================================ the controls panel (HUDControlsPanel.cpp)
 		var team_c: Color = col(my_team)
 		var dim: bool = down_now or int(hu.get("PenaltyFrames", 0)) > 0          # jam.hud.Words 1: dims while down; boxed dims (A227)
 		var held: Dictionary = (ui.get("held", {}) as Dictionary).duplicate()
@@ -228,11 +233,17 @@ func frame(snap: Dictionary, ui: Dictionary) -> void:
 
 	# ================================================================ the commentator's caption ... [base README: scripts/hud/hud.gd §3]
 	var hint_up: bool = b_count and faceoffs_this_session <= R.FACEOFF_HINT_COUNT and not R.faceoff_cue_hidden_in_box(int(hu.get("PenaltyFrames", 0)))
-	var cap: String = captions.paint(lay, vw, vh, flow.tick, paused, hint_up, hbox, markers.label_boxes)
+	var cap: String = captions.paint(lay, vw, vh, flow.tick, paused, hint_up or broadcast, hbox, markers.label_boxes)
 	if cap != "":
 		shown["caption"] = cap
 
 	# ================================================================ the radar (cpp:724-733, RadarWidget.cpp; one look frame HUDOneLook.cpp:110-112)
+	if broadcast:
+		_faceoff_shown(frames, b_count, b_drop, b_result)
+		flow.banner_alpha = 0.0                    # the kit's centre banner says GOAL; flow still paints the end card
+		flow.paint()
+		shown.merge(flow.shown)
+		return
 	_radar(snap, vw, vh, me)
 	ability.paint(lay, snap, vw, vh, hu, shown)   # lane E1b: the ability slot (HUDWidget.cpp:656-668, 934-947)
 	hint.paint(lay, vw, vh, String(ui.get("pack_hint", "")) if not paused else "", captions.last_rect, shown)   # lane H2b: a game's own hint line
@@ -463,7 +474,7 @@ func _you_marker(hu: Dictionary, puck_pos: Vector2, ring_ok: bool, counting: boo
 	yc.a = marker_yield
 	lay.chevron(tip, R.YOU_MARKER_SIZE_PX, yc, Color(0, 0, 0, 0.95), 2.5, 0.0, Vector2(0.5, 1.0))
 	shown["chevron"] = marker_yield
-	if R.show_you_tag_live(counting) and not tag_on_puck:   # the tag: while a faceoff counts down, never on the puck; over the chevron (alignment 0.5, 1 at head - 56)
+	if R.show_you_tag_live(counting) and not tag_on_puck and not broadcast:   # the tag: while a faceoff counts down, never on the puck; over the chevron (alignment 0.5, 1 at head - 56)
 		var t_sz: Vector2 = lay.measure("YOU", R.LINE_PT, "black", R.TRACK_LABEL)
 		var plate := Vector2(12 + t_sz.x + 12, 3 + t_sz.y + 4)
 		var at: Vector2 = head + Vector2(0, -(R.YOU_MARKER_GAP_PX + R.YOU_MARKER_SIZE_PX + 4.0))
@@ -512,6 +523,14 @@ func _radar(snap: Dictionary, vw: float, vh: float, me: int) -> void:
 
 
 # ---------------------------------------------------------------- the faceoff dial (cpp:741-770, 1032-1061)
+## Broadcast mode: what the dial would say, kept in `shown` (broadcast.gd draws it as a top banner).
+func _faceoff_shown(frames: int, counting: bool, drop: bool, result: bool) -> void:
+	if counting:
+		shown["dial"] = str(ceili(frames / 60.0)) + " HOLD"
+	elif drop or result:
+		shown["dial"] = R.draw_result_text(last_draw_won) if result else R.faceoff_cue(0, true)
+
+
 func _dial(vw: float, vh: float, frames: int, counting: bool, drop: bool, result: bool, human_c: Color) -> void:
 	var c := Vector2(vw * 0.5 + R.RING_OFFSET_CLEAR_X, vh * 0.66)
 	var s: float = R.RING_BOX_PX

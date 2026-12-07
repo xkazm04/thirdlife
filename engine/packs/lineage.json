@@ -63,7 +63,7 @@
             },
             {
               "file": "scripts/hud/hud.gd",
-              "why": "lane G-robot step 5: a tie at the horn reads GOLDEN GOAL and plays on to the next goal",
+              "why": "lane G-robot step 5: a tie at the horn reads GOLDEN GOAL and plays on to the next goal; lane huda (7 Dec): a broadcast mode (hud.broadcast, set by broadcast.gd): no scoreboard, panel, radar, dial, caption, barks, hint plate, GOAL texture, YOU tag or distance plates (the house kit draws the bar, strip and banners), the dial words kept in shown",
               "source_sha256": "1ecbad1e5eba3f7b1a391c60e46e4d26ecbe6c49f287b733334b72f324b4dbf0"
             },
             {
@@ -75,6 +75,11 @@
               "file": "scripts/hud/pausecard.gd",
               "why": "robot soccer's words on the pause card: ROUND, KICK, SHOVE, BUMP",
               "source_sha256": "b042c7e178221c163d961d7597271b3429e4e51b527567a4a2857422d95b12e5"
+            },
+            {
+              "file": "scripts/hud/screen.gd",
+              "why": "lane huda (7 Dec): robot soccer on the house broadcast HUD (kernel 1.41): screen.gd builds scripts/hud/broadcast.gd beside thirdjam's layer and calls it each drawn frame (score bar, key strip, banners, boost status); a base candidate for every rink game once the kit is judged",
+              "source_sha256": "5e23737b39ffa0bc7be7022f7508b4560a4a29f2c8e81045be1f5a0b6ba8212d"
             },
             {
               "file": "scripts/hud/rules.gd",

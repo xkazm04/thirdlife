@@ -7,6 +7,7 @@ const Kit := preload("kit.gd")
 const PauseCard := preload("pausecard.gd")
 const Front := preload("front.gd")
 const GameSkin := preload("skin.gd")
+const Broadcast := preload("broadcast.gd")   # lane huda (7 Dec): the house broadcast kit (kernel 1.41) over thirdjam's layer
 ## The level chosen on HOME is an input (a key-less action tapped for frame 0), so a run replays from its record alone.
 const LEVEL_ACTIONS: Array = [&"level_rookie", &"level_pro", &"level_all_star"]
 const LEVEL_IDS: Array = ["rookie", "pro", "all_star"]
@@ -34,6 +35,7 @@ var ctx_                   # the pack's context (the paused painter has no other
 var kit                    # kit.gd
 var card                   # pausecard.gd: thirdjam's pause card
 var front                  # front.gd: thirdjam's title and HOME, before the match's frame 0
+var bc                     # broadcast.gd: the score bar, key strip, banners and status of the house kit
 var last_snap: Dictionary = {}
 var last_ui: Dictionary = {}
 var was_paused: bool = false
@@ -56,6 +58,7 @@ static func frame_of(screen, ctx, snap: Dictionary, human, last_in: Dictionary, 
 		var skin: Dictionary = GameSkin.of(ctx)                # the game's words and banks (data/skin.json, lane E1)
 		screen.view = Hud.new(screen.tl_hud.add_layer(&"hokej"), cart["game"], level, ctx.seed, GameSkin.bark_rows(ctx, skin), skin, GameSkin.commentary_rows(ctx, skin))
 		screen.ctx_ = ctx
+		screen.bc = Broadcast.new(screen.tl_hud, screen.view, skin)
 		screen.kit = Kit.new(screen.view.lay)
 		screen.card = PauseCard.new(screen.kit)
 		screen.front = Front.new(screen.kit, "rookie" if ctx.can_pause() and not ctx.root.has_meta(&"hokej_level") else level, skin)   # WP-10-03: a person's HOME lights ROOKIE
@@ -75,6 +78,7 @@ static func frame_of(screen, ctx, snap: Dictionary, human, last_in: Dictionary, 
 		ui["head"] = hw
 		ui["bones"] = screen.bone_points()
 	screen.view.frame(snap, ui)
+	screen.bc.frame(snap, ui)
 	screen.last_snap = snap
 	screen.last_ui = ui
 	return screen

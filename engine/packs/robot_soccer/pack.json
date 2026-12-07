@@ -1,7 +1,7 @@
 {
   "id": "game.robot_soccer",
   "version": "0.2.0",
-  "kernelApi": "1.30",
+  "kernelApi": "1.41",
   "title": "Robot Soccer",
   "capabilities": [
     "audio",

@@ -1,7 +1,7 @@
 {
   "id": "game.shield_wall",
   "version": "0.1.2",
-  "kernelApi": "1.33",
+  "kernelApi": "1.41",
   "title": "Shield wall: two against two",
   "capabilities": [
     "physics",
