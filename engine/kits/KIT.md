@@ -69,6 +69,7 @@ The part is then a valid `props[].kind` in every layout with no schema change.
 | `tl_kit.gd` | `TLKit`: API, spec table, param validation, hash |
 | `tl_kit_parts.gd` | `TLKitParts`: one builder branch per kind, collision helpers, `fracture`, `dynamic` |
 | `tl_mesh.gd` | `TLMesh`: the mesh generator toolbox (flat-shaded primitives per palette key, one surface, content hash, merge) |
+| `tl_kit_venue.gd` | `TLKitVenue`: paint helpers, the crowd, awning and bunting geometry (WP-02-05) |
 | `tl_kit_arena.gd`, `tl_kit_site.gd`, `tl_kit_house.gd`, `tl_kit_nature.gd`, `tl_kit_road.gd`, `tl_kit_wall.gd` | lane-B geometry generators the builders call |
 | `tl_kit_path.gd`, `tl_kit_terrain.gd` | spline and terrain (layouts only) |
 | `tl_kit_layout.gd`, `tl_kit_layout_build.gd`, `LAYOUT.md` | `tl.layout/1` validator, builder and contract |
@@ -124,9 +125,34 @@ The `auto_box` parts that were not blocks got bodies of their pieces (`kits/part
 
 `auto_box` stays for the parts that are a block (kerb, tyre_stack, lumber, pallet, cone, stones; crate is a box).
 
+## Venue (`TLKitVenue`, plan 02 WP-02-05, night of 6 Dec 2026)
+What every team venue needs, once, in the house look, so no pack paints its own lines or seats its own crowd.
+
+```gdscript
+var mk := TLMesh.new()
+TLKitVenue.rect(mk, Vector2(-20, -10), Vector2(20, 10), "grass_dark")     # zones at ZONE_Y = 0.003
+TLKitVenue.stripes(mk, lo, hi, 4.0, "grass")                              # every other band across X
+TLKitVenue.disc(mk, Vector2.ZERO, 0.3, "line_white")
+TLKitVenue.line(mk, Vector2(0, -10), Vector2(0, 10), 0.12, "line_white")  # lines at LINE_Y = 0.006
+TLKitVenue.arc(mk, Vector2.ZERO, 9.15, 0.12, 0.0, TAU, "line_white")       # one segment per 0.35 m, at least 8
+ctx.root.add_child(mk.instance("Paint"))
+var crowd := TLKit.build("crowd", {"length": 40, "rows": 8})   # at its stands' position and yaw: it sits on the seats
+TLKitVenue.cheer(crowd, 1.0, frame)                             # drawing only; amount 0 seats everyone
+```
+- Paint: two fixed layers and no other (zones under lines), palette keys only, into a `TLMesh` the caller owns.
+- `crowd`: the same `length`, `rows`, `row_depth`, `rise` as `stands`, so placed at its stands' transform every figure
+  sits on a seat (`TLKitVenue.seats(...)` is the stands' arithmetic); `fill` the share of seats taken, `seed` who sits
+  where. Six `MultiMeshInstance3D` children `Coat0..Coat5` (coats `jacket`, `cabin_trim`, `bot_body`, `pine`,
+  `roof_slate`, `plaster`), one seated figure of 36 triangles, each group with a `tl_hash` meta. No body.
+- `TLKitVenue.cheer(crowd, amount, frame)`: coat group i rises `amount * 0.22 * |sin(TAU * (frame + 7 i) / 36)|` m.
+- `awning`: a striped canopy (two palette keys), a valance, posts with steel bodies. `bunting`: a sagging line of
+  pennants along +X, no body.
+- Cases: `k.sh selftest venue` (`venue.paint.layers`, `venue.crowd.on_seats`, `venue.crowd.no_body`, `venue.cheer`);
+  the part loop builds the three parts from defaults and random params, twice, with equal hashes.
+
 <!-- generated below: do not edit by hand -->
 
-## Parts (38)
+## Parts (41)
 
 | Kind | Material tag | Fracturable | Triangles (defaults) | Bodies | What it is |
 |---|---|---|---|---|---|
@@ -167,6 +193,9 @@ The `auto_box` parts that were not blocks got bodies of their pieces (`kits/part
 | `paddle` | plastic |  | 312 | none: dynamic, `tl_shape` on the part | Paddle (bat) for paddle-and-ball games, long axis X. Dynamic prop: no body; tl_shape, tl_material and tl_mass_hint are on the part node. |
 | `crate` | wood | yes | 320 | Body (wood) | Wooden crate, pre-fractured (Intact / Pieces). |
 | `bench` | wood |  | 340 | Body (wood) | Town bench of planks on two end frames, centred on the origin; a person sits facing +Z. |
+| `crowd` | fabric |  | 20160 | none | Seated crowd for a `stands` part built with the same length, rows, row_depth and rise: six coat groups of one seated figure (MultiMesh), facing +Z. No body. TLKitVenue.cheer makes it rise. |
+| `awning` | steel |  | 148 | Body (steel) | Striped canopy centred on X: front edge at z = 0 and `height`, sloping up towards -Z, a valance in front, posts at the front (bodies, steel). |
+| `bunting` | fabric |  | 264 | none | A sagging line of pennants along +X from the origin, both ends at y = 0 (place it at height). No body. |
 | `street_lamp` | steel |  | 256 | Body (steel) | Street lamp: stone foot, iron post, an arm over +Z with a lantern (its light is skipped in headless). |
 
 ## Params per part
@@ -420,6 +449,37 @@ No params.
 |---|---|---|---|---|
 | `length` | float | `1.8` | 1.0..3.0 | length along X (m) |
 | `back` | bool | `true` |  | a backrest on the -Z side |
+
+### `crowd`
+| Param | Type | Default | Range / values | Meaning |
+|---|---|---|---|---|
+| `length` | float | `52.0` | 4.0..120.0 | length along X (m), as its stands |
+| `rows` | int | `10` | 1..20 | rows of seats, as its stands |
+| `row_depth` | float | `0.95` | 0.6..1.6 | depth of a row (m), as its stands |
+| `rise` | float | `0.46` | 0.2..0.9 | height of a row (m), as its stands |
+| `fill` | float | `0.7` | 0.0..1.0 | share of seats taken |
+| `seed` | int | `32` | 0..1000000 | who sits where, in which coat |
+
+### `awning`
+| Param | Type | Default | Range / values | Meaning |
+|---|---|---|---|---|
+| `length` | float | `8.0` | 2.0..60.0 | length along X (m) |
+| `depth` | float | `3.0` | 1.0..8.0 | depth towards -Z (m) |
+| `height` | float | `3.0` | 2.0..8.0 | front edge height (m) |
+| `stripes` | int | `8` | 2..40 | stripes along X |
+| `color_a` | key | `"curb_red"` | a palette key | palette key of the odd stripes |
+| `color_b` | key | `"curb_white"` | a palette key | palette key of the even stripes |
+| `posts` | bool | `true` |  | posts under the front edge |
+
+### `bunting`
+| Param | Type | Default | Range / values | Meaning |
+|---|---|---|---|---|
+| `length` | float | `20.0` | 2.0..80.0 | length along X (m) |
+| `sag` | float | `0.8` | 0.0..3.0 | sag at the middle (m) |
+| `step` | float | `1.6` | 0.4..3.0 | pennant spacing (m) |
+| `flag_h` | float | `0.9` | 0.2..1.5 | pennant height (m) |
+| `color_a` | key | `"flag_a"` | a palette key | palette key of the odd pennants |
+| `color_b` | key | `"flag_b"` | a palette key | palette key of the even pennants |
 
 ### `street_lamp`
 | Param | Type | Default | Range / values | Meaning |

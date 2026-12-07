@@ -7,6 +7,7 @@ extends SceneTree
 ##   rig        every rig builds; every clip plays 120 frames (tick + set_locomotion) with finite bone poses; the same
 ##              clip run twice gives the same pose hash (determinism); sockets; budgets (triangles, bones)
 ##   layout     every layout in kits_lab/layouts validates and builds; two builds give the same hash; triangle budget
+##   venue      WP-02-05 TLKitVenue: paint layers, a crowd on its stands' seats, no body under crowd or bunting, the cheer
 ##   refs       nothing under kits/, rigs/, style/ references a path outside those three directories; no global random
 ##              call, no wall-clock read
 ## Exit code 1 when any case fails. Everything is counted in frames; nothing depends on wall time.
@@ -40,6 +41,8 @@ func _initialize() -> void:
 		_layouts()
 	if only == "" or only == "refs":
 		_refs()
+	if only == "" or only == "venue":
+		_venue()
 	print("[selftest] %d passed, %d failed: %s" % [passes, fails, "RESULT PASS" if fails == 0 else "RESULT FAIL"])
 	quit(1 if fails > 0 else 0)
 
@@ -120,7 +123,7 @@ func _convention(n: Node3D, kind: String, spec: Dictionary) -> PackedStringArray
 	while stack.size() > 0:
 		var c: Node = stack.pop_back()
 		stack.append_array(c.get_children())
-		if c is MeshInstance3D:
+		if c is MeshInstance3D or c is MultiMeshInstance3D:   # WP-02-05: a crowd draws with MultiMeshes
 			meshes += 1
 		if c is RigidBody3D:
 			out.append("a kit part must not create rigid bodies")
@@ -361,3 +364,62 @@ func _scan(dir_path: String, banned: Array, bad: PackedStringArray) -> void:
 					# a call on a seeded generator (rng.randf(), mk.rng.randf_range()) is the allowed form
 					if j >= 0 and (j == 0 or code[j - 1] != "."):
 						bad.append("%s:%d uses %s" % [f, ln, b])
+
+
+## WP-02-05: the venue kit's own cases (TLKitVenue): paint layers, a crowd on its stands' seats, no body, the cheer.
+func _venue() -> void:
+	var mk: TLMesh = TLMesh.new()
+	TLKitVenue.rect(mk, Vector2(-2, -1), Vector2(2, 1), "grass_dark")
+	var zone_y: Array = []
+	for p: Vector3 in mk.all_points():
+		if not zone_y.has(p.y):
+			zone_y.append(p.y)
+	var ml: TLMesh = TLMesh.new()
+	TLKitVenue.line(ml, Vector2(0, -1), Vector2(0, 1), 0.12, "line_white")
+	TLKitVenue.arc(ml, Vector2.ZERO, 3.0, 0.12, 0.0, PI, "line_white")
+	var line_y: Array = []
+	for p: Vector3 in ml.all_points():
+		if not line_y.has(p.y):
+			line_y.append(p.y)
+	ok(zone_y.size() == 1 and absf(float(zone_y[0]) - TLKitVenue.ZONE_Y) < 1e-6 and line_y.size() == 1 and absf(float(line_y[0]) - TLKitVenue.LINE_Y) < 1e-6,
+		"venue.paint.layers", "zones at %s, lines at %s" % [str(zone_y), str(line_y)])
+	var p: Dictionary = {"length": 30.0, "rows": 6, "row_depth": 0.95, "rise": 0.46}
+	var stands: Node3D = TLKit.build("stands", p)
+	var crowd: Node3D = TLKit.build("crowd", p)
+	# every figure's origin (kept on its coat group as meta tl_places; a headless MultiMesh keeps no transforms) lies on a
+	# seat top of the stands mesh itself: a stands vertex at the same height, within the seat's half width and depth
+	var seat_v: PackedVector3Array = PackedVector3Array()
+	for n: Node in stands.get_children():
+		if n is MeshInstance3D:
+			var am: ArrayMesh = (n as MeshInstance3D).mesh as ArrayMesh
+			for si: int in am.get_surface_count():
+				seat_v.append_array(am.surface_get_arrays(si)[Mesh.ARRAY_VERTEX])
+	var bad: int = 0
+	var count: int = 0
+	for c: Node in crowd.get_children():
+		if c is MultiMeshInstance3D:
+			var places: PackedVector3Array = c.get_meta("tl_places", PackedVector3Array())
+			if places.size() != (c as MultiMeshInstance3D).multimesh.instance_count:
+				bad += 1
+			for o: Vector3 in places:
+				count += 1
+				var on_seat: bool = false
+				for v: Vector3 in seat_v:
+					if absf(v.y - o.y) < 0.002 and absf(v.x - o.x) <= 0.26 and absf(v.z - o.z) <= 0.23:
+						on_seat = true
+						break
+				if not on_seat:
+					bad += 1
+	var tops: PackedVector3Array = TLKitVenue.seats(30.0, 6, 0.95, 0.46)
+	ok(count > 0 and bad == 0, "venue.crowd.on_seats", "%d figures on %d seats, %d off a seat" % [count, tops.size(), bad])
+	var bun: Node3D = TLKit.build("bunting", {})
+	var bodies: int = crowd.find_children("*", "PhysicsBody3D", true, false).size() + bun.find_children("*", "PhysicsBody3D", true, false).size()
+	bun.free()
+	ok(bodies == 0, "venue.crowd.no_body", "%d bodies under crowd and bunting" % bodies)
+	TLKitVenue.cheer(crowd, 0.0, 9)
+	var y0: float = (crowd.get_node("Coat0") as Node3D).position.y
+	TLKitVenue.cheer(crowd, 1.0, 9)
+	var y1: float = (crowd.get_node("Coat0") as Node3D).position.y
+	ok(y0 == 0.0 and y1 > 0.0, "venue.cheer", "amount 0: %.3f, amount 1 at frame 9: %.3f" % [y0, y1])
+	stands.free()
+	crowd.free()

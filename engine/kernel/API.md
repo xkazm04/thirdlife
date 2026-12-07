@@ -1,9 +1,9 @@
-# Third Life kernel API (kernelApi 1.38)
+# Third Life kernel API (kernelApi 1.39)
 
-**Version 1.38 (major 1 frozen by P7 on 2026-11-11; minors are additions).** The version is the `KERNEL_API` constant of
+**Version 1.39 (major 1 frozen by P7 on 2026-11-11; minors are additions).** The version is the `KERNEL_API` constant of
 `kernel/runner/manifest.gd`. Every class, method, signal, property and constant a pack may use is written down by a
-machine in `docs/generated/API-V1.json` and `tl arch` guards it: section 22. `"kernelApi": "1.38"` in `pack.json` (any
-`"1.x"` up to 1.38 runs; `"0.1"`, the name the 1.0 surface had before, still runs).
+machine in `docs/generated/API-V1.json` and `tl arch` guards it: section 22. `"kernelApi": "1.39"` in `pack.json` (any
+`"1.x"` up to 1.39 runs; `"0.1"`, the name the 1.0 surface had before, still runs).
 
 What a pack may use. A pack is a directory (`contracts/PACK.md`); the kernel loads it, runs it at a fixed 60 physics
 frames per second and verifies it (`contracts/RUNNER.md`). Everything a pack needs is a global class starting with
@@ -1539,3 +1539,19 @@ writes, once. Do not build a sky of walls or switch lamp boxes on and off: ask f
   state hash never depends on it (light is drawing only). A rig with meta `tl_style_shared` (a world) refuses.
 - Whole-process, like `TLStyleHall`: meant for a game alone (a dungeon, `tl play`, a capture).
 - Selftest block 881 (`style.mood.names`, `.plan`, `.refuse`, `.headless`, `.noon`).
+
+## 37. The venue kit: `TLKitVenue` and the parts `crowd`, `awning`, `bunting` (capability `kit`, 1.39)
+
+Addition in 1.39 (night of 6 Dec, lane look, WP-02-05). The parts every team venue needs, in the house look: a pack
+never paints its own lines or seats its own crowd again. Details and pictures: `kits/KIT.md` "Venue".
+
+| Member | Does |
+|---|---|
+| `TLKitVenue.line(mk, a: Vector2, b: Vector2, width, key)`, `arc(mk, c, r, width, from, to, key)` | painted lines into the caller's `TLMesh`, at `LINE_Y` 0.006 |
+| `TLKitVenue.rect(mk, lo, hi, key)`, `stripes(mk, lo, hi, step, key)`, `disc(mk, c, r, key)` | painted zones at `ZONE_Y` 0.003 (under the lines) |
+| `TLKitVenue.seats(length, rows, row_depth, rise) -> PackedVector3Array` | the seat tops of a `stands` part with those params, in its frame |
+| `TLKitVenue.cheer(crowd: Node3D, amount: float, frame: int)` | the crowd's coat groups rise and sit; drawing only, the caller gives the frame; 0 seats everyone |
+| parts `crowd`, `awning`, `bunting` (`TLKit.build`) | a seated crowd for a `stands` part (same params, no body); a striped awning (steel posts); pennants along +X (no body) |
+
+- A crowd has no body and its figures are drawing only, so a crowd never moves a state hash; an awning's posts are
+  static bodies (they do).

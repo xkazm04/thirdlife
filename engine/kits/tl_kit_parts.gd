@@ -377,6 +377,16 @@ static func make(kind: String, n: Node3D, p: Dictionary) -> void:
 				ll.omni_attenuation = 1.4
 				ll.position = Vector3(0, lh - 0.45, 0.42)
 				n.add_child(ll)
+		"crowd":           # WP-02-05: seated figures on a stands part's seats (MultiMeshes, no body)
+			TLKitVenue.build_crowd(n, p)
+		"awning":
+			mesh(n, TLKitVenue.awning(p))
+			if bool(p["posts"]):
+				var ab: StaticBody3D = body(n, "steel")
+				for x: float in TLKitVenue.post_xs(float(p["length"])):
+					cyl(ab, 0.05, float(p["height"]), Vector3(x, float(p["height"]) * 0.5, -0.05))
+		"bunting":
+			mesh(n, TLKitVenue.bunting(p), "Mesh", false)
 		"stones":
 			for i: int in int(p["count"]):
 				mk.box(Vector3(0.5, 0.5, 0.5), "stone", Color(0.9 + 0.05 * (i % 2), 0.9, 0.9), 0.05, Vector3(i * 0.62, 0.25, -0.1 * (i % 2)))

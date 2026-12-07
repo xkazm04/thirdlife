@@ -99,6 +99,19 @@ const PARTS: Dictionary = {
 		"size": ["float", 1.0, 0.3, 3.0, "edge length (m)"], "cells": ["int", 6, 3, 12, "pieces"], "seed": ["int", 3, 0, 1000000, "fracture pattern"]}],
 	"bench": ["Town bench of planks on two end frames, centred on the origin; a person sits facing +Z.", "wood", false, {
 		"length": ["float", 1.8, 1.0, 3.0, "length along X (m)"], "back": ["bool", true, "", "", "a backrest on the -Z side"]}],
+	"crowd": ["Seated crowd for a `stands` part built with the same length, rows, row_depth and rise: six coat groups of one seated figure (MultiMesh), facing +Z. No body. TLKitVenue.cheer makes it rise.", "fabric", false, {
+		"length": ["float", 52.0, 4.0, 120.0, "length along X (m), as its stands"], "rows": ["int", 10, 1, 20, "rows of seats, as its stands"],
+		"row_depth": ["float", 0.95, 0.6, 1.6, "depth of a row (m), as its stands"], "rise": ["float", 0.46, 0.2, 0.9, "height of a row (m), as its stands"],
+		"fill": ["float", 0.7, 0.0, 1.0, "share of seats taken"], "seed": ["int", 32, 0, 1000000, "who sits where, in which coat"]}],
+	"awning": ["Striped canopy centred on X: front edge at z = 0 and `height`, sloping up towards -Z, a valance in front, posts at the front (bodies, steel).", "steel", false, {
+		"length": ["float", 8.0, 2.0, 60.0, "length along X (m)"], "depth": ["float", 3.0, 1.0, 8.0, "depth towards -Z (m)"],
+		"height": ["float", 3.0, 2.0, 8.0, "front edge height (m)"], "stripes": ["int", 8, 2, 40, "stripes along X"],
+		"color_a": ["key", "curb_red", "", "", "palette key of the odd stripes"], "color_b": ["key", "curb_white", "", "", "palette key of the even stripes"],
+		"posts": ["bool", true, "", "", "posts under the front edge"]}],
+	"bunting": ["A sagging line of pennants along +X from the origin, both ends at y = 0 (place it at height). No body.", "fabric", false, {
+		"length": ["float", 20.0, 2.0, 80.0, "length along X (m)"], "sag": ["float", 0.8, 0.0, 3.0, "sag at the middle (m)"],
+		"step": ["float", 1.6, 0.4, 3.0, "pennant spacing (m)"], "flag_h": ["float", 0.9, 0.2, 1.5, "pennant height (m)"],
+		"color_a": ["key", "flag_a", "", "", "palette key of the odd pennants"], "color_b": ["key", "flag_b", "", "", "palette key of the even pennants"]}],
 	"street_lamp": ["Street lamp: stone foot, iron post, an arm over +Z with a lantern (its light is skipped in headless).", "steel", false, {
 		"height": ["float", 4.2, 3.0, 6.0, "height of the post (m)"], "light": ["bool", true, "", "", "add the lantern's light"]}],
 }
