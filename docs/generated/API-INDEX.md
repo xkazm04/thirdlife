@@ -5,7 +5,7 @@ Public surface of the kernel API, kits, rigs and style, read from the GDScript s
 `tl arch` fails (rule `api-index-fresh`) when this file is stale. Members are sorted by name; `static` marks a class-level function; names starting with `_` are omitted. Hand-written reference: `engine/kernel/API.md`.
 The same surface as a contract a machine checks (kernel API version, rule `api-v1`): `docs/generated/API-V1.json`.
 
-Classes: 54
+Classes: 56
 
 ## TLAudio
 
@@ -323,20 +323,36 @@ Properties: `font_size: int`
 - `func add_layer(id: StringName, unit_h: float = 1080.0) -> TLHudLayer`
 - `func add_score(rules: TLRules, side: String, anchor: StringName = &"top_left", caption: String = "") -> void`
 - `func add_speed(source: Callable, unit: String = "km/h", anchor: StringName = &"bottom_right") -> void`
-- `func add_tag(id: StringName, node: Node3D, text: String = "", offset: Vector3 = Vector3(0, 2.3, 0)) -> void`
+- `func add_tag(id: StringName, node: Node3D, text: String = "", offset: Vector3 = Vector3(0, 2.3, 0), opts: Dictionary = {}) -> void`
+- `func banner(text: String, opts: Dictionary = {}) -> void`
+- `func broadcast_rects(at: Vector2i = Vector2i.ZERO) -> Dictionary`
+- `func broadcast_state() -> Dictionary`
+- `func clear_banner() -> void`
+- `func clear_banners() -> void`
 - `func configure_widgets(catalog: Variant, layout: Variant) -> bool`
 - `func controls() -> Array`
 - `static func create() -> TLHud`
 - `static func hide_all(of_pack: TLContext = null) -> void`
 - `func on_paused(handler: Callable) -> void`
 - `func remove_widget(id: StringName) -> void`
+- `func score_bar(sides: Array, opts: Dictionary = {}) -> void`
 - `func set_align(id: StringName, align: StringName) -> void`
+- `func set_clock(text: String) -> void`
+- `func set_clock_frames(frames: int, mode: StringName = &"down") -> void`
+- `func set_clock_text(text: String) -> void`
 - `func set_color(id: StringName, color: Variant) -> void`
 - `func set_controls(rows: Array, opts: Dictionary = {}) -> void`
+- `func set_level(text: String) -> void`
+- `func set_meter(side: StringName, frac: float) -> void`
+- `func set_period(text: String) -> void`
 - `func set_phase(phase: StringName) -> void`
 - `func set_plate(id: StringName, on: bool = true) -> void`
 - `func set_readout(id: StringName, reading: Dictionary) -> void`
+- `func set_score(side: StringName, value: int) -> void`
+- `func set_status(id: StringName, reading: Dictionary) -> void`
+- `func set_tag_bars(id: StringName, bars: Array) -> void`
 - `func set_text(id: StringName, text: String) -> void`
+- `func tag_bars_of(id: StringName) -> Array`
 - `func text_of(id: StringName) -> String`
 
 ## TLHudLayer
@@ -1010,3 +1026,45 @@ Consts: `PRESETS`
 Properties: `frames_left: int`, `one_shot: bool`, `particles: CPUParticles3D`, `preset: StringName`
 
 - `func stop() -> void`
+
+## tl_hud_broadcast
+
+`engine/kernel/api/tl_hud_broadcast.gd` extends `RefCounted`
+
+> Kernel 1.41 (lane hudkit, 7 Dec): the house broadcast HUD kit behind TLHud's score_bar, banner, set_status and the
+
+Consts: `BANNER_CENTRE_H`, `BANNER_GAP`, `BANNER_IN`, `BANNER_LOWER`, `BANNER_LOWER_H`, `BANNER_OUT`, `BANNER_QUEUE_MAX`, `BANNER_TOP_H`, `BAR_H`, `BAR_MAX_W`, `BAR_Y`, `CAP_EM`, `CAP_FLOOR`, `CHIP`, `CLOCK_W`, `DIM`, `EDGE`, `FACES_PATH`, `HOUSE`, `INK`, `MIDDLE_TOP`, `NAME_W`, `PANEL`, `SAFE`, `SCORE_W`, `STATUS_MAX`, `STATUS_SIZE`, `STRIP_COMPACT`, `STRIP_FULL_FRAMES`, `STRIP_H`, `STRIP_SHARE`, `TAB_H`, `TEXT`, `TYPE`, `UNIT_H`
+
+Properties: `clock_mode: StringName`, `ctx`, `current: Dictionary`, `hud`, `meters`, `names_on`, `pushed`, `queue: Array`, `rows_max`, `rules`, `sides: Array`, `status`, `strip_frames`, `strip_on`
+
+- `func banner(text: String, opts: Dictionary) -> void`
+- `func clear_banner() -> void`
+- `func clear_banners() -> void`
+- `static func clock_is_digits(text: String) -> bool`
+- `func layout(ext: Vector2, clear_bottom: float = 0.0) -> Dictionary`
+- `func rects_px(px: Vector2, clear_px: float) -> Dictionary`
+- `func score_bar(list: Array, opts: Dictionary) -> bool`
+- `func set_clock(text: String) -> void`
+- `func set_clock_frames(frames: int, mode: StringName) -> void`
+- `func set_level(text: String) -> void`
+- `func set_meter(id: String, frac: float) -> void`
+- `func set_period(text: String) -> void`
+- `func set_score(id: String, value: int) -> void`
+- `func set_status(id: String, r: Dictionary) -> void`
+- `func state() -> Dictionary`
+- `func strip_alpha() -> float`
+- `func strip_rows() -> Array`
+- `func tag_bars(bars: Array) -> Variant`
+- `func tick() -> void`
+- `func values() -> Dictionary`
+
+## tl_hud_broadcast_draw
+
+`engine/kernel/api/tl_hud_broadcast_draw.gd` extends `RefCounted`
+
+> Kernel 1.41: the broadcast kit's drawing (tl_hud_broadcast.gd holds the state and the layout). Static functions on the
+
+Consts: `B`
+
+- `static func draw(bc, lay, ext: Vector2, clear_bottom: float) -> void`
+- `static func tag_bars(lay, at: Vector2, bars: Array) -> void`

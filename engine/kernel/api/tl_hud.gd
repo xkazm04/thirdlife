@@ -23,6 +23,8 @@ const ANCHORS: Dictionary = {
 const _STOCK_PATH := "res://style/hud/stock.gd"
 const _LAYOUT_PATH := "res://style/hud/layout.gd"
 const _SHEET_PATH := "res://style/hud/sheet.gd"
+const _BC_PATH := "res://kernel/api/tl_hud_broadcast.gd"
+const _BC_DRAW_PATH := "res://kernel/api/tl_hud_broadcast_draw.gd"
 
 ## Kept for packs written against API 1.5.
 const INK: Color = Color(0.05, 0.05, 0.08)
@@ -41,6 +43,11 @@ var _inks := {"ink": INK, "paper": Color.WHITE, "marker": Color.WHITE}
 var _village_hud := false
 var _input: TLInput = null         # 1.33: the pack's input at create(), for controls()
 var _controls: Array = []          # 1.33: [[actions: Array[StringName], is_list: bool, word: String]]
+var _ctx: TLContext = null         # 1.41: the pack's context at create()
+var _bc = null                     # 1.41: the broadcast kit (tl_hud_broadcast.gd), made by the first kit call
+var _bc_draw: GDScript = null
+var _bc_layer: TLHudLayer = null   # not made headless
+var _tag_layer: TLHudLayer = null  # 1.41: tag bars; not made headless
 
 
 func _init() -> void:
@@ -59,6 +66,7 @@ static func create() -> TLHud:
 		h.visible = TLContext.current.on_stage      # N7 (N5b patch 2): in a world only the stage pack's HUD is shown
 		h._village_hud = not TLContext.current.instance.is_empty()
 		h._input = TLContext.current.input
+		h._ctx = TLContext.current
 	return h
 
 
@@ -225,13 +233,37 @@ func add_label(id: StringName, text: String, anchor: StringName = &"top_left") -
 	_make(id, anchor, Callable()).text = text
 
 
-## Centre a text widget just above a local-space point on a target, using this pack's active view.
-func add_tag(id: StringName, node: Node3D, text: String = "", offset: Vector3 = Vector3(0, 2.3, 0)) -> void:
+## Centre a text widget just above a local-space point on a target, using this pack's active view. 1.41: opts `bars`
+## (see set_tag_bars) puts a no-text bar strip there, drawn only in a window.
+func add_tag(id: StringName, node: Node3D, text: String = "", offset: Vector3 = Vector3(0, 2.3, 0), opts: Dictionary = {}) -> void:
+	for k: Variant in opts:
+		if str(k) != "bars":
+			push_error("TLHud.add_tag: unknown option '%s'" % str(k))
+			return
 	var label := _make(id, &"top_left", Callable())
 	label.text = text
 	label.hide()
 	_tags[id] = {"node": node, "offset": offset}
 	_layout_dirty = true
+	if opts.has("bars"):
+		set_tag_bars(id, opts["bars"])
+
+
+## 1.41. A tag's bars: up to 2 rows [frac 0..1, Color or palette key] (health, posture), drawn above the tag's point
+## (above its text when it has one); [] removes them. Headless nothing is drawn; tag_bars_of(id) reads them back.
+func set_tag_bars(id: StringName, bars: Array) -> void:
+	var keep: Variant = _kit().tag_bars(bars) if _tags.has(id) else _kit()._err("set_tag_bars: no tag '%s'" % id)
+	if not (keep is Array):
+		return
+	_tags[id]["bars"] = keep
+	if not keep.is_empty() and _tag_layer == null and DisplayServer.get_name() != "headless":
+		_tag_layer = add_layer(&"_tag_bars", 720.0)
+		if _bc_draw == null:
+			_bc_draw = load(_BC_DRAW_PATH)
+
+
+func tag_bars_of(id: StringName) -> Array:
+	return (_tags[id] as Dictionary).get("bars", []) if _tags.has(id) else []
 
 
 ## K5 (1.20). A painter layer (TLHudLayer) in layout units over the whole screen, drawn under this HUD's labels; the
@@ -268,11 +300,16 @@ func _paused_tick(frame: int) -> void:
 
 ## 1.33 (WP-10-04). The pack's controls by action, for the frame's pause card in the exe: rows `[actions, word]`, where
 ## `actions` is one declared action or a list of them and `word` says what it does ("jump", "move"). Nothing is drawn by
-## the HUD itself. `opts` knows no key in this version. A bad row, an undeclared action or an unknown key is an error and
-## the call does nothing. Call it after `ctx.input.declare`.
+## the HUD itself unless `opts.strip` is true (1.41, WP-10-11): then the broadcast kit's key strip shows them bottom left,
+## at most `opts.rows_max` rows (default 6). A bad row, an undeclared action or an unknown key is an error and the call
+## does nothing. Call it after `ctx.input.declare`.
 func set_controls(rows: Array, opts: Dictionary = {}) -> void:
-	if not opts.is_empty():
-		push_error("TLHud.set_controls: unknown option '%s'" % str(opts.keys()[0]))
+	for k: Variant in opts:
+		if not str(k) in ["strip", "rows_max"]:
+			push_error("TLHud.set_controls: unknown option '%s'" % str(k))
+			return
+	if (opts.has("strip") and not (opts["strip"] is bool)) or (opts.has("rows_max") and not (opts["rows_max"] is int and int(opts["rows_max"]) >= 1)):
+		push_error("TLHud.set_controls: strip is a bool and rows_max an int of 1 or more")
 		return
 	var keep: Array = []
 	for r: Variant in rows:
@@ -288,6 +325,10 @@ func set_controls(rows: Array, opts: Dictionary = {}) -> void:
 			names.append(StringName(a))
 		keep.append([names, list, str((r as Array)[1])])
 	_controls = keep
+	if bool(opts.get("strip", false)) or _bc != null:
+		var bc = _kit()
+		bc.strip_on = bool(opts.get("strip", false))
+		bc.rows_max = int(opts.get("rows_max", 6))
 
 
 ## 1.33. The controls as a person reads them now, `[[cap, word]]`, resolved from the live bindings at the call: one action
@@ -382,6 +423,8 @@ func add_bound(id: StringName, source: Callable, anchor: StringName = &"top_left
 
 
 func _physics_process(_delta: float) -> void:
+	if _bc != null and visible:
+		_bc.tick()
 	for w: Dictionary in _widgets.values():
 		var label: Label = w.label
 		var source: Callable = w.source
@@ -436,6 +479,12 @@ func _arrange_labels() -> void:
 
 
 func _process(_delta: float) -> void:
+	if visible and _bc_layer != null:
+		var px := get_viewport().get_visible_rect().size
+		var k: float = 720.0 / maxf(px.y, 1.0)
+		_bc_draw.draw(_bc, _bc_layer, px * k, _vertical_clearance(px).y * k)
+	if _tag_layer != null:
+		_tag_layer.clear()
 	if not visible or _tags.is_empty():
 		return
 	var cam := _cameras.active if is_instance_valid(_cameras) else null
@@ -444,6 +493,12 @@ func _process(_delta: float) -> void:
 	for id: StringName in _tags:
 		var label: Label = _widgets[id].label
 		label.visible = _place_tag(label, _tags[id], cam, rect, fit)
+		var bars: Array = (_tags[id] as Dictionary).get("bars", [])
+		if _tag_layer != null and not bars.is_empty() and is_instance_valid(cam) and is_instance_valid(_tags[id].node):
+			var head: Vector3 = _tag_layer.project((_tags[id].node as Node3D).global_transform * (_tags[id].offset as Vector3))
+			var lift: float = label.size.y * fit * 720.0 / maxf(rect.size.y, 1.0) + 4.0 if label.visible else 0.0
+			if head.z > 0.0:
+				_bc_draw.tag_bars(_tag_layer, Vector2(head.x, head.y - lift), bars)
 
 
 func _place_tag(label: Label, tag: Dictionary, cam: Camera3D, rect: Rect2, fit: float) -> bool:
@@ -462,3 +517,77 @@ func _place_tag(label: Label, tag: Dictionary, cam: Camera3D, rect: Rect2, fit: 
 	label.scale = Vector2.ONE * fit
 	label.position = (screen - label.size * fit * Vector2(0.5, 1.0)).round()
 	return true
+
+
+# ------------------------------------------------------------------ 1.41: the broadcast kit (lane hudkit; API.md section 32)
+func _kit():
+	if _bc == null:
+		_bc = (load(_BC_PATH) as GDScript).new(self, _ctx)
+		if DisplayServer.get_name() != "headless":
+			_bc_draw = load(_BC_DRAW_PATH)
+			_bc_layer = add_layer(&"_broadcast", 720.0)
+	return _bc
+
+
+## The score bar, top centre: `sides` is a list of 1-4 {id, name, color}; opts rules (TLRules), clock (down|up|off), names.
+func score_bar(sides: Array, opts: Dictionary = {}) -> void:
+	_kit().score_bar(sides, opts)
+
+
+func set_score(side: StringName, value: int) -> void:
+	_kit().set_score(String(side), value)
+
+
+func set_clock(text: String) -> void:
+	_kit().set_clock(text)
+
+
+## Short free text in the clock cell when the game has no clock ("FIRST TO 3"); the same as set_clock.
+func set_clock_text(text: String) -> void:
+	_kit().set_clock(text)
+
+
+func set_clock_frames(frames: int, mode: StringName = &"down") -> void:
+	_kit().set_clock_frames(frames, mode)
+
+
+func set_period(text: String) -> void:
+	_kit().set_period(text)
+
+
+func set_level(text: String) -> void:
+	_kit().set_level(text)
+
+
+func set_meter(side: StringName, frac: float) -> void:
+	_kit().set_meter(String(side), frac)
+
+
+## One event banner at a time from a priority queue; opts sub, place (lower|top|centre), priority, frames, side, color.
+func banner(text: String, opts: Dictionary = {}) -> void:
+	_kit().banner(text, opts)
+
+
+func clear_banners() -> void:
+	_kit().clear_banners()
+
+
+## The shown banner goes (one of frames 0 stays until this or a higher priority); the next queued one comes in.
+func clear_banner() -> void:
+	_kit().clear_banner()
+
+
+## A status row bottom right (at most 2): {label, value, frac, color}; the empty dictionary hides it.
+func set_status(id: StringName, reading: Dictionary) -> void:
+	_kit().set_status(String(id), reading)
+
+
+## What the kit shows now, as data (works headless): score, clock, period, level, banner, queued, status, strip, strip_alpha.
+func broadcast_state() -> Dictionary:
+	return _kit().state()
+
+
+## The kit's boxes in px for a window of `at` (default: this window): bar, tab, strip, status (Array), banner.
+func broadcast_rects(at: Vector2i = Vector2i.ZERO) -> Dictionary:
+	var px: Vector2 = Vector2(at) if at != Vector2i.ZERO else get_viewport().get_visible_rect().size
+	return _kit().rects_px(px, _vertical_clearance(px).y)
