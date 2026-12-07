@@ -73,3 +73,8 @@ func _play(cue: String, at: Variant, mine: bool, strength: float) -> void:
 	var where: Variant = g.ctx.root.to_global(at + Vector3.UP * 1.2) if at is Vector3 else null
 	var opts: Dictionary = {} if strength < 0.0 else {"strength": strength}
 	TLAudio.play(StringName(cue), where, 0.0 if mine else float(sheet["other_fight_db"]), opts)
+
+
+## A shake as a share of the frame height at `at` (data/feel.json "shake", WP-04-09), times `k` (the mate's fight: less).
+func shake(key: String, at: Vector3, k: float, frames: int) -> void:
+	g.ctx.cameras.shake_share(float(sheet["shake"][key]) * k, frames, at)

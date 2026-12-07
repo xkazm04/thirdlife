@@ -1155,3 +1155,7 @@ PASS, `selftest.sh world.` 15 passed 0 failed, `export.sh --commit p14c` built i
 - Not built: plan 10's house control panel drawn by the HUD (`tl_hud_controls.gd`, `set_controls` opts `strip`,
   `rows_max`) and the four games dropping their key lines during play; it needs an API minor and edits in packs other
   lanes hold tonight.
+
+- 7 Dec 2026, night of 6 Dec (lane sound): WP-04-09 `ctx.cameras.shake_share(share, frames, at)` (kernel API 1.40,
+  API.md section 38): a shake as a share of the frame height at the point watched, so one number reads the same in
+  every game; `shake` unchanged. Selftest 723 (`kernel/feel/shake_share_case.gd`); shield wall's shakes are shares.

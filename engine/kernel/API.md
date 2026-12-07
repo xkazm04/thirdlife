@@ -1,9 +1,9 @@
-# Third Life kernel API (kernelApi 1.39)
+# Third Life kernel API (kernelApi 1.40)
 
-**Version 1.39 (major 1 frozen by P7 on 2026-11-11; minors are additions).** The version is the `KERNEL_API` constant of
+**Version 1.40 (major 1 frozen by P7 on 2026-11-11; minors are additions).** The version is the `KERNEL_API` constant of
 `kernel/runner/manifest.gd`. Every class, method, signal, property and constant a pack may use is written down by a
-machine in `docs/generated/API-V1.json` and `tl arch` guards it: section 22. `"kernelApi": "1.39"` in `pack.json` (any
-`"1.x"` up to 1.39 runs; `"0.1"`, the name the 1.0 surface had before, still runs).
+machine in `docs/generated/API-V1.json` and `tl arch` guards it: section 22. `"kernelApi": "1.40"` in `pack.json` (any
+`"1.x"` up to 1.40 runs; `"0.1"`, the name the 1.0 surface had before, still runs).
 
 What a pack may use. A pack is a directory (`contracts/PACK.md`); the kernel loads it, runs it at a fixed 60 physics
 frames per second and verifies it (`contracts/RUNNER.md`). Everything a pack needs is a global class starting with
@@ -602,6 +602,7 @@ a part in the same convention from boxes.
 | `ctx.cameras.subject_px(subject) -> float` | how much of the frame height `subject` covers now in the active view: the height of the screen rectangle around its visible meshes, clipped to the frame; 0 when off screen or behind the camera. 0.08 is a small actor, 0.2 a clear one, 0.35 a portrait |
 | `ctx.cameras.set_subject(view, subject)`, `subject_of(view) -> Node3D` | names the main actor of a view without moving it (a fixed view that must keep a whole court in sight) |
 | `ctx.cameras.shake(amount, frames)` | impact shake on the active view: `amount` metres at the lens (0.05 a tap, 0.3 a crash), fading over `frames` physics frames. A stronger shake still running is kept |
+| `ctx.cameras.shake_share(share, frames, at = null) -> float` | 1.40: the same shake given as a share of the frame height at `at` (default the active view's subject, else 10 m ahead): about 0.005 a tap, 0.025 a solid hit, 0.045 a crash, so one number reads the same in every game; returns the metres (section 38) |
 | `TLOrbitCam.orbit_by(yaw_deg, pitch_deg)`, `zoom_by(metres)`, `bind_actions(input, {yaw_left, yaw_right, pitch_up, pitch_down, zoom_in, zoom_out})`, `yaw_basis() -> Basis` | the camera on screen also turns with the pointer actions of `ctx.input` (`TLInput.LOOK_X`, `LOOK_Y`, `ZOOM`: right-button drag, 0.2 degrees of yaw and 0.15 of pitch per pixel; the wheel, 0.4 m per notch). They are input like any key: latched per frame, recorded, replayed |
 | `ctx.cameras.fade_occluders(on = true, opts = {})`, `faded() -> Array` (1.13) | **K8 occluder fade**: scenery between the play camera and its subjects fades, so a pillar never hides the rival. Options `view` (default the active view), `subjects` (a list: give both duellists; default the view's subject, else the chase or orbit target), `alpha` (0.3 remains), `frames` (8 to fade out and back), `max_size` (12 m: a larger mesh, the ground or a layout's merged statics, never fades). Rays in the pack's own space each physics frame; an occluder is a static or rigid body (not a biped, not a ball) and its kit part's meshes fade through `GeometryInstance3D.transparency`. Off until turned on. Props merged by `TLKit.build_layout` cannot fade one by one: build a pillar meant to fade with `TLKit.build` or `TLBodies.make`. In a world of several packs the draw layer's copies do not fade (yet). `faded()`: the occluding bodies of the last frame |
 | `TLChaseCam.snap()`, `TLOrbitCam.snap()` | puts the camera where it wants to be at once (after a teleport, a cut, or a change of `distance`); a chase camera stands behind the target's facing at that moment |
@@ -1479,7 +1480,7 @@ The frame's rules:
 
 - The kernel writes the rows of its own calls: `TLAudio.play` and a contact sound (`sound`: the preset, the dB),
   `TLSound.play` / `loop` / `say` (`sound` / `loop` / `voice`: the clip, the dB; a stop is not a row),
-  `ctx.cameras.shake` (`shake`: metres; every call, also one a stronger running shake overrides), `TLVfx.burst` /
+  `ctx.cameras.shake` (`shake`: metres; `shake_share`: name `share`, the share; every call, also one a stronger running shake overrides), `TLVfx.burst` /
   `attach` (`burst`: the preset, the scale), `TLVfx.squash` (`squash`: the amount), `TLVfx.trail` and so
   `TLHit.swing_trail` (`trail`: the width), `TLHit.impact` (`stop`: the frames set). `set_loop` writes none.
 - A row's frame is `ctx.frame` of the pack when the call was made. `TLAudio.events` is unchanged.
@@ -1555,3 +1556,16 @@ never paints its own lines or seats its own crowd again. Details and pictures: `
 
 - A crowd has no body and its figures are drawing only, so a crowd never moves a state hash; an awning's posts are
   static bodies (they do).
+
+## 38. A shake in screen terms: `ctx.cameras.shake_share` (capability `camera`, 1.40)
+
+- Addition in 1.40 (night of 6 Dec, lane sound, WP-04-09): `ctx.cameras.shake_share(share, frames, at = null) -> float`.
+  `shake(amount, frames)` gives metres at the lens, so one number is a different shake in every game (a dunk seen from
+  11.9 m shook half as much as a duel's ordinary heavy seen from 6 m). `shake_share` takes a share of the frame height
+  at the point the player watches: metres = share * 2 * depth * tan(fov / 2), depth along the active view's line of
+  sight to `at` (a world point; default the view's subject from `frame` / `set_subject`; with neither,
+  `SHARE_DEFAULT_DEPTH` 10 m), then exactly as `shake` (the same pattern, a stronger shake still running is kept).
+  Returns the metres used. House numbers: about 0.005 a tap, 0.025 a solid hit, 0.045 a crash; a light hit none.
+- The ledger (section 32) row is `shake` with the name `share` and the share as its amount.
+- `shake` keeps its meaning. Drawing only: no state hash moves. Selftest `723-shake-share.sh`; shield wall's shakes are
+  shares (`engine/packs/shield_wall/data/feel.json` `shake`).

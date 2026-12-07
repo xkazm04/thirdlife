@@ -1,30 +1,37 @@
-Lane sound, night of 6 Dec, round 3: WP-04-11 biplane duel answers to the ear
+Lane sound, night of 6 Dec, round 4: WP-04-09 shake in screen terms (kernel API 1.40, API.md section 38)
 
-Acceptance (plan 04, WP-04-11, "as WP-04-05", a loop row from frame 1, hash proof)
-- red first (tests/bot_feel.gd + data/feel.json on the unchanged game): ok false, 0 loop rows, 18 of 25 rows heard (the
-  guns' beep only on even frames, the loop manoeuvre silent) (red-bot_feel-biplane_duel.json).
-- tl.sh bot --pack=engine/packs/biplane_duel --test=tests/bot_feel.gd: "ok":true,"outcome":"passed" at 821 frames;
-  rows 25 = sound_rows 25 (18 shots, roll, loop, hit, shot down, crash, ram, skid), event_to_sound_max_f 0, loop rows 3
-  (drone, rival drone, wind) from frame 1.
-- node devx/bin/tl.mjs pack check biplane_duel: lint, smoke, 5 bots, invariants PASS; hashes 7/7 as recorded,
-  bot:bot_feel new; tl hashes accept: 8 rows, 0 moved, 1 new (bot:bot_feel f26a40bba47ce7cf@821).
-- mix (T5), docs/reports/FEEL-AUDIO-BASELINE.md "After WP-04-11":
-  | bot | median | loudest tenth over | silent | peak | T5 |
-  | bot_verbs (baseline bot, 20 s), before | -43.6 | 3.7 | 1 s | -14.7 | not met |
-  | bot_verbs, after | -29.5 | 3.1 | 0 | -10.3 | not met (loudest tenth: the ACE on your tail the whole time) |
-  | bot_feel scenes, after (13 s) | -30.4 | 9.4 | 0 | -4.6 | met |
-  First take too loud (median -14.8, flat); levels cut twice in data/feel.json.
-- node devx/bin/tl.mjs check --tier fast: 6/6 PASS (devx.test 356/356).
+Acceptance (plan 04, WP-04-09)
+- red first: block 723 before the method: FAIL shake.share / shake.subject / shake.old ("Nonexistent function
+  'shake_share' in base 'Node (TLCameras)'") (red-723.txt).
+- bash engine/tools/selftest.sh --block=723, alone and as the gate runs it (TL_QUIET=1): PASS shake.share (near 0.0933 m
+  = 0.02 * 2 * 5 * tan 25; far 0.2798 m; ratio 3.000), PASS shake.subject (at the view's subject 20 m away 0.3730 m;
+  no point and no subject: 10 m, 0.1865 m), PASS shake.old (shake keeps metres; a weaker shake or share inside a
+  stronger running one is kept out), PASS selftest.manifest.
+- node devx/bin/tl.mjs arch: PASS api-v1 (kernel API 1.40, 54 classes), api-index-fresh.
+- kernel blocks that read cameras / shake / the ledger, TL_QUIET: 712, 714, 721, 722: 20/20 PASS.
+- node devx/bin/tl.mjs pack check shield_wall (its shakes are shares now): lint, smoke, 49 bots (bot_feel ok), invariants
+  PASS; hashes:shield_wall 52/52 as recorded.
+- node devx/bin/tl.mjs check --tier fast: 6/6 PASS.
 
-What a person hears: biplane_duel-sound-14s.mp4 (bot_feel's scenes, picture and sound, 720p) and its still.
+What a person sees: shield_wall-shake-share-20s.mp4 (bot_feel's drills: a light hit, a heavy, a block, a parry, a clash, a
+wall splat, an evade, a KO; 720p, picture and sound) and its still. Godot crashed at exit after writing the 1200 frames;
+the clip is whole (20.0 s).
+- half-court's bot_feel line of the plan: not run (WP-04-06 waits for lanes rivals and easy).
 
-Changed files (engine/packs/biplane_duel)
-- new scripts/sound.gd, data/feel.json, tests/bot_feel.gd
-- scripts/main.gd (494 -> 490 lines): loads sound.gd in _pack_setup, sound.tick(f) in place of the engine tone every 9
-  frames; the TLAudio lines of the guns, a hit, shot down, the crash and a ram removed (the sheet plays them)
-- pack.json (bot_feel, version 0.2.2), README.md ("What you hear", a Tests row); devx/hashes/biplane_duel.json;
-  docs/reports/FEEL-AUDIO-BASELINE.md
-Behaviour: sound only; no state hash moved.
-Code vs plan: the rival's drone is a second unplaced loop whose level falls with distance (TLAudio.loop has no position).
+Changed files
+- engine/kernel/api/tl_cameras.gd: shake_share(share, frames, at = null) -> float, const SHARE_DEFAULT_DEPTH 10.0; shake()
+  writes its ledger row and calls _shake (the old body, unchanged)
+- new engine/kernel/feel/shake_share_case.gd, engine/tools/selftest.d/723-shake-share.sh; selftest.manifest.tsv (+3),
+  selftest.weights.tsv (+1)
+- engine/kernel/runner/manifest.gd 1.40; engine/kernel/API.md (header, section 12 row, section 32 ledger line, new
+  section 38); engine/JOURNAL.md; docs/GAME-QUALITY.md line 71 (the house numbers as shares: 0.005 a tap, 0.025 a
+  solid hit, 0.045 a crash); docs/generated/API-INDEX.md, API-V1.json, REPORTS.md
+- engine/packs/shield_wall: data/feel.json "shake" (per moment: hit_big 0.021, parry 0.015, clash 0.018, guardbreak
+  0.015, splat 0.038, phase2 0.026, ko_fall 0.018: the old metres at the play camera's usual 7.3 m), scripts/sound.gd
+  shake(), scripts/show.gd's seven shake calls through it (measured at the blow)
 
-Next: WP-04-09 shake in screen terms adds a kernel member (ctx.cameras.shake_share): which KERNEL_API number?
+Behaviour: shield wall's shakes are the same at the usual camera distance and now scale with it (a wider gap, a farther
+camera: the same share of the screen). shake() is unchanged for every other game. No state hash moved (drawing only).
+Code vs plan: the plan grew ex_feel_ledger by a scene; a headless case script (as 716 / 722) measures the offsets
+directly, and the ledger example's pinned 14 rows stay as they were. Biplane, half-court and karts keep metres for now.
+Questions: none.
