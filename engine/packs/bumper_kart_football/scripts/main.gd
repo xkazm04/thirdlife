@@ -56,9 +56,9 @@ func _pack_setup(c) -> void:
 	law = Law.new()
 	law.setup(cfg)
 	ball_cam = bool(cfg["camera"]["ball_cam"])
-	for a: Array in [["forward", [KEY_W, KEY_UP], []], ["back", [KEY_S, KEY_DOWN], []], ["left", [KEY_A, KEY_LEFT], []],
-			["right", [KEY_D, KEY_RIGHT], []], ["boost", [KEY_SHIFT], [MOUSE_BUTTON_LEFT]], ["jump", [KEY_SPACE], [MOUSE_BUTTON_RIGHT]],
-			["ball_cam", [KEY_C], []], ["restart", [KEY_R], []], ["keys", [KEY_H], []]]:
+	for a: Array in [["forward", [KEY_W, KEY_UP], []], ["back", [KEY_S, KEY_DOWN], []], ["left", [KEY_A, KEY_LEFT], []], ["right", [KEY_D, KEY_RIGHT], []],
+			["boost", [KEY_SHIFT], [MOUSE_BUTTON_LEFT]], ["jump", [KEY_SPACE], [MOUSE_BUTTON_RIGHT]], ["ball_cam", [KEY_C], []], ["restart", [KEY_R], []],
+			["keys", [KEY_H], []], ["next", [KEY_ENTER], []], ["level_1", [KEY_1], []], ["level_2", [KEY_2], []], ["level_3", [KEY_3], []]]:
 		ctx.input.declare(StringName(a[0]), a[1], a[2])
 	# test hooks (no key): the gym, the team size, the bots' level, an ability off, a staged scene
 	scenes = ctx.read_json("scenes.json")
@@ -97,11 +97,10 @@ func _pack_setup(c) -> void:
 		hud.add_label(l[0], "", l[1])
 	hud.set_color(&"score_red", Color(str(cfg["look"]["red"])))
 	hud.set_color(&"score_mint", Color(str(cfg["look"]["mint"])))
-	# WP-10-04/05: the exe's pause card shows these from the live bindings and offers the levels (key-less hooks)
-	hud.set_controls([[[&"forward", &"back"], "drive"], [[&"left", &"right"], "steer"], [&"boost", "boost"],
-		[&"jump", "jump; again with a direction: flip"], [&"ball_cam", "ball camera"], [&"restart", "new match, after the whistle"],
-		[&"keys", "key lines on and off"]])
-	ctx.offer_levels(LEVEL_ROWS, maxi(0, ["rookie", "pro", "allstar"].find(level)))
+	hud.set_controls([[[&"forward", &"back"], "drive"], [[&"left", &"right"], "steer"], [&"boost", "boost"], [&"jump", "jump; again with a direction: flip"],
+		[&"ball_cam", "ball camera"], [&"restart", "new match after the whistle; hold in play: start again"], [&"next", "next level, after a win"],
+		[[&"level_1", &"level_2", &"level_3"], "level"], [&"keys", "key lines on and off"]])   # WP-10-05, WP-01-11: the exe's pause card
+	ctx.offer_levels(LEVEL_ROWS, maxi(0, LEVEL_IDS.find(level)))
 	cam = Cam.new()
 	cam.setup(ctx, self)
 	view.dress()
@@ -175,14 +174,33 @@ func _pack_start() -> void:
 
 
 const LEVEL_ROWS: Array = [["ROOKIE", &"t_level_rookie"], ["PRO", &"t_level_pro"], ["ALL-STAR", &"t_level_allstar"]]
+const LEVEL_IDS: Array = ["rookie", "pro", "allstar"]
+var hold_r: int = 0                   # WP-01-11: frames R has been held during play (45: a new match)
 
 
 func set_level(l: String) -> void:
 	level = l
-	ctx.offer_levels(LEVEL_ROWS, maxi(0, ["rookie", "pro", "allstar"].find(level)))
+	ctx.offer_levels(LEVEL_ROWS, maxi(0, LEVEL_IDS.find(level)))
 	for k in cars:
 		if k.brain != null:
 			k.brain.setup(self, k, _level_of(k))
+
+
+## WP-01-11, the first match: 1 2 3 before a match's first GO (no restart) and on the final card (a new match); Enter after
+## a win below ALL-STAR plays the next level; R held 45 frames during play starts again (a tap does nothing).
+func _first_match_keys() -> void:
+	for n: int in 3:
+		if ctx.input.just_pressed(StringName("level_%d" % (n + 1))) and levels_open():
+			set_level(LEVEL_IDS[n])
+			if phase == &"over": restart_match()
+	if ctx.input.just_pressed(&"next") and phase == &"over" and rules.winner == player_team() and LEVEL_IDS.find(level) < 2:
+		set_level(LEVEL_IDS[LEVEL_IDS.find(level) + 1])
+		restart_match()
+	hold_r = hold_r + 1 if ctx.input.pressed(&"restart") and phase in [&"live", &"goal"] else 0
+	if hold_r == 45: restart_match()
+
+
+func levels_open() -> bool: return phase == &"over" or (phase == &"countdown" and live_f == 0)
 
 
 ## The keys a level of data/bots.json may carry: the ones scripts/bot/brain.gd reads (WP-05-06). A key nothing reads is a
@@ -282,6 +300,7 @@ func _pack_tick(frame: int) -> void:
 	law.events.clear()
 	phase_f += 1
 	_hooks()
+	_first_match_keys()
 	if ctx.input.just_pressed(&"ball_cam"):
 		ball_cam = not ball_cam
 	if ctx.input.just_pressed(&"keys"):
@@ -521,7 +540,7 @@ func _screen() -> void:
 		TLAudio.play("beep", player.pos, -10.0)
 	empty_f = maxi(empty_f - 1, 0)
 	hud.set_text(&"hint", "NO BOOST: drive over the glowing pads" if empty_f > 0 else "")
-	hud.set_text(&"level", "BOTS %s" % level.to_upper())
+	hud.set_text(&"level", "BOTS %s%s" % [level.to_upper(), "   1 2 3: LEVEL" if levels_open() else ""])
 	var banner: String = ""
 	if phase == &"countdown":
 		banner = str(ceili((int(cfg["match"]["countdown_f"]) - phase_f) / 60.0))
@@ -532,7 +551,8 @@ func _screen() -> void:
 		banner = "%s SCORES!" % str(e.get("team", "")).to_upper()
 	elif phase == &"over":
 		var w: String = rules.winner
-		banner = ("%s WINS %d - %d" % [w.to_upper(), rules.score("red"), rules.score("mint")] if w != "" else "DRAW") + "\nR  play again"
+		banner = ("%s WINS %d - %d" % [w.to_upper(), rules.score("red"), rules.score("mint")] if w != "" else "DRAW") + "\nR  play again" \
+			+ ("\nENTER  next level" if w == player_team() and LEVEL_IDS.find(level) < 2 else "") + "\n1 2 3  level"
 	elif not player.alive():
 		banner = "DEMOLISHED"
 	hud.set_text(&"banner", banner)

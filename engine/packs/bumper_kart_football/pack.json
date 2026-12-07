@@ -1,6 +1,6 @@
 {
   "id": "game.bumper_kart_football",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "kernelApi": "1.33",
   "title": "Bumper-kart football",
   "capabilities": [
@@ -27,7 +27,8 @@
     "tests/bot_bots.gd",
     "tests/bot_first_match.gd",
     "tests/bot_camera.gd",
-    "tests/bot_round_film.gd"
+    "tests/bot_round_film.gd",
+    "tests/bot_first_level.gd"
   ],
   "cameras": [
     "play",

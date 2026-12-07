@@ -3,7 +3,7 @@
 #   dungeon.controls     each of the seven runs as a counted dungeon (boot.tscn --dungeon=<dir> --frames=30 --out=<file>,
 #                        headless) and its result line names its controls and levels: controls at least 1 for all seven
 #                        and at least 5 for kart, half-court, shield wall and biplane; levels 3, 3, 4, 3 for those four and
-#                        none for parkour, the 3 v 3 hockey and paddle court
+#                        none for parkour and the 3 v 3 hockey; paddle court offers its one level (lane rules R3, 7 Dec)
 #   dungeon.levels_take  each of the four, opened as a person's dungeon (kernel/dungeon/dungeon.gd, headless) with the
 #                        hardest level's action as its start tap, reports that level in its _pack_state() within 5 frames:
 #                        the real game honors the tap on its first frame (the throwaway pack of block 893 cannot show this)
@@ -23,7 +23,7 @@ packs/shield_wall 5 4
 packs/biplane_duel 5 3
 packs/parkour 1 0
 packs/hockey 1 0
-seeds/seed_paddle 1 0"
+seeds/seed_paddle 1 1"
   if [ -z "$FILTER" ] || [[ "dungeon.controls" == *"$FILTER"* ]]; then
     dc_ok=0; dc_why=""; dc_note=""
     while read -r dc_p dc_min dc_lv; do

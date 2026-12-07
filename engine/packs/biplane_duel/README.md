@@ -44,6 +44,20 @@ regular 6, sharp 6, perfect 6; PRO idle 0, newcomer 3, regular 6, sharp 6, perfe
 sharp 2, perfect 4. ROOKIE sprays from a 25 degree cone (she shoots back, mostly misses); inside 15 m and closing any
 pilot pulls up and away; the brake is a defender's verb.
 
+## What you hear (`data/feel.json`, `scripts/sound.gd`; held by `tests/bot_feel.gd`; WP-04-11)
+Cues of the kernel's sound bank (hear each on the sound board, Dungeons menu). Every shot and every event below is heard
+within 2 frames.
+
+| Moment | Sound |
+|---|---|
+| always | your engine: `prop_drone` held, pitch 0.8 to 1.4 and level -20 to -14 dB by speed (20 to 46 m/s), +0.15 pitch while the boost burns; Vesper's drone a second loop, -24 dB within 40 m fading to -40 dB at 300 m; `wind` -30 to -18 dB by your speed (all over the cues' own levels) |
+| a shot | `gun` (yours -3 dB, hers -4 dB at her plane) |
+| a hit; shot down; the crash | `impact_parry` soft; `cannon` + `impact_big`; `wall_crash` |
+| a ram; a ground skid | `bump` + `impact_big`; `impact_block` |
+| a roll, a loop | `whoosh_heavy` |
+| a stall; a dodged burst | `power_off`; `whoosh_light` |
+| FIGHT; a round won or lost; the match | `buzzer`; `buzzer` + `sting_win` / `sting_lose`; `sting_win` / `sting_lose` |
+
 ## Tests (tests/, the gate runs the manifest's)
 
 | Test | Step | Holds |
@@ -51,6 +65,7 @@ pilot pulls up and away; the brake is a defender's verb.
 | `bot_gym.gd` | 1 gym | every key answers in 1-3 frames; speed, boost, brake, turn, stall, roll, loop against the tempo rows; buffered presses; per-frame visual checks (nothing under the ground, rigid frame, no pop, no camera jump) |
 | `bot_shot.gd` | 2 object | the shot: flight time, range, lead vs no lead, the roll's dodge window |
 | `bot_contact.gd` | 3 contact | frame timelines of a hit, a shot down, a ram and a ground skid |
+| `bot_feel.gd` | sound | the feel sheet held through the TLFeel ledger: every shot, hit, shot down, crash, ram, skid, roll and loop answered by a sound in 2 frames; the engine loops from the first frame |
 | `bot_verbs.gd` | 5 verbs | the ACE 25 m on your tail: roll, brake and loop each cut her hits against no answer (34 -> 14 / 21 / 5 in 5 s) |
 | `bot_ladder_<level>_<hand>.gd`, `bot_ladder_prono<verb>_regular.gd`, `bot_ladder_proonly<verb>_regular.gd` | 4 bots, 5 ablation | one match through TLHand (idle, newcomer, regular, sharp, perfect) at each level; NOT in the manifest: `tl ladder --pack engine/packs/biplane_duel --seeds N --par K` finds them on disk and runs them in a copy it stages at `.tl/ladder/biplane_duel/` (the ablation cells print apart from the grid; `--against last` gives before -> after). The pilot's own draws are seeded without the hand's name, so every hand flies one plan (0.2.1) |
 
