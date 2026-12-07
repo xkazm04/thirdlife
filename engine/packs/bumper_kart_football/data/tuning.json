@@ -26,6 +26,6 @@
     "respawn": [[-2304, 4608], [2304, 4608], [-2688, 4608], [2688, 4608]]},
   "camera": {"ball_cam": true, "dist": 520, "height": 260, "look_up": 60, "fov": 90, "follow": 0.45, "ball_pitch_max": 0.3, "kart_margin": 0.09,
     "car_pitch": -0.08, "shake_bump": [0.15, 12], "shake_demo": [0.3, 20], "shake_goal": [0.3, 24]},
-  "look": {"red": "#c8342c", "mint": "#3fae86", "board": "#5a3520", "rail": "#f2e6c8", "line": "#f2e6c8", "deck": "#b9804a"},
+  "look": {"red": "#c8342c", "mint": "#3fae86", "board": "#5a3520", "rail": "#f2e6c8", "line": "#ffffff", "deck": "#b9804a"},
   "abilities": {"jump": true, "dodge": true, "boost": true, "bump": true, "demo": true, "pads": true}
 }
