@@ -1,5 +1,7 @@
 # Verdict: night of 6 Dec 2026 (the held packages of 5 Dec, and your two rulings)
 
+Page: https://claude.ai/artifact/8fN5gGucL6HLt8qiimNWPt
+
 **Main:** code at `adc151a5` plus this report's commit, pushed before 08:00 (`origin/main` = `main`). The exe in
 `dist/ThirdLife` is exported from main's head after this commit (`export.sh check`; the result is on the page and in the
 final message).
