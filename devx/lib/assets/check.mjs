@@ -2,8 +2,8 @@
 import fs from "node:fs";
 import path from "node:path";
 import { step } from "../ctx.mjs";
-import { checkPath, checkFile, checkTree } from "./hygiene.mjs";
-import { MANIFEST_REL, BUDGETS_REL, readJson, validateManifest, validateBudgets, checkBudgets, tierOf, ownerDir, sha256File, pngSize } from "./model.mjs";
+import { checkPath, checkFile, checkTree, checkOrigin, findEngineAudioDirs, checkSoundTree } from "./hygiene.mjs";
+import { MANIFEST_REL, BUDGETS_REL, readJson, validateManifest, validateBudgets, checkBudgets, tierOf, sha256File, pngSize } from "./model.mjs";
 
 const trunc = (list, n = 3) => (list.length === 0 ? "" : list.slice(0, n).join("; ") + (list.length > n ? `; ... (${list.length - n} more)` : ""));
 
@@ -27,7 +27,8 @@ export function checkAssets({ root, scanned = null }) {
   try { budgets = readJson(path.join(root, BUDGETS_REL)); } catch (e) { mp.push(`${BUDGETS_REL}: ${e.code === "ENOENT" ? "missing" : "unreadable: " + e.message}`); }
   if (manifest) mp.push(...validateManifest(manifest));
   if (budgets) mp.push(...validateBudgets(budgets));
-  add("manifest", t0, mp, `${manifest?.assets?.length ?? 0} assets, schema ok`);
+  const audioRows = Array.isArray(manifest?.assets) ? manifest.assets.filter((e) => e?.kind === "audio").length : 0;
+  add("manifest", t0, mp, `${manifest?.assets?.length ?? 0} assets (${audioRows} audio), schema ok`);
   if (!manifest || !Array.isArray(manifest.assets)) return { steps, problems };
   const entries = manifest.assets.filter((e) => e && typeof e === "object" && typeof e.id === "string");
   const foreign = entries.filter((e) => e.source !== "procedural" && typeof e.origin === "string");
@@ -55,12 +56,11 @@ export function checkAssets({ root, scanned = null }) {
   const budgetsOk = budgets && validateBudgets(budgets).length === 0;
   add("budgets", t0, budgetsOk ? checkBudgets({ assets: entries }, budgets) : ["budgets file unusable"], "all assets within tier budgets");
 
-  // hygiene: every foreign origin, plus every file that sits in an owner directory
+  // hygiene: every foreign origin, every file that sits in an owner directory, every sound file in an engine audio folder
   t0 = Date.now();
   const hp = [];
   for (const e of foreign) {
-    const dir = typeof e.owner === "string" ? ownerDir(e.owner) : null;
-    const pp = checkPath(e.origin, { ownerDir: dir });
+    const pp = checkOrigin(e);
     if (pp.length) { hp.push(...pp.map((p) => `${e.id}: ${p}`)); continue; }
     const cap = budgetsOk ? budgets.tiers?.[tierOf(e)]?.kinds?.[e.kind]?.maxBytes : undefined;
     if (fs.existsSync(path.join(root, e.origin))) hp.push(...checkFile(path.join(root, e.origin), { kind: e.kind, maxBytes: cap }).map((p) => `${e.id}: ${p}`));
@@ -78,7 +78,15 @@ export function checkAssets({ root, scanned = null }) {
       for (const f of t.files) if (!registered.has(`assets/${d.name}/${f}`)) hp.push(`assets/${d.name}/${f}: file is not registered in the manifest`);
     }
   }
-  add("hygiene", t0, hp, `${foreign.length} registered, ${scannedFiles} files in owner dirs, no executable content`);
+  let soundFiles = 0;
+  for (const d of findEngineAudioDirs(root)) {
+    const t = checkSoundTree(path.join(root, d));
+    soundFiles += t.files.length;
+    // a registered file was checked above against its own entry and budget; report the rest once
+    hp.push(...t.problems.map((p) => `${d}/${p}`).filter((p) => !registered.has(p.slice(0, p.indexOf(": ")))));
+    for (const f of t.files) if (!registered.has(`${d}/${f}`)) hp.push(`${d}/${f}: sound file is not registered in the manifest`);
+  }
+  add("hygiene", t0, hp, `${foreign.length} registered, ${scannedFiles} files in owner dirs, ${soundFiles} sound files in engine audio dirs, no executable content`);
 
   // procedural: engine kit parts must equal a fresh scan (full mode only)
   if (scanned) {

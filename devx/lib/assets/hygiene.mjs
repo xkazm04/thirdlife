@@ -100,3 +100,66 @@ export function checkTree(dirAbs, { maxBytes = HARD_MAX_FILE_BYTES } = {}) {
   walk(dirAbs, "");
   return { files, problems };
 }
+
+// Sound the engine ships where it lies (ASSETS.md, amendment of 2026-12-07): any folder named `audio` below `engine/`.
+// Only sound files there are assets; the code and tables beside them (rink_audio.gd, audio.json) and Godot's `.import`
+// sidecars are not, and are left alone.
+
+/** Extensions that make a file in an engine audio folder a sound file. Wider than EXT_ALLOW.audio on purpose: a .flac
+ * there is a sound file that fails the audio extension rule, not a file nobody looks at. */
+export const SOUND_EXT = [".ogg", ".wav", ".mp3", ".flac", ".opus", ".m4a", ".aac", ".aif", ".aiff", ".wma", ".mid", ".midi"];
+
+/** True when a repo-relative path lies inside an `engine/**\/audio/` folder (a file below it, never the folder itself). */
+export function isEngineAudioPath(rel) {
+  if (typeof rel !== "string" || checkPath(rel).length) return false;
+  const parts = path.posix.normalize(rel).split("/");
+  return parts[0] === "engine" && parts.slice(1, -1).includes("audio");
+}
+
+/** Repo-relative posix paths of every folder named `audio` below `<root>/engine` (dot folders and links are not entered). */
+export function findEngineAudioDirs(root) {
+  const out = [];
+  const walk = (abs, rel) => {
+    let ents;
+    try { ents = fs.readdirSync(abs, { withFileTypes: true }); } catch { return; }
+    ents.sort((a, b) => (a.name < b.name ? -1 : 1));
+    for (const e of ents) {
+      if (!e.isDirectory() || e.isSymbolicLink() || e.name.startsWith(".") || e.name === "node_modules") continue;
+      const r = `${rel}/${e.name}`;
+      if (e.name === "audio") out.push(r); else walk(path.join(abs, e.name), r);
+    }
+  };
+  walk(path.join(root, "engine"), "engine");
+  return out;
+}
+
+/** One engine audio folder: {files: sound files relative to dirAbs (posix), problems}. Links are reported, never followed;
+ * every sound file passes checkFile with kind audio (extension list, magic bytes, size). */
+export function checkSoundTree(dirAbs, { maxBytes = HARD_MAX_FILE_BYTES } = {}) {
+  const files = [];
+  const problems = [];
+  const walk = (d, relDir) => {
+    let ents;
+    try { ents = fs.readdirSync(d, { withFileTypes: true }); } catch (e) { problems.push(`${relDir || "."}: unreadable directory (${e.message})`); return; }
+    ents.sort((a, b) => (a.name < b.name ? -1 : 1));
+    for (const e of ents) {
+      const rel = relDir ? `${relDir}/${e.name}` : e.name;
+      if (e.isSymbolicLink()) { problems.push(`${rel}: is a symbolic link`); continue; }
+      if (e.isDirectory()) { walk(path.join(d, e.name), rel); continue; }
+      if (!SOUND_EXT.includes(extOf(e.name))) continue;
+      files.push(rel);
+      for (const p of checkFile(path.join(d, e.name), { kind: "audio", maxBytes })) problems.push(`${rel}: ${p.replace(/^[^:]*: /, "")}`);
+    }
+  };
+  walk(dirAbs, "");
+  return { files, problems };
+}
+
+/** Where an entry's origin may lie: inside assets/<owner>/, or (audio owned by engine only) inside engine/**\/audio/. */
+export function checkOrigin(e) {
+  const rel = e?.origin;
+  if (e?.owner === "engine" && e?.kind === "audio" && isEngineAudioPath(rel)) return checkPath(rel);
+  const pp = checkPath(rel, { ownerDir: typeof e?.owner === "string" ? `assets/${e.owner}/` : null });
+  if (pp.length && typeof rel === "string" && isEngineAudioPath(rel)) return [`path '${rel}' is in an engine audio folder: only kind 'audio' owned by 'engine' may lie there`];
+  return pp;
+}
