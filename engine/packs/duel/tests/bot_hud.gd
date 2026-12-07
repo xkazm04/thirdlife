@@ -2,7 +2,8 @@ extends "support/pilot.gd"
 ## The broadcast HUD as a match meets it (7 Dec, kernel 1.41 kit): one best-of-3 match against the Duelist through the
 ## regular hand. Every frame, read back from the kit (TLHud.broadcast_rects / broadcast_state), at 1280x720 and
 ## 1920x1080: no two of the kit's boxes overlap (bar, tab, strip, status rows, banner); a centre banner only while play
-## waits (the round's start and end, the match's end), never in the fight; the strip starts with "move"; the bar's
+## waits (the round's start and end, the match's end), never in the fight; the strip starts with "move" ("again" at the match's end) and
+## the pause card keeps all 10 keys (kit 1.42); the bar's
 ## scores are the round wins; STAMINA and POSTURE rows up. Counted: frames checked, banners seen.
 
 const SIZES: Array = [Vector2i(1280, 720), Vector2i(1920, 1080)]
@@ -39,8 +40,11 @@ func _bot_tick(frame: int) -> void:
 	if str(s["phase"]) == "fight" and str(b["banner_place"]) == "centre" and not str(b["banner"]).begins_with("K.O."):
 		_fail("a centre banner '%s' in the fight" % str(b["banner"]))
 	var strip: Array = b["strip"]
-	if strip.is_empty() or str((strip[0] as Array)[1]) != "move":
-		_fail("the key strip does not start with move: %s" % str(strip))
+	var first: String = "again" if str(s["phase"]) == "match_end" else "move"   # 1.42: the strip holds the keys of now
+	if strip.is_empty() or str((strip[0] as Array)[1]) != first:
+		_fail("the key strip does not start with %s: %s" % [first, str(strip)])
+	if hudn.controls().size() != 10:
+		_fail("the pause card lists %d keys, not all 10" % hudn.controls().size())
 	var sc: Dictionary = b["score"]
 	if int(sc.get("you", -1)) != int(s["wins"]["you"]) or int(sc.get("rival", -1)) != int(s["wins"]["rival"]):
 		_fail("the bar reads %s, the wins %s" % [str(sc), str(s["wins"])])

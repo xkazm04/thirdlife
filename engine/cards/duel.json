@@ -1,7 +1,7 @@
 {
   "schema": "tl.card/1",
   "id": "card.duel",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "title": "Duel: one fighter against a ladder of rivals, Souls / For Honor rules, every contact changes both",
   "summary": "A 1v1 melee duel in a walled ring, best of 3 rounds. Light, heavy (hold to charge an unblockable), block (a tap is a parry), roll, bash. Stamina, posture and poise decide who flinches; a hit-stop freezes both fighters on every contact and each takes his own reaction (blockstun and recoil, parried, guard broken, wall splat, clash). Three rivals defined by their defence (the Wall absorbs, the Duelist parries, the Dancer avoids) climb a ladder of AI tiers. The worked example is the house game engine/packs/duel; the rules come from docs/research/DUEL-PLAYBOOK.md section 6.",
   "applies_when": [
@@ -32,6 +32,8 @@
     "TLHud.score_bar",
     "TLHud.banner",
     "TLHud.set_status",
+    "TLHud.set_controls",
+    "TLHud.set_tag_bars",
     "TLHud.set_text",
     "TLCameras.add_view",
     "TLCameras.activate",
@@ -100,7 +102,7 @@
     "juice": [
       "Hit-stop on both fighters on every contact, 3 to 14 frames by weight; sparks (TLVfx.burst) and a steel sound (TLAudio.play) on a hit, a gold flash and the word PARRY! on a parry, dust and debris with a 0.26 m shake (TLCameras.shake) on a wall splat.",
       "The charged heavy's red flash and flame at frame 20 of its wind-up: the one unblockable attack reads at once.",
-      "Banners for the big moments: PARRY!, CLASH!, GUARD BREAK!, WALL SPLAT!, COUNTER!, FINISHER!, K.O., one at a time (TLHud.banner): low on the screen while the fight runs, in the centre band only while play has stopped (the round's start and end, the match card), apart from the score bar (TLHud.score_bar: round wins, the round clock, both healths as its meters), the player's stamina and posture as status rows (TLHud.set_status), the keys on the strip (TLHud.set_controls with the strip on), gone when the moment ends: never added to the score bar, never a plain label over the ring, never padded with blank lines into a tall slab; a word about the player says YOU ARE (never YOU IS), anyone else goes by the name the game shows; a word over a body is clamped whole inside the screen's safe area (5 % in from each edge), never cut by the edge."
+      "The screen is a sports broadcast (TLHud, kernel 1.42). The score bar sits at the top centre (TLHud.score_bar): round wins, the round clock, both healths as its meters. The player's stamina and posture are the two status rows at the bottom right (TLHud.set_status); stamina runs out, so its row warns (warn true: green, yellow under 30 %, red under 10 %). The keys sit on the strip at the bottom left (TLHud.set_controls with the strip on): the pause card lists every key, the strip only the keys of now (strip_rows: the fighting keys in a round; again and the next rival at the match's end). Over the rival stand his health and posture bars (TLHud.set_tag_bars) and the word of what he is about to do. The big moments (PARRY!, CLASH!, GUARD BREAK!, WALL SPLAT!, COUNTER!, FINISHER!, K.O.) come as one banner at a time (TLHud.banner): low while the fight runs, in the centre band only while play has stopped (the round's start and end, the match card), gone when the moment ends. A full-screen card of the game's own hides the kit while it shows (TLHud.set_broadcast_visible). Never a plain label over the ring, never a tall slab padded with blank lines. A word about the player says YOU ARE (never YOU IS); anyone else goes by the name the game shows. A word over a body stays whole inside the safe area (5 % in from each edge), never cut by the edge."
     ],
     "rivals": [
       "Three archetypes defined by their defence, each with a name, a one-line weakness shown at the match start, and a tell (the Wall's shoulder dip before a bash, the Duelist's blade tap before his string, the Dancer's long spin coil).",
