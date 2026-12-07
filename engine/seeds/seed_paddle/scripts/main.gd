@@ -15,6 +15,7 @@ var ctx
 var tune: Dictionary
 var rules: TLRules
 var hud: TLHud
+var hud_line := ""                 # the HUD's one line of words, as the state has read it since 1.33 (see _pack_state)
 var ball: TLBall
 var paddles: Dictionary = {}          # side -> RigidBody3D, locked to slide along z only
 var home: Vector3                     # where the ball is served from (its place in court.json)
@@ -73,14 +74,19 @@ func _pack_setup(c) -> void:
 	ctx.root.add_child(rules)
 	hud = TLHud.create()
 	ctx.root.add_child(hud)
-	hud.add_score(rules, "player", &"top_left", "YOU")
-	hud.add_score(rules, "rival", &"top_right", "RIVAL")
-	hud.add_label(&"hint", "A / D or the arrow keys move your paddle. First to %d." % rules.score_to_win, &"bottom")
-	rules.finished.connect(func(winner: String, _reason: String) -> void: hud.set_text(&"hint", "%s wins" % winner.to_upper()))
+	# the house broadcast HUD (kernel 1.41): a score bar at the top centre, the keys in a strip, the result as a banner
+	hud.score_bar([{"id": "player", "name": "YOU", "color": "car_blue"}, {"id": "rival", "name": "RIVAL", "color": "car_red"}],
+		{"rules": rules, "clock": &"off"})
+	hud.set_clock_text("FIRST TO %d" % rules.score_to_win)
+	hud_line = "A / D or the arrow keys move your paddle. First to %d." % rules.score_to_win
+	rules.finished.connect(func(winner: String, _reason: String) -> void:
+		hud_line = "%s wins" % winner.to_upper()
+		hud.banner("YOU WIN" if winner == "player" else "RIVAL WINS", {"place": &"centre", "side": winner, "frames": 1000000,
+			"sub": "%d : %d" % [rules.score("player"), rules.score("rival")]}))
 
 	ctx.input.declare(&"left", [KEY_A, KEY_LEFT])
 	ctx.input.declare(&"right", [KEY_D, KEY_RIGHT])
-	hud.set_controls([[&"left", "paddle left"], [&"right", "paddle right"]])   # the exe's pause card shows them (kernel 1.33)
+	hud.set_controls([[[&"left", &"right"], "move"]], {"strip": true})   # the strip and the exe's pause card show them
 	ctx.input.declare(&"level_normal", [])                 # key-less: the seed has one level (PACK.md amendment of 2026-12-07)
 	ctx.offer_levels([["normal", &"level_normal"]], 0)
 	for cam: String in built["cams"]:
@@ -125,6 +131,9 @@ func _pack_tick(frame: int) -> void:
 		ctx.cameras.shake(0.08, 10)                    # a goal jolts the view (visual only)
 		if serve_frame < 0:
 			rules.add_score("rival" if _conceded == "player" else "player")
+			if not rules.is_over():                    # a point is news for a moment (the HUD draws only; no state)
+				hud.banner("Your point" if _conceded == "rival" else "Rival's point", {"side": "player" if _conceded == "rival" else "rival", "frames": 120,
+					"sub": "%d : %d, first to %d" % [rules.score("player"), rules.score("rival"), rules.score_to_win]})
 			_next_serve(_conceded, frame)
 		_conceded = ""
 	# 3. a paddle hit: send the ball back; where it met the paddle sets the angle (the edge gives the steepest)
@@ -181,7 +190,8 @@ func _pack_state() -> Dictionary:
 	s["rally"] = rally
 	s["in_play"] = serve_frame < 0
 	s["court"] = {"half_width": float(tune["court"]["half_width"]), "ball_radius": ball.radius, "paddle_half": half_len}
-	s["hud"] = {"player": hud.text_of(&"score_player"), "hint": hud.text_of(&"hint")}
+	# what the HUD says, in the words the state has kept since 1.33 (the bar and the strip draw them since 1.41)
+	s["hud"] = {"player": "YOU %d" % int(hud.broadcast_state()["score"]["player"]), "hint": hud_line}
 	return s
 
 

@@ -197,4 +197,8 @@
 930-shield-wall.sh	7
 950-hand-timed.sh	22
 960-game-says.sh	8
+970-hudkit-layout.sh	1
+971-hudkit-strip.sh	1
+972-hudkit-banner.sh	1
+973-hudkit-compat.sh	1
 985-half-court-fake.sh	4

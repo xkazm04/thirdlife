@@ -1,9 +1,9 @@
-# Third Life kernel API (kernelApi 1.40)
+# Third Life kernel API (kernelApi 1.41)
 
-**Version 1.40 (major 1 frozen by P7 on 2026-11-11; minors are additions).** The version is the `KERNEL_API` constant of
+**Version 1.41 (major 1 frozen by P7 on 2026-11-11; minors are additions).** The version is the `KERNEL_API` constant of
 `kernel/runner/manifest.gd`. Every class, method, signal, property and constant a pack may use is written down by a
-machine in `docs/generated/API-V1.json` and `tl arch` guards it: section 22. `"kernelApi": "1.40"` in `pack.json` (any
-`"1.x"` up to 1.40 runs; `"0.1"`, the name the 1.0 surface had before, still runs).
+machine in `docs/generated/API-V1.json` and `tl arch` guards it: section 22. `"kernelApi": "1.41"` in `pack.json` (any
+`"1.x"` up to 1.41 runs; `"0.1"`, the name the 1.0 surface had before, still runs).
 
 What a pack may use. A pack is a directory (`contracts/PACK.md`); the kernel loads it, runs it at a fixed 60 physics
 frames per second and verifies it (`contracts/RUNNER.md`). Everything a pack needs is a global class starting with
@@ -1443,7 +1443,7 @@ the kernel never reads a key for a level and never prints fixed key text.
 | Member | Does |
 |---|---|
 | `ctx.input.caps_of(action) -> PackedStringArray` | what is bound to a declared action now, as a person reads it: keys first (`OS.get_keycode_string`: "W", "Space", "Enter"), then mouse buttons ("LMB", "RMB", "MMB", "Mouse 4", "Mouse 5"). Empty for a key-less action and for a name that is not declared. Reads declarations only |
-| `TLHud.set_controls(rows: Array, opts: Dictionary = {})` | the pack's controls: rows `[actions, word]`; `actions` one declared action or a list of them, `word` what it does ("jump", "move"). `opts` knows no key in this version. A bad row, an undeclared action or an unknown key is an error and the call does nothing. Call it after `ctx.input.declare`. Nothing is drawn by the HUD itself |
+| `TLHud.set_controls(rows: Array, opts: Dictionary = {})` | the pack's controls: rows `[actions, word]`; `actions` one declared action or a list of them, `word` what it does ("jump", "move"). `opts` (1.41): `strip` (bool, default false) shows them in the broadcast kit's key strip, `rows_max` (int, default 6); section 39. A bad row, an undeclared action or an unknown key is an error and the call does nothing. Call it after `ctx.input.declare`. Without `strip` nothing is drawn by the HUD itself |
 | `TLHud.controls() -> Array` | `[[cap, word]]` resolved at the call: one action gives its bindings joined by " / " ("Space / LMB"); a list gives the first binding of each joined by spaces ("W A S D"). A row with nothing bound is left out |
 | `ctx.offer_levels(rows: Array, current: int = 0)` | the levels a person can pick: rows `[label, action]`, easiest first; `action` is the pack's own declared action that sets that level (key-less is fine) and must be honored on frame 0; `current` the index in force. Call it again when the level changes. A bad row, an undeclared action or a `current` outside the rows is an error and the call does nothing |
 
@@ -1571,3 +1571,44 @@ never paints its own lines or seats its own crowd again. Details and pictures: `
 - The ledger (section 32) row is `shake` with the name `share` and the share as its amount.
 - `shake` keeps its meaning. Drawing only: no state hash moves. Selftest `723-shake-share.sh`; shield wall's shakes are
   shares (`engine/packs/shield_wall/data/feel.json` `shake`).
+
+## 39. The broadcast HUD kit: `TLHud.score_bar`, `banner`, `set_status`, the key strip (capability `ui`, 1.41)
+
+- Addition in 1.41 (day of 7 Dec, lane hudkit; the owner: "one compact score bar at the top centre (teams, score,
+  clock, level) like a TV sports broadcast; a small key strip at the bottom; everything else hidden until it
+  matters"). Methods on the pack's `TLHud`; all opt-in: a pack that never calls them draws exactly as before.
+  Presentation only: nothing here is read by the simulation, nothing that draws is built headless, no state hash moves.
+  Code: `kernel/api/tl_hud_broadcast.gd` (state, banner queue, layout) and `tl_hud_broadcast_draw.gd`.
+
+| Call | What it does |
+|---|---|
+| `TLHud.score_bar(sides: Array, opts := {})` | the score bar, top centre. `sides`: 1-4 `{id, name, color}` (`id` required; `name` up to 8 glyphs, upper-cased; `color` a `Color` or a palette key, absent = house inks). 2 sides draw name, score, clock, score, name; 1 draws name, score, clock; 3-4 draw score cells round the clock, no names. `opts`: `rules` (a TLRules: scores by side id, the clock as M:SS, the period "P<n>" when `periods` > 1), `clock` (`&"down"` default, `&"up"`, `&"off"`), `names` (bool) |
+| `TLHud.set_score(side, value: int)` | a pushed score (0-999); pushed values win over `rules` |
+| `TLHud.set_clock(text)` / `set_clock_text(text)` | the clock cell: a clock or short word up to 7 glyphs ("3:41", "OT 0:12", "PRACT") is set in digit cells; longer text ("FIRST TO 3", up to 12) is set in caps at the cell's text size |
+| `TLHud.set_clock_frames(frames: int, mode := &"down")` | the clock from 60 Hz frames: left (`down`, seconds rounded up) or played (`up`) as M:SS |
+| `TLHud.set_period(text)` / `set_level(text)` | the tab under the clock: period text and the yellow level chip; "" hides. Without `set_level`, the label in force of `ctx.offer_levels` when more than one level is offered |
+| `TLHud.set_meter(side, frac: float)` | a 3 px meter in that side's name cell (wall health, HP), 0-1; below 0 hides it |
+| `TLHud.banner(text, opts := {})` | an event banner. `opts`: `sub`, `place` (`&"lower"` default: lower third above the strip and the status column; `&"top"`: under the bar, small calls; `&"centre"`: a full-width band, only for events that stop play), `priority` (int, 1), `frames` (150; centre 120), `side` (accent = that side's colour; else the house accent), `color` |
+| `TLHud.clear_banner()` / `clear_banners()` | the shown banner goes (the next queued comes in) / the shown one and the queue go. A banner of `frames` 0 stays until `clear_banner` or a higher priority |
+| `TLHud.set_status(id, reading: Dictionary)` | a status row bottom right, at most 2: `{label (8 glyphs), value (5, tabular), frac (0-1 bar), color}`; `{}` hides it |
+| `TLHud.add_tag(..., opts := {})` / `set_tag_bars(id, bars)` / `tag_bars_of(id)` | `opts.bars` or `set_tag_bars`: up to 2 no-text bars `[frac, Color or palette key]` (a targeted rival's health and posture) over the tag's point, above its text; drawn only in a window |
+| `TLHud.broadcast_state() -> Dictionary` | what the kit shows, as data (headless too): `score`, `clock`, `period`, `level`, `banner`, `banner_place`, `queued`, `status`, `strip` (`[[cap, word]]`), `strip_alpha` |
+| `TLHud.broadcast_rects(at := Vector2i.ZERO) -> Dictionary` | the kit's boxes in px for a window of `at` (default this window): `bar`, `tab`, `strip`, `status` (Array), `banner`, and `middle` (the box kept clear of HUD). The kit reserves nothing it does not draw: a pack places its own corner piece (a minimap) clear of these |
+
+- **Banners**: one on screen. A higher priority replaces the one shown at once (dropped, not resumed); equal or lower
+  waits, by priority then arrival; a queued banner that waited longer than its own `frames` is dropped; at most 4 wait
+  (the oldest of the lowest priority goes); the same text and place again restarts the shown one (no flood). In and
+  out 8 frames each. Frames count while the HUD is visible and the pack ticks (a pause stops them).
+- **Key strip** (WP-10-11; `set_controls(rows, {"strip": true})`): one line bottom left from the live bindings, at
+  most `rows_max` rows and 55 % of the width, clear of the status column; in a dungeon one more row `ESC pause`.
+  Full for the first 1,200 frames after the first call, then 55 % opaque. Calling `set_controls` again (a swap
+  mid-match) updates the rows in place and never restarts the 1,200.
+- **Layout** (px at 1280 x 720; everything scales with the window height): safe area 24 px left and right, 16 px top and
+  bottom; bar at y 16, 36 high, at most 416 wide (names give way first); tab 22 high under the clock; strip and status
+  rows 28 high on the bottom safe line; the middle box (20-80 % of the width, y 128 to the lower banners) holds nothing
+  but a centre banner. Type scale (Roboto, `style/hud/faces.gd`): score 30, clock 24, lower banner 22, centre banner 64,
+  everything else 16-20 px; no text under 11 px cap height. Digits sit in cells of the widest digit (no jiggle).
+- Selftest `970-hudkit-layout.sh` (five window sizes, the text floor, digits, bar width, a lower banner clear of strip and
+  status, reserved rects), `971-hudkit-strip.sh` (`hud.strip.*`), `972-hudkit-banner.sh`, `973-hudkit-compat.sh`.
+  First user: `seeds/seed_paddle`.
+
