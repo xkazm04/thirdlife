@@ -198,8 +198,7 @@ func _pack_tick(frame: int) -> void:
 	elif frame == 0 and pitch_node != null:
 		TLStyleMood.apply(ctx.root, "noon", {"clouds": 0.0, "reach": 110.0})   # WP-02-07: noon, no cloud over the pitch (drawing only)
 	_light_hold(frame)
-	if frame == 0:
-		Screen.start_level(ctx, rink)              # lane K5: the level HOME chose, from the input record (key-less action)
+	Screen.start_level(ctx, rink)                  # lane K5: the level HOME chose (frame 0), or the pause card's LEVEL row later (lane huda, 7 Dec: a new match at it), from the input record (key-less action)
 	if frame == 0 and inp.pressed(&"replay"):
 		mode = "replay"
 		replay = (ctx.read_json("tj_trace_regular_pro.json") as Dictionary)["rows"]

@@ -10,6 +10,8 @@ extends RefCounted
 const R := preload("rules.gd")
 const ROWS_WITH: Array = [[[&"k_w", &"k_a", &"k_s", &"k_d"], "drive"], [&"m_left", "kick"], [&"m_right", "pass"],
 	[&"k_space", "tackle"], [&"k_shift", "boost"], [&"k_ctrl", "brake"]]
+const ROWS_ALL: Array = [[[&"k_w", &"k_a", &"k_s", &"k_d"], "drive"], [&"m_left", "kick / shove"], [&"m_right", "pass / bump"],
+	[&"k_e", "spin"], [&"k_space", "tackle"], [&"k_shift", "boost"], [&"k_ctrl", "brake"], [&"k_r", "restart"]]
 const ROWS_WITHOUT: Array = [[[&"k_w", &"k_a", &"k_s", &"k_d"], "drive"], [&"m_left", "shove"], [&"m_right", "bump"],
 	[&"k_space", "tackle"], [&"k_shift", "boost"], [&"k_ctrl", "brake"]]
 
@@ -99,7 +101,7 @@ func frame(snap: Dictionary, ui: Dictionary) -> void:
 	var hu: Dictionary = snap["Skaters"][int(snap["HumanIndex"])]
 	var st01: float = float(ui.get("stamina01", 1.0))
 	if R.legs_spent(st01, bool(hu.get("bSprinting", false))) and phase == "play":
-		hud.set_status(&"boost", {"label": "BOOST", "value": "%d" % roundi(st01 * 100.0), "frac": st01, "color": R.YELLOW})
+		hud.set_status(&"boost", {"label": "BOOST", "value": "%d" % roundi(st01 * 100.0), "frac": st01, "warn": true})
 		shown["boost"] = st01
 	else:
 		hud.set_status(&"boost", {})
@@ -111,7 +113,7 @@ func _strip(with_ball: bool, press: bool, f: int) -> void:
 	var half: int = int(swap["shown"])
 	if half != strip_with:
 		strip_with = half
-		hud.set_controls(ROWS_WITH if half == 1 else ROWS_WITHOUT, {"strip": true, "rows_max": 6})
+		hud.set_controls(ROWS_ALL, {"strip": true, "rows_max": 8, "strip_rows": ROWS_WITH if half == 1 else ROWS_WITHOUT})   # 1.42: the card keeps every key
 	shown["strip"] = "with" if half == 1 else "without"
 
 

@@ -105,9 +105,10 @@ func _pack_setup(c) -> void:
 	_line_up()
 	show = ctx.load_script("scripts/show.gd").new()
 	show.setup(self)
-	show.hud.set_controls([[[&"up", &"left", &"down", &"right"], "move"], [&"light", "light"], [&"heavy", "heavy"],
-		[&"block", "shield"], [&"roll", "roll"], [&"bash", "bash"], [&"lock", "foe"], [&"view", "camera"],
-		[&"restart", "new match"], [&"next", "next level, after a won match"]], {"strip": true, "rows_max": 7})   # WP-10-05: the exe's pause card
+	show.hud.set_controls([[[&"up", &"left", &"down", &"right"], "move"], [&"light", "light strike"], [&"heavy", "heavy strike (hold: red)"],
+		[&"block", "shield (tap: parry)"], [&"roll", "roll"], [&"bash", "bash"], [&"lock", "change foe"], [&"view", "camera"],
+		[&"restart", "new match"], [&"next", "next level, after a won match"]], {"strip": true, "rows_max": 8, "strip_rows": [[[&"up", &"left", &"down", &"right"], "move"],
+		[&"light", "light"], [&"heavy", "heavy"], [&"block", "shield"], [&"roll", "roll"], [&"bash", "bash"], [&"lock", "foe"]]})   # WP-10-05: the card keeps every key, the strip the fight's (1.42)
 	_offer_levels()
 	probe = ctx.load_script("scripts/probe.gd").new()
 	probe.setup(self)

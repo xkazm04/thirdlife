@@ -11,6 +11,8 @@ extends RefCounted
 
 const Ability := preload("ability.gd")
 const WORD := {"shotgun": "SHOTGUN", "hip_check": "HIP CHECK", "shield": "SHIELD", "slow_puck": "SLOW PUCK"}
+const ALL_ROWS: Array = [[[&"k_w", &"k_a", &"k_s", &"k_d"], "skate"], [&"m_left", "shoot / cross-check"], [&"m_right", "pass / check"],
+	[&"k_e", "spin"], [&"k_space", "poke"], [&"k_f", "trick"], [&"k_shift", "sprint"], [&"k_ctrl", "brake"], [&"k_r", "restart"]]
 const YELLOW := Color("#ffd966")
 const PAPER := Color("#f5f6f8")
 const GREY := Color("#8a8f99")
@@ -98,7 +100,7 @@ func frame(hud, snap: Dictionary, ui: Dictionary, phase: String, b_count: bool, 
 		var charges: int = int(hu.get("AbilityCharges", -1))
 		var row := {"label": String(ability_names.get(kind, WORD.get(kind, kind.to_upper()))).to_upper(),   # whole: the kit's row grows (1.41 polish)
 			"value": "x%d" % charges if charges > 0 else ("ON" if bool(feed["live"]) else ""), "frac": float(feed["ready01"]),
-			"color": YELLOW if bool(feed["live"]) else (PAPER if ready else GREY)}
+			"color": YELLOW if bool(feed["live"]) else (PAPER if ready else GREY), "warn": true}   # 1.42: the meter warns as it runs out
 		tl.set_status(&"trick", row)
 		if not trick_held:
 			tl.banner("%s ON F" % String(ability_names.get(kind, WORD.get(kind, kind.to_upper()))).to_upper(),
@@ -114,7 +116,7 @@ func frame(hud, snap: Dictionary, ui: Dictionary, phase: String, b_count: bool, 
 		if trick_held:
 			rows.append([&"k_f", "trick"])            # before sprint: the strip leaves out its last rows when it runs out of room
 		rows.append([&"k_shift", "sprint"])
-		tl.set_controls(rows, {"strip": true, "rows_max": 6})
+		tl.set_controls(ALL_ROWS, {"strip": true, "rows_max": 8, "strip_rows": rows})   # 1.42: the card keeps every key, the strip the rows of now
 	if end and not ended and fl.banner_start < 0:
 		tl.clear_banners()                           # the end card speaks now (play has stopped)
 	ended = end
