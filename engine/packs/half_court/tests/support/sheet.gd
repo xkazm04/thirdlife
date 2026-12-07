@@ -170,6 +170,9 @@ func _bot_result() -> Dictionary:
 	var fails: Array = []
 	if ratio > 1.02:
 		fails.append("speed ratio %.3f over 1.02" % ratio)
+	# never a hidden stat: no level shoots with more than the shot's own odds (the owner, 7 Dec: ALL-STAR 1.05 -> 1.0)
+	if float(row["aim"]) > 1.0:
+		fails.append("aim %.2f over 1.0" % float(row["aim"]))
 	if tell_min >= 0 and tell_min < TELL_MIN_F:
 		fails.append("a reach %d f after coming into reach (at least %d)" % [tell_min, TELL_MIN_F])
 	if bite_read and BITE_MIN.has(level) and bite_ratio < float(BITE_MIN[level]):

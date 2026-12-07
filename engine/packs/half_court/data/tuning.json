@@ -4,7 +4,7 @@
   "body": {"scale": 0.95, "radius": 0.3, "hand_h": 2.35, "reach": 0.85, "chest_h": 1.3},
   "move": {"run": 5.0, "turbo": 7.1, "carrier": 0.92, "accel": 24.0, "brake": 34.0, "turn": 16.0, "carrier_turn": 13.0, "air_keep": 0.75, "air_steer": 4.0},
   "turbo": {"seconds": 3.0, "refill": 0.3, "rest_f": 30, "shove_cost": 0.3, "jump_mult": 1.12, "shot_mult": 1.05},
-  "shoot": {"gather_f": 12, "fake_before_f": 3, "fake_recover_f": 14, "rise": 0.45, "apex_f": 18, "auto_release_f": 30, "land_f": 8,
+  "shoot": {"gather_f": 12, "fake_before_f": 9, "fake_recover_f": 14, "rise": 0.45, "apex_f": 18, "auto_release_f": 30, "land_f": 8,
     "perfect": 3, "good": 8, "perfect_mult": 1.25, "good_mult": 1.0, "poor_mult": 0.55, "cap": 0.95,
     "odds_close": 0.62, "odds_mid": 0.5, "odds_arc": 0.44, "odds_two": 0.38, "close_d": 3.0, "mid_d": 5.0,
     "contest_tight": 0.9, "contest_near": 1.6, "tight_mult": 0.55, "near_mult": 0.8, "air_mult": 0.7, "contest_cone": 100,
@@ -23,7 +23,7 @@
   "levels": [
     {"name": "ROOKIE", "aim": 0.9, "react_f": 26, "think_f": 24, "jump_err_f": 12, "steal_rate": 0.25, "shove_rate": 0.0, "gap": 1.9, "shot_open": 1.8, "release_err_f": 10, "pass_err": 0.25, "shot_q": 0.28, "fake": 0.1, "speed": 0.85, "drive": 0.4, "bite": 0.7, "help": 0.0},
     {"name": "PRO", "aim": 0.95, "react_f": 14, "think_f": 15, "jump_err_f": 7, "steal_rate": 0.5, "shove_rate": 0.25, "gap": 1.4, "shot_open": 1.5, "release_err_f": 6, "pass_err": 0.12, "shot_q": 0.32, "fake": 0.25, "speed": 1.0, "drive": 0.6, "bite": 0.35, "help": 0.5},
-    {"name": "ALL-STAR", "aim": 1.05, "react_f": 8, "think_f": 9, "jump_err_f": 3, "steal_rate": 0.6, "shove_rate": 0.35, "gap": 1.25, "shot_open": 1.3, "release_err_f": 3, "pass_err": 0.05, "shot_q": 0.34, "fake": 0.4, "speed": 1.0, "drive": 0.8, "bite": 0.1, "help": 0.9}
+    {"name": "ALL-STAR", "aim": 1.0, "react_f": 8, "think_f": 9, "jump_err_f": 3, "steal_rate": 0.6, "shove_rate": 0.35, "gap": 1.25, "shot_open": 1.3, "release_err_f": 3, "pass_err": 0.05, "shot_q": 0.34, "fake": 0.4, "speed": 1.0, "drive": 0.8, "bite": 0.1, "help": 0.9}
   ],
   "level": 0,
   "drill_level": 1,

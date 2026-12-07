@@ -391,7 +391,7 @@ func legend() -> String:
 	if sim.owner == "you" and sim.ball_state == "held":
 		if not sim.cleared:
 			return "TAKE IT PAST THE ARC    Q: PASS    SHIFT: TURBO"
-		return "SPACE: SHOOT (let go at the top)    SHIFT+SPACE near the rim: DUNK    Q: PASS"
+		return "SPACE: SHOOT (let go at top; tap = fake)    SHIFT+SPACE near the rim: DUNK    Q: PASS"
 	if sim.side == you.team:
 		return "W A S D: MOVE    Q: CALL FOR THE BALL    SPACE: JUMP    SHIFT: TURBO"
 	return "SPACE: JUMP TO BLOCK    Q: STEAL    SHIFT+Q: SHOVE    SHIFT: TURBO"

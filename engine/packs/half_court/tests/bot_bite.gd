@@ -2,7 +2,7 @@ extends Node
 ## Rookies who bite (WP-05-07, E2): you pump-fake at your guard, a dozen times a level, and the rivals' minds count what
 ## they saw and what they did (pack_state "mind": fake_seen, bite). One match a level, ROOKIE, PRO, ALL-STAR in turn
 ## (drill_gym and the level key restart the match at that level). With the ball you walk at the nearest rival until he
-## is within FAKE_AT_M, then stand and tap Space for one frame: on a cleared ball a release within shoot.fake_before_f is
+## is within FAKE_AT_M, then stand and tap Space for TAP_F frames: on a cleared ball a release within shoot.fake_before_f is
 ## a fake (scripts/sim.gd). The next fake waits GAP_F frames, so a man who bit has landed and the next sample is a fresh
 ## one. A defender answers only a fake he sees within 1.9 m (scripts/brain.gd _bite), so a sagging ROOKIE guard (gap 1.9)
 ## is closed on first.
@@ -13,9 +13,13 @@ extends Node
 const LEVELS := ["ROOKIE", "PRO", "ALL-STAR"]
 const RIVALS := ["crane", "pip", "moss"]
 const FAKES := 24                   # fakes pressed a level
-const SEG_F := 11000                # the longest a level may take (three levels inside the runner's 36000 frames)
+const TOTAL_F := 34000              # the three levels share the runner's 36000 frames
+const SEG_F := 9000                 # a level ends here once it has SEEN_MIN + 4 samples; else it runs on into the shared budget
+const MIN_SEG_F := 6000             # what is kept back for each level still to come
 const GAP_F := 75                   # frames between two fakes (a man still in the air from the last one sees nothing: not a sample)
 const FAKE_AT_M := 1.6              # inside the 1.9 m a defender jumps at (scripts/brain.gd _bite), outside steal.reach 1.25
+const BACK_M := 1.35               # closer than this you step back (out of the guard's steal.reach 1.25)
+const TAP_F := 6                    # a person's tap (TLHand regular: 5 to 8 frames); a fake since the 9-frame window of 7 Dec
 const SEEN_MIN := 10                # at ROOKIE you seldom hold the ball (10 to 18 fakes in 11000 frames, seeds 1-3); with a true rate near 0.75, 10 samples fall under 0.5 by chance about 2 % of reshuffles
 const BITE_MIN := {0: 0.5}
 const BITE_MAX := {2: 0.25}
@@ -23,6 +27,7 @@ const BITE_MAX := {2: 0.25}
 var ctx
 var lvl := -1
 var seg_f := 0
+var start_f := -1
 var next_f := 0
 var pressed := 0
 var base := {}
@@ -37,7 +42,15 @@ func _bot_setup(c) -> void:
 func _bot_tick(frame: int) -> void:
 	if done:
 		return
-	if lvl < 0 or (frame - seg_f >= SEG_F) or (pressed >= FAKES and frame >= next_f):
+	if start_f < 0:
+		start_f = frame
+	var seen := 0
+	if lvl >= 0 and not base.is_empty():
+		seen = int(ctx.pack_state()["mind"].get("fake_seen", 0)) - int(base.get("fake_seen", 0))
+	var later := LEVELS.size() - 1 - lvl
+	var budget_out: bool = frame - start_f >= TOTAL_F - later * MIN_SEG_F
+	var enough: bool = frame - seg_f >= SEG_F and seen >= SEEN_MIN + 4
+	if lvl < 0 or budget_out or enough or (pressed >= FAKES and frame >= next_f):
 		if lvl >= 0:
 			_close()
 		lvl += 1
@@ -79,12 +92,15 @@ func _bot_tick(frame: int) -> void:
 		if yp.distance_to(rp) < near:
 			near = yp.distance_to(rp)
 			at = rp
-	# close in on the nearest rival (court x and z: A/D and W/S), and stand while a fake is being answered
+	# close in on the nearest rival (court x and z: A/D and W/S), and stand while a fake is being answered; a guard who
+	# sits inside his reach (steal.reach 1.25) would take the ball after his tell, so step back out of it first
 	var go := (at - yp).normalized() if near > FAKE_AT_M and frame >= next_f - 50 else Vector2.ZERO
+	if near < BACK_M:
+		go = (yp - at).normalized()
 	ctx.input.set_axis(&"left", &"right", go.x)
 	ctx.input.set_axis(&"up", &"down", go.y)
 	if near < FAKE_AT_M and String(you["act"]) == "free" and bool(s["cleared"]) and frame >= next_f and pressed < FAKES:
-		ctx.input.tap(&"shoot", 1)
+		ctx.input.tap(&"shoot", TAP_F)
 		pressed += 1
 		next_f = frame + GAP_F
 
