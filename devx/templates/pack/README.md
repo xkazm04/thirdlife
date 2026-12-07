@@ -11,7 +11,7 @@ bash engine/tools/tl.sh play --pack=<this dir>    Space nudges, Esc quits
 |---|---|
 | `pack.json` | manifest: id `game.{{name}}`, capabilities, entry, tests |
 | `data/tuning.json` | the numbers to turn |
-| `scripts/main.gd` | the glue: builds the world from data, acts in `_pack_tick` |
+| `scripts/main.gd` | the glue: builds the world from data, acts in `_pack_tick`; the screen is the broadcast kit (score bar, key strip, banners) |
 | `tests/bot_{{name}}.gd` | a bot that plays to the end |
 
 Next: read `engine/seeds/README.md`, find the seed nearest to your game, and work by analogy.

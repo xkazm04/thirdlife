@@ -1,7 +1,7 @@
 {
   "schema": "tl.card/1",
   "id": "card.team_possession",
-  "version": "0.5.0",
+  "version": "0.5.1",
   "title": "Team possession: skaters or players carry one puck or ball, pass and shoot at two goals",
   "summary": "Two teams of a few walkers or skaters on a bounded rink; whoever has the puck inside his reach carries it on his stick, passes to a mate or shoots; a puck inside a goal volume is a point; periods and a score decide. The worked example is the house game hockey (engine/packs/hockey). Covers ice hockey, street hockey, five-a-side football, a team ball game with carriers and passes.",
   "applies_when": [
@@ -136,7 +136,7 @@
       "The camera must show the goal the player attacks; a view from 100 m up loses the puck and the player."
     ],
     "juice": [
-      "Words for the big moments go in big letters in the middle of the screen, apart from the score and the clock (a TLHudLayer text with an outline, or a center label of its own), and are gone when the moment ends: never added to the score line or the clock, never padded with blank lines into a tall slab; a word about the player says YOU ARE (never YOU IS), anyone else goes by the name the game shows; a word over a body is clamped whole inside the screen's safe area (5 % in from each edge), never cut by the edge.",
+      "The screen is a sports broadcast (TLHud, kernel 1.41): one score bar at the top centre (TLHud.score_bar: the sides, the score, the clock, the level), the keys on a strip at the bottom left (TLHud.set_controls with {\"strip\": true}), the player's own meters as at most two status rows at the bottom right (TLHud.set_status), and words for the big moments as one banner at a time (TLHud.banner): low on the screen while play runs, small on top for a call, in the centre band only while play has stopped (a goal, a round's end, the final card, held with frames 0 until a restart), gone when the moment ends; apart from the score bar, never a plain label over the play field, never padded with blank lines into a tall slab; a word about the player says YOU ARE (never YOU IS), anyone else goes by the name the game shows; a word over a body is clamped whole inside the screen's safe area (5 % in from each edge), never cut by the edge.",
       "A goal gets the horn, a cheer, a goal flash and confetti (TLVfx.burst, TLAudio.play), as the hockey fx script does.",
       "Fast skating throws ice spray; a check that lands should shake the view a little (TLCameras.shake) and knock the skater down (TLBiped.down).",
       "A shot needs weight: a short wind-up, a sound on release, a spray where the puck leaves the stick."
@@ -146,11 +146,11 @@
       "Give the other team a name and one habit the player can read: the chaser always goes for the carrier; the defender cheats toward the slot."
     ],
     "first_minute": [
-      "The puck drops near the player's skater and one hint line names the three keys (move, pass, shoot); the first opponent is slow to arrive.",
+      "The puck drops near the player's skater and the key strip names the three keys (move, pass, shoot; TLHud.set_controls with the strip on); the first opponent is slow to arrive.",
       "No goalie or a weak one in the first round, so the first shot can score."
     ],
     "stakes": [
-      "Periods and a score on the HUD (TLHud.add_score, TLHud.add_clock); the end screen says WIN, LOSE or DRAW and by how much.",
+      "Periods and a score in the score bar (TLHud.score_bar with the rules: the period in its tab); the end screen says WIN, LOSE or DRAW and by how much as the centre banner (TLHud.banner). The house hockey keeps the hockey family's own HUD.",
       "A ladder of difficulty levels (data) so a win unlocks a harder opponent."
     ]
   },

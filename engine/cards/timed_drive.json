@@ -1,7 +1,7 @@
 {
   "schema": "tl.card/1",
   "id": "card.timed_drive",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "title": "Drive a circuit: laps through checkpoints against a clock",
   "summary": "One vehicle on a road loop built from data, checkpoints in order make a lap, N laps before the clock runs out. Covers time trials, kart circuits, delivery runs with gates, slaloms.",
   "applies_when": [
@@ -110,20 +110,20 @@
       "A chase camera low behind the car (TLCameras.chase, distance about 8.5 m, height 3 m), framed at about a fifth of the frame height (TLCameras.frame), as seed_drive does; one fixed overview for captures."
     ],
     "juice": [
-      "Words for the big moments go in big letters in the middle of the screen, apart from the score and the clock (a TLHudLayer text with an outline, or a center label of its own), and are gone when the moment ends: never added to the score line or the clock, never padded with blank lines into a tall slab; a word about the player says YOU ARE (never YOU IS), anyone else goes by the name the game shows; a word over a body is clamped whole inside the screen's safe area (5 % in from each edge), never cut by the edge.",
+      "The screen is a sports broadcast (TLHud, kernel 1.41): one score bar at the top centre (TLHud.score_bar: the sides, the score, the clock, the level), the keys on a strip at the bottom left (TLHud.set_controls with {\"strip\": true}), the player's own meters as at most two status rows at the bottom right (TLHud.set_status), and words for the big moments as one banner at a time (TLHud.banner): low on the screen while play runs, small on top for a call, in the centre band only while play has stopped (a goal, a round's end, the final card, held with frames 0 until a restart), gone when the moment ends; apart from the score bar, never a plain label over the play field, never padded with blank lines into a tall slab; a word about the player says YOU ARE (never YOU IS), anyone else goes by the name the game shows; a word over a body is clamped whole inside the screen's safe area (5 % in from each edge), never cut by the edge.",
       "Nitro gets a kick of shake (about 0.06 m over 18 frames, TLCameras.shake) and a flame (the nitro_flame preset of TLVfx).",
-      "Hitting a cone or a barrier gets a sound and a small burst (TLAudio.play, TLVfx.burst); a lap gets a beep and the lap time on the HUD."
+      "Hitting a cone or a barrier gets a sound and a small burst (TLAudio.play, TLVfx.burst); a lap gets a beep and the lap time as a small banner on top (TLHud.banner, place top)."
     ],
     "rivals": [
       "A ghost or AI car that keeps to the racing line with TLSteer.keep_lane, with a name and a habit (brakes late, takes the inside).",
       "Without a rival car the rival is the clock: show the time to beat all the time."
     ],
     "first_minute": [
-      "The car starts on a straight pointing down the road with one hint line naming the keys (TLHud.add_label); the first corner is gentle.",
+      "The car starts on a straight pointing down the road with the keys on the strip (TLHud.set_controls with the strip on); the first corner is gentle.",
       "The nitro pad comes early so the player meets the boost in the first lap."
     ],
     "stakes": [
-      "Laps against a clock (TLRules) with the best lap shown; the end screen says THREE LAPS DONE or OUT OF TIME (TLHud.set_text).",
+      "Laps against a clock (TLRules) in the score bar (TLHud.score_bar: the lap as the score, the clock, the best lap in its tab); the end screen says THREE LAPS DONE or OUT OF TIME as the centre banner (TLHud.banner).",
       "A second run starts with the time to beat on screen."
     ]
   },

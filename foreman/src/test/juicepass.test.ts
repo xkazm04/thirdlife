@@ -54,7 +54,7 @@ test("juice 3: 'keep it plain' turns it off in arm A; 'make it juicy' turns it o
 test("juice 4: the builder gets the pass's text beside the change request; the person reads a note", () => {
   const part = juicePart(`CHANGE REQUEST: ${HAMMER} Make it juicy.`, "choice");
   assert.ok(part !== undefined && part.startsWith("JUICE PASS") && part === juicePassText());
-  for (const k of ["SMALL", "BIG", "SIGNATURE", "TELL THAT GROWS", "EXAGGERATION", "IMPACT", "WORD MID-SCREEN", "SLOW BEAT", "WORLD ANSWERS", "JUICE: size"]) assert.ok(part.includes(k), k);
+  for (const k of ["SMALL", "BIG", "SIGNATURE", "TELL THAT GROWS", "EXAGGERATION", "IMPACT", "AN IMPACT WORD", "SLOW BEAT", "WORLD ANSWERS", "JUICE: size"]) assert.ok(part.includes(k), k);
   assert.equal(juicePart(`CHANGE REQUEST: ${HAMMER}`, "choice"), undefined);
   assert.equal(juicePart(undefined, "auto"), undefined);
   assert.ok(juiceNote("core", "auto").startsWith(JUICE_NOTE) && juiceNote("core", "auto").includes("keep it plain"));

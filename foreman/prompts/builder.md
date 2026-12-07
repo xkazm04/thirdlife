@@ -122,12 +122,18 @@ person wanting another go. Put every feel number your package uses in `data/tuni
 - **What is not yours goes on.** When part of the change needs a file outside your scope, write it as one line
   `NOT DONE: <what the person asked> needs <path>, which is outside my scope: <the exact edit>`. The Foreman sends that
   part, with the person's words, to the package that owns the path. Do not end the change with it unsaid.
-- **Words on the screen.** An impact word or a banner (SLAM!, ON FIRE, REJECTED!, GOAL!) goes in big letters in the
-  middle of the screen, apart from the score and the clock: a `TLHudLayer` text (`hud.add_layer`, `lay.text` at the
-  screen centre in a bold or black face, an outline instead of a box behind it) or a `center` label of its own. Never
-  put it into the score line or the clock's label, never pad a label with blank lines or spaces to make it look bigger
-  (its plate grows with every line into a slab), and clear it when the moment is over. A word over one body is a tag
-  (`hud.add_tag`). **Words read as a person says them:** the player is YOU, with "are" and "your" ("YOU ARE ON FIRE!",
+- **Words on the screen: a sports broadcast** (the HUD kit of kernel 1.41, `engine/kernel/API.md` section 39). One
+  score bar at the top centre (`hud.score_bar(sides, {"rules": rules})`: the sides, the score, the clock, the level;
+  `set_score`, `set_clock_text`, `set_period`, `set_meter` for what the rules do not hold), the keys on the strip at
+  the bottom left (`hud.set_controls(rows, {"strip": true})`), the player's own meters as at most two status rows at
+  the bottom right (`hud.set_status`). An impact word or a banner (SLAM!, ON FIRE, REJECTED!, GOAL!) is one banner at
+  a time (`hud.banner(text, {"sub", "place", "priority", "frames"})`): `place` `lower` while play runs, `top` for a
+  small call, `centre` only while play has stopped (a goal, a round's end, the final card, held with `frames: 0` until
+  `hud.clear_banners()`); a banner of equal priority waits behind the shown one, so a newer moment clears the old one
+  first (`hud.clear_banners()`) or comes with a higher `priority`. Never put it into the score bar, never draw a plain
+  label over the play field, never pad a label with blank lines or spaces to make it look bigger (its plate grows with
+  every line into a slab), and clear it when the moment is over. A house game of the hockey family keeps its own HUD.
+  A word over one body is a tag (`hud.add_tag`). **Words read as a person says them:** the player is YOU, with "are" and "your" ("YOU ARE ON FIRE!",
   "YOUR SHOT"), everyone else by the name the game shows for them ("CRANE IS ON FIRE!"); never put an internal id
   (`you`, `bot_2`, `crew_a`) into a sentence (no "YOU IS"), and build such a line from one template per case, not by
   pasting an id into a third-person phrase. **A word over a body stays whole on the screen:** a word drawn at a body's
