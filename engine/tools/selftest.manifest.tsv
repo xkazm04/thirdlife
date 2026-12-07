@@ -1030,6 +1030,7 @@
 973-hudkit-compat.sh	hud.kit.tag_bars
 973-hudkit-compat.sh	hud.kit.status_whole
 973-hudkit-compat.sh	hud.kit.visible
+973-hudkit-compat.sh	hud.kit.visible_paused
 973-hudkit-compat.sh	hud.kit.status_clear
 973-hudkit-compat.sh	hud.kit.status_warn
 973-hudkit-compat.sh	hud.kit.strict
