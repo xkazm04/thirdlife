@@ -58,3 +58,10 @@ After the main merge (cc87a4c6), all through slot.sh in the foreground:
 - Stills: POLISH-shield_wall_f300_{1024x768,1280x720}.jpg (two-line strip, E bash and TAB foe kept, labels whole, bar
   clear of 100), POLISH-bumper_kart_football_f1500_1280x720.jpg (faded strip at 85 % on the sand, readable; "flip" clear
   of the C cap).
+
+Round 5 (kit fix, 1.42, no API change): set_broadcast_visible(false) hid nothing under a pause card (a paused tree never
+redraws, so the last picture stayed). Now the call hides the kit's layer at once and shows it again on true, paused or
+not. Case hud.kit.visible_paused (red before the fix by construction: the layer stayed visible). Huda's stopgap in the
+rink games untouched. Gates: 970 21, 971 16, 972 12, 973 14 (TL_QUIET, manifest row added); fast 6/6; pack check
+robot_soccer 14/14, hashes as recorded. Main not merged by me (no git writes): main touches none of my files since
+efa68685, so the fast-forward is clean.

@@ -500,6 +500,18 @@ func compat_cases() -> void:
 			fills.append(op[3])
 	check("hud.kit.status_warn", fills.has(D._warn_color(0.05)) and fills.has(Color.WHITE) and D._warn_color(0.05) != D._warn_color(0.5) and D._warn_color(0.2) != D._warn_color(0.5), str(fills))
 	h8.free()
+	# under a pause card: the tree is paused (no _process redraws), the kit hides at once and comes back on its word
+	h6._bc_layer = h6.add_layer(&"_broadcast", 720.0)
+	h6._bc_draw = load("res://kernel/api/tl_hud_broadcast_draw.gd")
+	h6._bc_draw.draw(h6._bc, h6._bc_layer, Vector2(1280, 720), 0.0)
+	var drew: bool = not h6._bc_layer._ops.is_empty() and h6._bc_layer.is_visible_in_tree()
+	paused = true
+	h6.set_broadcast_visible(false)
+	var hid: bool = not h6._bc_layer.is_visible_in_tree()
+	h6.set_broadcast_visible(true)
+	var back: bool = h6._bc_layer.is_visible_in_tree()
+	paused = false
+	check("hud.kit.visible_paused", drew and hid and back, "drawn %s, hidden while paused %s, shown again %s" % [drew, hid, back])
 	lay6.free()
 	h6.free()
 	check("hud.kit.status_clear", bar_end > 0.0 and bar_end <= val_x, "bar ends %.1f, value starts %.1f" % [bar_end, val_x])

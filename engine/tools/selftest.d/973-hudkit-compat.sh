@@ -1,7 +1,7 @@
 # Kernel 1.41, the broadcast HUD kit (lane hudkit, 7 Dec): old calls unchanged (no kit made), TLRules binding, pushed values, clock free text, nothing drawn headless, tag bars, strict options.
 # One headless run of kernel/feel/hudkit_case.gd -- compat; every case needs its PASS line, exit 0 and no error but the
 # "ERROR: TLHud." lines the cases provoke on purpose.
-hk973_ids=(hud.kit.compat hud.kit.rules hud.kit.pushed hud.kit.clock_text hud.kit.headless hud.kit.tag_freed hud.kit.tag_bars hud.kit.status_whole hud.kit.visible hud.kit.status_clear hud.kit.status_warn hud.kit.strict)
+hk973_ids=(hud.kit.compat hud.kit.rules hud.kit.pushed hud.kit.clock_text hud.kit.headless hud.kit.tag_freed hud.kit.tag_bars hud.kit.status_whole hud.kit.visible hud.kit.visible_paused hud.kit.status_clear hud.kit.status_warn hud.kit.strict)
 hk973_sel=()
 for hk973_id in "${hk973_ids[@]}"; do [ -z "$FILTER" ] || [[ "$hk973_id" == *"$FILTER"* ]] && hk973_sel+=("$hk973_id"); done
 if [ "${#hk973_sel[@]}" -gt 0 ]; then

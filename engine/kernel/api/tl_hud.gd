@@ -254,6 +254,8 @@ func add_tag(id: StringName, node: Node3D, text: String = "", offset: Vector3 = 
 ## Hidden, its banners and the strip's 1,200 frames wait.
 func set_broadcast_visible(on: bool) -> void:
 	_kit()._shown = on
+	if _bc_layer != null:              # at once, paused or not: a paused tree never redraws, so the last picture would stay
+		_bc_layer.visible = on
 
 
 ## 1.41. A tag's bars: up to 2 rows [frac 0..1, Color or palette key] (health, posture), drawn above the tag's point
