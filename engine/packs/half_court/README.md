@@ -38,7 +38,7 @@ WINS"; drills stage their rivals at PRO (`drill_level`) whatever the match level
   `scripts/sim_ball.gd` the ball, and `scripts/sim.gd` the frame, the bodies, the verbs and the rules.
   - Six bodies and a ball are plain numbers, stepped once a frame from one intent each.
   - No physics body is used, so it is deterministic and a game in a world plays as it does alone.
-- **One brain for the five bots** (`scripts/brain.gd`): the human's mates at PRO, the rivals at the chosen level. A level
+- **One brain for the five bots** (`scripts/brain.gd`, its defence in `scripts/brain_def.gd`): the human's mates at PRO, the rivals at the chosen level. A level
   differs only in clumsiness: how late it sees, how often it re-plans, how wrong its jump and its release are, how loose
   it guards, how often it bites on a pump fake.
 - **Rivals you can read** (WP-05-07, `brain` and the `levels` rows in `data/tuning.json`; the experiments and their
@@ -52,6 +52,9 @@ WINS"; drills stage their rivals at PRO (`drill_level`) whatever the match level
     clear every Space is a fake.
   - nobody parks: every `brain.spot_f` 90 frames a man without the ball looks for a spot again and never picks the one
     he stands on, so he cuts and his guard goes with him.
+  - harder rivals help, and the pass answers it (WP-05-08): when you beat your own guard inside `brain.help_d` 7 m
+    of the rim, the nearest free rival steps into your line with his level's `help` (ROOKIE 0, PRO 0.5, ALL-STAR 0.9)
+    and the man he left goes to the nearest open spot inside the arc. The defence lives in `scripts/brain_def.gd`.
 - **The view** (`scripts/view.gd`) draws the figures (TLRigs biped plus the pack's basketball pose clips in
   `data/clips.json`), the ball, the hoop, the camera and the HUD. Every frame, headless too, it runs the visual checks:
   - no foot under the court;

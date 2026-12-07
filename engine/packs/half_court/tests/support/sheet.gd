@@ -29,6 +29,9 @@ const FAKE_NEAR_M := 1.9             # the reach of a jump at a shooter (scripts
 const FAKES_MIN := 3                 # fewer fakes at a rival in a match and bites per fake is unread
 const BITE_MIN := {0: 0.5}           # level -> least bites per fake (plan 05 T5)
 const BITE_MAX := {2: 0.25}          # level -> most bites per fake
+const BEATEN_MIN := 8                # one match has 0-3 beaten drives a side: a bound on 3 samples fails by chance (WP-05-08 reads help over 10 seeds)
+const HELP_MAX := {0: 0.1}           # level -> most help per beaten drive (plan 05 T5, WP-05-08)
+const HELP_MIN := {2: 0.7}           # level -> least help per beaten drive
 var ctx
 var level := 1
 var tune: Dictionary
@@ -173,15 +176,23 @@ func _bot_result() -> Dictionary:
 		fails.append("bites per fake %.2f under %.2f" % [bite_ratio, float(BITE_MIN[level])])
 	if bite_read and BITE_MAX.has(level) and bite_ratio > float(BITE_MAX[level]):
 		fails.append("bites per fake %.2f over %.2f" % [bite_ratio, float(BITE_MAX[level])])
+	var beaten := int(mind.get("beaten", 0))
+	var helps := int(mind.get("help", 0))
+	var help_read := beaten >= BEATEN_MIN
+	var help_ratio := float(helps) / maxf(beaten, 1.0)
+	if help_read and HELP_MAX.has(level) and help_ratio > float(HELP_MAX[level]):
+		fails.append("help per beaten drive %.2f over %.2f" % [help_ratio, float(HELP_MAX[level])])
+	if help_read and HELP_MIN.has(level) and help_ratio < float(HELP_MIN[level]):
+		fails.append("help per beaten drive %.2f under %.2f" % [help_ratio, float(HELP_MIN[level])])
 	if not done:
 		fails.append("the match did not end")
 	var metrics := {"idle_max_f": idle_max_f, "tell_min_f": tell_min, "tells": tells.size(), "speed_ratio_max": snappedf(ratio, 0.001),
-		"aim_max": float(row["aim"]), "verbs_min_per_min": snappedf(rarest, 0.01), "bites_per_fake": snappedf(bite_ratio, 0.01)}
+		"aim_max": float(row["aim"]), "verbs_min_per_min": snappedf(rarest, 0.01), "bites_per_fake": snappedf(bite_ratio, 0.01), "help_per_beaten": snappedf(help_ratio, 0.01)}
 	var ok: bool = fails.is_empty()
 	return {"ok": ok, "summary": "%s: live %.1f min; speed ratio %.3f (run %.2f of %.1f, turbo %.2f of %.1f); aim %.2f, speed %.2f; idle max %d f; tells %d, fastest %d f; bites %d of %d fakes at a rival; verbs a live minute %s; unused %s; under 2 a minute %s; mind %s; fails %s" % [
 			row["name"], mins, ratio, run_max, float(m["run"]), turbo_max, float(m["turbo"]), float(row["aim"]), float(row["speed"]),
 			idle_max_f, tells.size(), tell_min, bites, fakes_near, str(rates), str(unused), str(slow), str(mind), str(fails)],
 		"level": row["name"], "metrics": metrics, "verbs_per_min": rates, "unused": unused, "slow_verbs": slow, "speed": float(row["speed"]),
 		"bites": bites, "fakes_near": fakes_near, "bite_read": bite_read, "fakes_at_rival": int(mind.get("fake_seen", 0)),
-		"beaten": int(mind.get("beaten", 0)), "help": int(mind.get("help", 0)), "fails": fails,
+		"beaten": beaten, "help": helps, "fails": fails,
 		"winner": String(state.get("winner", "")), "frames": int(ctx.frame)}

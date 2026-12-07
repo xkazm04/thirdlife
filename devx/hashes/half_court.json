@@ -1,22 +1,22 @@
 {
   "schema": "tl.hashes/1",
   "machine": "AMD Ryzen 7 7800X3D 8-Core Processor/16t/win32",
-  "kernelApi": "1.38",
-  "why": "WP-05-07 rivals: a reach or shove only after 20 frames in reach (a shover charges on turbo), defenders bite on pump fakes by level, off-ball men cut every 90 frames, a taken ball drops a bot's queued presses; pack_state mind gained mate_* counters (moves the drill tests, frames unchanged); new test bot_bite",
+  "kernelApi": "1.39",
+  "why": "WP-05-08 rivals help: on a drive past his own guard the nearest free defender steps into the line by level (help 0 / 0.5 / 0.9) and the man he left goes to an open spot inside the arc; the brain's defence moved to brain_def.gd (a move); drills and the first-level test unchanged",
   "rows": {
     "bot:bot_ball_scenes": "3e2a137c8375bec0@9140",
-    "bot:bot_bite": "2458486f766c1ee5@25823",
+    "bot:bot_bite": "108b0de0ca0e595f@29020",
     "bot:bot_contact_timelines": "8219b371ef5ac699@668",
     "bot:bot_first_level": "67336abc2b52f25a@1041",
     "bot:bot_gym_moves": "11415a0e0292d71b@937",
-    "bot:bot_match_auto": "31b45e79c8d6075a@15030",
-    "bot:bot_match_rules": "19fb4a321a4df154@15740",
-    "bot:bot_playtest_newcomer": "63d7aaa3ef377e3c@14365",
-    "bot:bot_sheet_allstar": "1c2b81979595d89d@9970",
-    "bot:bot_sheet_pro": "d5ad8cb9b7548a9a@15031",
-    "bot:bot_sheet_rookie": "e5d88611375ebe69@10661",
-    "invariants": "8b14b403018222dd@3600",
+    "bot:bot_match_auto": "caa530e04e4bc628@8177",
+    "bot:bot_match_rules": "2362142240b1dfd1@14778",
+    "bot:bot_playtest_newcomer": "9300ef5bf6aadc9e@10449",
+    "bot:bot_sheet_allstar": "45cdc026a859523c@14402",
+    "bot:bot_sheet_pro": "6d5f3e879cd2b20b@8178",
+    "bot:bot_sheet_rookie": "11a42fdc396f9bab@8829",
+    "invariants": "5c7f694b8af4978c@3600",
     "invariants.bot": "11415a0e0292d71b@937",
-    "smoke": "8b14b403018222dd@3600"
+    "smoke": "5c7f694b8af4978c@3600"
   }
 }

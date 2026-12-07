@@ -1,35 +1,17 @@
-extends RefCounted
+extends "brain_def.gd"
 ## Half-court 3 v 3: the one brain of all five bots (the human's two mates at PRO, the three rivals at the chosen level).
 ## It uses every verb the player has, through the same intents the player's keys make (sim.gd): move, turbo, shoot (held),
 ## pass (held). A level differs only in clumsiness (data/tuning.json "levels"): how late it sees a shot or a drive
 ## (react_f), how often it re-plans (think_f), how wrong its jump and its release are (jump_err_f, release_err_f), how
 ## eagerly it reaches and shoves, how loose it guards (gap), how often it bites on a pump fake (bite). Never by standing
-## still. Two rules a person can read (WP-05-07, "brain" in the tuning file):
+## still. Rules a person can read ("brain" in the tuning file; the defence half is brain_def.gd):
 ## - a reach you can see coming: a defender reaches or shoves only after the carrier has been inside his reach for
 ##   tell_f frames (he sits on you first); a shover shows it from the first frame of that count: he runs at you on turbo;
 ## - a fake works: a defender sees a pump fake react_f frames late, as he sees a shot, and jumps at it with his level's
-##   chance (ROOKIE bites most, ALL-STAR seldom). The same rule for every bot, the person's mates too.
-
-var sim
-var tune: Dictionary
-var rng := RandomNumberGenerator.new()
-var mem := {}
-## What the minds chose, counted for the bot sheet (WP-05-04a; the duel brain.gd choices). The rivals' (the side at the
-## chosen level): bite (a jump at a fake), fake_seen (a fake seen within jumping reach), beaten (a drive past its guard),
-## help (a rival leaves his man to meet a beaten drive); the same counted for the person's two mates as mate_<key>.
-## Shown as pack_state()["mind"]. beaten and help stay at zero until WP-05-08 counts them.
-var choices := {"bite": 0, "fake_seen": 0, "beaten": 0, "help": 0, "mate_bite": 0, "mate_fake_seen": 0, "mate_beaten": 0, "mate_help": 0}
-const MARK := {"you": "crane", "mags": "pip", "dex": "moss", "crane": "you", "pip": "mags", "moss": "dex"}
-const SPOTS := [[-6.2, 1.6], [6.2, 1.6], [-5.2, 6.6], [5.2, 6.6], [0.0, 8.4], [-2.6, 3.6], [2.6, 3.6]]
-
-
-func setup(s, t: Dictionary, seed_v: int) -> void:
-	sim = s
-	tune = t
-	rng.seed = hash("half_court.brain|%d" % seed_v)
-	for p in sim.all_players:
-		mem[p.id] = {"next": 0, "plan": "", "spot": Vector2.ZERO, "queue": [], "hold": 0, "seen": {}, "shoot": false, "pass": false, "turbo": false, "move": Vector2.ZERO, "face": null,
-			"reach_c": "", "reach_since": -1, "charge": false, "fakes": {}, "had": false}
+##   chance (ROOKIE bites most, ALL-STAR seldom). The same rule for every bot, the person's mates too;
+## - help (WP-05-08): when a carrier has beaten his own guard inside help_d of the rim, the nearest free defender steps into
+##   his line with his level's `help` (ROOKIE never, PRO half the time, ALL-STAR nearly always), and the man he left goes
+##   to the nearest open spot inside the arc: the pass is the answer.
 
 
 func decide(p) -> Dictionary:
@@ -52,7 +34,11 @@ func decide(p) -> Dictionary:
 		if int(q[i][0]) <= f:
 			m[q[i][1]] = q[i][2]
 			q.remove_at(i)
+	_drive_watch()
 	_reach_clock(p, m, lv)
+	# a beaten drive is answered as it is seen (react_f), not at the next plan (WP-05-08)
+	if sim.side != p.team and m["plan"] != "help":
+		_help(p, m, lv)
 	if f >= int(m["next"]) and p.act == "free":
 		m["next"] = f + int(lv["think_f"]) + rng.randi_range(0, 4)
 		_think(p, m, lv)
@@ -62,21 +48,6 @@ func decide(p) -> Dictionary:
 	if m["charge"] and m["plan"] == "guard":
 		m["turbo"] = true
 	return {"move": m["move"], "turbo": m["turbo"], "shoot": m["shoot"], "pass": m["pass"], "face": m["face"]}
-
-
-# how long the other side's carrier has been inside this man's reach (frame 0 of the tell); a new carrier starts it again.
-# On frame 0 a defender who means to shove decides so (shove_rate), and from then on he charges.
-func _reach_clock(p, m: Dictionary, lv: Dictionary) -> void:
-	var c = sim.carrier()
-	if c == null or c.team == p.team or c.pos.distance_to(p.pos) > float(tune["steal"]["reach"]):
-		m["reach_since"] = -1
-		m["charge"] = false
-		return
-	if int(m["reach_since"]) >= 0 and String(m["reach_c"]) == c.id:
-		return
-	m["reach_since"] = sim.frame
-	m["reach_c"] = c.id
-	m["charge"] = float(lv["shove_rate"]) > 0.0 and p.energy > 0.45 and rng.randf() < float(lv["shove_rate"]) * 0.4
 
 
 # a drill's other part (sim.gd DRILLS): the shooter shoots on cue, the dunker drives and dunks, the rest stand set
@@ -98,15 +69,6 @@ func _drill(p) -> Dictionary:
 	return it
 
 
-func _tap(m: Dictionary, key: String, at: int, frames: int) -> void:
-	m["queue"].append([at, key, true])
-	m["queue"].append([at + frames, key, false])
-
-
-func _busy(m: Dictionary) -> bool:
-	return not (m["queue"] as Array).is_empty()
-
-
 # ----------------------------------------------------------------------------- the plan, every think_f frames
 func _think(p, m: Dictionary, lv: Dictionary) -> void:
 	m["turbo"] = false
@@ -120,6 +82,9 @@ func _think(p, m: Dictionary, lv: Dictionary) -> void:
 	elif sim.side == p.team:
 		m["plan"] = "space"
 	else:
+		# a helper keeps to the line for his count, then goes back to his man (WP-05-08)
+		if m["plan"] == "help" and sim.frame < int(m["help_until"]):
+			return
 		m["plan"] = "guard"
 		_defend(p, m, lv)
 
@@ -210,15 +175,6 @@ func _carry(p, m: Dictionary, lv: Dictionary) -> void:
 	m["turbo"] = m["plan"] == "drive" and p.energy > 0.4 and d < 7.5
 
 
-# the defender is behind the carrier: nobody of theirs nearer the hoop within 2 m of his line
-func _beaten(p) -> bool:
-	var h: Vector2 = sim.hoop2()
-	for o in sim.players:
-		if o.team != p.team and o.pos.distance_to(h) < p.pos.distance_to(h) and o.pos.distance_to(p.pos) < 2.6:
-			return false
-	return true
-
-
 # the clearance of the lane from p to q: the nearest opponent hand to the segment
 func _lane_to(p, q) -> float:
 	var seg: Vector2 = q.pos - p.pos
@@ -259,21 +215,6 @@ func _pass_to(p, m: Dictionary, mate, lv: Dictionary) -> void:
 	_tap(m, "pass", sim.frame + 1, 4)
 	m["hold"] = 0
 	m["settle"] = rng.randi_range(0, 60)
-
-
-func _defend(p, m: Dictionary, lv: Dictionary) -> void:
-	var c = sim.carrier()
-	if c == null or _busy(m):
-		return
-	# never before the tell: the carrier has been inside his reach for tell_f frames (_reach_clock)
-	var since := int(m["reach_since"])
-	if since < 0 or sim.frame - since < int(tune["brain"]["tell_f"]):
-		return
-	if rng.randf() < float(lv["steal_rate"]) * 0.35:
-		# a charging man shoves (turbo held with the press), any other reaches
-		if m["charge"] and p.energy >= float(tune["turbo"]["shove_cost"]):
-			m["turbo"] = true
-		_tap(m, "pass", sim.frame + 1, 5)
 
 
 func _pressure(p) -> float:
@@ -365,31 +306,6 @@ func _react(p, m: Dictionary, lv: Dictionary) -> void:
 		_tap(m, "shoot", sim.frame + maxi(1, late / 2), 6)
 
 
-# a pump fake by an opponent within jumping reach, seen react_f to react_f + 3 frames after it (as a shot is seen): once
-# per fake, with the level's chance `bite`, he jumps at it as he would at the shot. True when he went up.
-func _bite(p, m: Dictionary, lv: Dictionary, late: int) -> bool:
-	var answered: Dictionary = m["fakes"]
-	for i in range(sim.events.size() - 1, -1, -1):
-		var e: Dictionary = sim.events[i]
-		var age: int = sim.frame - int(e["frame"])
-		if age > late + 3:
-			break
-		if e["kind"] != "fake" or age < late or int(answered.get(e["by"], -1)) == int(e["frame"]):
-			continue
-		var o = sim.p_of(String(e["by"]))
-		if o == null or o.team == p.team or o.pos.distance_to(p.pos) >= 1.9:
-			continue
-		answered[e["by"]] = int(e["frame"])
-		_note_of(p, "fake_seen")
-		if rng.randf() < float(lv["bite"]):
-			_note_of(p, "bite")
-			# the fake's gather began about 2 frames before it: his jump is timed as for a shot that old (_react)
-			var err := rng.randi_range(-int(lv["jump_err_f"]), int(lv["jump_err_f"]))
-			_tap(m, "shoot", sim.frame + maxi(1, 3 - (age + 2) + err), 6)
-			return true
-	return false
-
-
 # ----------------------------------------------------------------------------- where it goes, every frame
 func _steer(p, m: Dictionary, lv: Dictionary) -> void:
 	var to: Vector2 = p.pos
@@ -413,10 +329,19 @@ func _steer(p, m: Dictionary, lv: Dictionary) -> void:
 			to = p.pos
 		"space":
 			to = _spot(p)
+			# his man left to help: the open man goes to the nearest spot inside the arc on his own side (E5)
+			if String(mem[MARK[p.id]]["plan"]) == "help":
+				to = _open_spot(p)
 			if sim.ball_state == "dead" and sim.dead_to == p.team:
 				to = Vector2(sim.dead_from.x, sim.dead_from.z)
 		"ball":
 			to = _ball_chase(p)
+		"help":
+			# on the carrier's line to the rim, 1.6 m in front of him, facing him
+			var hc = sim.carrier()
+			if hc != null:
+				to = hc.pos + (h - hc.pos).normalized() * minf(1.6, hc.pos.distance_to(h))
+				face = hc.pos - p.pos
 		"guard":
 			to = _guard_spot(p, lv)
 			var c = sim.carrier()
@@ -461,19 +386,19 @@ func _spot(p) -> Vector2:
 	return best
 
 
-func _guard_spot(p, lv: Dictionary) -> Vector2:
-	var mk = sim.p_of(MARK[p.id])
+# the nearest of SPOTS inside the arc on his own side of the court (E5, WP-05-08)
+func _open_spot(p) -> Vector2:
 	var h: Vector2 = sim.hoop2()
-	var gap := float(lv["gap"])
-	if sim.owner != mk.id:
-		gap += 1.2
-	var toward = (h - mk.pos)
-	toward = toward.normalized() if toward.length() > 0.1 else Vector2(0, -1)
-	var spot: Vector2 = mk.pos + toward * minf(gap, maxf(0.5, mk.pos.distance_to(h) - 0.6))
-	# not cleared yet: give the carrier room to take it back, sag to the paint
-	if not sim.cleared:
-		spot = spot.lerp(h + (mk.pos - h).normalized() * 3.0, 0.5)
-	return spot
+	var best := _spot(p)
+	var best_d := 99.0
+	for s in SPOTS:
+		var sp := Vector2(s[0], s[1])
+		if sp.distance_to(h) > float(tune["court"]["arc"]) or sp.x * p.pos.x < 0.0:
+			continue
+		if sp.distance_to(p.pos) < best_d:
+			best_d = sp.distance_to(p.pos)
+			best = sp
+	return best
 
 
 func _ball_chase(p) -> Vector2:
@@ -491,12 +416,3 @@ func _ball_chase(p) -> Vector2:
 	if rank <= 1:
 		return b
 	return _spot(p)
-
-
-func _note(k: String) -> void:
-	choices[k] = int(choices.get(k, 0)) + 1
-
-
-# a choice counted for its side: the rivals' under its own name, the person's mates' as mate_<k>
-func _note_of(p, k: String) -> void:
-	_note(k if p.team != "crew" else "mate_" + k)

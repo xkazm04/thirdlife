@@ -1,6 +1,6 @@
 {
   "id": "game.half_court",
-  "version": "0.2.3",
+  "version": "0.2.4",
   "kernelApi": "1.33",
   "title": "Half-court 3 v 3: street basketball under the viaduct arches",
   "capabilities": [

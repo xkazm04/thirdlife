@@ -46,3 +46,34 @@ cells), 20 seeds of the lane tree merged with main (pack 0.2.3: E1, E2, E0b, F1 
 on every cell (the rivals' rules changed, as intended). The one change of note is ALL-STAR through the sharp hand, 5 % to
 25 %: the reach now waits 20 frames, so a sharp hand that moves the ball is reached less often. Not quiet-machine
 figures: the night of 6 Dec ran other lanes beside it (CPU 26-74 %); wins do not depend on it.
+
+## WP-05-08: harder rivals help each other, and the pass answers it
+
+| # | Change | Hypothesis (written before the run) | Figure | Verdict |
+|---|---|---|---|---|
+| S | `scripts/brain.gd` split: the defence and the state move to `scripts/brain_def.gd` (brain.gd extends it) | none: a move, so the help fits under the size rule (brain.gd would be 579 lines) | - | kept |
+| E4 | level key `help` 0.0 / 0.5 / 0.9 and `brain.help_d` 7: on a beaten drive the nearest free defender to the carrier's line, not his own man, steps 1.6 m in front of him for twice his `think_f`, once an episode | help per beaten drive at most 0.1 at ROOKIE, at least 0.7 at ALL-STAR (0 before: no help code) | sheets, seeds 1-10 (one autopilot match each), the rivals: ROOKIE 0 of 13, PRO 18 of 26 (0.69), ALL-STAR 12 of 12; the person's PRO mates 1 of 2, 13 of 22, 21 of 36 | **kept** |
+| E5 | the man whose guard left to help goes to the nearest spot inside the arc on his own side | the carrier's own pass and catch-and-shoot rules find him | the band cells below (no `pronopass` cell exists on disk to read the plan's pass ablation) | kept, unproven by an ablation |
+
+How E4 differs from the plan, and why (the code wins): (1) a "beaten drive" is the carrier past his own guard (the guard
+no longer 0.3 m ahead on his line to the rim, or 1.2 m off it, or down), not `_beaten()`'s "nobody of theirs within 2.6 m
+nearer the rim": with that rule a drive at PRO and ALL-STAR was almost never beaten (the off-ball guards sag into the
+paint) and at all levels it flickered for a frame or two. (2) An episode counts once it has lasted the defenders'
+`react_f`, and the helper answers on that frame if he is free, not at his next plan: at the plan tick 4 of 8 drives got
+help at ALL-STAR, as the tick often fell after the drive had ended. (3) One match has 0 to 3 beaten drives a side, so the
+sheet judges help only from 8 in a match (seed 1 ALL-STAR read 2 of 3, a sample, not a verdict); the read is the
+ten-seed table above. A staged "drive past your guard" test was tried and dropped: a scripted drive almost never beats
+a PRO or ALL-STAR guard (0 to 2 beaten in 5 to 20 drives a level).
+
+Guard screen of WP-05-08 against `docs/ladders/half_court.json` (`tl ladder --compare`, pack 0.2.4, the lane tree):
+
+| Band cell | Working band | Baseline 6 Dec | After WP-05-07 (seeds 1-20) | After WP-05-08 | In band |
+|---|---|---|---|---|---|
+| rookie newcomer | at least 10 of 20, aim 14 to 18 | 30 of 40 (60..86) | 17 of 20 (64..95) | seeds 1-20: 11 of 20 (34..74); seeds 21-40: 19 of 20 (76..99); together 30 of 40, as the baseline | yes |
+| pro regular | 8 to 12 of 20 | 20 of 40 (35..65) | 11 of 20 (34..74) | 9 of 20 (26..66) | yes |
+| allstar sharp | 3 to 7 of 20 | 2 of 40 (1..17) | 5 of 20 (11..47) | 3 of 20 (5..36) | yes |
+| rookie idle | at most 5 of 20 | 0 of 40 | 0 of 20 | 0 of 20 | yes |
+
+No interval apart from the baseline. The fall of rookie newcomer on seeds 1-20 (17 to 11) is the reshuffled stream, not
+the help: the rookies never help (`help` 0) and the person's mates helped once in ten ROOKIE sheets; seeds 21-40 read 19
+of 20 and the forty seeds equal the baseline. 0 hashes equal (the stream moved).
