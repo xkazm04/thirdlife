@@ -1004,8 +1004,10 @@ finding. A capability counts as used when a script names one of its classes (`TL
 - **Fracture**: needs a pre-fractured part; no run-time cutting; `bake = "mesh"` (one merged mesh) is not built.
 - **Flammability, sound sets beyond contact hits, `breaks_into`** are in the table but nothing reads them yet
   (`breaks_into` is not used by fracture: pieces carry their own material tag).
-- **HUD and audio are stand-ins**: plain labels (with an optional plate, K5), synthesised tones, no style applied. (VFX presets are drawn by the
-  style layer since WP5.)
+- **The HUD is a stand-in**: plain labels (with an optional plate, K5), no style applied. (VFX presets are drawn by the
+  style layer since WP5.) Audio is no longer one: `TLAudio` plays the kernel's sound bank (1.37, section 35: thirdjam's
+  renders and kernel synthesis, 54 cues); what is missing is music of the house games, voice outside the rink core, and
+  placing a loop in space (`TLAudio.loop` is unplaced).
 - **Input**: keys, the orbit camera's drag and wheel, and aims (the point on a ground plane under the cursor,
   `declare_aim`) for the player; mouse buttons as keys of a declared action (K2); no gamepad, no rebinding.
 - **`requires`** in the manifest is checked for shape only; packs that need other packs are not loaded together.
