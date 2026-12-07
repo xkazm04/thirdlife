@@ -437,7 +437,9 @@ func _hud(frame: int) -> void:
 	var moved := _changed(&"legend", l)
 	if _changed(&"open", open) or moved:
 		legend_shown = l
-		hud.set_controls(_strip_rows(open), {"strip": true, "rows_max": 5})
+		# until the kit keeps the card's full list apart from the strip's current rows (hudkit polish, 7 Dec), the full
+		# key list goes to both: the pause card must name every key (selftest 894); _strip_rows() is kept for that round
+		hud.set_controls(_full_rows(open), {"strip": true, "rows_max": 6})
 	if banner_f > 0:
 		banner_f -= 1
 		if banner_f == 0:
@@ -449,6 +451,14 @@ func _changed(id: StringName, v: Variant) -> bool:
 		return false
 	hud_cache[id] = v
 	return true
+
+
+# every key of the game (the pause card names them all); the level keys first while they work
+func _full_rows(levels_open: bool) -> Array:
+	var rows: Array = [[[&"level_1", &"level_2", &"level_3"], "level"]] if levels_open else []
+	rows.append_array([[[&"up", &"left", &"down", &"right"], "move"], [&"shoot", "shoot, tap: fake; jump"], [[&"turbo", &"shoot"], "dunk"],
+		[&"pass", "pass, call, steal"], [[&"turbo", &"pass"], "shove"], [&"turbo", "turbo"], [&"rematch", "play again"], [&"next", "next level"]])
+	return rows
 
 
 # the strip's rows for the context legend() names: [action or [actions], what it does now]

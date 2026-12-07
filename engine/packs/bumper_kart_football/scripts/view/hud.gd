@@ -30,7 +30,7 @@ func controls(levels_open: bool, ball_cam: bool) -> void:
 	if key == _strip_key:
 		return
 	_strip_key = key
-	var rows: Array = [[[&"forward", &"back", &"left", &"right"], "drive"], [&"boost", "boost"], [&"jump", "jump, again: flip"]]
+	var rows: Array = [[[&"forward", &"left", &"back", &"right"], "drive"], [&"boost", "boost"], [&"jump", "jump, again: flip"]]
 	if levels_open:
 		rows.append([[&"level_1", &"level_2", &"level_3"], "level"])
 	rows.append([&"ball_cam", "ball cam %s" % ("on" if ball_cam else "off")])
