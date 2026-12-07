@@ -57,6 +57,7 @@ var ability = preload("ability.gd").new()   # lane E1b: the ability slot (abilit
 var hint = preload("hint.gd").new()         # lane H2b: the pack's hint slot (hint.gd: ui "pack_hint"), never over the caption
 var top_view: bool = false                  # lane H2b: the frame is drawn for the "top" camera (ui "top_view", screen.gd): no rings
 var broadcast                               # Arsenal fork: broadcast.gd
+var keep_top: float = 0.0                   # lane huda (QA): the kit's bar + chip bottom in layer units (broadcast.gd); markers stay below
 const RADAR_K := 0.75                       # Arsenal fork: the radar at three quarters, above the kit's status row (dots kept near full size)
 
 
@@ -211,6 +212,7 @@ func frame(snap: Dictionary, ui: Dictionary) -> void:
 	markers.label_boxes = []
 	for g: Dictionary in marks:                    # Arsenal fork: no distance plates over the ice (the diamond and the arrows stay)
 		g["label"] = false
+	_below_kit(marks)
 	if not R.labels_stand_down(match_card, banner, paused, end):     # HideLabelsUnderCards (HUDOneLook.cpp:277-295)
 		markers.paint(marks)
 
@@ -563,3 +565,21 @@ func _faceoff_hint(vw: float, vh: float) -> void:
 	lay.box(tl, plate, fill, 4.0, R.ML_EDGE, 1.0)
 	lay.text(tl + Vector2(16, 6), t, R.LINE_PT, R.ML_TEXT, {"face": "bold_condensed", "tracking": R.TRACK_LABEL, "shadow": Vector2(0, 1), "shadow_color": Color(0, 0, 0, 0.45)})
 	shown["faceoff_hint"] = t
+
+
+## Lane huda (QA 7 Dec): the goal diamond and the edge arrows stay below the kit's score bar and level chip (keep_top:
+## their bottom in layer units, set each frame by broadcast.gd from TLHud.broadcast_rects).
+func _below_kit(marks: Array) -> void:
+	if keep_top <= 0.0:
+		return
+	var lim: float = keep_top + 24.0
+	for g: Dictionary in marks:
+		if g.get("diamond") is Vector2:
+			var d: Vector2 = g["diamond"]
+			g["diamond"] = Vector2(d.x, maxf(d.y, lim))
+		if g.get("arrow") is Vector2:
+			var a: Vector2 = g["arrow"]
+			g["arrow"] = Vector2(a.x, maxf(a.y, lim))
+		elif g.get("arrow") is Dictionary and (g["arrow"] as Dictionary).get("at") is Vector2:
+			var at: Vector2 = g["arrow"]["at"]
+			(g["arrow"] as Dictionary)["at"] = Vector2(at.x, maxf(at.y, lim))

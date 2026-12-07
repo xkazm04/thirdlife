@@ -31,6 +31,7 @@ var sound                               ## scripts/sound.gd: what the fight soun
 var ticks: int = 0                      ## HUD ticks (a cue in the same tick as a word joins it)
 var last_word: Dictionary = {}          ## the last lower banner this HUD asked for: {text, opts, tick, prio}
 var lock_on = null                      ## the fighter the lock's bars ride on
+var you_down_said: bool = false          ## the YOU ARE DOWN banner was asked for since you fell
 
 
 func setup(main) -> void:
@@ -158,6 +159,7 @@ func tick() -> void:
 		cue_left -= 1
 		if cue_left == 0:
 			shown["cue"] = ""
+	_you_down()
 	if hint_left > 0:
 		hint_left -= 1                          # the strip shows the keys (it fades by itself); this keeps the screen's "keys" read
 	for f in g.fighters:
@@ -189,14 +191,43 @@ func _glint(rv) -> void:
 	TLAudio.play(&"beep", root.to_global(rv.pos()), -10.0)
 
 
+## QA S3 (7 Dec): while you lie at 0 health in the fight, a lower banner says so and what happens next, however the
+## fall came; it holds until you are up or a bigger banner (the round's end) takes the screen. The kit's banner only:
+## `shown` and the state hash keep what the KO event wrote.
+func _you_down() -> void:
+	var up: bool = String(hud.broadcast_state().get("banner", "")) == "YOU ARE DOWN"
+	if g.you.st != "KO" or g.phase != "fight":
+		if up and g.you.st != "KO":
+			hud.clear_banner()
+		you_down_said = false
+		return
+	you_down_said = true
+	if up or int(hud.broadcast_state().get("queued", 0)) > 3:
+		return
+	hud.banner("YOU ARE DOWN", {"sub": _down_next(), "place": &"lower", "priority": 3, "frames": 0, "color": "hazard_red"})
+
+
+func _down_next() -> String:
+	var m = g.mate
+	if m != null and m.in_play and m.st != "KO":
+		return "%s FIGHTS ON  ·  YOU ARE BACK NEXT ROUND" % String(m.name).to_upper()
+	return "THE ROUND GOES TO THE RAIDERS"
+
+
 ## The score bar's live parts: the round's clock, the round, the level, each side's health share; the status rows: your
 ## health (yellow under RALLY) and stamina (red when exhausted, BROKEN when your guard is).
 func _bar() -> void:
 	hud.set_score(&"crew", int(g.wins["crew"]))
 	hud.set_score(&"raiders", int(g.wins["raiders"]))
-	hud.set_clock(g.round_rules.clock_text() if g.round_rules != null else "00:00")
+	var rr = g.round_rules                     # QA S1: M:SS like every other game (left on a timed round, else played)
+	if rr == null:
+		hud.set_clock_frames(0, &"up")
+	elif int(rr.period_frames) > 0:
+		hud.set_clock_frames(maxi(0, int(rr.period_frames) - int(rr.clock_frames)), &"down")
+	else:
+		hud.set_clock_frames(int(rr.total_frames), &"up")
 	hud.set_period("GYM" if g.gym else "ROUND %d" % g.round_no)
-	hud.set_level("LEVEL %d" % (g.level + 1))
+	hud.set_level("LEVEL %d" % (g.level + 1))   # QA S2: one number for the level: LEVEL n here, "n · <name>" on the card, "LEVEL n · <name>" on the ROUND banner
 	hud.set_meter(&"crew", g._side_share("crew"))
 	hud.set_meter(&"raiders", g._side_share("raiders"))
 	var you = g.you
@@ -364,7 +395,13 @@ func on_event(f, e: Array) -> void:
 			elif bool(data["counter"]) and is_you:
 				banner("COUNTER!", 40)
 			if kind == "ko":
-				banner("%s IS DOWN" % other.name if other != g.you else "YOU ARE DOWN", 120, "yellow" if enemy == false else "hazard_red", &"top", 3)
+				if other == g.you:                     # QA S3: say what happens next
+					banner("YOU ARE DOWN", 120, "hazard_red", &"lower", 3, _down_next())   # what `shown` says (120 frames)
+					if String(hud.broadcast_state().get("banner", "")) == "YOU ARE DOWN":
+						hud.clear_banner()             # the kit holds its own copy while you lie there (_you_down)
+					_you_down()
+				else:
+					banner("%s IS DOWN" % other.name, 120, "yellow" if enemy == false else "hazard_red", &"top", 3)
 		"blocked":
 			TLVfx.burst(&"sparks", root.to_global(f.pos() + f.forward() * 0.4 + Vector3.UP * 1.3), root, {"scale": 0.6, "color": Color(1, 1, 0.85)})
 			if is_you and bool(data["heavy"]) == false:
