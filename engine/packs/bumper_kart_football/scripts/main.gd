@@ -17,6 +17,7 @@ var view
 var cam
 var rules: TLRules
 var hud: TLHud
+var hud_view                         # scripts/view/hud.gd (drawing only)
 var cars: Array = []
 var player
 var ball: Dictionary = {}
@@ -37,9 +38,7 @@ var traj: Array = []                 # the ball's predicted path, one point ever
 var history: Array = []              # the last 40 frames of what a bot can see (positions), newest last
 var goals: Dictionary = {"red": 0, "mint": 0}
 var stats: Dictionary = {}
-var hint_f: int = 0
 var empty_f: int = 0                 # frames left of the empty-tank hint
-var session_live_f: int = 0          # live frames since the game was opened (restarts too): the keys line's time
 var gym: bool = false
 var scenes: Dictionary = {}
 var scene: String = ""
@@ -90,16 +89,8 @@ func _pack_setup(c) -> void:
 	view.add_ball()
 	rules = TLRules.create(cfg["rules"])
 	ctx.root.add_child(rules)
-	hud = TLHud.create()
-	ctx.root.add_child(hud)
-	for l: Array in [[&"score_red", &"top_left"], [&"clock", &"top"], [&"score_mint", &"top_right"], [&"banner", &"center"],
-			[&"level", &"top"], [&"keys", &"bottom_left"], [&"boost", &"bottom_right"], [&"hint", &"bottom"]]:
-		hud.add_label(l[0], "", l[1])
-	hud.set_color(&"score_red", Color(str(cfg["look"]["red"])))
-	hud.set_color(&"score_mint", Color(str(cfg["look"]["mint"])))
-	hud.set_controls([[[&"forward", &"back"], "drive"], [[&"left", &"right"], "steer"], [&"boost", "boost"], [&"jump", "jump; again with a direction: flip"],
-		[&"ball_cam", "ball camera"], [&"restart", "new match after the whistle; hold in play: start again"], [&"next", "next level, after a win"],
-		[[&"level_1", &"level_2", &"level_3"], "level"], [&"keys", "key lines on and off"]])   # WP-10-05, WP-01-11: the exe's pause card
+	hud_view = ctx.load_script("scripts/view/hud.gd").new()   # 7 Dec: the broadcast HUD (kernel 1.41): bar, strip, status, banners
+	hud = hud_view.setup(ctx, self, cfg["look"])
 	ctx.offer_levels(LEVEL_ROWS, maxi(0, LEVEL_IDS.find(level)))
 	cam = Cam.new()
 	cam.setup(ctx, self)
@@ -303,9 +294,6 @@ func _pack_tick(frame: int) -> void:
 	_first_match_keys()
 	if ctx.input.just_pressed(&"ball_cam"):
 		ball_cam = not ball_cam
-	if ctx.input.just_pressed(&"keys"):
-		var shown: bool = (session_live_f < 1200 and hint_f == 0) or hint_f == 2
-		hint_f = 1 if shown else 2
 	match phase:
 		&"countdown":
 			if not gym:
@@ -350,7 +338,6 @@ func _frozen() -> void:
 func _live(frame: int, after_goal: bool = false) -> void:
 	live_f += 1
 	kick_f += 1
-	session_live_f += 1
 	_predict()
 	for k in cars:
 		if k.out:
@@ -528,39 +515,12 @@ func car_by_id(id: String):
 
 
 func _screen() -> void:
-	hud.set_text(&"score_red", "RED %d" % rules.score("red"))
-	hud.set_text(&"score_mint", "MINT %d" % rules.score("mint"))
-	var left: int = int(ceilf(rules.seconds_left()))
-	var over_s: int = maxi(int(rules.seconds_played()) - int(cfg["rules"]["period_seconds"]), 0)
-	hud.set_text(&"clock", ("OVERTIME +%d:%02d" % [over_s / 60, over_s % 60]) if left <= 0 and phase != &"over" else "%d:%02d" % [left / 60, left % 60])
-	hud.set_text(&"boost", "BOOST %d" % int(player.boost))
-	# SHIFT on an empty tank answers: a click and where the boost is
+	# SHIFT on an empty tank answers: a click, and the HUD says where the boost is
 	if phase == &"live" and ctx.input.just_pressed(&"boost") and player.boost <= 0.0 and player.alive():
 		empty_f = 120
 		TLAudio.play("beep", player.pos, -10.0)
 	empty_f = maxi(empty_f - 1, 0)
-	hud.set_text(&"hint", "NO BOOST: drive over the glowing pads" if empty_f > 0 else "")
-	hud.set_text(&"level", "BOTS %s%s" % [level.to_upper(), "   1 2 3: LEVEL" if levels_open() else ""])
-	var banner: String = ""
-	if phase == &"countdown":
-		banner = str(ceili((int(cfg["match"]["countdown_f"]) - phase_f) / 60.0))
-	elif phase == &"live" and phase_f < 40 and live_f < 40:
-		banner = "GO!"
-	elif phase == &"goal":
-		var e: Dictionary = view.last_goal
-		banner = "%s SCORES!" % str(e.get("team", "")).to_upper()
-	elif phase == &"over":
-		var w: String = rules.winner
-		banner = ("%s WINS %d - %d" % [w.to_upper(), rules.score("red"), rules.score("mint")] if w != "" else "DRAW") + "\nR  play again" \
-			+ ("\nENTER  next level" if w == player_team() and LEVEL_IDS.find(level) < 2 else "") + "\n1 2 3  level"
-	elif not player.alive():
-		banner = "DEMOLISHED"
-	hud.set_text(&"banner", banner)
-	var show_keys: bool = (session_live_f < 1200 and hint_f == 0) or hint_f == 2
-	hud.set_text(&"keys", "W/S drive   A/D steer
-SHIFT boost
-SPACE jump, twice + W/A/S/D: flip
-C ball cam %s   H keys" % ("on" if ball_cam else "off") if show_keys else "")
+	hud_view.frame(self)
 
 
 func _pack_state() -> Dictionary:

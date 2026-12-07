@@ -1,8 +1,9 @@
 extends Node
 ## WP-01-11, the first match (a newcomer's first minute, by the keys, no hand): every check is a frame of the real game.
-##   1. no key: the bots play at ROOKIE and, during the first countdown, the level line names the keys ("1 2 3: LEVEL")
+##   1. no key: the bots play at ROOKIE and, during the first countdown, the score bar's level chip says ROOKIE and the
+##      key strip has the level row ("1 2 3 level"; the broadcast kit since 7 Dec)
 ##   2. level_2 during that countdown: PRO, and match_index unchanged (nothing happened yet: no restart)
-##   3. level_3 while live: nothing changes, and the level line no longer offers 1 2 3
+##   3. level_3 while live: nothing changes, and the key strip no longer offers 1 2 3
 ##   4. R tapped while live: nothing; R held while live: no new match before 45 frames, one new match by 60
 var ctx
 var fails: Array = []
@@ -14,11 +15,20 @@ func _bot_setup(c) -> void:
 	ctx = c
 
 
-func _line(id: StringName) -> String:
+## The kit's read-back: the level chip, and whether the key strip has the level row.
+func _bc() -> Dictionary:
 	for h in ctx.huds:
-		if is_instance_valid(h) and h.text_of(id) != "":
-			return h.text_of(id)
-	return ""
+		if is_instance_valid(h) and h.has_method("broadcast_state") and not (h.broadcast_state()["strip"] as Array).is_empty():
+			return h.broadcast_state()
+	return {"level": "", "strip": []}
+
+
+func _line(_id: StringName) -> String:
+	var b: Dictionary = _bc()
+	var words: Array = []
+	for r: Array in b["strip"]:
+		words.append(str(r[1]))
+	return "%s  %s" % [str(b["level"]), "1 2 3" if words.has("level") else ""]
 
 
 func _check(ok: bool, what: String) -> void:
