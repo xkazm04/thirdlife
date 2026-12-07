@@ -1,5 +1,4 @@
 {
   "sessions": [
-    {"id": "d1207", "scope": ["engine/**", "devx/**", "docs/shifts/**", "docs/ladders/**"], "note": "/shift day of 7 Dec (Director + lanes fake, look, hudkit, huda in .claude/worktrees/d1207-*); until 18:00 on 7 Dec"}
   ]
 }
