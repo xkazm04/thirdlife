@@ -5,7 +5,7 @@ Public surface of the kernel API, kits, rigs and style, read from the GDScript s
 `tl arch` fails (rule `api-index-fresh`) when this file is stale. Members are sorted by name; `static` marks a class-level function; names starting with `_` are omitted. Hand-written reference: `engine/kernel/API.md`.
 The same surface as a contract a machine checks (kernel API version, rule `api-v1`): `docs/generated/API-V1.json`.
 
-Classes: 53
+Classes: 54
 
 ## TLAudio
 
@@ -589,6 +589,27 @@ Properties: `base_y: float`, `heights: PackedFloat32Array`, `mesas: Array`, `n_f
 - `func in_near(x: float, z: float) -> bool`
 - `func normal_at(x: float, z: float) -> Vector3`
 - `func raw_h(x: float, z: float) -> float`
+
+## TLKitVenue
+
+`engine/kits/tl_kit_venue.gd` extends `RefCounted`
+
+> The venue kit (WP-02-05, night of 5 Dec 2026): what every team venue needs, once, in the house look, so no pack paints
+
+Consts: `ARC_STEP`, `CHEER_H`, `CHEER_PERIOD`, `COATS`, `LINE_Y`, `SEAT_UP`, `ZONE_Y`
+
+- `static func arc(mk: TLMesh, c: Vector2, r: float, width: float, from: float, to: float, key: String) -> void`
+- `static func awning(p: Dictionary) -> TLMesh`
+- `static func build_crowd(n: Node3D, p: Dictionary) -> void`
+- `static func bunting(p: Dictionary) -> TLMesh`
+- `static func cheer(crowd: Node3D, amount: float, frame: int) -> void`
+- `static func disc(mk: TLMesh, c: Vector2, r: float, key: String) -> void`
+- `static func figure(coat: String) -> TLMesh`
+- `static func line(mk: TLMesh, a: Vector2, b: Vector2, width: float, key: String) -> void`
+- `static func post_xs(length: float) -> PackedFloat32Array`
+- `static func rect(mk: TLMesh, lo: Vector2, hi: Vector2, key: String) -> void`
+- `static func seats(length: float, rows: int, row_d: float, rise: float) -> PackedVector3Array`
+- `static func stripes(mk: TLMesh, lo: Vector2, hi: Vector2, step: float, key: String) -> void`
 
 ## TLKitWall
 
