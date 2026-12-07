@@ -88,9 +88,8 @@ func _pack_setup(c) -> void:
 	# drills: no key; a test presses them to stage a scene (README.md, "Tests")
 	for d: String in ["drill_gym", "drill_ahead", "drill_cross", "drill_tail", "drill_merge", "drill_ram", "drill_ground", "drill_down", "drill_behind", "drill_far"]:
 		ctx.input.declare(StringName(d))
-	# WP-10-05: the exe's pause card shows these from the live bindings and offers the three levels
-	hud_art.hud.set_controls([[&"up", "climb"], [&"down", "dive"], [&"left", "turn left"], [&"right", "turn right"], [&"fire", "guns"],
-		[&"boost", "boost"], [&"brake", "brake"], [&"roll", "roll"], [&"loop", "loop"], [&"restart", "new match"]])
+	# WP-10-05: the exe's pause card shows the controls from the live bindings and offers the three levels
+	hud_art.controls()                             # 7 Dec: the broadcast kit's key strip (and the pause card)
 	_offer_levels()
 	_new_match()
 

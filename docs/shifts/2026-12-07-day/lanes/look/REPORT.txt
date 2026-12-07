@@ -1,32 +1,33 @@
-LANDABLE: the kart's broadcast HUD (lane look, day of 7 Dec; kernel 1.41 kit)
+LANDABLE: the biplane's broadcast HUD (lane look, day of 7 Dec; kernel 1.41 kit)
 
-What (bumper_kart_football):
-- new scripts/view/hud.gd (93 lines, drawing only): score bar RED | score | clock | score | MINT in the teams' colours,
-  level chip under the clock, overtime as "OT 1:54" (set_clock_text); BOOST status row with its bar; key strip (drive,
-  boost, jump/flip, "1 2 3 level" only while levels are open, ball cam on/off; rows_max 5, the rest on the pause card);
-  banners, one moment at a time: countdown 3 2 1 (centre, held), GO! (top: the ball is live), GOAL with "RED SCORES
-  1 : 0" (centre, held, team accent), the final card "RED WINS" / "DRAW" with "R play again / ENTER next level / 1 2 3
-  level" (centre, held), DEMOLISHED and NO BOOST (lower).
-- scripts/main.gd 600 -> 560 lines: the 8 labels, the H keys toggle (hint_f, session_live_f) and the HUD text go; the
-  empty-tank click stays. Scores are pushed each frame (a restart makes a new TLRules).
-- pack.json kernelApi 1.41; tests list + bot_hud.gd. README (H row gone, hud.gd row).
-- tests: bot_first_match reads the kit back (scores, clock, banner 3 2 1 / GOAL / WINS, the strip full 1198 frames);
-  bot_first_level reads the level chip and the strip's level row. One check is weaker: the boost row is checked
-  present, not its value (broadcast_state lists status ids only); ask for hudkit below.
+What (biplane_duel):
+- scripts/hud.gd rewritten on the kit: score bar YOU | score | clock (or PRACT in a drill) | score | VESPER, both hulls
+  as the side meters, "R1" and the level chip under the clock; ENERGY (red while a move is refused) and KM/H status
+  rows; key strip (steer, guns, boost, roll, loop, brake; new match on the pause card); one banner at a time: ROUND n
+  with "first to 2 · put the cross on her and hold SPACE" (centre, the 90-frame lead-in, guns cold), round and match
+  results (centre, held, winner's accent), SHOT DOWN!, YOU ARE HIT!, ON YOUR TAIL! (Q roll / E loop / turn hard),
+  NOT ENOUGH ENERGY, STALL (lower), EDGE OF THE VALLEY and ROLL/LOOP QUEUED (top).
+- Gone: the top box, the ROUND/level/FIRST TO 2 line, the top-right Vesper hull panel, the bottom-left panel, the
+  always-on 1,400-unit key bar, the big words over the middle in flight. Kept on the world as aiming aids: the gun
+  cross, Vesper's box with her distance and the lead ring, the edge arrow (text now "NN m"; distance labels 16 units
+  of 1080, were 11/12), HIT over her.
+- scripts/main.gd: one line (hud_art.controls()); pack.json kernelApi 1.41 and tests/bot_hud.gd; README (keys line,
+  a "The screen" section).
 
 Acceptance
-- No text over the play field but banners; nothing overlaps: tests/bot_hud.gd (new), a one-minute round through a
-  regular hand at pro, every frame at 1280x720 and 1920x1080: "HUD: 10816 frames at 2 sizes, faults 0, banners 3, 2, 1,
-  GO!, GOAL, RED WINS"; no centre banner while the ball is live.
-- bot_first_match: "HUD lies 0 over 19980 frames; first move 33 f after GO; end card true". bot_first_level: ok.
-- tl pack check: lint, smoke, 10 bots, invariants PASS; hashes 12/12 as recorded, one new row bot:bot_hud (accepted:
-  new bot, its hash ec9e7f09 equals bot_camera's, the same round). No row moved.
-- Block 980 (look.hud.kart): PASS, also as the gate runs it (TL_QUIET --block=980); manifest + weights rows written.
-- kart.gym, kart.contact PASS. Fast tier: PASS 6/6.
+- tests/bot_hud.gd (new): one whole match at pro through a regular hand, the kit read back every frame at 1280x720 and
+  1920x1080: "you 2-0 in 10952 frames ... HUD: 10950 frames at 2 sizes, faults 0, banners ROUND 1, ON YOUR TAIL!,
+  LOOP QUEUED, EDGE OF THE VALLEY, YOU TAKE THE ROUND, ROUND 2, STALL, SHOT DOWN!, YOU WIN THE MATCH"; no overlap, no
+  centre banner in the fight, the bar's scores equal the match's.
+- tl pack check biplane_duel: lint, smoke, 6 bots, invariants PASS; hashes 8/8 as recorded, new row bot:bot_hud
+  (accepted: a new bot). No row moved. (Run before the distance-label size change, drawing only.)
+- Block 981 (look.hud.biplane): PASS, as the gate runs it (TL_QUIET --block=981) after the label change; manifest rows.
+- Fast tier: PASS 6/6.
 
-Stills (stills/): hud-kart-<1280x720|1920x1080>-f<60|600|1500>-before-after.jpg (same camera and frames as BEFORE),
-hud-kart-1280x720-goal-after.jpg (the overtime GOAL banner).
+Stills (stills/): hud-biplane-<1280x720|1920x1080>-f<60|600|1500>-before-after.jpg (bot_verbs, the BEFORE moments: a
+drill, so the clock reads PRACT); hud-biplane-match-1280x720-f<60|1800|5400>-after.jpg (a real match: the ROUND 1 banner,
+a fight, Vesper with a nearly empty hull meter).
 
-Question for hudkit: broadcast_state "status" gives ids only; with the readings (value, frac) the boost check could
-compare the number again.
-Next: the biplane (drafted in .tl/drafts, not in this tree).
+What the eye may still question: "LEFT RIGHT UP DOWN" is a long cap (the arrows' names from the live bindings); the
+edge arrow can sit near the bar's right end when she is high and right.
+Next: adopt the kit polish (status read-back, full pause-card list) when it lands; strip shortening for arrow keys.

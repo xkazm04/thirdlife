@@ -5,7 +5,7 @@ shot down (it corkscrews to the ground) or when the 90 s clock runs out (more hu
 night of 29-30 Nov 2026 from the Create game (v0.1.11): the look is kept, the flight law, the guns, the rival and the
 rules are new (lane G-plane, `docs/shifts/2026-11-29-night/lanes/G-plane/PROOF-G-plane.md`).
 
-## Keys (all on screen, always)
+## Keys (the key strip shows the first six; Esc's card lists them all)
 
 | Key | Does |
 |---|---|
@@ -18,8 +18,16 @@ rules are new (lane G-plane, `docs/shifts/2026-11-29-night/lanes/G-plane/PROOF-G
 | 1 2 3 | Vesper's level: ROOKIE, PRO, ACE (starts a new match) |
 | R | a new match |
 
-A roll or loop pressed while another is flying waits and flies after it (never dropped); without the energy the bar
-turns red and names the verb.
+A roll or loop pressed while another is flying waits and flies after it (never dropped; "ROLL QUEUED" on top);
+without the energy the ENERGY row turns red and a banner names the verb.
+
+## The screen (7 Dec, the broadcast kit of kernel 1.41; `scripts/hud.gd`)
+
+The score bar top centre (YOU | score | clock or PRACT | score | VESPER, both hulls as thin meters under the names, the
+round and Vesper's level under the clock), ENERGY and KM/H rows bottom right, the key strip bottom left, one banner at
+a time (ROUND n and the round and match results in the centre while play waits; SHOT DOWN, YOU ARE HIT, ON YOUR TAIL,
+NOT ENOUGH ENERGY, STALL low; EDGE OF THE VALLEY and a queued move small on top). On the world, as aiming aids: the gun
+cross, Vesper's box with her distance and the lead ring, the edge arrow when she is out of the picture, HIT over her.
 
 ## How it flies (data/tune.json)
 

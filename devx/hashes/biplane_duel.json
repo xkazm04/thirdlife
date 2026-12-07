@@ -1,12 +1,13 @@
 {
   "schema": "tl.hashes/1",
   "machine": "AMD Ryzen 7 7800X3D 8-Core Processor/16t/win32",
-  "kernelApi": "1.38",
-  "why": "WP-04-11: new manifest bot tests/bot_feel.gd (the feel sheet held through the TLFeel ledger); every other row as recorded",
+  "kernelApi": "1.41",
+  "why": "7 Dec (lane look, broadcast HUD): a new bot, tests/bot_hud.gd (one whole match at pro through a regular hand, the kit read back at 1280x720 and 1920x1080); no existing row moved (the HUD is drawing only)",
   "rows": {
     "bot:bot_contact": "1110163ef48a533e@655",
     "bot:bot_feel": "f26a40bba47ce7cf@821",
     "bot:bot_gym": "dba16627ec275a60@2605",
+    "bot:bot_hud": "265bf52410aebaa5@10953",
     "bot:bot_shot": "c7c5d1f2f92de266@668",
     "bot:bot_verbs": "d809a1a738863239@1217",
     "invariants": "cdd2e7422a95386a@3600",
