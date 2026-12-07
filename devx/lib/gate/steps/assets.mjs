@@ -4,7 +4,7 @@ import { checkAssets } from "../../assets/check.mjs";
 
 export const id = "assets";
 export const tiers = ["fast", "full"];
-export const paths = ["assets/**", "engine/kits/**", "contracts/ASSETS.md"];
+export const paths = ["assets/**", "engine/kits/**", "engine/**/audio/**", "devx/lib/assets/**", "contracts/ASSETS.md"];
 
 export async function run(ctx) {
   const { steps } = checkAssets({ root: ctx?.REPO ?? REPO });

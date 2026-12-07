@@ -436,5 +436,41 @@ Day.apply_day(anchor, look)          # onto the installed rig and the globals; h
 - At the two blue hours (0.225, 0.775) the lit band takes the shade's colour (flat light) and the light turns from the
   sun to the moon (highest at midnight) or back, so the swap is never seen. The light never goes below 4 degrees.
 - Values only: no new global; the one shader change is sky_cel.gdshader's `stars` and `moon` (round 2, default 0). `TLStyle.install(host)` (or `load_style` of the same file) gives the
-  style's own look back. The Home's clock (`kernel/world/home/day_cycle.gd`) is its only caller.
+  style's own look back. The Home's clock (`kernel/world/home/day_cycle.gd`) and `TLStyleMood` (below) are its two callers.
 
+
+## The light a game is played in: `TLStyleMood` (WP-02-03, night of 5 Dec 2026)
+
+One call a pack makes at its frame 0 to choose its light from the loaded style: the time of day (the style's `day`
+section, above), how strongly the lamps burn, whether cloud shadows drift over the venue and how far the sun's shadows
+reach. It is the entry the kart's sky walls, half-court's box lamps and the biplane's dead evening tint tried to build
+by hand. No shader, global or style file changed: it writes what the Home's clock writes, once.
+
+```gdscript
+TLStyleMood.names()                                   # noon, dawn, dusk, night, hall
+TLStyleMood.apply(ctx.root, "dusk", {"clouds": 0.0, "reach": 120.0})
+TLStyleMood.clock(ctx.root, 0.68, {"clouds": 0.0})    # 0..1 of a day; 0.5 = the style's own look
+TLStyleMood.clear(ctx.root)                           # the style's own sun, globals, grade and lamps back
+TLStyleMood.asked()                                   # the last mood ("dusk", "clock:0.68") asked in this process
+TLStyleMood.plan(mood_or_t, opt)                      # pure: {t, clouds, lamps_k, reach, plum, errors}
+```
+
+- Moods are clock values: night 0.0, dawn 0.25, noon 0.5, dusk 0.75; `hall` is `TLStyleHall.apply(anchor, opt.hall)`
+  with the cloud shadows off.
+- Options (unknown keys are errors; the call returns false): `clouds` 0..1 (the cel cloud shadows, `g_cel6.x`; an arena
+  under a 200 m cloud spends tens of seconds in the shade band, so a venue usually asks 0), `lamps` 0..3 (the lamp
+  factor), `reach` 40..500 m (the sun's shadow distance; a venue is 60 to 120 m across, crisp's own is 235), `plum`
+  0..1 (the grade's plum wash, which turns dark neutrals purple), `hall` (mood hall only).
+- Lamps: every `Light3D` under `anchor` keeps its first energy (meta `tl_mood_e0`) and burns at e0 x k, k = 1 + the
+  look's `lamps` (style_crisp.json: noon 1.0, dawn 1.25, dusk 1.7, night 2.4).
+- Headless or with no installed style rig: the name is recorded for `asked()` and the call returns false (no picture).
+  A style without a `day` section: noon and hall work, the others return false with a warning. A rig with meta
+  `tl_style_shared` (a world holding several games) refuses: false, and `anchor` gets meta `tl_mood_asked`.
+- Whole-process, like `TLStyleHall`: meant for a game alone (a dungeon, `tl play`, a capture). Inside the Home the
+  clock owns the light (plan 02 decision 8).
+- Cases: selftest block 881 (`style.mood.*`, headless through `style/day/mood_case.gd`); `mood_case.gd --mode=window`
+  checks in a window that dusk moves the sun, the shadow reach, fog, sky and grade (22 of 38 values) and a lamp to 1.7
+  times, and that `clear` gives every one back. The globals are written by `_register_globals` (install alone leaves
+  them, plan 02 F11); this machine's renderer answers no `global_shader_parameter_get`, so they are not read back.
+- The lamp factor (1 + the look's `lamps`) is the plan's house estimate, judged on a still of a kit venue (two masts,
+  `stills/wp0203-*.jpg` of the night of 5 Dec): at dusk the pools read, at night they carry the field. Kept as the rule.

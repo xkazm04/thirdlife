@@ -5,7 +5,7 @@ Public surface of the kernel API, kits, rigs and style, read from the GDScript s
 `tl arch` fails (rule `api-index-fresh`) when this file is stale. Members are sorted by name; `static` marks a class-level function; names starting with `_` are omitted. Hand-written reference: `engine/kernel/API.md`.
 The same surface as a contract a machine checks (kernel API version, rule `api-v1`): `docs/generated/API-V1.json`.
 
-Classes: 52
+Classes: 53
 
 ## TLAudio
 
@@ -912,6 +912,21 @@ Consts: `DEFAULTS`, `NODE`, `RANGE_K`, `WIDER_DEG`
 - `static func count(anchor: Node) -> int`
 - `static func install(anchor: Node, lights: Array, opt: Dictionary = {}) -> int`
 - `static func receive(mi: GeometryInstance3D) -> void`
+
+## TLStyleMood
+
+`engine/style/tl_style_mood.gd` extends `RefCounted`
+
+> The light a game is played in (WP-02-03, night of 5 Dec 2026): one call a pack makes at its frame 0 to choose the
+
+Consts: `Cel`, `Day`, `OPTIONS`, `PHASE_T`
+
+- `static func apply(anchor: Node, mood: String, opt: Dictionary = {}) -> bool`
+- `static func asked() -> String`
+- `static func clear(anchor: Node) -> void`
+- `static func clock(anchor: Node, t: float, opt: Dictionary = {}) -> bool`
+- `static func names() -> PackedStringArray`
+- `static func plan(mood_or_t: Variant, opt: Dictionary = {}) -> Dictionary`
 
 ## TLTrigger
 

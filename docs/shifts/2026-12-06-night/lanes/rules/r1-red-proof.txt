@@ -1,0 +1,17 @@
+== red 1: stray engine/kernel/audio/x.ogg
+PASS  manifest                           4 ms  825 assets (785 audio), schema ok
+PASS  files                             89 ms  787 foreign files present, hashes match
+PASS  budgets                            1 ms  all assets within tier budgets
+FAIL  hygiene                          172 ms  engine/kernel/audio/x.ogg: sound file is not registered in the manifest
+exit=1
+== red 2: one byte changed in engine/kernel/audio/goal_v0_s100_t0.ogg
+PASS  manifest                           4 ms  825 assets (785 audio), schema ok
+FAIL  files                            136 ms  engine.audio.goal_v0_s100_t0: hash mismatch (manifest 3109526dcf39, file 33623afbea23)
+PASS  budgets                            1 ms  all assets within tier budgets
+PASS  hygiene                          152 ms  787 registered, 2 files in owner dirs, 785 sound files in engine audio dirs, no executable content
+exit=1
+== restored
+PASS  manifest                           4 ms  825 assets (785 audio), schema ok
+PASS  files                             87 ms  787 foreign files present, hashes match
+PASS  budgets                            0 ms  all assets within tier budgets
+PASS  hygiene                          134 ms  787 registered, 2 files in owner dirs, 785 sound files in engine audio dirs, no executable content
