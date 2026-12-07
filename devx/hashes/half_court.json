@@ -1,21 +1,22 @@
 {
   "schema": "tl.hashes/1",
   "machine": "AMD Ryzen 7 7800X3D 8-Core Processor/16t/win32",
-  "kernelApi": "1.37",
-  "why": "WP-01-10 first match: two new input actions (next on Enter, key-less t_win) enter every run's input hash, so all 12 rows move; the drill bots (gym_moves, ball_scenes, contact_timelines) keep their rows (drills pin PRO via drill_level); smoke, invariants and the match/sheet/newcomer bots also change play because frame 0 now runs at ROOKIE (tuning level 0) before their frame-1 level tap (a copy with level 1 gives main's bot_match_auto row); bot_first_level is new",
+  "kernelApi": "1.38",
+  "why": "WP-05-07 rivals: a reach or shove only after 20 frames in reach (a shover charges on turbo), defenders bite on pump fakes by level, off-ball men cut every 90 frames, a taken ball drops a bot's queued presses; pack_state mind gained mate_* counters (moves the drill tests, frames unchanged); new test bot_bite",
   "rows": {
-    "bot:bot_ball_scenes": "5c6448e64a498321@9140",
-    "bot:bot_contact_timelines": "9c47a47aea1b01da@668",
-    "bot:bot_first_level": "9097056dca583688@1041",
-    "bot:bot_gym_moves": "2ca3424f3f26c06b@937",
-    "bot:bot_match_auto": "2323ccba9437cfb5@8618",
-    "bot:bot_match_rules": "2b04a6109af900f9@9778",
-    "bot:bot_playtest_newcomer": "e07a17c75d008022@10062",
-    "bot:bot_sheet_allstar": "23c6f383209809d3@8201",
-    "bot:bot_sheet_pro": "f790f0cb6fd44bd7@8619",
-    "bot:bot_sheet_rookie": "0b61a14732888ab3@6862",
-    "invariants": "95be8196decbf4e9@3600",
-    "invariants.bot": "2ca3424f3f26c06b@937",
-    "smoke": "95be8196decbf4e9@3600"
+    "bot:bot_ball_scenes": "3e2a137c8375bec0@9140",
+    "bot:bot_bite": "2458486f766c1ee5@25823",
+    "bot:bot_contact_timelines": "8219b371ef5ac699@668",
+    "bot:bot_first_level": "67336abc2b52f25a@1041",
+    "bot:bot_gym_moves": "11415a0e0292d71b@937",
+    "bot:bot_match_auto": "31b45e79c8d6075a@15030",
+    "bot:bot_match_rules": "19fb4a321a4df154@15740",
+    "bot:bot_playtest_newcomer": "63d7aaa3ef377e3c@14365",
+    "bot:bot_sheet_allstar": "1c2b81979595d89d@9970",
+    "bot:bot_sheet_pro": "d5ad8cb9b7548a9a@15031",
+    "bot:bot_sheet_rookie": "e5d88611375ebe69@10661",
+    "invariants": "8b14b403018222dd@3600",
+    "invariants.bot": "11415a0e0292d71b@937",
+    "smoke": "8b14b403018222dd@3600"
   }
 }

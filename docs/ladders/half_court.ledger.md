@@ -1,0 +1,48 @@
+# half_court: the experiment ledger (plan 05, WP-05-07 and WP-05-08)
+
+One row per behaviour change, kept or rejected, written before the run (hypothesis, the sheet figure it should move,
+the guard cells) and closed with its figures. The rule is plan 05's "experiment rule"
+(`docs/plans/week-2026-12-01/05-bot-ai.md`, section 4). The sheet is `tests/bot_sheet_<level>.gd` (one autopilot match a
+level); ladder figures are `tl ladder` cells, quoted with hand, seeds and Wilson 95 % interval.
+
+**Machine.** The night of 5-6 Dec had no baseline file (`docs/ladders/half_court.json`, WP-05-05, is held by the
+owner's ruling 4 of 1 Dec: big ladders only on a machine he confirms quiet). The guard screen of this night is small:
+four band cells before and after at 8 seeds (the plan asks 12), the same seeds, one cell job at a time through the
+governor, on a busy machine (CPU 60-100 % from other projects). Busy-machine figures are wins, not times; a later quiet
+read at 20 seeds replaces them. Before = main at `97fbb214` (pack 0.2.1); after = the lane tree (pack 0.2.2).
+
+## WP-05-07: a reach you can see coming, rookies who bite
+
+| # | Change | Hypothesis (written before the run) | Sheet figure, before -> after | Verdict |
+|---|---|---|---|---|
+| E1 | `brain.tell_f` 20: a reach or shove only once the carrier has been inside `steal.reach` for 20 frames; a man who means to shove (decided on frame 0 of that count, `shove_rate`) runs at the carrier on turbo for the whole count | `tell_min_f` rises from 3-4 (PRO, ALL-STAR) and 27 (ROOKIE) to 20 or more at every level | `tell_min_f`, seed 1: ROOKIE 27 -> 52, PRO 4 -> 53, ALL-STAR 3 -> 27; seeds 2 and 3: 57 / 53 / 24 and 33 / 48 / 47 | **kept**; the sheet's bound (20) is on |
+| E2 | level key `bite` 0.7 / 0.35 / 0.1: a defender who sees a pump fake `react_f` to `react_f`+3 frames late within 1.9 m jumps at it with that chance, once per fake; the same rule for the person's mates | bites per fake seen at least 0.5 at ROOKIE, at most 0.25 at ALL-STAR (0 at every level before: nothing answered a fake) | a match is the wrong place to read it: 0 to 2 fakes at a rival in each of nine sheets (bots fake only into a hand within 1.4 m). Read instead in the new `tests/bot_bite.gd` (you walk at your guard and fake): before 0 bites at every level (20 / 15 / 24 fakes pressed; main's brain sees no fake); after, seeds 1 / 2 / 3: ROOKIE 10 of 10, 15 of 19, 15 of 18; PRO 7 of 22, 7 of 24, 7 of 24; ALL-STAR 0 of 23, 3 of 17, 1 of 19 | **kept**; bounds on in bot_bite |
+| P1 | the pilot fakes | not run: `shoot.fake_before_f` is still 3 (area 01's number, owner decision 2 unanswered), so no hand but `perfect` can press a fake on a cleared ball (plan F7) | - | not run |
+| E3 | the level's stats (`aim`, `speed`) | not run: owner decision 2 unanswered; ALL-STAR `aim` stays 1.05 and the sheet reports it | `aim_max` 1.05 | not run |
+| E0 | off-ball men pick a spot every 90 frames, not 120 (the plan's form) | `idle_max_f` (151 / 325 / 408 on main) falls under 120 | after E1+E2: 204 / 411 / 385; with E0: 412 / 368 / 385. The pick is deterministic: it chose the same spot again, and the guards of still men stood with them | **rejected** |
+| E0b | E0 plus a cut: the spot a man stands on is never picked again at once | the same | seed 1: 63 / 318 / 88; seed 2: 69 / 73 / 90; seed 3: 64 / 98 / 92. The one long stretch left (PRO seed 1, 318 f) is a guard on a carrier cornered at the baseline: his gap (1.4) is outside his reach (1.25), so he neither reaches nor moves | **kept**; no idle bound (seed 1 PRO fails it); reported |
+
+| F1 | (found, not an experiment) a bot whose ball is taken drops its queued presses | on the merged tree of 6 Dec `bot_match_auto` failed on a hand pop: the autopilot faked, the ball was stolen during the fake, and the bot's queued shot (pressed 17 frames after a fake, `_shoot`) went off as a jump straight out of `hc_fake`. The queue predates this package; the new steals and bites made the case appear on seed 1 | - | **kept**: the bot drops its planned presses when the ball is stolen or knocked loose; `bot_match_auto` passes, and only it and `bot_sheet_pro` changed hash with it |
+
+Guard cells: see "Guard screen" below.
+
+## Guard screen
+
+Night of 5 Dec, busy machine, 8 seeds, before = main `97fbb214`, after = the lane tree (E1, E2, E0b):
+rookie_newcomer 6 of 8 -> 6 of 8 (Wilson 41..93 both); pro_regular 3 of 8 (14..69) -> 5 of 8 (31..86); allstar_sharp 0 of 8
+(0..32) -> 3 of 8 (14..69); rookie_idle 0 of 8 -> 0 of 8. No band cell moved by 4 wins or more; the intervals overlap.
+
+Night of 6 Dec, against the baseline `docs/ladders/half_court.json` (6 Dec, `63c87f95`, pack 0.2.1, 40 seeds on the band
+cells), 20 seeds of the lane tree merged with main (pack 0.2.3: E1, E2, E0b, F1 and lane easy's WP-01-10):
+
+| Band cell | Working band (plan 05, section 3) | Baseline 6 Dec, 40 seeds | Lane tree, seeds 1-20 | In band |
+|---|---|---|---|---|
+| rookie newcomer | at least 10 of 20, aim 14 to 18 | 30 of 40, 75 % (60..86) | 17 of 20, 85 % (64..95) | yes (was yes) |
+| pro regular | 8 to 12 of 20 | 20 of 40, 50 % (35..65) | 11 of 20, 55 % (34..74) | yes (was yes) |
+| allstar sharp | 3 to 7 of 20 | 2 of 40, 5 % (1..17) | 5 of 20, 25 % (11..47) | yes (was under) |
+| rookie idle | at most 5 of 20 | 0 of 40 | 0 of 20 | yes |
+
+`tl ladder --compare docs/ladders/half_court.json`: no cell moved (every pair of intervals overlaps); 0 of 20 hashes equal
+on every cell (the rivals' rules changed, as intended). The one change of note is ALL-STAR through the sharp hand, 5 % to
+25 %: the reach now waits 20 frames, so a sharp hand that moves the ball is reached less often. Not quiet-machine
+figures: the night of 6 Dec ran other lanes beside it (CPU 26-74 %); wins do not depend on it.
