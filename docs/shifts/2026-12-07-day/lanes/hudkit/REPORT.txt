@@ -1,47 +1,60 @@
-Lane hudkit, day of 7 Dec, round 3: Arsenal hockey's HUD on the broadcast kit (moved from lane huda)
+Lane hudkit, day of 7 Dec, round 4: the kit's polish (items 1, 2, 5-9, QA K1-K5, freed-tag guard, latest-news banners)
+KERNEL_API 1.42 (Director, Q1 a): TLHud.set_broadcast_visible(on).
 
-(Rounds 1-2, the kit 1.41 and the seed_paddle proof, landed as cbda5e2f.)
+Item 1 is an opt of set_controls; item 6 is the one new call (1.42); docs/generated regenerated (tl arch --index).
 
-What changed on screen (lane huda's spec, arsenal_hockey-INVENTORY.md)
-- Score bar: BLUE | score | FIRST TO 3 | score | ORANGE, team colours, PRO chip (replaces thirdjam's scoreboard; the
-  "PERIOD n" goal count is gone, the score says it).
-- Banners: GOAL centre in the scorer's colour with "BLUE SCORES · 1 : 0" (flow.gd keeps the goal timing and the end
-  card; its GOAL texture is not drawn); FACEOFF top with "SHOOT AT THE DROP" (first 3) and "MATCH POINT" when a side
-  is one goal away, then DROP; "<TRICK> ON F · 3 USES" lower when a trick is picked up; a refused shot ("NO SHOT" +
-  its reason) lower instead of the hint line over the ice.
-- Status: the trick on F (SLOW PCK, x3, ready bar; yellow while live), hidden when none and at the end.
-- Strip: the verbs of now from the live bindings, swapped in place with/without the puck; F trick before skate/sprint
-  so the width cut drops sprint, not the trick.
-- Radar kept (5 v 5, low camera), at three quarters, above the status row on the kit's safe line.
-- Cut: MATCH card, faceoff dial and hint, YOU tag (chevron stays), distance plates (diamond and arrows stay), caption
-  plate, barks, controls panel, ability plate, hint slot.
-- Stills: AFTER-arsenal_hockey_{start_f60,mid_f1500,goal_f3010,end_f9560}_{720p,1080p}.jpg beside lane huda's BEFORE set
-  (same test, cam, frames, sizes; windowed through slot.sh).
+Items
+1. Pause card vs strip: set_controls(full_rows, {"strip": true, "strip_rows": rows_of_now}). The card (controls())
+   keeps every row; the strip shows strip_rows; calling again on a swap never restarts the 1,200 frames.
+   Cases hud.strip.card_full (7 card rows, strip 2), hud.strip.rows_back.
+2. No key dropped silently: one line as drawn, then tight caps (padding 8, gap 8, cap min 22), then a second line 26 px
+   above; only then a row is left out, listed in broadcast_state().strip_dropped (+ strip_lines). Cases
+   hud.strip.two_lines, .dropped_listed, .none_dropped (shield wall's 7 keys at 720p: 2 lines, none dropped).
+   Still: POLISH-shield_wall_strip_f200_{1280x720,1024x768}.jpg (E bash, TAB foe kept; two lines).
+5. Banner text wider than its room shrinks toward the floor (16 px) first, ellipsis only at the floor (centre, lower
+   and top titles and subs). Case hud.kit.banner.centre_fit (a long centre title drawn whole at 33 pt in a 960-unit
+   window; the sub cut with an ellipsis at the floor; all inside the safe area).
+6. TLHud.set_broadcast_visible(on) (1.42): hidden, nothing drawn, banners and the strip's frames wait (hud.kit.visible).
+10. Freed-tag guard: a tag whose node left the tree or was freed hides itself and its bars (hud.kit.tag_freed).
+11. Banners: equal or higher priority replaces the shown one at once (latest news wins); lower queues
+    (hud.kit.banner.latest_wins; the hold case now queues a lower one).
+12. The tab under the clock holds 16 letters and grows to fit (no 10-letter cut).
+QA K1 Esc is a fixed first cap that never drops; 2-3 lines and up to the status column before any drop
+   (hud.strip.none_dropped: shield wall's 7 rows + Esc at 1024x768, none dropped). K2 words measured with whole-px
+   tracking + 2 px gap (hud.strip.word_measure). K3 compact strip: text 85 %, plate unchanged (hud.strip.compact now
+   expects 0.85: a named expectation change). K4 top-banner sub whole at 1280 (hud.kit.banner.top_sub). K5 status
+   bars warn by frac (green / yellow < 30 % / red < 10 %), default for HEALTH/HP, opt "warn" (hud.kit.status_warn).
+7. broadcast_state().status_rows = {id: {label, value, frac}} (case hud.kit.status_whole).
+8. Status labels whole: up to 16 glyphs; the column grows 168 -> 320 px to fit the widest row; the bar shrinks before
+   it would run under the value. Arsenal now says "SLOW PUCK" (its own cut removed). Case hud.kit.status_whole.
+9. Compact key names: the four arrows of one row read "ARROWS" (Roboto, the strip's face, has no arrow glyphs: checked
+   with PIL, blank glyphs; Archivo has them); Escape reads "Esc"; "W A S D" stays; the pause card gets the same names.
+   Case hud.strip.compact_names (every cap glyph exists in the cap face).
 
-Kit fixes (kernel, no API change, covered by blocks)
-1. A top banner's `sub` is drawn dim beside its title on the one line (it was silently not drawn).
-2. A status row's bar never runs under its value (it overlapped "x3"); new case hud.kit.status_clear.
-
-Gates
-- tl pack check arsenal_hockey: PASS 20/20 (lint, smoke, 17 bots, invariants), hashes 20/20 as recorded. The first run
-  failed lint only (get_parent in broadcast.gd is outside the fence); fixed by the screen.gd one-line fork, stills retaken.
-- lineage PASS: 23 declared forks (new: arsenal scripts/hud/hud.gd +24/-34, scripts/hud/screen.gd +1).
-- Blocks as the gate runs them: 970 21/21, 971 9/9, 972 9/9, 973 9/9 (manifest row added for status_clear).
-- Fast tier: PASS 6/6 (arch 15/15, devx.test 355/0, assets, cards, foreman.typecheck, lineage).
+Gates (see final message for the last lines)
+- Blocks as the gate runs them, TL_QUIET: 970 21/21, 971 15/15 (incl. selftest.manifest), 972 10/10, 973 11/11.
+- Fast tier, packs+world: final message.
 
 Changed files
-- engine/packs/arsenal_hockey/scripts/hud/broadcast.gd (new, Arsenal's own), hud.gd (fork), screen.gd (fork, 1 line)
-- engine/packs/lineage.json (two fork rows with source sha256)
-- engine/kernel/api/tl_hud_broadcast.gd, tl_hud_broadcast_draw.gd, engine/kernel/API.md (top banner sub)
-- engine/kernel/feel/hudkit_case.gd, engine/tools/selftest.d/973-hudkit-compat.sh, selftest.manifest.tsv
+- engine/kernel/api/tl_hud.gd (set_controls strip_rows; controls() via the fit file), tl_hud_broadcast.gd,
+  tl_hud_broadcast_draw.gd; new engine/kernel/feel/hud_broadcast_fit.gd (+.uid): rows parse/resolve, strip fit, status width
+- engine/kernel/API.md (section 39 rows), engine/kernel/feel/hudkit_case.gd, blocks 971-973, selftest.manifest.tsv
+- engine/packs/arsenal_hockey/scripts/hud/broadcast.gd (whole trick names); AFTER-arsenal stills retaken (SLOW PUCK)
 
-Hashes: none moved (the HUD draws nothing headless; pack check hashes as recorded).
+Behaviour changes: every kit game (kart, half-court, shield wall, robot soccer, arsenal, biplane, paddle) may now
+show a two-line strip where rows used to drop, a wider status column for long labels, shrunk banner titles, ARROWS
+caps. No hash moves (nothing headless draws).
 
-Questions
-- Robot soccer shares the template HUD; this round touched no template file. broadcast.gd is pack-local and could be
-  lifted into the template if lane huda's robot soccer wants the same glue (Director's call).
+Gates before the main merge: blocks 970 21, 971 16, 972 12, 973 13 (direct runs after the last edits); packs 268/268
+hashes as recorded + world 16/16 (pw4, 11:51, before items 10-12 and 1.42: presentation and API surface only).
 
-Next three
-1. A score pop on the changed score cell and a short goal stinger with the centre banner.
-2. Dim the strip while the human is down (the old panel did).
-3. Lift broadcast.gd into the rink template behind a skin switch so hokej/robot soccer opt in by data.
+Next three: a third strip line only if a game needs it; score pop; strip dim while the human is down.
+
+After the main merge (cc87a4c6), all through slot.sh in the foreground:
+- Blocks under TL_QUIET (manifest rewritten, 58 cases of 4 blocks): 970 21/21, 971 16/16, 972 12/12, 973 13/13 PASS.
+- menu. 9/9, ui.census 5/5, dungeon. 14/15 (FAIL dungeon.controls: half_court controls 4, want 5: the known red owned by
+  lane fake); counts equal the manifest.
+- Fast tier PASS 6/6. tl pack check shield_wall PASS 52/52, hashes 52/52 as recorded.
+- Stills: POLISH-shield_wall_f300_{1024x768,1280x720}.jpg (two-line strip, E bash and TAB foe kept, labels whole, bar
+  clear of 100), POLISH-bumper_kart_football_f1500_1280x720.jpg (faded strip at 85 % on the sand, readable; "flip" clear
+  of the C cap).

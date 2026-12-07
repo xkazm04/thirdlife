@@ -1,7 +1,7 @@
 # Kernel 1.41, the broadcast HUD kit (lane hudkit, 7 Dec): event banners: priority preempt, queue order, expiry, repeat restarts, cap 4, side accent, one on screen.
 # One headless run of kernel/feel/hudkit_case.gd -- banner; every case needs its PASS line, exit 0 and no error but the
 # "ERROR: TLHud." lines the cases provoke on purpose.
-hk972_ids=(hud.kit.banner.preempt hud.kit.banner.queue_order hud.kit.banner.expiry hud.kit.banner.repeat hud.kit.banner.cap hud.kit.banner.side_accent hud.kit.banner.hold hud.kit.banner.one)
+hk972_ids=(hud.kit.banner.preempt hud.kit.banner.latest_wins hud.kit.banner.queue_order hud.kit.banner.expiry hud.kit.banner.repeat hud.kit.banner.cap hud.kit.banner.side_accent hud.kit.banner.hold hud.kit.banner.centre_fit hud.kit.banner.top_sub hud.kit.banner.one)
 hk972_sel=()
 for hk972_id in "${hk972_ids[@]}"; do [ -z "$FILTER" ] || [[ "$hk972_id" == *"$FILTER"* ]] && hk972_sel+=("$hk972_id"); done
 if [ "${#hk972_sel[@]}" -gt 0 ]; then

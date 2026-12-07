@@ -337,6 +337,7 @@ Properties: `font_size: int`
 - `func remove_widget(id: StringName) -> void`
 - `func score_bar(sides: Array, opts: Dictionary = {}) -> void`
 - `func set_align(id: StringName, align: StringName) -> void`
+- `func set_broadcast_visible(on: bool) -> void`
 - `func set_clock(text: String) -> void`
 - `func set_clock_frames(frames: int, mode: StringName = &"down") -> void`
 - `func set_clock_text(text: String) -> void`

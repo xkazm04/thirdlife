@@ -7,6 +7,9 @@ const B := preload("res://kernel/api/tl_hud_broadcast.gd")
 
 static func draw(bc, lay, ext: Vector2, clear_bottom: float) -> void:
 	lay.clear()
+	bc._last_ext = ext
+	if not bc._shown:
+		return
 	var L: Dictionary = bc.layout(ext, clear_bottom)
 	var v: Dictionary = bc.values()
 	if L.has("bar"):
@@ -73,17 +76,16 @@ static func _draw_bar(bc, lay, L: Dictionary, v: Dictionary) -> void:
 
 static func _draw_strip(bc, lay, L: Dictionary) -> void:
 	var r: Rect2 = L["strip"]
-	var a: float = bc.strip_alpha()
-	lay.box(r.position, r.size, B._a(B.PANEL, 0.78 * a), 4.0, B._a(B.EDGE, a), 1.0)
-	lay.box(r.position, Vector2(r.size.x, 2), B._a(bc._player_color(), a))
-	var x: float = r.position.x + 8.0
-	var cy: float = r.get_center().y + 1.0
+	var a: float = bc.strip_alpha()                    # the text fades to 85 %; the plate keeps its 0.78 (QA K3: readable on sand and ice)
+	lay.box(r.position, r.size, B._a(B.PANEL, 0.78), 4.0, B.EDGE, 1.0)
+	lay.box(r.position, Vector2(r.size.x, 2), bc._player_color())
 	for it: Array in L["items"]:
 		var cw: float = it[2]
+		var x: float = r.position.x + float(it[4])
+		var cy: float = r.position.y + 15.0 + B._STRIP_LINE * int(it[5])
 		lay.box(Vector2(x, cy - 10.0), Vector2(cw, 20), B._a(B.TEXT, 0.92 * a), 3.0)
 		_text(bc, lay, Vector2(x + cw * 0.5, cy), it[0], "cap", B._a(B.INK, a), 0.5, false)
 		_text(bc, lay, Vector2(x + cw + 6.0, cy), it[1], "word", B._a(B.TEXT, a), 0.0)
-		x += cw + 6.0 + float(it[3]) + 14.0
 
 
 static func _draw_status(bc, lay, r: Rect2, row: Dictionary) -> void:
@@ -96,7 +98,7 @@ static func _draw_status(bc, lay, r: Rect2, row: Dictionary) -> void:
 		var bw: float = clampf(r.end.x - 8.0 - vw - 8.0 - bx, 0.0, 56.0)     # the bar never runs under the value
 		if bw >= 12.0:
 			lay.box(Vector2(bx, cy - 2.0), Vector2(bw, 4), B._a(B.INK, 0.7), 2.0)
-			lay.box(Vector2(bx, cy - 2.0), Vector2(bw * float(row["frac"]), 4), row["color"], 2.0)
+			lay.box(Vector2(bx, cy - 2.0), Vector2(bw * float(row["frac"]), 4), _warn_color(float(row["frac"])) if row.has("warn") else row["color"], 2.0)
 	_digits(bc, lay, Vector2(r.end.x - 8.0, cy), row["value"], "status_value", B.TEXT, 1.0)
 
 
@@ -111,18 +113,19 @@ static func _draw_banner(bc, lay, r: Rect2, b: Dictionary, ext: Vector2) -> void
 			lay.box(r.position, Vector2(ext.x, 4), B._a(acc, a))
 			lay.box(Vector2(0, r.end.y - 4.0), Vector2(ext.x, 4), B._a(acc, a))
 			var has_sub: bool = not (b["sub"] as String).is_empty()
-			_text(bc, lay, Vector2(ext.x * 0.5, r.position.y + (44.0 if has_sub else 52.0)), b["text"], "centre", B._a(Color.WHITE, a), 0.5)
+			var room: float = ext.x - B.SAFE.x * 2.0
+			_text_fit(bc, lay, Vector2(ext.x * 0.5, r.position.y + (44.0 if has_sub else 52.0)), b["text"], "centre", B._a(Color.WHITE, a), 0.5, room)
 			if has_sub:
-				_text(bc, lay, Vector2(ext.x * 0.5, r.position.y + 84.0), b["sub"], "centre_sub", B._a(B.TEXT, a), 0.5)
+				_text_fit(bc, lay, Vector2(ext.x * 0.5, r.position.y + 84.0), b["sub"], "centre_sub", B._a(B.TEXT, a), 0.5, room)
 		&"top":
 			lay.box(r.position, r.size, B._a(B.PANEL, 0.88 * a), 4.0, B._a(B.EDGE, a), 1.0)
 			lay.box(Vector2(r.position.x, r.end.y - 2.0), Vector2(r.size.x, 2), B._a(acc, a))
 			if (b["sub"] as String).is_empty():
-				_text(bc, lay, r.get_center(), b["text"], "top", B._a(B.TEXT, a), 0.5)
+				_text_fit(bc, lay, r.get_center(), b["text"], "top", B._a(B.TEXT, a), 0.5, r.size.x - 40.0)
 			else:
 				var x: float = r.position.x + 20.0
-				x += _text(bc, lay, Vector2(x, r.get_center().y), b["text"], "top", B._a(B.TEXT, a), 0.0) + 14.0
-				_text(bc, lay, Vector2(x, r.get_center().y), bc._fit(b["sub"], "tab", r.end.x - 20.0 - x), "tab", B._a(B.DIM, a), 0.0)
+				x += _text_fit(bc, lay, Vector2(x, r.get_center().y), b["text"], "top", B._a(B.TEXT, a), 0.0, r.size.x - 40.0) + 14.0
+				_text_fit(bc, lay, Vector2(x, r.get_center().y), b["sub"], "tab", B._a(B.DIM, a), 0.0, r.end.x - 20.0 - x)
 		_:
 			var slide: float = (1.0 - a) * 12.0
 			var p := r.position + Vector2(0, slide)
@@ -130,16 +133,16 @@ static func _draw_banner(bc, lay, r: Rect2, b: Dictionary, ext: Vector2) -> void
 			lay.box(p, Vector2(4, r.size.y), B._a(acc, a), 2.0)
 			var has_sub: bool = not (b["sub"] as String).is_empty()
 			var cx: float = p.x + r.size.x * 0.5
-			_text(bc, lay, Vector2(cx, p.y + (17.0 if has_sub else 26.0)), bc._fit(b["text"], "lower", r.size.x - 32.0), "lower", B._a(B.TEXT, a), 0.5)
+			_text_fit(bc, lay, Vector2(cx, p.y + (17.0 if has_sub else 26.0)), b["text"], "lower", B._a(B.TEXT, a), 0.5, r.size.x - 32.0)
 			if has_sub:
-				_text(bc, lay, Vector2(cx, p.y + 38.0), bc._fit(b["sub"], "lower_sub", r.size.x - 32.0), "lower_sub", B._a(B.DIM, a), 0.5)
+				_text_fit(bc, lay, Vector2(cx, p.y + 38.0), b["sub"], "lower_sub", B._a(B.DIM, a), 0.5, r.size.x - 32.0)
 
 
 ## Text whose cap height is centred on `at.y`, `ax` of its width at `at.x`. Returns its width.
-static func _text(bc, lay, at: Vector2, s: String, role: String, color: Color, ax: float, shadow: bool = true) -> float:
+static func _text(bc, lay, at: Vector2, s: String, role: String, color: Color, ax: float, shadow: bool = true, px_over: float = 0.0) -> float:
 	var t: Array = B.TYPE[role]
-	var px: float = float(t[0])
-	var sz: Vector2 = bc._measure(s, role)
+	var px: float = px_over if px_over > 0.0 else float(t[0])
+	var sz: Vector2 = bc._measure(s, role, px)
 	var top: float = at.y + px * B.CAP_EM * 0.5 - bc._ascent(px, str(t[1]))
 	var o := {"face": t[1], "tracking": t[2], "align": Vector2(ax, 0)}
 	if shadow:
@@ -169,3 +172,25 @@ static func tag_bars(lay, at: Vector2, bars: Array) -> void:
 		lay.box(p - Vector2(1, 1), Vector2(58, 7), B._a(B.INK, 0.8), 2.0)
 		lay.box(p, Vector2(56.0 * clampf(float(b[0]), 0.0, 1.0), 5), b[1], 1.0)
 		y += 7.0
+
+
+## Text in `room` units: shrunk toward the floor (16 px, 11 px cap height) first; cut with an ellipsis only at the floor.
+## Returns its width.
+static func _text_fit(bc, lay, at: Vector2, s: String, role: String, color: Color, ax: float, room: float) -> float:
+	var px: float = float(B.TYPE[role][0])
+	var w: float = bc._measure(s, role).x
+	if w <= room:
+		return _text(bc, lay, at, s, role, color, ax)
+	var floor_px: float = ceilf(B.CAP_FLOOR / B.CAP_EM)
+	px = maxf(floor_px, floorf(px * room / w))
+	while px > floor_px and bc._measure(s, role, px).x > room:
+		px -= 1.0
+	var out := s
+	while out.length() > 1 and bc._measure(out if out == s else out + "…", role, px).x > room:
+		out = out.left(out.length() - 1).strip_edges()
+	return _text(bc, lay, at, out if out == s else out + "…", role, color, ax, true, px)
+
+
+## QA K5: healthy above 30 %, low to 10 %, critical below.
+static func _warn_color(frac: float) -> Color:
+	return Color("#8fdc6a") if frac > 0.3 else (B.CHIP if frac > 0.1 else Color("#ff5a4f"))

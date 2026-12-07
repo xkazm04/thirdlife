@@ -1,9 +1,9 @@
-# Third Life kernel API (kernelApi 1.41)
+# Third Life kernel API (kernelApi 1.42)
 
-**Version 1.41 (major 1 frozen by P7 on 2026-11-11; minors are additions).** The version is the `KERNEL_API` constant of
+**Version 1.42 (major 1 frozen by P7 on 2026-11-11; minors are additions).** The version is the `KERNEL_API` constant of
 `kernel/runner/manifest.gd`. Every class, method, signal, property and constant a pack may use is written down by a
-machine in `docs/generated/API-V1.json` and `tl arch` guards it: section 22. `"kernelApi": "1.41"` in `pack.json` (any
-`"1.x"` up to 1.41 runs; `"0.1"`, the name the 1.0 surface had before, still runs).
+machine in `docs/generated/API-V1.json` and `tl arch` guards it: section 22. `"kernelApi": "1.42"` in `pack.json` (any
+`"1.x"` up to 1.42 runs; `"0.1"`, the name the 1.0 surface had before, still runs).
 
 What a pack may use. A pack is a directory (`contracts/PACK.md`); the kernel loads it, runs it at a fixed 60 physics
 frames per second and verifies it (`contracts/RUNNER.md`). Everything a pack needs is a global class starting with
@@ -1590,24 +1590,29 @@ never paints its own lines or seats its own crowd again. Details and pictures: `
 | `TLHud.set_meter(side, frac: float)` | a 3 px meter in that side's name cell (wall health, HP), 0-1; below 0 hides it |
 | `TLHud.banner(text, opts := {})` | an event banner. `opts`: `sub`, `place` (`&"lower"` default: lower third above the strip and the status column; `&"top"`: under the bar, small calls, its `sub` dim beside the title on one line; `&"centre"`: a full-width band, only for events that stop play), `priority` (int, 1), `frames` (150; centre 120), `side` (accent = that side's colour; else the house accent), `color` |
 | `TLHud.clear_banner()` / `clear_banners()` | the shown banner goes (the next queued comes in) / the shown one and the queue go. A banner of `frames` 0 stays until `clear_banner` or a higher priority |
-| `TLHud.set_status(id, reading: Dictionary)` | a status row bottom right, at most 2: `{label (8 glyphs), value (5, tabular), frac (0-1 bar), color}`; `{}` hides it |
+| `TLHud.set_status(id, reading: Dictionary)` | a status row bottom right, at most 2: `{label (up to 16 glyphs, drawn whole: the column grows from 168 to 320 px to fit it), value (5, tabular), frac (0-1 bar, never under the value), color, warn (bool: the bar is green above 30 %, yellow to 10 %, red below; the default for a HEALTH or HP row given no colour)}`; `{}` hides it |
+| `set_controls(rows, {"strip": true, "strip_rows": rows_of_now})` | polish: the strip shows `strip_rows` (the context of now, set_controls' row form) while the pause card keeps every row; call again on a swap (the 1,200 frames are not restarted) |
 | `TLHud.add_tag(..., opts := {})` / `set_tag_bars(id, bars)` / `tag_bars_of(id)` | `opts.bars` or `set_tag_bars`: up to 2 no-text bars `[frac, Color or palette key]` (a targeted rival's health and posture) over the tag's point, above its text; drawn only in a window |
-| `TLHud.broadcast_state() -> Dictionary` | what the kit shows, as data (headless too): `score`, `clock`, `period`, `level`, `banner`, `banner_place`, `queued`, `status`, `strip` (`[[cap, word]]`), `strip_alpha` |
+| `TLHud.set_broadcast_visible(on: bool)` | 1.42: hides or shows the whole kit (bar, banners, status, strip), for a pack's own full-screen card; hidden, its banners and the strip's 1,200 frames wait |
+| `TLHud.broadcast_state() -> Dictionary` | what the kit shows, as data (headless too): `score`, `clock`, `period`, `level`, `banner`, `banner_place`, `queued`, `status` (ids), `status_rows` (`{id: {label, value, frac}}`), `strip` (`[[cap, word]]`), `strip_dropped` (rows the strip could not hold on the last drawn screen), `strip_lines`, `strip_alpha`, `visible` |
 | `TLHud.broadcast_rects(at := Vector2i.ZERO) -> Dictionary` | the kit's boxes in px for a window of `at` (default this window): `bar`, `tab`, `strip`, `status` (Array), `banner`, and `middle` (the box kept clear of HUD). The kit reserves nothing it does not draw: a pack places its own corner piece (a minimap) clear of these |
 
-- **Banners**: one on screen. A higher priority replaces the one shown at once (dropped, not resumed); equal or lower
-  waits, by priority then arrival; a queued banner that waited longer than its own `frames` is dropped; at most 4 wait
+- **Banners**: one on screen. Equal or higher priority replaces the one shown at once (latest news wins; 1.42 polish:
+  equal used to wait); lower waits, by priority then arrival; a queued banner that waited longer than its own `frames` is dropped; at most 4 wait
   (the oldest of the lowest priority goes); the same text and place again restarts the shown one (no flood). In and
   out 8 frames each. Frames count while the HUD is visible and the pack ticks (a pause stops them).
 - **Key strip** (WP-10-11; `set_controls(rows, {"strip": true})`): one line bottom left from the live bindings, at
-  most `rows_max` rows and 55 % of the width, clear of the status column; in a dungeon one more row `ESC pause`.
-  Full for the first 1,200 frames after the first call, then 55 % opaque. Calling `set_controls` again (a swap
+  most `rows_max` rows and 55 % of the width, clear of the status column; when the rows do not fit, tighter caps, then
+  a second and third line (26 px apart), then lines up to the status column; a row is left out only after that, and is
+  listed in `broadcast_state().strip_dropped`; the dungeon's `ESC pause` is a fixed first cap that never drops; in a dungeon one more row `ESC pause`.
+  Full for the first 1,200 frames after the first call, then its caps and words at 85 % (the plate keeps its 0.78). Calling `set_controls` again (a swap
   mid-match) updates the rows in place and never restarts the 1,200.
 - **Layout** (px at 1280 x 720; everything scales with the window height): safe area 24 px left and right, 16 px top and
   bottom; bar at y 16, 36 high, at most 416 wide (names give way first); tab 22 high under the clock; strip and status
   rows 28 high on the bottom safe line; the middle box (20-80 % of the width, y 128 to the lower banners) holds nothing
   but a centre banner. Type scale (Roboto, `style/hud/faces.gd`): score 30, clock 24, lower banner 22, centre banner 64,
-  everything else 16-20 px; no text under 11 px cap height. Digits sit in cells of the widest digit (no jiggle).
+  everything else 16-20 px; no text under 11 px cap height. A banner text wider than its room shrinks toward the floor
+  (16 px) first and is cut, with an ellipsis, only there. Digits sit in cells of the widest digit (no jiggle).
 - Selftest `970-hudkit-layout.sh` (five window sizes, the text floor, digits, bar width, a lower banner clear of strip and
   status, reserved rects), `971-hudkit-strip.sh` (`hud.strip.*`), `972-hudkit-banner.sh`, `973-hudkit-compat.sh`.
   First user: `seeds/seed_paddle`.
