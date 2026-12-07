@@ -236,7 +236,13 @@
   "neon_lime": "#a3ff3d",
   "neon_violet": "#9b6bff",
   "brick": "#b4644c",
-  "plaster": "#e9dcc6"
+  "plaster": "#e9dcc6",
+  "mint": "#8fd9b6",
+  "mint_deep": "#3fae86",
+  "teal": "#2f7f86",
+  "leaf_rust": "#b4521f",
+  "brick_dark": "#4a2a26",
+  "royal_blue": "#1f4cd9"
  },
  "mat": {
   "window": {
@@ -560,7 +566,8 @@
   "neon_lime": {"emit": 2.2, "no_hatch": 1.0, "mottle": 0.0},
   "neon_violet": {"emit": 2.4, "no_hatch": 1.0, "mottle": 0.0},
   "brick": {"class": "masonry"},
-  "plaster": {"class": "concrete", "dk": 0.3}
+  "plaster": {"class": "concrete", "dk": 0.3},
+  "brick_dark": {"class": "masonry"}
  },
  "detail": {
   "k": 1.0,

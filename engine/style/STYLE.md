@@ -84,6 +84,12 @@ Sections: `name`, `sun`, `toon`, `env`, `fog`, `sky`, `ink`, `grade`, `holo`, `w
 `mat.<key>` = `{class: none|wood|concrete|steel|tarmac|ground|rock|roof|fabric|masonry, dscale, dk, emit, metal,
 mottle, no_hatch, ice, dissolve, sway, shader: glass|water, base_a, fres_a}`.
 
+The four style files carry the same palette keys in the same order (`celsurf.palette`): a new key is appended at the
+END of all four with the same value, never inserted or renamed (kit hashes carry the palette column), and `style.json`'s
+sha256 pin in `selftest.d/610-celsurf.sh` moves with a dated note. The venue keys (plan 02 WP-02-04, night of 6 Dec
+2026), for the colours no key was near: `mint` `#8fd9b6`, `mint_deep` `#3fae86`, `teal` `#2f7f86`, `leaf_rust`
+`#b4521f`, `brick_dark` `#4a2a26` (`mat` class masonry), `royal_blue` `#1f4cd9`. 111 keys.
+
 **The key table** (`schema/keys.json`, read by `schema/style_keys.gd`; challenge-2026-12-01 style-A) declares every key
 of every other section once: its type, whether the file must have it, its clamp range, whether a `day` phase may name
 it and that phase's clamp (`day_range`: one row, both scopes), its default (what `_register_globals` and the day's noon
