@@ -96,6 +96,9 @@ func _pack_setup(c) -> void:
 
 	for action: Array in [[&"left", KEY_A], [&"right", KEY_D], [&"gas", KEY_W], [&"reverse", KEY_S], [&"brake", KEY_SPACE], [&"nitro", KEY_SHIFT]]:
 		ctx.input.declare(action[0], [action[1]])
+	hud.set_controls([[&"left", "steer left"], [&"right", "steer right"], [&"gas", "gas"], [&"reverse", "reverse"], [&"brake", "brake"], [&"nitro", "nitro"]])
+	ctx.input.declare(&"level_normal", [])                 # key-less: the seed has one level (PACK.md amendment of 2026-12-07)
+	ctx.offer_levels([["normal", &"level_normal"]], 0)
 	ctx.cameras.chase(car, {"distance": 8.5, "height": 3.0, "look_height": 1.1, "fov": 58.0})        # the view "chase"
 	ctx.cameras.frame(car, 0.2)                                                          # the car covers a fifth of the frame height
 	for cam: String in built["cams"]:

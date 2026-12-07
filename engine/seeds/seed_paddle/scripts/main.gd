@@ -81,6 +81,8 @@ func _pack_setup(c) -> void:
 	ctx.input.declare(&"left", [KEY_A, KEY_LEFT])
 	ctx.input.declare(&"right", [KEY_D, KEY_RIGHT])
 	hud.set_controls([[&"left", "paddle left"], [&"right", "paddle right"]])   # the exe's pause card shows them (kernel 1.33)
+	ctx.input.declare(&"level_normal", [])                 # key-less: the seed has one level (PACK.md amendment of 2026-12-07)
+	ctx.offer_levels([["normal", &"level_normal"]], 0)
 	for cam: String in built["cams"]:
 		var v: Dictionary = built["cams"][cam]
 		ctx.cameras.add_view(StringName(cam), v["pos"], v["look"], float(v["fov"]))
