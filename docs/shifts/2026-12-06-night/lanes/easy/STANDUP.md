@@ -1,0 +1,3 @@
+00:59 | state: working | did: resumed (tree a87a7f2d, WIP a0bbe724 intact); class cache re-imported | next: WP-01-10: pack check half_court, hashes diff/accept, ladder rookie_newcomer,rookie_idle --compare, fast tier | gates: -
+01:02 | state: working | did: pack check half_court 13/13 PASS, 12 moved + 1 new hash accepted with reason; fast tier 6/6 | next: ladder rookie_newcomer,rookie_idle 20 seeds par 2 --compare 6 Dec baseline | gates: fast tier 6/6 PASS
+01:21 | state: done | did: WP-01-10 landable: bot_first_level PASS (red on main), pack check 13/13 after hashes accept (12 moved, 1 new, reasons in REPORT), ladder rookie_newcomer 16/20, rookie_idle 0/20 vs 6 Dec baseline | next: WP-01-11 when the Director answers | gates: fast tier 6/6 PASS
