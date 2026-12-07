@@ -28,6 +28,7 @@ extends Node
 ## (ctx.offer_levels), its controls read from the live bindings (TLHud.set_controls) and Leave. Restart and a level pick
 ## end with left("restart") and result.start_tap; the hub opens the same folder again with that tap, given before frame 0.
 ## A person's first play of a pack with levels starts at the stored pick (kernel/dungeon/prefs.gd), else the easiest.
+## WP-10-11: while the frame's card is up the pack's HUDs are hidden: no key line of the game shows under the card.
 ##
 ##   var d = load("res://kernel/dungeon/dungeon.gd").new(); parent.add_child(d)
 ##   var ok: bool = await d.open(<pack dir>, {title?, look?, seed?, frames?, back?, start_tap?})
@@ -92,6 +93,7 @@ var _pause_asked: bool = false           # K5 (1.25): the pack paused itself dur
 var _cards: RefCounted = null            # WP-10-04: the pause card's state (cards.gd)
 var _start_tap: String = ""              # WP-10-04: the hub's start_tap (Restart, a level pick)
 var _first_tap: String = ""              # the level action tapped before frame 0 ("" none)
+var _huds_hidden: Array = []             # WP-10-11: the pack's HUDs hidden under the frame's pause card
 
 
 func _init() -> void:
@@ -308,6 +310,7 @@ func pause() -> void:
 	_layer.add_child(_pause)
 	_resume = _pause.find_child("Resume", true, false)
 	_resume.grab_focus()
+	_hide_huds(true)
 	print("[dungeon] paused at frame %d" % frame)
 
 
@@ -318,9 +321,26 @@ func resume() -> void:
 	ctx.paused = false
 	if _pause != null:
 		_pause.visible = false
+	_hide_huds(false)
 	Input.mouse_mode = _mouse_before as Input.MouseMode
 	get_tree().paused = false
 	print("[dungeon] resumed at frame %d" % frame)
+
+
+## WP-10-11: under the frame's own pause card the pack's HUDs are hidden (its own key lines, scores, tags): the card holds
+## every key, read from the live bindings, so no second key text shows under it. Resume shows again the ones it hid.
+func _hide_huds(on: bool) -> void:
+	if on:
+		_huds_hidden.clear()
+		for h: Variant in ctx.huds:
+			if is_instance_valid(h) and (h as CanvasLayer).visible:
+				_huds_hidden.append(h)
+				(h as CanvasLayer).visible = false
+		return
+	for h: Variant in _huds_hidden:
+		if is_instance_valid(h):
+			(h as CanvasLayer).visible = true
+	_huds_hidden.clear()
 
 
 ## WP-10-04: the controls of every HUD of the pack, resolved from the live bindings now ([[cap, word]]).

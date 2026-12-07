@@ -1145,6 +1145,17 @@ PASS, `selftest.sh world.` 15 passed 0 failed, `export.sh --commit p14c` built i
   (unheard); takes, pitch spread, gap and voices per cue, the old tone as fallback, a hard limiter at -1 dBFS on Master,
   `TLAudio.user_db`. The record is unchanged. The sound board `ex_soundboard` (exe: Dungeons, "Sound board"); 722.
 
+
+## No key line under the pause card (WP-10-11 as the night of 6 Dec scoped it, lane easy)
+
+- `dungeon.gd` hides every HUD of the pack while the frame's own pause card is up and shows again the ones it hid at
+  Resume: the card holds every key from the live bindings, so a game's own key lines (kart, shield wall, biplane,
+  half-court, paddle) no longer sit under it. No pack file changed; packs that own their pause card (the rink family)
+  are untouched. Selftest `893` gains `dungeon.pause_menu.hud_hidden`.
+- Not built: plan 10's house control panel drawn by the HUD (`tl_hud_controls.gd`, `set_controls` opts `strip`,
+  `rows_max`) and the four games dropping their key lines during play; it needs an API minor and edits in packs other
+  lanes hold tonight.
+
 - 7 Dec 2026, night of 6 Dec (lane sound): WP-04-09 `ctx.cameras.shake_share(share, frames, at)` (kernel API 1.40,
   API.md section 38): a shake as a share of the frame height at the point watched, so one number reads the same in
   every game; `shake` unchanged. Selftest 723 (`kernel/feel/shake_share_case.gd`); shield wall's shakes are shares.

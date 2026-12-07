@@ -10,13 +10,25 @@ extends Node
 ## - readable: for every rival act that turns to `steal` or `shove`, the frames since he came inside `steal.reach` of
 ##   the carrier (`tell_min_f`, `tells`); the minds' own counters (pack_state "mind": bites, fakes seen, beaten drives,
 ##   help; zero until WP-05-07 and -08 count them).
-## ok: the match ended and speed_ratio_max is at most 1.02. The verbs are reported, not judged (`unused`, `slow_verbs`:
-## under twice a live minute): on main the rivals never fake and never dunk in a match, and no bound may fail on main
-## without the package that fixes it (WP-05-07 and -08 own the rivals' fakes and drives).
+## ok: the match ended, speed_ratio_max is at most 1.02, and the bounds of WP-05-07 hold:
+## - a reach you can see coming: every rival reach or shove comes TELL_MIN_F frames or more after he came into reach
+##   (`tell_min_f`; the handbook's 20 frames of tell, docs/GAME-QUALITY.md:290);
+## - rookies who bite: bites per fake at a rival (a fake by the other side with a rival within FAKE_NEAR_M, counted here
+##   from the events as a referee would, `fakes_near`) at least BITE_MIN at ROOKIE and at most BITE_MAX at ALL-STAR,
+##   judged when the match had FAKES_MIN such fakes. Bots seldom fake into a hand (3 of 4 sheets of 6 Dec had none), so
+##   an unread ratio is reported (`bite_read` false) and the bite is judged where it can be read: tests/bot_bite.gd,
+##   where you fake at your guard a dozen times a level.
+## The verbs are reported, not judged (`unused`, `slow_verbs`: under twice a live minute): the rivals seldom fake and
+## never dunk in a match, and no bound may fail on main without the package that fixes it.
 ## It reads; it adds no state key and presses only the autopilot and the level.
 
 const RIVALS := ["crane", "pip", "moss"]
 const RUN_SETTLE_F := 20             # frames after the turbo goes off before a run speed counts (move.brake 34 m/s2 takes 7.1 to 5.0 in 4)
+const TELL_MIN_F := 20               # docs/GAME-QUALITY.md:290: 20 frames of tell before a dangerous action
+const FAKE_NEAR_M := 1.9             # the reach of a jump at a shooter (scripts/brain.gd _react)
+const FAKES_MIN := 3                 # fewer fakes at a rival in a match and bites per fake is unread
+const BITE_MIN := {0: 0.5}           # level -> least bites per fake (plan 05 T5)
+const BITE_MAX := {2: 0.25}          # level -> most bites per fake
 var ctx
 var level := 1
 var tune: Dictionary
@@ -32,6 +44,7 @@ var idle_max_f := 0
 var acts := {}
 var inside_since := {}
 var tells: Array = []
+var fakes_near := 0
 var done := false
 var state: Dictionary = {}
 
@@ -98,9 +111,17 @@ func _events(s: Dictionary) -> void:
 		if seen.has(key):
 			continue
 		seen[key] = true
+		var k: String = e["kind"]
+		# a fake by the other side with a rival in jumping reach (the bite's chance, read from positions when it is first seen)
+		if k == "fake" and not (String(e["by"]) in RIVALS):
+			var ps: Dictionary = s["players"]
+			var fp := Vector2(float(ps[e["by"]]["pos"][0]), float(ps[e["by"]]["pos"][1]))
+			for r in RIVALS:
+				if Vector2(float(ps[r]["pos"][0]), float(ps[r]["pos"][1])).distance_to(fp) < FAKE_NEAR_M:
+					fakes_near += 1
+					break
 		if not (String(e["by"]) in RIVALS):
 			continue
-		var k: String = e["kind"]
 		var d: Dictionary = e.get("data", {})
 		if k == "shot" and String(d.get("timing", "")) != "dunk":
 			verbs["shot"] += 1
@@ -140,12 +161,27 @@ func _bot_result() -> Dictionary:
 	for t in tells:
 		tell_min = int(t) if tell_min < 0 else mini(tell_min, int(t))
 	var mind: Dictionary = state.get("mind", {})
+	var bites := int(mind.get("bite", 0))
+	var bite_read := fakes_near >= FAKES_MIN
+	var bite_ratio := float(bites) / maxf(fakes_near, 1.0)
+	var fails: Array = []
+	if ratio > 1.02:
+		fails.append("speed ratio %.3f over 1.02" % ratio)
+	if tell_min >= 0 and tell_min < TELL_MIN_F:
+		fails.append("a reach %d f after coming into reach (at least %d)" % [tell_min, TELL_MIN_F])
+	if bite_read and BITE_MIN.has(level) and bite_ratio < float(BITE_MIN[level]):
+		fails.append("bites per fake %.2f under %.2f" % [bite_ratio, float(BITE_MIN[level])])
+	if bite_read and BITE_MAX.has(level) and bite_ratio > float(BITE_MAX[level]):
+		fails.append("bites per fake %.2f over %.2f" % [bite_ratio, float(BITE_MAX[level])])
+	if not done:
+		fails.append("the match did not end")
 	var metrics := {"idle_max_f": idle_max_f, "tell_min_f": tell_min, "tells": tells.size(), "speed_ratio_max": snappedf(ratio, 0.001),
-		"aim_max": float(row["aim"]), "verbs_min_per_min": snappedf(rarest, 0.01)}
-	var ok: bool = done and ratio <= 1.02
-	return {"ok": ok, "summary": "%s: live %.1f min; speed ratio %.3f (run %.2f of %.1f, turbo %.2f of %.1f); aim %.2f, speed %.2f; idle max %d f; tells %d, fastest %d f; verbs a live minute %s; unused %s; under 2 a minute %s; mind %s" % [
+		"aim_max": float(row["aim"]), "verbs_min_per_min": snappedf(rarest, 0.01), "bites_per_fake": snappedf(bite_ratio, 0.01)}
+	var ok: bool = fails.is_empty()
+	return {"ok": ok, "summary": "%s: live %.1f min; speed ratio %.3f (run %.2f of %.1f, turbo %.2f of %.1f); aim %.2f, speed %.2f; idle max %d f; tells %d, fastest %d f; bites %d of %d fakes at a rival; verbs a live minute %s; unused %s; under 2 a minute %s; mind %s; fails %s" % [
 			row["name"], mins, ratio, run_max, float(m["run"]), turbo_max, float(m["turbo"]), float(row["aim"]), float(row["speed"]),
-			idle_max_f, tells.size(), tell_min, str(rates), str(unused), str(slow), str(mind)],
+			idle_max_f, tells.size(), tell_min, bites, fakes_near, str(rates), str(unused), str(slow), str(mind), str(fails)],
 		"level": row["name"], "metrics": metrics, "verbs_per_min": rates, "unused": unused, "slow_verbs": slow, "speed": float(row["speed"]),
-		"bites": int(mind.get("bite", 0)), "fakes_at_rival": int(mind.get("fake_seen", 0)), "beaten": int(mind.get("beaten", 0)), "help": int(mind.get("help", 0)),
+		"bites": bites, "fakes_near": fakes_near, "bite_read": bite_read, "fakes_at_rival": int(mind.get("fake_seen", 0)),
+		"beaten": int(mind.get("beaten", 0)), "help": int(mind.get("help", 0)), "fails": fails,
 		"winner": String(state.get("winner", "")), "frames": int(ctx.frame)}

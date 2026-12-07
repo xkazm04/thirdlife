@@ -1,22 +1,22 @@
 {
   "schema": "tl.hashes/1",
   "machine": "AMD Ryzen 7 7800X3D 8-Core Processor/16t/win32",
-  "kernelApi": "1.32",
-  "why": "first ledger: rows equal in two recordings of each pack (tl pack check, 5 Dec 2026, main 039df917)",
+  "kernelApi": "1.39",
+  "why": "WP-02-07 (6 Dec night): the stadium round the pitch is kit parts with static bodies (stands, masts, scoreboards, flags, entrance, trees); the state hash covers every body under the pack. Every row keeps its frame count and bot_match_hand's core hash stays 95ff28f0dc6cf8df, score 11:0: the sim did not move",
   "rows": {
-    "bot:bot_ball": "7508031b455dc8c2@2083",
-    "bot:bot_contact": "ff983cd7a0536418@1004",
-    "bot:bot_first30": "064741e200711231@1801",
-    "bot:bot_first_match": "7f5e7d772abb94b9@12458",
-    "bot:bot_gym": "0b5ee55a6e65bf3c@1862",
-    "bot:bot_match_hand": "f2a2ddeb128398a2@13213",
-    "bot:bot_match_visual": "f2a2ddeb128398a2@13213",
-    "bot:bot_round": "4642d0060990f24f@1547",
-    "bot:bot_skin": "9d82502268e049c8@2",
-    "bot:bot_toys": "bc12a96d7ac8db97@2401",
-    "bot:bot_words": "90ea9046e279bbb3@1",
-    "invariants": "a1a58c57d67fcec3@3600",
-    "invariants.bot": "0b5ee55a6e65bf3c@1862",
-    "smoke": "a1a58c57d67fcec3@3600"
+    "bot:bot_ball": "ad9604d1b889b855@2083",
+    "bot:bot_contact": "4b671246abeb7e79@1004",
+    "bot:bot_first30": "212a6081365a5418@1801",
+    "bot:bot_first_match": "32d070da98925ad9@12458",
+    "bot:bot_gym": "e3252ff9fbccec34@1862",
+    "bot:bot_match_hand": "8507f60c04050a7f@13213",
+    "bot:bot_match_visual": "8507f60c04050a7f@13213",
+    "bot:bot_round": "11fe79e905d8492f@1547",
+    "bot:bot_skin": "1477496a3dc2d23d@2",
+    "bot:bot_toys": "89d3f9d9982c40da@2401",
+    "bot:bot_words": "e1024dc6f6163c67@1",
+    "invariants": "7a73ccbfc271d542@3600",
+    "invariants.bot": "e3252ff9fbccec34@1862",
+    "smoke": "7a73ccbfc271d542@3600"
   }
 }

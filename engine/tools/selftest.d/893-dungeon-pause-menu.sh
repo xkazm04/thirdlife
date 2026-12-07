@@ -8,8 +8,9 @@
 #   dungeon.pause_menu.first_play  a person's first play starts at the easiest level (ctx.offer_levels), else the stored pick
 #   dungeon.pause_menu.counted     a counted run gets no tap and reads no prefs (dungeon.hash_alone stays as it is); its
 #                                  result line names the controls, the levels and the level
+#   dungeon.pause_menu.hud_hidden  WP-10-11: the pack's HUD (its own key lines) is hidden under the frame's card, back at Resume
 # A missing line, a missing trailer or a script error is a FAIL.
-pm_names="dungeon.pause_menu.card dungeon.pause_menu.bindings dungeon.pause_menu.level dungeon.pause_menu.first_play dungeon.pause_menu.counted"
+pm_names="dungeon.pause_menu.card dungeon.pause_menu.bindings dungeon.pause_menu.level dungeon.pause_menu.first_play dungeon.pause_menu.counted dungeon.pause_menu.hud_hidden"
 pm_wanted=0
 for pm_n in $pm_names; do if [ -z "$FILTER" ] || [[ "$pm_n" == *"$FILTER"* ]]; then pm_wanted=1; fi; done
 if [ "$pm_wanted" = 1 ]; then
