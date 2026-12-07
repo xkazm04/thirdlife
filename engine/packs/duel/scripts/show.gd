@@ -1,5 +1,6 @@
 extends RefCounted
-## What the player sees and hears. The HUD (day of 7 Dec 2026, the broadcast kit of kernel API 1.41): the score bar top
+## What the player sees and hears. The HUD (day of 7 Dec 2026, the broadcast kit of kernel API 1.41; 1.42: the strip
+## keeps the keys of now, the pause card all of them): the score bar top
 ## centre (YOU | round wins | round clock | round wins | the rival, both healths as the side meters, the round in the
 ## tab, the taunt stars won (else CHAMPION from rung 3) in the chip), your STAMINA and POSTURE as status rows, the key strip, one banner at a time
 ## for the big moments (PARRY, GUARD BREAK, WALL SPLAT, CLASH, COUNTER, K.O.; ROUND n, the round and match results in
@@ -16,6 +17,7 @@ var banner_left: int = 0
 var cue_left: int = 0
 var rally_told: bool = false             ## RALLY explained once a match (round 8)
 var _rival_name: String = ""            ## the rival the score bar names
+var _keys: String = ""                  ## the strip's context now: "fight" or "end" (kit 1.42)
 var _last: Dictionary = {}              ## the last banner asked: a cue in the same moment becomes its sub line
 var _last_f: int = -1
 var _tag_body = null                    ## the body the tag (and its bars) stands over
@@ -42,15 +44,33 @@ func setup(main) -> void:
 	hud.add_tag(&"tag", g.rival.body, "", Vector3(0, 2.45, 0))   # what he is about to do, over his head (E4)
 	_tag_body = g.rival.body
 	hud.set_plate(&"tag", true)
-	hud.set_controls([[[&"up", &"down", &"left", &"right"], "move"], [&"light", "light"], [&"heavy", "heavy"],
-		[&"block", "block"], [&"roll", "roll"], [&"bash", "bash"], [&"taunt", "taunt"], [&"view", "camera"],
-		[&"restart", "restart"], [&"next", "next rival, after a win"]], {"strip": true, "rows_max": 6})   # short words: six fit the strip
+	controls()
 	var c: Dictionary = g.tune["camera"]
 	g.ctx.cameras.add_view(&"duel", Vector3(0, 3, 9), Vector3(0, 1, 0), float(c["fov"]))
 	g.ctx.cameras.add_view(&"side", Vector3(8, 2, 0), Vector3(0, 1, 0), 50.0)
 	g.ctx.cameras.add_view(&"arena", Vector3(0, 15, 15), Vector3(0, 0, 0), 55.0)
 	g.ctx.cameras.add_view(&"ko", Vector3(4, 1.2, 0), Vector3(0, 0.7, 0), 44.0)
 	g.ctx.cameras.activate(&"duel")
+
+
+# the move row forward, left, back, right: its cap reads W A S D
+const FIGHT_ROWS := [[[&"up", &"left", &"down", &"right"], "move"], [&"light", "light"], [&"heavy", "heavy"],
+	[&"block", "block"], [&"roll", "roll"], [&"bash", "bash"], [&"taunt", "taunt"]]
+
+
+## The keys (kit 1.42): the exe's pause card lists every one; the strip the keys of now: the fighting keys, and at the
+## match's end the keys that go on (again; the next rival after a win). Called again when that changes.
+func controls() -> void:
+	var end: bool = g.phase == "match_end"
+	_keys = "end" if end else "fight"
+	var all: Array = FIGHT_ROWS.duplicate()
+	all.append_array([[&"view", "camera"], [&"restart", "restart"], [&"next", "next rival, after a win"]])
+	var now: Array = FIGHT_ROWS
+	if end:
+		now = [[&"restart", "again"]]
+		if g.match_rules != null and g.match_rules.winner == "you" and int(g.rung) < 5:
+			now.append([&"next", "next rival"])
+	hud.set_controls(all, {"strip": true, "rows_max": 8, "strip_rows": now})
 
 
 ## The bar's two sides; again when the rival changes (the next rival). Names fit the bar's 8 glyphs ("THE " goes).
@@ -161,6 +181,8 @@ func tick() -> void:
 	var rv = g.rival
 	if str(rv.name) != _rival_name:
 		_bar_sides()
+	if _keys != ("end" if g.phase == "match_end" else "fight"):
+		controls()
 	var w: Dictionary = g.wins
 	hud.set_score(&"you", int(w["you"]))
 	hud.set_score(&"rival", int(w["rival"]))
@@ -173,8 +195,12 @@ func tick() -> void:
 	hud.set_meter(&"you", clampf(you.hp / maxf(you.hp_max, 1.0), 0.0, 1.0))
 	hud.set_meter(&"rival", clampf(rv.hp / maxf(rv.hp_max, 1.0), 0.0, 1.0))
 	var st_label: String = "TIRED" if you.exhausted else ("RALLY" if you.rally() else "STAMINA")
-	hud.set_status(&"stamina", {"label": st_label, "value": str(int(you.stamina)), "frac": clampf(you.stamina / 100.0, 0.0, 1.0),
-		"color": &"hazard_red" if you.exhausted else (&"yellow" if you.rally() else &"mint_deep")})
+	var stamina: Dictionary = {"label": st_label, "value": str(int(you.stamina)), "frac": clampf(you.stamina / 100.0, 0.0, 1.0)}
+	if you.exhausted or you.rally():
+		stamina["color"] = &"hazard_red" if you.exhausted else &"yellow"   # TIRED and RALLY keep their own colour
+	else:
+		stamina["warn"] = true                  # it runs out: green, yellow under 30 %, red under 10 % (kit 1.42)
+	hud.set_status(&"stamina", stamina)
 	hud.set_status(&"posture", {"label": "BROKEN" if you.st == "BROKEN" else "POSTURE", "value": str(int(you.posture)),
 		"frac": clampf(you.posture / 100.0, 0.0, 1.0), "color": &"hazard_red" if you.st == "BROKEN" else &"yellow"})
 	if rv.body != null and rv.body != _tag_body and tag_left <= 0:

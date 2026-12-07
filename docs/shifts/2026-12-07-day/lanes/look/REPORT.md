@@ -1,34 +1,43 @@
-LANDABLE: Create's pages and the Home's play HUD in the broadcast kit's look (lane look, day of 7 Dec)
+LANDABLE: the biplane and the duel on the kit's 1.42 polish, plus the duel card's prose pass (lane look, day of 7 Dec)
 
 What:
-- engine/ui/create/create_kit.gd: the page's inks now come from the kit (kernel/api/tl_hud_broadcast.gd via the same
-  preload look_ui.gd uses): dark ground and plates, white paper cards, the kit's yellow for the page's own call, state
-  colours kept (green/blue/orange/red, CRAZY pink). _font maps the Archivo weights to the kit's Roboto faces (black /
-  bold condensed / bold / regular). _box: flat plates, corners at most 6 px, the cel ink rim drawn in the fill. The rim
-  keeps its width, so every margin and layout stays where it was. Keycap hover is the kit's yellow with ink type.
-  Chips get a thin pill outline.
-- engine/ui/create/create.gd: the CREATE mark is the kit's yellow chip (ink, black face, 30 px).
-- engine/ui/create/create_games.gd: the "Page 1 of 3" line sits between Newer and Older, not under them. This was a
-  real overlap the census counted.
-- engine/kernel/world/build/play_hud.gd: the run pill, counters, say line, E prompt and finish card on look_ui's kit
-  helpers (kit_label, kit_plate, kit_card): dark plates, a yellow rule (top of the pill, left of the say line), the E
-  cap as the strip's paper key cap, coin token in the kit's yellow, "New best!" in yellow. The counter word went from
-  18 to 24 design px (the census floor). Node names, lines{}, frames and timing unchanged.
-- Content, order, node names and keys unchanged throughout.
+- Biplane (engine/packs/biplane_duel/scripts/hud.gd, kernelApi 1.42):
+  - set_controls gets all 7 keys, so the Esc card lists every key. strip_rows gives the strip the keys of now: the 6
+    flying keys, or "R fly again" once the match is over. The game calls set_controls again when that switches.
+  - ENERGY has warn true. A move it could not pay for still turns the row red at once.
+- Duel (engine/packs/duel/scripts/show.gd, kernelApi 1.42):
+  - All 10 keys go to the Esc card. The strip shows the 7 fighting keys (bash and taunt were cut before), or "again"
+    and "next rival" after a won match.
+  - STAMINA has warn true. TIRED and RALLY keep their own colours. POSTURE gets no warn: it fills toward BROKEN rather
+    than running out, so the warn colours would read backwards.
+- set_broadcast_visible: neither game has a full-screen card of its own (their round and match cards are the kit's
+  centre banners), so there is nothing to hide.
+- bot_hud in both packs: the strip starts with the keys of now, and the pause card keeps all 7 / 10 keys.
+- engine/cards/duel.json 0.1.2: the HUD sentence rewritten as short sentences in the house cards' form. It teaches
+  strip_rows, warn, set_tag_bars and set_broadcast_visible; set_controls and set_tag_bars are added to its api list.
+- engine/packs/lineage.json: shield wall's fork of the duel's show.gd re-pinned (HUD-only change). The note says why.
 
-Acceptance (as the gate runs them, TL_QUIET, one block at a time)
-- Create blocks 630 631 780 781 782 812 860 861 862 864 866 892: all pass (7,3,4,2,2,10,4,3,4,7,5,6 / 0 failed).
-- ui.census 6/0: small 0, focus 131, outside 0, overlap 9 (= baseline), default_focus 16, both sizes. Note: on
-  create.sheet one more page-behind-the-sheet pair now counts (a card's line under the sheet's detail, because the
-  narrower face puts titles on one line). The My games fix takes one away, so the count is level. Every overlap on
-  create.sheet is page text under the modal sheet.
-- Home play HUD blocks 774 6/0, 799 7/0, 803 7/0. editor 6/0, menu. 9/0. ui.selftest (gate step) PASS 234/234.
-  Fast tier PASS 6/6.
-- Not mine: the name filter "create" also matches budget.home_create but skips its copy step (exit 2); its block 869
-  run whole is unaffected.
+Acceptance:
+- tl pack check: biplane_duel 9/9, duel 50/50. Hashes as recorded (no hash moved).
+- Block 894 under TL_QUIET 3/0: biplane_duel 7 controls, 3 levels. Blocks 981 and 982 2/0 each.
+- tl cards check PASS. Fast tier PASS 6/6.
+- strip_dropped is [] at 1280x720 and 1024x768 for both games (dungeon window, read back at frame 420 and later):
+  - biplane: 7 caps (ESC first) on 2 lines.
+  - duel: 8 caps on 2 lines.
+- The duel's log is clean: a windowed capture with the regular-hand ladder bot through round 1 into round 2's K.O.
+  (frame 3,300) reports 0 script errors and 0 engine errors.
 
-Stills (stills/): ui-create.<16 pages>-<1280x720|1024x768>-before-after.jpg (every census create.* screen) and
-ui-home.<run|prompt|finish>-<res>-before-after.jpg (the HUD over the menu's sky, driven by tick/say/set_prompt/
-finished). BEFORE: committed files swapped in and put back.
-Behaviour: none (drawing only).
-Next: the kit polish adoption when hudkit lands it.
+Stills (stills/):
+- kit142-<biplane_duel|duel>-<1280x720|1024x768>-play-esc.jpg: play | Esc card.
+- kit142-duel-bot-f3300-1280x720.jpg: the round-2 K.O. of the log run.
+
+Fix (the Director's note: the duel's move cap read "W S A D"):
+- engine/packs/duel/scripts/show.gd: the move row's actions are now forward, left, back, right (up, left, down, right,
+  as the kart's fix did), so the strip and the Esc card read W A S D. lineage.json re-pinned again for that.
+- Shield wall: its keys are set in scripts/main.gd:108, already [up, left, down, right], so it reads W A S D. Its
+  show.gd sets no keys. Nothing for lane huda.
+- Biplane: its steer row is the four arrows, drawn as one ARROWS cap (stills), so there is no order to fix.
+- Re-run: tl pack check duel 50/50, hashes as recorded. Block 894 under TL_QUIET 3/0, block 982 2/0, fast tier
+  PASS 6/6. Window read-back at 1024x768: strip [W A S D move ... Q taunt, ESC pause], dropped [].
+- Still: stills/kit142-duel-1024x768-play-esc.jpg re-taken. kit142-duel-1280x720-play-esc.jpg is from before the fix
+  (W S A D).

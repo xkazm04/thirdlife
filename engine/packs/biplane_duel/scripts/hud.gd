@@ -1,5 +1,5 @@
 extends RefCounted
-## The screen (day of 7 Dec 2026, on the broadcast kit of kernel API 1.41): the score bar top centre (YOU | score |
+## The screen (day of 7 Dec 2026, on the broadcast kit of kernel API 1.41; 1.42 polish: the strip keeps the keys of now): the score bar top centre (YOU | score |
 ## clock | score | VESPER, both hulls as the side meters, the round and the level under the clock), ENERGY and SPEED as
 ## status rows bottom right, the key strip bottom left, one banner at a time for what happens. Drawn on the world, as
 ## aiming aids: the gun cross, a box on Vesper with her distance and the lead ring (where to aim so the bullets meet
@@ -12,6 +12,7 @@ var game
 var hud: TLHud
 var layer: TLHudLayer
 var _shown := ""                     # the banner pushed now ("" = none)
+var _keys := ""                      # the strip's context now: "fly" or "over" ("" = not set yet)
 
 
 func setup(g) -> void:
@@ -22,10 +23,18 @@ func setup(g) -> void:
 	hud.score_bar([{"id": "you", "name": "YOU", "color": ORANGE}, {"id": "rival", "name": "VESPER", "color": BLUE}], {"clock": &"down"})
 
 
-## The keys in priority order: the strip shows the first that fit, the exe's pause card all of them.
+const FLY_ROWS := [[[&"left", &"right", &"up", &"down"], "steer, up climbs"], [&"fire", "guns"], [&"boost", "boost"], [&"roll", "roll"],
+	[&"loop", "loop"], [&"brake", "brake"]]
+
+
+## The keys (kit 1.42): the exe's pause card lists every one; the strip the keys of now: the flying keys, and once the
+## match is over the key that starts the next. Called again when that changes (the strip's 1,200 frames run on).
 func controls() -> void:
-	hud.set_controls([[[&"left", &"right", &"up", &"down"], "steer, up climbs"], [&"fire", "guns"], [&"boost", "boost"], [&"roll", "roll"],
-		[&"loop", "loop"], [&"brake", "brake"], [&"restart", "new match"]], {"strip": true, "rows_max": 6})
+	var over: bool = game.phase == "match_over"
+	_keys = "over" if over else "fly"
+	var all: Array = FLY_ROWS.duplicate()
+	all.append([&"restart", "new match"])
+	hud.set_controls(all, {"strip": true, "rows_max": 7, "strip_rows": [[&"restart", "fly again"]] if over else FLY_ROWS})
 
 
 func _screen(world: Vector3) -> Vector2:
@@ -59,9 +68,15 @@ func draw() -> void:
 	hud.set_level(str(game.tune["levels"][game.level]["name"]))
 	hud.set_meter(&"you", clampf(me.hull / 100.0, 0.0, 1.0))
 	hud.set_meter(&"rival", clampf(rv.hull / 100.0, 0.0, 1.0))
+	if _keys != ("over" if game.phase == "match_over" else "fly"):
+		controls()
 	var refused: bool = me.refused != "" and f - int(me.refused_f) < 50
-	hud.set_status(&"energy", {"label": "ENERGY", "value": str(int(me.energy)), "frac": clampf(me.energy / 100.0, 0.0, 1.0),
-		"color": Color(1.0, 0.25, 0.2) if refused else Color(0.3, 0.9, 0.55)})
+	var energy: Dictionary = {"label": "ENERGY", "value": str(int(me.energy)), "frac": clampf(me.energy / 100.0, 0.0, 1.0)}
+	if refused:
+		energy["color"] = Color(1.0, 0.25, 0.2)    # a move it could not pay for: red at once
+	else:
+		energy["warn"] = true                      # it runs out: green, yellow under 30 %, red under 10 % (kit 1.42)
+	hud.set_status(&"energy", energy)
 	hud.set_status(&"speed", {"label": "KM/H", "value": str(int(round(me.speed * 3.6)))})
 	_banners(refused, f)
 	_cross()
