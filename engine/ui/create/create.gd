@@ -302,8 +302,9 @@ func _top_bar(shown: String) -> void:
 	var back: Button = _button("Back", "Menu", "back", CREAM, Vector2(24, 18), Vector2(150, 54), 22)
 	back.pressed.connect(func() -> void: closed.emit())
 	_body.add_child(back)
-	var mark: Label = _label("CREATE", 34, 950, HONEY)
+	var mark: Label = _label("CREATE", 30, 950, INK)    # 7 Dec: the kit's chip, as the results card's head
 	mark.add_theme_font_override("font", _font(950, 125))
+	mark.add_theme_stylebox_override("normal", UI.kit_plate(HONEY, 4, Vector2(14, 4)))
 	_place(mark, Vector2(196, 22))
 	if shown != "idea":
 		var again: Button = _button("NewIdea", "New idea", "plus", CREAM, Vector2(W - 214, 18), Vector2(190, 54), 22)
