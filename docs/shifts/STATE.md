@@ -691,3 +691,4 @@ Handshake ~09:05 (docs/shifts/2026-12-07-day/PLAN.md): broadcast sports HUD, 4 O
 - 13:58 landed fake 4b221dbf: half-court lists every key again (block 894 PASS, re-run by the Director), kart keys W A S D; pack checks 15/15, 13/13 as recorded; fast 6/6.
 - 14:31 landed hudkit 1daa6f54: kit polish, KERNEL_API 1.42 (strip keeps every key, 2-3 lines, faded 85 %, health colours, strip_rows, set_broadcast_visible); Director re-ran 970-973 21/16/12/13 + 894 3/3 under TL_QUIET after merging main; shield wall 52/52 as recorded (lane); main re-imported, fast 6/6; all trees ff. Go-aheads to fake, huda, look to adopt 1.42 by 15:45; hudkit idle.
 - 14:41 standup: fake, huda, look adopting 1.42 (on track); verdict list starts when they land.
+- 14:54 landed fake d0034809: half-court and kart on 1.42 (Esc card every key, strip of the moment, none dropped at 1024/1280); Director re-ran 894 PASS, hashes 15/15, 13/13; fast 6/6. look LANDABLE, sent back for the duel's W S A D order.
