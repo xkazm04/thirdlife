@@ -834,6 +834,14 @@
 804-rink-recipe.sh	rink.recipe.concurrent
 804-rink-recipe.sh	rink.recipe.bad_patch
 804-rink-recipe.sh	rink.recipe.bin_untouched
+805-home-loose.sh	home.loose.check
+805-home-loose.sh	home.loose.static
+805-home-loose.sh	home.loose.kick
+805-home-loose.sh	home.loose.goal
+805-home-loose.sh	home.loose.conserve
+805-home-loose.sh	home.loose.reset
+805-home-loose.sh	home.loose.same
+805-home-loose.sh	home.loose.cap
 810-skater.sh	rig.skater.body
 810-skater.sh	rig.skater.clips
 810-skater.sh	rig.skater.ref

@@ -10,8 +10,8 @@ how they are built. Brief: `C:/t/tl3-build/BRIEF.md`. A fresh session resumes fr
 |---|---|---|---|---|
 | A2 + B8 | Every touch lands + Building has weight (fused: the touch answer) | done | e6c71868 | block 790: 8/8 (first picture 0 f, first sound 2 f; drag steps 0-2-4-5-7-9-11-12-0; build.json equal on/off); 752 753 754 756 773 774 803 green; media/a2-place-before.jpg, a2-place-after.jpg |
 | A8 | The ghost builds itself | done | 690521f1 | block 792: 5/5 (first course on the ghost's frame, crate hidden until 76, 180 tris = the whole ghost by 90; Enter on reveal frames 1, 10 (key), 100 give one content hash; a 4,000-op answer all shown by frame 70; Esc on frame 30 leaves build.json and edits.jsonl byte-equal); 756 757 759 765 785 786 787 788 790 green; media/a8-reveal-before.jpg, a8-reveal-after.jpg (the windowed Home, a fake-adapter answer of 180 blocks) |
-| A5 | The Home has a voice | done | e6c71868 (the voice's door), (this commit) | block 793: 7/7 (dusk walk to the village river: 6 distinct cues, longest silence 74 f; a step every 24.0 f at a walk (23.8 expected), 16.0 at a run (15.8); water bed never falls on the way in, -8 dB at the edge; birds and crickets at dusk, only birds at noon, only crickets at midnight; build mode ducks 8 dB, a game on stage silences every bed and the steps); 722 750 751 753 772 773 774 776 790 792 803 green; media/a5-dusk-walk-to-river.mp4 (windowed Home, movie writer, sound: mean -17.5 dB) |
-| A1 + B1 | Toys that roll + Loose things (fused: loose things) | not started | | |
+| A5 | The Home has a voice | done | e6c71868 (the voice's door), 8af390c1 | block 793: 7/7 (dusk walk to the village river: 6 distinct cues, longest silence 74 f; a step every 24.0 f at a walk (23.8 expected), 16.0 at a run (15.8); water bed never falls on the way in, -8 dB at the edge; birds and crickets at dusk, only birds at noon, only crickets at midnight; build mode ducks 8 dB, a game on stage silences every bed and the steps); 722 750 751 753 772 773 774 776 790 792 803 green; media/a5-dusk-walk-to-river.mp4 (windowed Home, movie writer, sound: mean -17.5 dB) |
+| A1 + B1 | Toys that roll + Loose things (fused: loose things) | done | 55a9f528 (contract), (this commit) | block 805: 8/8 (a ball kicked 12.3 m on, 3 knocks heard; a ball rolled into a goal zone fires `enter by: toy kind: ball` on frame 150 in two fresh worlds, the ball's transform equal to the bit; a `kind: cone` rule does not fire; R and build mode put every thing home within 0.0000 m, asleep; 80 balls woken: 64 awake, the 16 stillest slept; `rules_check` refuses 9 bad `by`/`kind`/`reset` forms); 752-756 773-775 785 788 790-794 799 803: 123/123; media: see the media commit |
 | A9 | Pick it up | not started | | |
 | B5 | The river carries | not started | | |
 | B4 | Knock it down, put it back | not started | | |
@@ -19,6 +19,14 @@ how they are built. Brief: `C:/t/tl3-build/BRIEF.md`. A fresh session resumes fr
 | A6 | Neighbours use your build | not started | | |
 
 Full tier runs: after third 1 (A2, B8, A8, A5), after third 2 (A1, B1, A9, B5), at the end (B4, A3, A6).
+
+Full tier, third 1 (14 Dec 14:42-16:35, head 8af390c1): **FAIL**, recorded as such. kernel.selftest 1064 of 1064 run, 3 failed:
+`home.slope.door` (798) was a regression of the touch answer (a placed block's mask hid it from the collider for 9 frames, so
+the cursor's ray went through a new wall): fixed in 2b0d0a1d, 798 797 790 753 and 14 more Home blocks green after it.
+`rink.recipe.one_tree` (804) and `rink.playtester_seat` (800): the worktree lacked the rink build inputs and the t5 core
+(gitignored, built in the main checkout); copied into the worktree's `.tl` and `engine/cores/rink/bin` for the next run.
+`item.selftest` and `ui.selftest` could not run (they need the marble job in `site/`, main checkout only). Every other step
+passed: packs 270 of 270 verb runs, every hash as recorded; world 16 of 16 games hash as alone; foreman.test 604/604.
 
 ## What the Home already has (read on 14 Dec, this worktree)
 

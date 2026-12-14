@@ -44,6 +44,12 @@ func run_finished(_run_name: String, _frames: int, _best_frames: int, _new_best:
 	pass
 
 
+## Toybox: the loose things whose centre cell is in `box` ([[x0, y0, z0], [x1, y1, z1]]), or every one when `box` is
+## empty, go back to their saved pose (the effect `reset`).
+func reset_things(_box: Array) -> void:
+	pass
+
+
 ## The run `run_name` ended without a finish (`why`: "build" build mode came on, "stage" a game took the stage,
 ## "quit", "begin"): nothing is recorded; the clock goes away.
 func run_stopped(_run_name: String, _why: String) -> void:

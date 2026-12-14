@@ -99,6 +99,7 @@ func say(text: String, frames: int) -> void:
 
 func run_started(run_name: String, frame: int) -> void:
 	_log(["run_started", run_name, frame])
+	reset_things([])                                  # Toybox: a run starts with every loose thing home
 	_print("run_started", {"run": run_name})
 	var h := _hud()
 	var p := _p()
@@ -132,6 +133,17 @@ func run_stopped(run_name: String, why: String) -> void:
 	var h := _hud()
 	if h != null:
 		h.call("stopped")
+
+
+## Toybox: the loose things home (loose/loose.gd `reset_in`), all of them when `box` is empty.
+func reset_things(box: Array) -> void:
+	_log(["reset_things", box])
+	var p := _p()
+	var host: Variant = p.get("host") if p != null else null
+	var tb: Variant = (host as Node).get("toybox") if host is Node and is_instance_valid(host) else null
+	var lp: Variant = (tb as RefCounted).get("loose") if tb is RefCounted else null
+	if lp is RefCounted:
+		(lp as RefCounted).call("reset_in", box)
 
 
 func _cue(cue: StringName) -> void:

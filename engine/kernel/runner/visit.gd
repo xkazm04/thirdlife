@@ -19,7 +19,8 @@ extends Node
 
 const Session: GDScript = preload("res://kernel/runner/session.gd")
 const ACTIONS: Array = [[&"forward", KEY_W], [&"back", KEY_S], [&"left", KEY_A], [&"right", KEY_D], [&"run", KEY_SHIFT],
-	[&"enter", KEY_E], [&"leave", KEY_Q], [&"quit", KEY_ESCAPE], [&"jump", KEY_SPACE], [&"slide", KEY_C], [&"fly", KEY_F]]
+	[&"enter", KEY_E], [&"leave", KEY_Q], [&"quit", KEY_ESCAPE], [&"jump", KEY_SPACE], [&"slide", KEY_C], [&"fly", KEY_F],
+	[&"reset", KEY_R]]                                       # Toybox: R puts the Home's loose things back
 const LOOK_DEG_PER_PX: float = 0.15     # 600 px of mouse = 90 degrees
 const PITCH_MIN_DEG: float = -10.0      # the camera's elevation above the visitor's head: he stays in the picture
 const PITCH_MAX_DEG: float = 60.0

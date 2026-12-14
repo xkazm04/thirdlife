@@ -44,6 +44,7 @@ var events := {}                         # "start" / "finish" -> true: made in t
 var _next_events := {}
 var last_finish := {}                    # {"run", "frames", "best_frames", "new_best"} of the last finish
 var left_at := {}                        # F3: zone id -> the frame the feet cell last left it (this visit)
+var inside_things := {}                  # Toybox: zone id -> {thing key: kind}: the loose things in it at the last step
 
 
 func _init(rules_layer: RefCounted = null, f: RefCounted = null, recs: RefCounted = null) -> void:
@@ -78,6 +79,7 @@ func stop(why := "build") -> void:
 	counters.clear()
 	counted.clear()
 	inside.clear()
+	inside_things.clear()
 	left_at.clear()
 	events.clear()
 	_next_events.clear()
@@ -86,12 +88,14 @@ func stop(why := "build") -> void:
 
 
 ## One physics frame of the visit (see the file's head). `use_down`: E went down this frame (an edge, not held).
-func step(at_frame: int, feet: Vector3i, use_down: bool) -> void:
+## `things` (Toybox): the loose things, [[key, kind, cell], ...] (loose/loose.gd `cells`), read by `by: toy` triggers.
+func step(at_frame: int, feet: Vector3i, use_down: bool, things: Array = []) -> void:
 	if not on:
 		return
 	frame = at_frame
 	if layer == null or (layer.get("rules") as Dictionary).is_empty():
 		inside.clear()
+		inside_things.clear()
 		return
 	var zones: Dictionary = layer.get("zones")
 	var rules: Dictionary = layer.get("rules")
@@ -99,6 +103,13 @@ func step(at_frame: int, feet: Vector3i, use_down: bool) -> void:
 	for z: int in zones:
 		if Check.box_has(zones[z].box, feet):
 			here[z] = true
+	var here_t := {}
+	for t: Array in things:
+		for z: int in zones:
+			if Check.box_has(zones[z].box, t[2]):
+				if not here_t.has(z):
+					here_t[z] = {}
+				here_t[z][str(t[0])] = str(t[1])
 	events = _next_events
 	_next_events = {}
 	for z: int in inside:
@@ -113,9 +124,15 @@ func step(at_frame: int, feet: Vector3i, use_down: bool) -> void:
 		var go := false
 		match str(w.on):
 			"enter":
-				go = here.has(int(w.zone)) and not inside.has(int(w.zone)) and not taken.has(int(w.zone))
+				if w.has("by"):
+					go = _thing_moved(here_t, inside_things, int(w.zone), str(w.get("kind", ""))) and not taken.has(int(w.zone))
+				else:
+					go = here.has(int(w.zone)) and not inside.has(int(w.zone)) and not taken.has(int(w.zone))
 			"leave":
-				go = inside.has(int(w.zone)) and not here.has(int(w.zone)) and not taken.has(int(w.zone))
+				if w.has("by"):
+					go = _thing_moved(inside_things, here_t, int(w.zone), str(w.get("kind", ""))) and not taken.has(int(w.zone))
+				else:
+					go = inside.has(int(w.zone)) and not here.has(int(w.zone)) and not taken.has(int(w.zone))
 			"use":
 				go = use_down and here.has(int(w.zone)) and not taken.has(int(w.zone))
 			"every":
@@ -129,11 +146,22 @@ func step(at_frame: int, feet: Vector3i, use_down: bool) -> void:
 		if go:
 			fired.append(rid)
 	inside = here
+	inside_things = here_t
 	for rid: int in fired:
 		var r: Dictionary = rules[rid]
 		if _holds(r.get("if", [])):
 			for e: Dictionary in r.do:
 				_effect(e, r, feet)
+
+
+## Toybox: a loose thing (of `kind`, "" any) is in zone `z` in `now` and was not in `was`.
+static func _thing_moved(now: Dictionary, was: Dictionary, z: int, kind: String) -> bool:
+	var n: Dictionary = now.get(z, {})
+	var w: Dictionary = was.get(z, {})
+	for k: String in n:
+		if not w.has(k) and (kind == "" or str(n[k]) == kind):
+			return true
+	return false
 
 
 func _holds(conds: Array) -> bool:
@@ -181,6 +209,9 @@ func _effect(e: Dictionary, r: Dictionary, feet: Vector3i) -> void:
 				facade.teleport(Check.floor_centre(box))
 		"say":
 			facade.say(str(e.text), int(e.frames))
+		"reset":
+			if not e.has("zone") or not box.is_empty():
+				facade.reset_things(box)
 
 
 func _start(name: String, r: Dictionary, feet: Vector3i) -> void:

@@ -15,7 +15,7 @@ extends RefCounted
 ## the op's seed picks one of four looks, so pieces of one kind share a few prototypes (one MultiMesh each).
 
 const PARTS := ["fence", "tree", "bush", "rock", "crate", "lumber", "pallet", "sign", "flag", "stones", "bench",
-	"street_lamp", "cabin", "house", "timber_frame", "watch_tower", "light_mast"]
+	"street_lamp", "cabin", "house", "timber_frame", "watch_tower", "light_mast", "ball", "cone"]   # Toybox: ball, cone (loose)
 const ALONG_X := ["fence", "stones"]
 const VARIANTS := 4
 const TOL := 0.1                        # metres a part must reach into a cell for the cell to be in its footprint
@@ -25,10 +25,11 @@ const KNOBS := {"fence": ["length", 1.0, 2.0, 16.0, "m"], "tree": ["height", 1.0
 	"lumber": ["length", 0.5, 2.0, 6.0, "m"], "pallet": ["rows", 1, 1, 6, ""], "flag": ["height", 1.0, 3.0, 12.0, "m"],
 	"stones": ["count", 1, 1, 12, ""], "bench": ["length", 0.2, 1.2, 3.0, "m"], "street_lamp": ["height", 0.2, 3.0, 6.0, "m"],
 	"house": ["width", 1.0, 6.0, 12.0, "m"], "timber_frame": ["width", 1.0, 4.0, 12.0, "m"],
-	"watch_tower": ["height", 1.0, 5.0, 14.0, "m"], "light_mast": ["height", 2.0, 6.0, 20.0, "m"]}
+	"watch_tower": ["height", 1.0, 5.0, 14.0, "m"], "light_mast": ["height", 2.0, 6.0, 20.0, "m"],
+	"ball": ["radius", 0.05, 0.1, 1.0, "m"]}
 const CHOICES := {"fence": ["style", ["rail", "mesh"]], "tree": ["species", ["pine", "broadleaf"]],
 	"bench": ["back", [true, false]], "sign": ["color", ["sign", "flag_a", "flag_b"]], "flag": ["color", ["flag_a", "flag_b"]],
-	"street_lamp": ["light", [true, false]], "house": ["lights", [true, false]]}
+	"street_lamp": ["light", [true, false]], "house": ["lights", [true, false]], "ball": ["color", ["white", "flag_a", "flag_b"]]}
 
 static var _cache := {}                 # build key -> proto Dictionary
 

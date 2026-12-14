@@ -119,7 +119,7 @@ func tick(at_frame: int) -> void:
 	_feet = feet as Vector3
 	_ghost_key()
 	ghost.call("play_tick")                                       # frame n of the kept track beside frame n of this run
-	run.step(at_frame, cell, use)
+	run.step(at_frame, cell, use, _things())
 	if bool(run.get("running")):
 		var v := visitor_node()
 		var rg: Variant = v.get("rig") if v != null else null
@@ -171,6 +171,13 @@ func feet_now() -> Variant:
 		return fa.call()
 	var v: Node3D = host.call("_visitor")
 	return v.get("feet") if v != null else null
+
+
+## Toybox: the loose things the rules see ([[key, kind, cell], ...], loose/loose.gd `cells`), [] without the pool.
+func _things() -> Array:
+	var tb: Variant = host.get("toybox") if host != null else null
+	var lp: Variant = (tb as RefCounted).get("loose") if tb is RefCounted else null
+	return (lp as RefCounted).call("cells") if lp is RefCounted else []
 
 
 func visitor_node() -> Node3D:
