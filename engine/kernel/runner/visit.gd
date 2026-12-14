@@ -200,6 +200,8 @@ func steer(tick: int) -> void:
 	if in_flight:
 		var forward_share := maxf(0.0, move.normalized().dot(fwd))
 		pace = RUN_MPS * lerpf(1.0, WalkerBody.FLY_SCALE, forward_share)
+	else:
+		pace *= float(vis.get_meta(&"tl_pace_k", 1.0))       # Toybox A9: hands full, 0.8 of his pace (build/loose/carry.gd)
 	# walker-feel: the body has weight (visitor.gd `wish`, world_space.gd `drive`): it eases toward this velocity
 	var want: Vector3 = move.normalized() * pace if move.length() > 0.01 else Vector3.ZERO
 	if vis.get("space") != null:

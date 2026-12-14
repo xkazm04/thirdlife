@@ -842,6 +842,12 @@
 805-home-loose.sh	home.loose.reset
 805-home-loose.sh	home.loose.same
 805-home-loose.sh	home.loose.cap
+806-home-carry.sh	home.carry.pick
+806-home-carry.sh	home.carry.set
+806-home-carry.sh	home.carry.refuse
+806-home-carry.sh	home.carry.use
+806-home-carry.sh	home.carry.throw
+806-home-carry.sh	home.carry.same
 810-skater.sh	rig.skater.body
 810-skater.sh	rig.skater.clips
 810-skater.sh	rig.skater.ref

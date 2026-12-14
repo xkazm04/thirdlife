@@ -60,6 +60,30 @@ func make(root: Node, dir := "", at := Vector3(0, 0, 12), floor_m := 60.0) -> vo
 	voice.set("building_at", func() -> bool: return bool(bm.get("active")))
 
 
+const MATS := {"stone": 1, "stone_dark": 2, "plank": 3, "wood": 4, "white": 9}
+
+
+## The `place` ops of a box of cubes lo..hi (inclusive) in material `mat` (a key of MATS), y, z, x order.
+static func fill(lo: Vector3i, hi: Vector3i, mat := "stone") -> Array:
+	var out := []
+	for y: int in range(lo.y, hi.y + 1):
+		for z: int in range(lo.z, hi.z + 1):
+			for x: int in range(lo.x, hi.x + 1):
+				out.append({"op": "place", "at": [x, y, z], "shape": 1, "mat": int(MATS.get(mat, 1)), "rot": 0})
+	return out
+
+
+## `ops` with every list in it spread in place (a fill among single ops).
+static func flat(ops: Array) -> Array:
+	var out := []
+	for o: Variant in ops:
+		if o is Array:
+			out.append_array(o)
+		else:
+			out.append(o)
+	return out
+
+
 ## One frame of a person's keys.
 func frame(wish := Vector3.ZERO, e := false, jump := false) -> void:
 	await tree.physics_frame

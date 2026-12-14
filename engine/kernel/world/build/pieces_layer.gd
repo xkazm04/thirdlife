@@ -34,6 +34,7 @@ var by_sec := {}                        # section Vector2i -> {anchor: true}
 var dirty := {}                         # sections to redraw
 var draw: RefCounted = null             # piece_draw.gd (null: a scratch copy)
 var loose_skip: Dictionary = {}         # Toybox: part kinds the loose pool (build/loose/loose.gd) draws and moves instead
+var hidden: Dictionary = {}             # Toybox A9: anchors in the walker's arms (build/loose/carry.gd): not drawn, not solid
 var _box := BoxShape3D.new()
 var _q := PhysicsShapeQueryParameters3D.new()
 
@@ -483,7 +484,7 @@ func step(budget: int) -> int:
 		var anchors: Array = (by_sec.get(s, {}) as Dictionary).keys()
 		anchors.sort()
 		for a: Vector3i in anchors:
-			if not loose_skip.has(str(pieces[a].part)):
+			if not loose_skip.has(str(pieces[a].part)) and not hidden.has(a):
 				recs.append(pieces[a])
 		draw.rebuild(s, recs)
 		n += 1

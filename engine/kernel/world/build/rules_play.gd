@@ -113,6 +113,8 @@ func tick(at_frame: int) -> void:
 		_ground_looks()
 	var cell := feet_cell_reaching(feet as Vector3)
 	prompt = use_prompt(cell)
+	if prompt == "":
+		prompt = _carry_prompt()                       # Toybox A9: "pick up bench", "set down bench   Q put it back"
 	var use := use_down()
 	if use and uses_here(cell):
 		claim_enter()
@@ -171,6 +173,13 @@ func feet_now() -> Variant:
 		return fa.call()
 	var v: Node3D = host.call("_visitor")
 	return v.get("feet") if v != null else null
+
+
+## Toybox A9: what the hands would do with E now (loose/carry.gd `prompt`), "" nothing.
+func _carry_prompt() -> String:
+	var tb: Variant = host.get("toybox") if host != null else null
+	var c: Variant = (tb as RefCounted).get("carry") if tb is RefCounted else null
+	return str((c as RefCounted).get("prompt")) if c is RefCounted else ""
 
 
 ## Toybox: the loose things the rules see ([[key, kind, cell], ...], loose/loose.gd `cells`), [] without the pool.
