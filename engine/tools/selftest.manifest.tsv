@@ -760,6 +760,11 @@
 791-home-run-ghost.sh	home.run-ghost.key
 791-home-run-ghost.sh	home.run-ghost.refused
 791-home-run-ghost.sh	home.run-ghost.none
+792-home-reveal.sh	home.reveal.order
+792-home-reveal.sh	home.reveal.grows
+792-home-reveal.sh	home.reveal.enter
+792-home-reveal.sh	home.reveal.big
+792-home-reveal.sh	home.reveal.esc
 794-home-assembly.sh	home.assembly.kinds
 794-home-assembly.sh	home.assembly.compose
 794-home-assembly.sh	home.assembly.stairside
