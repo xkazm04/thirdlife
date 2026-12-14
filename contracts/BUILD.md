@@ -376,6 +376,27 @@ with a reason). Blocks an assembly would place in a protected or occupied cell a
 is the same for the same input (deterministic, no randomness).
 
 
+### Loose things (Toybox, 14 Dec 2026)
+
+Pieces of the kinds `ball`, `cone` and `crate` are **loose things**. They are put, lifted, saved and journaled as every
+piece (no new operation, no new layer, no new `tl.build` version): the saved Home holds where each was put.
+- **In a visit** each is a rigid body of the visitor's space (layer 8: it meets the ground, the blocks, the pieces and the
+  other loose things, never the visitor's capsule, the cursor or the camera), drawn from its part's own meshes. The
+  visitor's capsule meeting one while he moves toward it sets its speed along his push (a kick). At most 64 are awake at
+  once; past that the longest-still are put to sleep first.
+- **Home.** Every loose thing is back at its saved pose, asleep, when a visit starts, when build mode comes on or goes
+  off, when a run starts, on R (the visit's action `reset`), by the effect `reset`, and when it falls 40 m below or
+  strays 300 m from it. Moving them never changes the saved Home.
+- **Triggers** `enter` and `leave` may carry `"by":"toy"` (omitted: the visitor, as before) and then
+  `"kind":"ball"|"cone"|"crate"` (omitted: any loose thing). The trigger fires when a loose thing's centre cell enters
+  (leaves) the zone, at most once per frame. `kind` without `by`, or any other value of either, is refused. Saved
+  order: `on`, `zone`, `by`, `kind`.
+- **Effect** `{"do":"reset"}` puts every loose thing back at its saved pose; `{"do":"reset", "zone":<id>}` only those
+  whose centre cell is in the zone now.
+- Loose things are never in a pack's space or a pack's state hash. Without build mode (the build alone, a dry run) a
+  loose piece is drawn and collided as a static piece.
+
+
 ## Laws
 
 - Blocks live only in the visitor's physics space (one static body per non-empty chunk, layer 1). They are never in a
