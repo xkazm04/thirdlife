@@ -36,6 +36,8 @@ var v2_ready: bool:                     # M2-M4's name: build.json reads as tl.b
 	get: return file_v >= 2
 	set(on): file_v = maxi(file_v, 2) if on else mini(file_v, 1)
 var last_error := ""                    # why the last undo or redo did nothing although there was a batch
+var watch: Callable                     # Toybox (14 Dec): (rec) after a live op, an undo's or a redo's (never a replay):
+                                        # build/touch_answer.gd `edited`, drawing and sound only
 
 
 ## Adds a layer: every op its `ops()` names is its own from now on. A layer that names an op another layer has
@@ -152,6 +154,8 @@ func _one(op: Variant) -> String:
 	_finish(rec, str((op as Dictionary).get("author", author)), open)
 	_record(rec)
 	future.clear()
+	if watch.is_valid():
+		watch.call(rec)
 	return ""
 
 
@@ -260,6 +264,8 @@ func _raw(rec: Dictionary, write := true) -> String:
 	l.apply(rec)
 	if write:
 		_write(rec)
+		if watch.is_valid():
+			watch.call(rec)
 	else:
 		changes += 1
 	return ""

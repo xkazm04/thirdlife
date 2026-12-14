@@ -8,7 +8,7 @@ how they are built. Brief: `C:/t/tl3-build/BRIEF.md`. A fresh session resumes fr
 
 | # | Item | Status | Commits | Evidence |
 |---|---|---|---|---|
-| A2 + B8 | Every touch lands + Building has weight (fused: the touch answer) | not started | | |
+| A2 + B8 | Every touch lands + Building has weight (fused: the touch answer) | done | (this commit) | block 790: 8/8 (first picture 0 f, first sound 2 f; drag steps 0-2-4-5-7-9-11-12-0; build.json equal on/off); 752 753 754 756 773 774 803 green; media/a2-place-before.jpg, a2-place-after.jpg |
 | A8 | The ghost builds itself | not started | | |
 | A5 | The Home has a voice | not started | | |
 | A1 + B1 | Toys that roll + Loose things (fused: loose things) | not started | | |

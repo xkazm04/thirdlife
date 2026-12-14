@@ -746,6 +746,14 @@
 789-home-stamp-starters.sh	home.stamp-starters.tool
 789-home-stamp-starters.sh	home.stamp-starters.runs
 789-home-stamp-starters.sh	home.stamp-starters.runname
+790-home-touch.sh	home.touch.place
+790-home-touch.sh	home.touch.drag
+790-home-touch.sh	home.touch.remove
+790-home-touch.sh	home.touch.pieces
+790-home-touch.sh	home.touch.batch
+790-home-touch.sh	home.touch.land
+790-home-touch.sh	home.touch.voice
+790-home-touch.sh	home.touch.same
 791-home-run-ghost.sh	home.run-ghost.written
 791-home-run-ghost.sh	home.run-ghost.kept
 791-home-run-ghost.sh	home.run-ghost.follows
