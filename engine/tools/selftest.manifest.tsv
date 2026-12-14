@@ -862,6 +862,10 @@
 809-home-movers.sh	home.movers.same
 809-home-movers.sh	home.movers.crush
 809-home-movers.sh	home.movers.turn
+810-home-residents.sh	home.residents.course
+810-home-residents.sh	home.residents.try
+810-home-residents.sh	home.residents.home
+810-home-residents.sh	home.residents.same
 810-skater.sh	rig.skater.body
 810-skater.sh	rig.skater.clips
 810-skater.sh	rig.skater.ref
