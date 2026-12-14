@@ -35,6 +35,10 @@ static var _ccw := {}                   # Shapes.Entry instance id * 8 + side ->
 ## Lane P (M6): the open zones' cells, left out of the drawing and the collider (blocks_layer.gd `masks`, the same
 ## Dictionary: key -> [lo, hi] inclusive cells). Empty (no zone open): every section is meshed exactly as before.
 var mask: Dictionary = {}
+## Toybox A2 (14 Dec): a mask whose key is at or below DRAW_ONLY (touch_answer.gd KEY0: a placed block's pop) hides its
+## cells from the DRAWING only: the section's collider is built as if it were not there, so a block is solid (the
+## cursor's ray, the walker) from the frame it is placed while its answer pops over it.
+const DRAW_ONLY := -1000000
 
 
 func _init(blocks: RefCounted, parent: Node3D, space: Object) -> void:
@@ -88,22 +92,34 @@ func pending() -> int:
 func rebuild(s: Vector2i) -> void:
 	var t0 := Time.get_ticks_usec()
 	var arr: Dictionary = arrays(s)
+	var faces: Variant = arr.get("col") if not arr.is_empty() else null
+	if _draw_only_meets(s):
+		var keep := mask
+		var solid_masks := {}
+		for k: int in keep:
+			if k > DRAW_ONLY:
+				solid_masks[k] = keep[k]
+		mask = solid_masks
+		var solid := arrays(s)
+		mask = keep
+		faces = solid.get("col") if not solid.is_empty() else null
 	counters.sections += 1
+	if faces == null:
+		shapes.erase(s)
+	else:
+		var shape := ConcavePolygonShape3D.new()
+		shape.backface_collision = true
+		shape.set_faces(faces as PackedVector3Array)
+		shapes[s] = shape
 	if arr.is_empty():
 		tris.erase(s)
 		hashes.erase(s)
-		shapes.erase(s)
 		if meshes.has(s):
 			(meshes[s] as Node).queue_free()
 			meshes.erase(s)
 	else:
 		tris[s] = arr.tris
 		hashes[s] = arr.hash
-		var faces: PackedVector3Array = arr.col
-		var shape := ConcavePolygonShape3D.new()
-		shape.backface_collision = true
-		shape.set_faces(faces)
-		shapes[s] = shape
 		if holder != null:
 			_draw(s, arr)
 	if keep_times:
@@ -228,6 +244,23 @@ func _cells_of(s: Vector2i) -> Variant:
 	return out
 
 
+## True when a draw-only mask (DRAW_ONLY) meets section `s` (its border of BORDER cells included).
+func _draw_only_meets(s: Vector2i) -> bool:
+	if mask.is_empty():
+		return false
+	var S: int = store.sec
+	var x0 := s.x * S - BORDER
+	var z0 := s.y * S - BORDER
+	for k: int in mask:
+		if k > DRAW_ONLY:
+			continue
+		var lo: Vector3i = mask[k][0]
+		var hi: Vector3i = mask[k][1]
+		if hi.x >= x0 and lo.x < x0 + S + 2 * BORDER and hi.z >= z0 and lo.z < z0 + S + 2 * BORDER:
+			return true
+	return false
+
+
 ## A stair's drawn triangles on one side in the collider's winding (cached per entry and side).
 static func _drawn_col(e: Shapes.Entry, side: int) -> PackedVector3Array:
 	var k := e.get_instance_id() * 8 + side
@@ -317,7 +350,7 @@ func refresh_body(ch: Vector2i) -> void:
 			var s := Vector2i(sx, sz)
 			if shapes.has(s):
 				parts.append([shapes[s], Transform3D(Basis.IDENTITY, Vector3(sx * store.sec, 0.0, sz * store.sec))])
-				faces += int(tris[s])
+				faces += int(tris.get(s, 0))          # a section all popping (draw-only masks): solid, nothing drawn yet
 	if parts.is_empty():
 		if bodies.has(ch):
 			Collider.drop(bodies[ch], ws)
