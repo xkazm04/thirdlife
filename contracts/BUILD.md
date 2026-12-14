@@ -397,6 +397,24 @@ piece (no new operation, no new layer, no new `tl.build` version): the saved Hom
   loose piece is drawn and collided as a static piece.
 
 
+### Builds that move (Toybox A3, 14 Dec 2026)
+
+Three effects move a zone's blocks without changing the saved blocks (the zone's cells are masked, as `open` masks
+them, and a copy with a body of its own faces is drawn and collided at the zone's pose):
+- `{"do":"move", "zone":<id>, "by":[dx, dy, dz], "frames":F}`: to its saved place plus `by` cells (integers -32..32,
+  not all 0), eased in and out over F frames (10..600).
+- `{"do":"turn", "zone":<id>, "hinge":[x, y, z], "axis":"x"|"y"|"z", "deg":D, "frames":F}`: round the line through the
+  grid corner `hinge` along `axis`, by D degrees (-180..180, not 0), right-handed.
+- `{"do":"home", "zone":<id>, "frames":F}`: back to its saved place.
+- A `move` or `turn` naming the motion the zone is on (or going to) sends it home instead: a lever's second press, a
+  shuttle's next beat. A different motion while the zone is away waits until it is home. No mover's farthest cell
+  averages more than 4 m/s (F is raised); at most 16 movers at once.
+- The visitor standing on a mover's top is carried with it. A mover that would close on the visitor (its blocks over
+  him, or the ride lifting his head into something) holds that frame: it stops rather than crushes.
+- Every mover is home at once when a visit starts and when build mode comes on. Saved order: `do`, `zone`, `by` |
+  `hinge`, `axis`, `deg`, `frames`.
+
+
 ## Laws
 
 - Blocks live only in the visitor's physics space (one static body per non-empty chunk, layer 1). They are never in a
