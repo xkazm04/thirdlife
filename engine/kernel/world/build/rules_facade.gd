@@ -56,6 +56,12 @@ func move_zone(_zone_id: int, _box: Array, _e: Dictionary) -> void:
 	pass
 
 
+## Toybox B4: zone `zone_id`'s blocks (`box` its cells) fall as loose bodies until the things go home (`reset`, a
+## run's start, R, build mode, a new visit); the saved blocks never change.
+func loosen(_zone_id: int, _box: Array) -> void:
+	pass
+
+
 ## The run `run_name` ended without a finish (`why`: "build" build mode came on, "stage" a game took the stage,
 ## "quit", "begin"): nothing is recorded; the clock goes away.
 func run_stopped(_run_name: String, _why: String) -> void:

@@ -33,7 +33,7 @@ const TRIGGERS := {"enter": ["zone"], "leave": ["zone"], "use": ["zone"], "every
 const EFFECTS := {"start": ["run"], "checkpoint": ["zone"], "finish": [], "respawn": [], "add": ["counter", "by"],
 	"take": ["zone"], "open": ["zone"], "close": ["zone"], "toggle": ["zone"], "launch": ["up_cm", "fwd_cm"],
 	"teleport": ["zone"], "say": ["text", "frames"], "reset": [], "move": ["zone", "by", "frames"],
-	"turn": ["zone", "hinge", "axis", "deg", "frames"], "home": ["zone", "frames"]}
+	"turn": ["zone", "hinge", "axis", "deg", "frames"], "home": ["zone", "frames"], "loosen": ["zone"]}
 const AXES := ["x", "y", "z"]
 const MOVE_MAX := 32                     # Toybox A3: cells a `move` may take a zone each way
 ## Toybox (14 Dec 2026): the keys a trigger or an effect may carry besides its own, omitted when absent, in the contract's
@@ -212,7 +212,7 @@ static func _effect_error(d: Dictionary, keys: Array) -> String:
 	match str(d.do):
 		"start":
 			return "" if printable(d.run, NAME_MAX) else "run must be 1-%d printable characters" % NAME_MAX
-		"checkpoint", "take", "open", "close", "toggle", "teleport":
+		"checkpoint", "take", "open", "close", "toggle", "teleport", "loosen":
 			return _zone_ref(d.zone)
 		"add":
 			if not counter_ok(d.counter):
@@ -419,6 +419,7 @@ static func describe(r: Dictionary, names: Dictionary = {}) -> String:
 			"move": parts.append("move %s by %s" % [z.call(e.zone), str(e.by)])
 			"turn": parts.append("turn %s %d degrees round %s" % [z.call(e.zone), int(e.deg), str(e.axis)])
 			"home": parts.append("bring %s home" % z.call(e.zone))
+			"loosen": parts.append("knock %s down" % z.call(e.zone))
 	return "%s: %s" % [head, ", ".join(parts)]
 
 

@@ -9,6 +9,7 @@ extends "res://kernel/world/build/rules_facade.gd"
 ##   say, run_*    play_hud.gd (the say line, the run pill and its clock, the finish card)
 ##   move_zone     play_movers.gd (Toybox A3: the zone's blocks glide as a copy with a body the walker rides)
 ##   reset_things  loose/loose.gd `reset_in` (Toybox A1 + B1: the loose things home)
+##   loosen        loose/loose.gd `loosen` (Toybox B4: the zone's blocks fall as bodies of the loose pool)
 ## Toybox A5: a coin taken, a finish and a new best are heard too, through the Home's voice (home/home_voice.gd).
 ## `calls` keeps the last calls (for a case and for figures).
 
@@ -142,6 +143,21 @@ func move_zone(zone_id: int, box: Array, e: Dictionary) -> void:
 	var p := _p()
 	if p != null and p.get("movers") != null:
 		p.get("movers").call("effect", zone_id, box, e, int(p.get("frame")))
+
+
+func loosen(zone_id: int, box: Array) -> void:
+	_log(["loosen", zone_id])
+	var lp: Variant = _loose()
+	if lp is RefCounted:
+		var n: int = (lp as RefCounted).call("loosen", zone_id, box)
+		_print("loosen", {"zone": zone_id, "bodies": n})
+
+
+func _loose() -> Variant:
+	var p := _p()
+	var host: Variant = p.get("host") if p != null else null
+	var tb: Variant = (host as Node).get("toybox") if host is Node and is_instance_valid(host) else null
+	return (tb as RefCounted).get("loose") if tb is RefCounted else null
 
 
 ## Toybox: the loose things home (loose/loose.gd `reset_in`), all of them when `box` is empty.

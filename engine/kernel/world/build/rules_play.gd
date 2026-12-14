@@ -108,6 +108,8 @@ func tick(at_frame: int) -> void:
 		run.records = records
 		doors.clear()
 		movers.clear()
+		if facade.has_method("reset_things"):
+			facade.call("reset_things", [])            # Toybox: every visit starts with the loose things home
 		ghost.call("set_shown", true)                  # every visit starts with the ghost shown
 		run.begin(at_frame, feet as Vector3)
 		running = true

@@ -215,6 +215,9 @@ func _effect(e: Dictionary, r: Dictionary, feet: Vector3i) -> void:
 		"move", "turn", "home":
 			if not box.is_empty():
 				facade.move_zone(zid, box, e)
+		"loosen":
+			if not box.is_empty():
+				facade.loosen(zid, box)
 
 
 func _start(name: String, r: Dictionary, feet: Vector3i) -> void:
