@@ -33,6 +33,7 @@ const KICK_GAP := 8                      # frames between two kicks of one thing
 const KNOCK_DV := 1.6                    # m/s of velocity change in one frame that sounds a knock
 const KNOCK_GAP := 6
 const SYNC_EVERY := 30                   # frames between full looks at the pieces layer
+const DRY_FRAMES := 120                  # B5: frames out of water before a thing that floated may sleep again
 const WALKER_R := 0.35                   # walker_space.gd RADIUS, HEIGHT
 const WALKER_H := 1.8
 
@@ -120,6 +121,7 @@ func tick(frame: int) -> void:
 					stats.splashes += 1
 					_cue("hit_water", c, clampf(-16.0 + 3.0 * absf(v.y), -16.0, -2.0))
 			t.wet = float(w.share)
+			_afloat(t, float(w.share) > 0.0)
 		var dv := (v - (t.v as Vector3)).length()
 		if dv > KNOCK_DV and frame - int(t.knocked) >= KNOCK_GAP and (t.v as Vector3).length() > 0.8:
 			t.knocked = frame
@@ -371,14 +373,33 @@ func _home(t: Dictionary) -> void:
 	PhysicsServer3D.body_set_state(t.body, PhysicsServer3D.BODY_STATE_TRANSFORM, t.home)
 	PhysicsServer3D.body_set_state(t.body, PhysicsServer3D.BODY_STATE_LINEAR_VELOCITY, Vector3.ZERO)
 	PhysicsServer3D.body_set_state(t.body, PhysicsServer3D.BODY_STATE_ANGULAR_VELOCITY, Vector3.ZERO)
+	if bool(t.get("afloat", false)):
+		t.afloat = false
+		PhysicsServer3D.body_set_state(t.body, PhysicsServer3D.BODY_STATE_CAN_SLEEP, true)
 	PhysicsServer3D.body_set_state(t.body, PhysicsServer3D.BODY_STATE_SLEEPING, true)
 	t.v = Vector3.ZERO
 	t.still = 0
+	t.wet = 0.0
 	var n: Node3D = t.node
 	if is_instance_valid(n):
 		n.transform = t.home
 		if n.is_inside_tree():
 			n.reset_physics_interpolation()
+
+
+## B5: a thing in water may not sleep (it would hang where a bob left it, out of the water's reach) until it has been dry
+## DRY_FRAMES frames.
+func _afloat(t: Dictionary, wet: bool) -> void:
+	if wet:
+		t.dry = 0
+		if not bool(t.get("afloat", false)):
+			t.afloat = true
+			PhysicsServer3D.body_set_state(t.body, PhysicsServer3D.BODY_STATE_CAN_SLEEP, false)
+	elif bool(t.get("afloat", false)):
+		t.dry = int(t.get("dry", 0)) + 1
+		if int(t.dry) > DRY_FRAMES:
+			t.afloat = false
+			PhysicsServer3D.body_set_state(t.body, PhysicsServer3D.BODY_STATE_CAN_SLEEP, true)
 
 
 func _body_back(t: Dictionary) -> void:

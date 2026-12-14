@@ -848,6 +848,10 @@
 806-home-carry.sh	home.carry.use
 806-home-carry.sh	home.carry.throw
 806-home-carry.sh	home.carry.same
+807-home-river.sh	home.river.float
+807-home-river.sh	home.river.same
+807-home-river.sh	home.river.pond
+807-home-river.sh	home.river.dry
 810-skater.sh	rig.skater.body
 810-skater.sh	rig.skater.clips
 810-skater.sh	rig.skater.ref
