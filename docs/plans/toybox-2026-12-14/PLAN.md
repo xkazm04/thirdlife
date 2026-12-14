@@ -1,0 +1,230 @@
+# The Toybox, built: plan of 14 Dec 2026
+
+Branch `toybox`, cut from `main` at 4a9dce0d, worktree `.claude/worktrees/toybox`. The owner's verdict picked A/1 items 1, 2,
+3, 5, 6, 8, 9 ("The Toybox") and B/1 items 1, 4, 5, 8 ("After these ten, everything you build pushes back"); this file is
+how they are built. Brief: `C:/t/tl3-build/BRIEF.md`. A fresh session resumes from the progress table.
+
+## Progress
+
+| # | Item | Status | Commits | Evidence |
+|---|---|---|---|---|
+| A2 + B8 | Every touch lands + Building has weight (fused: the touch answer) | not started | | |
+| A8 | The ghost builds itself | not started | | |
+| A5 | The Home has a voice | not started | | |
+| A1 + B1 | Toys that roll + Loose things (fused: loose things) | not started | | |
+| A9 | Pick it up | not started | | |
+| B5 | The river carries | not started | | |
+| B4 | Knock it down, put it back | not started | | |
+| A3 | Builds that move | not started | | |
+| A6 | Neighbours use your build | not started | | |
+
+Full tier runs: after third 1 (A2, B8, A8, A5), after third 2 (A1, B1, A9, B5), at the end (B4, A3, A6).
+
+## What the Home already has (read on 14 Dec, this worktree)
+
+- Build mode (`engine/kernel/world/build/build_mode.gd`) ticks once per physics frame at priority 150000: tools, `build.step()`,
+  then the rules (`rules_play.gd`, which reads E from the visit's TLInput). The visitor steps at 100000 (`visitor.gd`,
+  599 lines: at the size cap, so new behaviour goes into new files).
+- The visitor's space (`terrain/world_space.gd`) is a PhysicsServer3D space (Jolt), active, holding static bodies on layer 1;
+  the walker is a kinematic capsule on layer 2 (mask 1) moved by `world_body.gd` with test_motion.
+- Pieces (`pieces_layer.gd`, `piece_draw.gd`, `piece_catalog.gd`): 17 kit parts, static, drawn as MultiMeshes; `crate` is a
+  node whose own bodies are freed. Kit parts `ball` and `cone` exist (`engine/kits/tl_kit.gd`) but are not in the catalogue.
+- Sound: `TLAudio` plays only inside a pack (no context: nothing plays), so the Home is silent. The bank
+  (`kernel/feel/sound_bank.gd`, `kernel/data/sounds.json`) has material hits, `break`, `step`, `wind` (a synth loop), `ui_ok`,
+  `sting_win`, `score`; `TLSound.TLSoundNode` is the player a pack gets.
+- Rules (M6): `rules_check.gd` (shapes), `rules_run.gd` (pure runtime, `step(frame, feet_cell, use_down)`), facade
+  `play_facade.gd`, doors `play_doors.gd` (the blocks layer's mask + a sliding copy meshed by `block_mesh.gd`).
+- The command bar's answer is shown by `tools/command_tool.gd` `_show` (one `preview_mesh.gd` for the blocks, a node per other
+  layer), accepted by `accept()` as one batch.
+- The fast tier runs no Godot; the Home's cases are selftest blocks (`engine/tools/selftest.d/7xx-home-*.sh`) that run in the
+  full tier's `kernel.selftest`, and alone with `bash engine/tools/selftest.sh --block=<file>`.
+
+## How the overlaps fuse (one system, one owner each)
+
+1. **Loose things** = A/1 #1 *Toys that roll* + B/1 #1 *Loose things*, and it is also the body pool of B/1 #4 *Knock it down*
+   (rubble), the force field of B/1 #5 *The river carries* (buoyancy and flow act on loose bodies) and the held thing of A/1 #9
+   *Pick it up*. Owner: `engine/kernel/world/build/loose/loose.gd` (one pool of bodies in the visitor's space, one awake cap,
+   one reset law). Data model from A/1 (cheaper, no contract break): **a toy is a piece of a loose kind**, placed with the
+   existing `put` op; no new op, no new layer, no new save version (B/1's `thing`/`unthing` layer and `tl.build/5` are not
+   built). B/1's kinds list and its laws are kept: saved pose at every visit start, at most 64 awake, the longest-still slept
+   first past the cap, out of bounds goes home, R puts everything back.
+2. **The touch answer** = A/1 #2 *Every touch lands* + B/1 #8 *Building has weight*. Owner:
+   `engine/kernel/world/build/touch_answer.gd`, one table of answers (place, remove, put, lift, accept, land, hit). From A/1:
+   the drop of the last 25 cm, the Home ledger (`first_answer` <= 2 frames). From B/1: the pop curve 0.6 -> 1.12 -> 1.0 over 9
+   frames, the dust at the foot, a drag climbing a major scale. Sound for every answer goes through the Home's one voice (3).
+3. **The Home's voice** = A/1 #5, and the "door from the Home to the sound bank" B/1 #8 asks for. Owner:
+   `engine/kernel/world/home/home_voice.gd`: the one sound node of the Home; touch answers, loose things' hits, steps, beds and
+   run events all call it.
+4. **The ghost builds itself** (A/1 #8) and B/1 #8's "an accepted ghost assembles bottom-up": one reveal, before accept, when the
+   answer arrives (A/1's timing: no fake latency; Enter works on frame 1). Owner: `engine/kernel/world/build/ghost_reveal.gd`.
+   Accept is answered by the touch answer's `accept` row (ink flash and thunk).
+5. **Pick it up** (A/1 #9) and B/1's unpicked #2 *Hands*: one carry, owner `engine/kernel/world/build/loose/carry.gd`. A piece is
+   moved as one batch of `lift` + `put` (A/1); a toy is held as a loose body (live, not journaled) and can be thrown (Q, from
+   B/1 #2). One E order for the whole Home (below).
+
+## What is taken from the unpicked points (B/1 2, 3, 6, 7, 9, 10 and C/1)
+
+- B/1 #2 *Hands*: Q throws a held toy (9.6 m/s forward, 5.4 up, plus half the walker's speed), the E order, carry at 0.8 of
+  walking speed, a heavy thing is pushed, not lifted. Into A9.
+- B/1 #3 *Rules that see things*: the trigger key that names who entered (A/1 #1 already proposes it as `by`) and the effect
+  `reset` (a zone's things back to their saved pose). Into A1/B1 and B4. B/1's `push` effect is not built.
+- B/1 #10 *Villagers who try it*: the per-hand tally on a sign at the run's start ("newcomer 0 of 6, regular 1 of 5") and the
+  fall marks. Into A6.
+- B/1 #9 *One wind*: only the wind bed's level follows the style's wind value. Into A5.
+- C/1 *Race the switch*: E consumed as one edge per press, use zones win over everything, a held key never acts twice. Into A9.
+- C/1 *Ghost rehearsal*: Esc on a revealing ghost leaves every byte untouched. Into A8's case.
+- C/1 *Musical joints*: the voice logs played and culled voices apart; <= 2 frames to the first answer. Into A5 and A2.
+- C/1 *Gravity tracks*: conservation: every toy ends asleep, held, moving or home, never lost. Into A1/B1's case.
+
+Not built as features: B/1 #6 *Ride what you won*, #7 *The ground remembers*, #9 *One wind*'s shaders and rain, #10 as its own
+system (it is A6), C/1's machines (tracks, wheels, chutes, orders, puzzle boxes).
+
+## The E order (one place: `loose/carry.gd` asks `rules_play.gd`)
+
+1. the feet cell is in a zone a rule triggers `on: use` -> the rule (M6 as built);
+2. hands full -> set down (a piece: the snapped ghost's cell, refused with the blocks' reason in red; a toy: released ahead);
+3. a piece or toy within 2.5 m in front -> pick it up (the prompt says "E pick up <kind>");
+4. a game plot -> enter the game (as built).
+An E that 1-3 take is taken back from the scheduler as `claim_enter` does today. Q throws a held toy; R puts every loose thing
+back (a new visit action `reset`, so a recorded visit replays it); Esc while carrying a piece puts it back where it was.
+
+## The items: MVP as a player sees it, where it lands, its gate
+
+### A2 + B8 Every touch lands / Building has weight (third 1)
+
+Player: a placed block drops the last 25 cm and pops (0.6 -> 1.12 -> 1.0 over 9 frames) with a puff of dust tinted by its
+material and a knock by material (stone, wood, glass) on the click's frame; in a drag each block is one step higher on a major
+scale, 8 steps then back. A removed block shrinks away in 8 frames with debris and `break`. A piece put or lifted puffs and
+knocks. Undo and redo answer as the ops they apply. A hard landing of the walker puffs dust and thuds by the ground under him.
+A batch over 24 cells in one frame (stamps, assemblies, an accepted answer) is answered once, not per block.
+Code: `build/touch_answer.gd` (new: the table and the overlays; drawing and sound only, never read by a rule or a hash);
+`home_build.gd` emits what an edit applied (a signal from `edit_log.gd` after a live apply, undo or redo; never on load or a
+journal replay); the overlay masks its cell out of the section for its 9 frames (`blocks_layer.gd` `set_mask`, as doors do);
+`home/home_voice.gd` plays the cue. Kit, style, contracts: unchanged.
+Gate: new block `selftest.d/8xx-home-touch.sh`: for place, remove, put, lift, undo, accept and land the ledger's first answer
+is <= 2 frames after the press (sound and picture rows), the drag's pitch steps, `build.json` bytes equal with answers on and
+off after the same clicks, no answer on load or replay. Fast tier before commit; before/after frames of a placement.
+
+### A8 The ghost builds itself (third 1)
+
+Player: when the model's answer arrives, its ghost assembles in at most 90 frames: ground and water first, then the blocks
+course by course from the lowest, then pieces, then zones and plants, a soft tick per course. Enter at any frame applies the
+whole batch at once and inks it (a white flash and a thunk); Esc at any frame leaves everything as it was.
+Code: `build/ghost_reveal.gd` (new: the pure order, `order(ops, cursor)` and the course split, at most 12 courses);
+`tools/command_tool.gd` `_show` draws one `preview_mesh.gd` store per course and hands visibility to the reveal; `accept`
+unchanged but for the ink answer.
+Gate: in the new touch block or its own: Enter at reveal frame 1, 10 and after the end give the same `content_hash`; the reveal
+of a 4,000-op answer ends by frame 90; Esc mid-reveal leaves `build.json` and the journal byte-equal. Frames of the reveal.
+
+### A5 The Home has a voice (third 1)
+
+Player: footsteps by what is underfoot (grass, dirt, stone, planks and blocks by their material), the river rising as you walk
+toward water (the river and your own ponds), wind in the trees scaled by the style's wind, birds by day and crickets from dusk,
+a faint hum near lit lamps; build mode ducks the beds; a game on stage fades them out; a new best stings, a finish scores.
+Code: `home/home_voice.gd` (new; mounted by `home/hook.gd` beside the day cycle; one `TLSound.TLSoundNode`; a const sound map
+in the file instead of A/1's `home_sound.json`, so no new schema); four synth cues in `kernel/data/sounds.json`
+(`amb_river`, `amb_day`, `amb_night`, `amb_lamp`: source "kernel synthesis", `heard: false`, so the owner's ear decides and a
+recorded bed can replace a synth later under the 6 Dec registration rule); `sound_bank.gd` gains only what the beds' recipes
+need. Steps by stride on the ground (no foot-plant frame exists yet).
+Gate: new block: a scripted 60 s walk from road to river at dusk logs >= 6 distinct cues, no gap over 4 s, steps within 2
+frames of their stride point, the beds' levels follow distance; played and culled voices logged apart. Assets gate green.
+
+### A1 + B1 Toys that roll / Loose things (third 2)
+
+Player: four toys in the pieces tool: a ball (rubber), a crate (wood; placed crates become toys), a cone (plastic) and a
+barrel (wood, a new kit part, if the kit gate takes it; else three). Run into a ball and it leaves your boot and rolls down
+the ramp you built; a crate topples; things bounce by their material, knock, and fall asleep. A rule can watch them:
+`{"on":"enter","zone":4,"by":"toy","kind":"ball"}` (a goal). Every toy is back at its saved place when a visit or a run starts,
+when build mode comes on, on R, or by the effect `{"do":"reset","zone":4}` (or no zone: all).
+Code: `build/loose/loose.gd` (new: bodies via PhysicsServer3D in the visitor's space, layer 8, mask 1|8: the walker never
+stands on a toy, the cursor and camera ignore them; one MeshInstance3D per toy built by TLKit; awake cap 64; contact kick
+from the walker's capsule; hit answers), `build/loose/loose_kinds.gd` (new: kinds, shapes, laws); `piece_catalog.gd` (ball,
+cone, barrel join the catalogue), `piece_draw.gd` (loose kinds are not drawn or collided as statics); `rules_check.gd` +
+`rules_run.gd` (`by`, `kind`, `reset`); `build_mode.gd` ticks `loose` between `build.step()` and the rules;
+`runner/visit.gd` gains the action `reset` (R). Kit: `barrel` in `engine/kits/` with KIT.md. Contract: `contract: BUILD`
+(loose kinds, the trigger keys, the effect).
+Gate: new block: a ball kicked up a ramp into a zone fires the `by: toy` rule on the same frame in two fresh worlds;
+conservation (every toy asleep, moving, held or home after 600 frames); reset puts each at its saved transform; at most 64
+awake; `rules_check` refuses an unknown `by`/`kind`; 773/774/756 still pass; the world gate unchanged.
+
+### A9 Pick it up (third 2)
+
+Player: walk to a bench or a crate, "E pick up bench", carry it (carry clip, 0.8 of walking speed), a snapped ghost on the grid
+ahead shows where it goes (red with the reason when refused), E sets it down: one batch, one Ctrl+Z. A toy is held in the
+arms, E sets it down ahead, Q throws it. Blocks stay a build-mode verb.
+Code: `build/loose/carry.gd` (new: near query, carry state, the ghost via `piece_ghost.gd`, the E order with `rules_play.gd`
+`claim_enter`); `pieces_layer.gd` read only; the walker's speed through `visitor.gd` `wish` (a one-line factor).
+Gate: new block: pick up a bench, carry, set down: one batch of `lift` + `put`, one undo restores; a protected cell refuses
+with the blocks' reason; E in a use zone still fires the rule; a thrown ball lands further than a dropped one; replay equal.
+
+### B5 The river carries (third 2)
+
+Player: a crate or barrel dropped in the river floats, part under, and drifts downstream; a ball bobs; a stone-heavy thing
+sinks; dropping in splashes. The same in your own ponds (still water: float, no drift).
+Code: `build/loose/loose_water.gd` (new: a pure force from the body's pose, the water layer's levels and the valley's river:
+4 float points, buoyancy by depth, drag, the river's flow along its course); splash through the touch answer.
+Gate: a 1 m crate in the river is 30-70 % under and has drifted downstream after N frames, the same twice; a ball in a pond
+stays within 1 m; nothing in dry land feels a force.
+
+### B4 Knock it down, put it back (third 3)
+
+Player: a zone can be loosened by a rule (`{"do":"loosen","zone":N}`): its blocks leave the chunk and fall as bodies (cel
+dust, knocks); R, `reset`, a new run, build mode or a new visit puts every block back in its cell. The saved build never
+changes. A preset "Skittles" (a toy enters the tower's zone: loosen).
+Code: `build/loose/rubble.gd` (new: cells of the zone, sorted, up to 256, one box body each in the loose pool, drawn with the
+block's own mesh; the mask as doors use it); `rules_check.gd`/`rules_run.gd`/`play_facade.gd` (`loosen`);
+`rules_tool_presets.gd` (Skittles). Contract: `contract: BUILD` (`loosen`).
+Gate: a ball rolled into a 3x3x5 tower zone loosens it, bodies fall and sleep; after reset `build.json` bytes and the section
+hashes equal the start; the same rubble twice; the awake pool shared (<= 96 total, things included).
+
+### A3 Builds that move (third 3)
+
+Player: "make this a lift": a zone's blocks rise 6 m in 90 frames and carry you; a drawbridge turns down on its hinge on E; a
+platform shuttles. A mover stops rather than crush you. Everything is home when a visit or a run starts.
+Code: `build/play_movers.gd` (new, beside `play_doors.gd`: the zone masked, a copy meshed by `block_mesh.gd`, a kinematic body
+with the copy's faces in the visitor's space, `pose_at(frame)` pure, at most 16 movers, at most 4 m/s; the ride adds the
+floor's delta to the walker's feet); effects `move` (`by` cells, `frames`, `ease`), `turn` (`hinge`, `axis`, `deg`, `frames`),
+`home` (`frames`) in `rules_check.gd`/`rules_run.gd`/`play_facade.gd`; presets lift, drawbridge, shuttle. Contract:
+`contract: BUILD` (three effects).
+Gate: a rules case: the walker rides a lift 6 m up and steps off, the same frames twice; a crushing mover holds; home at
+`begin`; 774 still passes.
+
+### A6 Neighbours use your build (third 3)
+
+Player: a few residents (the walker's own figure, other coats) walk your paths and, when a run has a start and a finish, try
+it with a person's hand (newcomer, regular, sharp); a sign at the start reads "tried 6 · newcomer 0 of 2 · regular 1 of 2 ·
+sharp 1 of 2", and the finish card lists their best beside yours.
+Code: `home/residents.gd` (new: roster on the day clock, at most 4 near), `home/resident.gd` (a capsule of its own in the
+visitor's space through `walker_space.gd`, the biped rig, a route over standable cells from `command_space.gd`'s estimate,
+presses through a seeded TLHand profile); `user://home/residents.json` (`tl.residents/1`, beside records.json so an older exe
+reads records.json as before). Contract: `contract: BUILD` (the file). Residents never enter a pack's space.
+Gate: on the three starters, finishes order newcomer <= regular <= sharp over a small number of tries (no ladder batch),
+the same table twice; the world gate unchanged.
+
+## Build order
+
+1. Home voice door + touch answer (A5's door, A2 + B8): everything after it answers through them.
+2. A8 ghost reveal (uses the `accept` answer).
+3. A5 the rest (steps, beds). **Full tier.**
+4. A1 + B1 loose things (the pool the next three need).
+5. A9 pick it up (needs loose bodies for toys).
+6. B5 the river carries (forces on loose bodies). **Full tier.**
+7. B4 knock it down (rubble in the loose pool, `reset`).
+8. A3 builds that move.
+9. A6 neighbours (needs runs; better with everything above). **Full tier.**
+
+## Gates every item passes
+
+- `node devx/bin/tl.mjs check --tier fast` before every commit (arch: size cap 600 lines a file, no global RNG, no case loaded
+  by production code; devx, assets, cards, lineage).
+- Its own selftest block, run alone (`bash engine/tools/selftest.sh --block=<file>`), with `--write-manifest` for new cases,
+  and the Home blocks it touches (752-799, 803).
+- At each third: `node devx/bin/tl.mjs check --tier full` (one Godot process at a time; kernel.selftest in sequential shards).
+- Determinism: nothing here enters a pack's space or `state_hash`; no `tl hashes accept` is planned. If a hash moves, it is a
+  bug unless the reason is written in the commit.
+- Look and feel: before/after frames or a short clip per visible item under `media/`, small, counted in the report.
+
+## Limits kept
+
+One Godot at a time, `--headless` unless a capture needs a window; no ladder, bench or balance batches, no parallel shards; no
+merge, no push, `main` untouched; stage files one by one.
