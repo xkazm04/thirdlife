@@ -7,7 +7,10 @@ extends "res://kernel/world/build/rules_facade.gd"
 ##   launch        visitor.gd `launch` (the body's velocity, his jump pose)
 ##   teleport      visitor.gd `put(at, yaw, false)` (his feet there, the camera snapped behind him) and the HUD's dip
 ##   say, run_*    play_hud.gd (the say line, the run pill and its clock, the finish card)
+## Toybox A5: a coin taken, a finish and a new best are heard too, through the Home's voice (home/home_voice.gd).
 ## `calls` keeps the last calls (for a case and for figures).
+
+const HomeVoice := preload("res://kernel/world/home/home_voice.gd")
 
 var play: WeakRef = null                 # rules_play.gd
 var instant := false                     # rules_play.gd sets it while it stops the rules (build mode, the end of a visit)
@@ -51,6 +54,8 @@ func look_taken(zone_id: int, taken: bool) -> void:
 	var p := _p()
 	if p != null and p.get("looks") != null:
 		p.get("looks").call("taken", zone_id, taken, int(p.get("frame")))
+	if taken:
+		_cue(&"ui_take")
 
 
 ## Up `up_cm` cm/s and `fwd_cm` cm/s along where the figure faces (visitor.gd `face_yaw`), replacing his velocity.
@@ -111,6 +116,7 @@ func run_finished(run_name: String, frames: int, best_frames: int, new_best: boo
 	var h := _hud()
 	if h != null:
 		h.call("finished", run_name, frames, best_frames, new_best)
+	_cue(&"sting_win" if new_best else &"score")
 	var p := _p()
 	if p != null:
 		p.call("ghost_finish", run_name, frames, new_best)
@@ -126,6 +132,15 @@ func run_stopped(run_name: String, why: String) -> void:
 	var h := _hud()
 	if h != null:
 		h.call("stopped")
+
+
+func _cue(cue: StringName) -> void:
+	var p := _p()
+	var host: Variant = p.get("host") if p != null else null
+	var land: Variant = (host as Node).get("land") if host is Node and is_instance_valid(host) else null
+	var voice: Node = HomeVoice.of(land) if land is Node else null
+	if voice != null:
+		voice.call("cue", cue, null, -4.0)
 
 
 func _visitor() -> Node3D:

@@ -15,7 +15,8 @@ extends Node
 
 const HomeSoundMap := preload("res://kernel/world/home/home_sound_map.gd")
 const VOICES_MAX := 24                   # players alive at once in the Home (beds and loops not counted)
-const EVENTS_MAX := 512
+const EVENTS_MAX := 4096
+const SAY_EVERY := 300                  # frames between the summary lines a window prints
 const META := &"tl_home_voice"
 
 var land: Node3D = null                  # the landscape the Home hangs under
@@ -67,6 +68,28 @@ func _physics_process(_delta: float) -> void:
 	frames += 1
 	if map != null:
 		map.call("tick", frames)
+	if not headless and frames % SAY_EVERY == 0:
+		_say()
+
+
+## One `tl.view/1` line of kind `home_voice` every SAY_EVERY frames in a window: what was played and culled since the
+## last, by cue, and the beds' levels (the exe's log says what the Home sounded like).
+func _say() -> void:
+	var by := {}
+	var held := 0
+	for e: Array in events:
+		if int(e[0]) > frames - SAY_EVERY:
+			if str(e[2]) == "played":
+				by[str(e[1])] = int(by.get(str(e[1]), 0)) + 1
+			elif str(e[2]).begins_with("culled"):
+				held += 1
+	var beds := {}
+	if map != null:
+		for k: StringName in map.get("levels"):
+			beds[String(k)] = snappedf(float(map.get("levels")[k]), 0.1)
+	var st: Array = map.get("steps") if map != null else []
+	print(JSON.stringify({"schema": "tl.view/1", "kind": "home_voice", "frame": frames, "played": by, "culled": held,
+		"beds": beds, "ground": str(st[-1][1]) if not st.is_empty() else ""}, "", false))
 
 
 ## Plays `cue` at `at` (world, fades with distance) or everywhere (`at` null). `opts`: `pitch` (a factor), `strength`

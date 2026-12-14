@@ -765,6 +765,13 @@
 792-home-reveal.sh	home.reveal.enter
 792-home-reveal.sh	home.reveal.big
 792-home-reveal.sh	home.reveal.esc
+793-home-voice.sh	home.voice.walk
+793-home-voice.sh	home.voice.steps
+793-home-voice.sh	home.voice.beds
+793-home-voice.sh	home.voice.life
+793-home-voice.sh	home.voice.duck
+793-home-voice.sh	home.voice.clock
+793-home-voice.sh	home.voice.counts
 794-home-assembly.sh	home.assembly.kinds
 794-home-assembly.sh	home.assembly.compose
 794-home-assembly.sh	home.assembly.stairside
