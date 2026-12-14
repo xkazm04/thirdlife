@@ -852,6 +852,7 @@
 807-home-river.sh	home.river.same
 807-home-river.sh	home.river.pond
 807-home-river.sh	home.river.dry
+807-home-river.sh	home.river.ball
 808-home-rubble.sh	home.rubble.check
 808-home-rubble.sh	home.rubble.fall
 808-home-rubble.sh	home.rubble.back

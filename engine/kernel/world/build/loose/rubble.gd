@@ -8,8 +8,10 @@ extends RefCounted
 ##   cells   the zone's block cells in y, z, x order, at most CELLS_MAX (a larger zone is refused, `refused` counts it)
 ##   body    a box of BOX_M (a hair under a cell, so a stack does not lock), the mass of its material by DENSITY, the
 ##           knock of its family (stone, wood, glass), drawn by a block of its own code meshed by block_mesh.gd once
-##   push    each starts with a push out from the zone's middle, more the higher it stands (PUSH m/s at the top), and a
-##           little sideways from its cell's hash (no generator): the same zone falls the same way every time
+##   push    each starts with a push out from the zone's middle, more the higher it stands (PUSH m/s at the top, a
+##           BASE share of it at the bottom), tipping outward (SPIN), and a little sideways from its cell's hash (no
+##           generator): the same zone falls the same way every time. Seen in the exe (14 Dec): at 1.6 m/s on the top only,
+##           a 3 x 3 x 5 stone tower (2 t a block) leaned and stood; it now comes down
 ## Kernel code: no material, light or environment of its own (block_mesh.gd draws in the style's palette).
 
 const Blocks := preload("res://kernel/world/build/blocks.gd")
@@ -17,8 +19,10 @@ const BlockMesh := preload("res://kernel/world/build/block_mesh.gd")
 const KEY := 200000
 const CELLS_MAX := 256
 const BOX_M := 0.96
-const PUSH := 1.6
-const SIDE := 0.35
+const PUSH := 3.2
+const BASE := 0.2
+const SIDE := 0.6
+const SPIN := 0.9                        # rad/s of tip per m/s of push
 const DENSITY := {"wood": 520.0, "stone": 2300.0, "glass": 2500.0}   # kg per cubic metre
 const LAYER := 8
 
@@ -146,7 +150,7 @@ func _make(c: Vector3i, code: int, ws: Object, mid: Vector3, lo: Vector3i, hi: V
 	n.transform = home
 	var v := push(c, mid, lo, hi, zid)
 	PhysicsServer3D.body_set_state(body, PhysicsServer3D.BODY_STATE_LINEAR_VELOCITY, v)
-	PhysicsServer3D.body_set_state(body, PhysicsServer3D.BODY_STATE_ANGULAR_VELOCITY, Vector3(v.z, 0.0, -v.x) * 0.6)
+	PhysicsServer3D.body_set_state(body, PhysicsServer3D.BODY_STATE_ANGULAR_VELOCITY, Vector3(v.z, 0.0, -v.x) * SPIN)
 	var st: Dictionary = pool.get("stats")
 	st.made = int(st.made) + 1
 	return {"kind": "block", "k": k, "rec": {}, "body": body, "node": n, "shape": shape, "local": Transform3D.IDENTITY,
@@ -163,7 +167,7 @@ static func push(c: Vector3i, mid: Vector3, lo: Vector3i, hi: Vector3i, zid: int
 	var j := Vector2(cos(a), sin(a))
 	var dir := (rel.normalized() if rel.length() > 0.1 else j)
 	var up := float(c.y - lo.y + 1) / float(hi.y - lo.y + 1)
-	var s := PUSH * up
+	var s := PUSH * (BASE + (1.0 - BASE) * up)
 	var side := j * SIDE * float((hsh >> 10) & 255) / 255.0
 	return Vector3(dir.x * s + side.x, 0.0, dir.y * s + side.y)
 

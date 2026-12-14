@@ -1,8 +1,8 @@
 # Toybox B5 (14 Dec 2026): the river carries (kernel/world/build/loose/loose_water.gd on the loose pool): a crate in the
-# village river floats part under and drifts downstream, the same twice; a ball in a pond stays put; nothing on dry
-# land feels water (kernel/world/build/river_case.gd, in the landscape). Frames, not wall clock; the final marker is
+# village river floats part under and drifts downstream, the same twice; a ball in a pond stays put, one in the river goes
+# with it; nothing on dry land feels water (kernel/world/build/river_case.gd, in the landscape). Frames, not wall clock; the final marker is
 # required.
-home_river_cases=(home.river.float home.river.same home.river.pond home.river.dry)
+home_river_cases=(home.river.float home.river.same home.river.pond home.river.dry home.river.ball)
 if ! declare -F verdict >/dev/null; then
   HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
   OUT="${TL_SELFTEST_DIR:-$(mktemp -d)}"

@@ -6,17 +6,21 @@ extends RefCounted
 ##   buoyancy  RHO * G * volume * the share of its height under the surface, up (a thing lighter than water floats
 ##             part under: the share where buoyancy meets its weight), at most LIFT_G times its weight (a light, big
 ##             ball pushed under rises at 2 g, not at 200)
-##   drag      toward the water's velocity, by the share under: DRAG per second sideways; up and down a damping of ZETA
+##   drag      toward the water's velocity, by the share under (at least DRAG_MIN of it while wet: a beach ball rides
+##             0.4 % under and, by its share alone, never went with the river; seen in the exe, 14 Dec): DRAG per second
+##             sideways; up and down a damping of ZETA
 ##             of the critical one for its buoyancy spring, taken implicitly over the 60 Hz step (it may stop a thing's
 ##             vertical speed, never turn it), so a beach ball settles on the surface instead of hopping and a crate
 ##             bobs once or twice
 ##   flow      the village river runs from its first point to its last (downhill), FLOW_MPS along its course where it is
-##             within its half width; the valley's river runs downhill along z; ponds are still
+##             within its half width (but inside a pond: a pond is still, the river running into it too); the valley's
+##             river runs downhill along z
 ## A thing entering water at speed splashes (`hit_water` through the Home's voice). Never a pack's space, never a hash.
 
 const RHO := 1000.0
 const G := 9.8
 const DRAG := 2.2
+const DRAG_MIN := 0.35                   # the least share the sideways drag acts by while a thing is wet
 const ZETA := 0.8                        # the bob's damping ratio: buoyancy is a spring of k = RHO G volume / height
 const LIFT_G := 3.0                      # buoyancy at most this many times a thing's weight
 const STEP := 1.0 / 60.0                 # a physics frame (s)
@@ -55,6 +59,9 @@ func flow_at(x: float, z: float) -> Vector3:
 		return Vector3.ZERO
 	var vt: Variant = v.get("village")
 	if vt is Object and vt != null and bool((vt as Object).call("inside", x, z)):
+		for pn: Dictionary in (vt as Object).get("ponds"):
+			if Vector2(x, z).distance_to(pn.c as Vector2) < float(pn.r):
+				return Vector3.ZERO                       # a pond is still, where the river runs into it too
 		var rv: Dictionary = (vt as Object).get("river")
 		if rv.is_empty() or float((vt as Object).call("river_dist", x, z)) > float(rv.half):
 			return Vector3.ZERO
@@ -86,7 +93,7 @@ func force(c: Vector3, half_h: float, mass: float, volume: float, vel: Vector3, 
 	var flow := flow_at(c.x, c.z)
 	var f := Vector3.UP * minf(RHO * G * volume * share, LIFT_G * mass * G)
 	var rel := flow - vel
-	f += Vector3(rel.x, 0.0, rel.z) * mass * DRAG * share
+	f += Vector3(rel.x, 0.0, rel.z) * mass * DRAG * maxf(share, DRAG_MIN)
 	var k := RHO * G * volume / maxf(2.0 * half_h, 0.01)
 	var a := 2.0 * ZETA * sqrt(k * mass) * STEP / maxf(mass, 0.001)
 	f += Vector3(0.0, -vel.y * mass / STEP * a / (1.0 + a), 0.0)

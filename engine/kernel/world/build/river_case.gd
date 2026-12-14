@@ -7,6 +7,8 @@ extends SceneTree
 ##   same    the same drop again (the crate home first): the same place after the same frames, to the bit
 ##   pond    a ball dropped in the middle of a village pond rides the surface (a light ball: barely under) within 1 m
 ##   dry     the ball on dry ground feels no water: no force, never wet
+##   ball    that ball dropped in the river beside the crate's line goes with it: a light ball, barely under, carried
+##           downstream (the drag's least share while wet)
 
 const CaseUtil := preload("res://kernel/world/build/case_util.gd")
 
@@ -81,6 +83,11 @@ func run() -> void:
 	var f: Dictionary = water.call("force", cd, float(td.half_h), float(td.mass), float(td.volume), Vector3.ZERO, 0.0)
 	say("dry", float(f.share) == 0.0 and (f.force as Vector3) == Vector3.ZERO and float(td.wet) == 0.0,
 		"the ball on the bank at %s: water level there %s, force %s, wet %.2f" % [str(cd), str(water.call("level_at", cd.x, cd.z)), str(f.force), float(td.wet)])
+	var bx := at + Vector2(-down.y, down.x) * 1.0
+	var rb: Dictionary = await drop(dry, Vector3(bx.x, lvl + 0.8, bx.y), 300)
+	var drift_b := Vector2(rb.c.x - bx.x, rb.c.z - bx.y).dot(down)
+	say("ball", float(rb.share) > 0.0 and drift_b > 1.0,
+		"the ball dropped in the river at %s: %.1f %% under, carried %.1f m downstream in 300 frames" % [str(bx), float(rb.share) * 100.0, drift_b])
 	_end()
 
 
