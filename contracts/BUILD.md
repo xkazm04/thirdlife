@@ -415,6 +415,17 @@ them, and a copy with a body of its own faces is drawn and collided at the zone'
   `hinge`, `axis`, `deg`, `frames`.
 
 
+### Knock it down (Toybox B4, 14 Dec 2026)
+
+- **Effect** `{"do":"loosen", "zone":<id>}`: the zone's blocks (at most 256; a zone holding more is left standing) stop
+  being drawn and colliding in their cells and fall as loose things of the visitor's space (a body a hair under a cell,
+  the mass of its material, the knock of its family), pushed out from the zone's middle, more the higher they stand, the
+  same way every time. They count in the 64 awake.
+- **Back.** Every loosened block is back in its cell, drawn and solid as saved, whenever the loose things go home (a
+  visit's start, build mode, a run's start, R, `reset`; `reset` with a zone brings back the loosened zones whose box
+  meets it). The saved blocks never change: `loosen` is a mask, as `open` is.
+
+
 ## Laws
 
 - Blocks live only in the visitor's physics space (one static body per non-empty chunk, layer 1). They are never in a
