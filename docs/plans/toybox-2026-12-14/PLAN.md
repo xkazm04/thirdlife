@@ -37,6 +37,20 @@ machine's CPU limit). `item.selftest` and `ui.selftest` could not run (marble jo
 passed: packs 270 of 270 verb runs, every hash as recorded; world 16 of 16 games hash as alone; foreman.test 604/604; kit
 129/129; seeds 39/39; perf 2/2; devx 356/356.
 
+Full tier, third 3, at the end (14 Dec 19:16-21:04, head c785cb19, after A3, B4, A6, the filming fixes and the media):
+**FAIL**, recorded as such. Started by the build session 23 s after c785cb19 landed and read by the resume session; the tree
+stayed clean at c785cb19 throughout, one Godot process at a time. kernel.selftest 1097 of 1097 run (1082 + 808's 4, 809's 6,
+810-home-residents' 4, 807's `ball`; shards 779 s, 1254 s, 729 s, 639 s), 1 failed: `rink.playtester_seat` (800: it needs
+`rinkcli-thirdjam.exe`, built nowhere on this machine, as in third 2). `perf` could not run: the machine was busy with other
+sessions' work (use 63 %, probe 0.989: measured, not judged, not recorded); run alone at 21:10 (`tl check --tier full --only
+perf`) it was busy again (use 75 %; several `rustc` and `node` processes not ours): not run, never a pass. `item.selftest`
+and `ui.selftest` could not run (marble job, main checkout only). Every other step passed: arch 15/15, assets 4/4, cards 3/3,
+devx 356/356, foreman.typecheck, foreman.test 604/604, kit 129/129, lineage 4/4, packs 270 of 270 verb runs with every hash
+as recorded, seeds 39/39, world 16 of 16 games hash as alone. No failure was caused by this branch and none was a flake:
+nothing fixed, nothing loosened. Noise, not a failure: in shard 1, block 801's focus-thief window (a throwaway Godot project
+the case opens over the rink window) printed a segfault on stderr; its case `window.scripted_focus` passed (5179 of 5179
+samples equal). The final report is `REPORT.md` beside this file.
+
 ## What the Home already has (read on 14 Dec, this worktree)
 
 - Build mode (`engine/kernel/world/build/build_mode.gd`) ticks once per physics frame at priority 150000: tools, `build.step()`,
