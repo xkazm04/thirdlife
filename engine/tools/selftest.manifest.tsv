@@ -852,6 +852,12 @@
 807-home-river.sh	home.river.same
 807-home-river.sh	home.river.pond
 807-home-river.sh	home.river.dry
+809-home-movers.sh	home.movers.check
+809-home-movers.sh	home.movers.lift
+809-home-movers.sh	home.movers.home
+809-home-movers.sh	home.movers.same
+809-home-movers.sh	home.movers.crush
+809-home-movers.sh	home.movers.turn
 810-skater.sh	rig.skater.body
 810-skater.sh	rig.skater.clips
 810-skater.sh	rig.skater.ref

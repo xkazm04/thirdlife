@@ -7,6 +7,8 @@ extends "res://kernel/world/build/rules_facade.gd"
 ##   launch        visitor.gd `launch` (the body's velocity, his jump pose)
 ##   teleport      visitor.gd `put(at, yaw, false)` (his feet there, the camera snapped behind him) and the HUD's dip
 ##   say, run_*    play_hud.gd (the say line, the run pill and its clock, the finish card)
+##   move_zone     play_movers.gd (Toybox A3: the zone's blocks glide as a copy with a body the walker rides)
+##   reset_things  loose/loose.gd `reset_in` (Toybox A1 + B1: the loose things home)
 ## Toybox A5: a coin taken, a finish and a new best are heard too, through the Home's voice (home/home_voice.gd).
 ## `calls` keeps the last calls (for a case and for figures).
 
@@ -133,6 +135,13 @@ func run_stopped(run_name: String, why: String) -> void:
 	var h := _hud()
 	if h != null:
 		h.call("stopped")
+
+
+func move_zone(zone_id: int, box: Array, e: Dictionary) -> void:
+	_log(["move_zone", zone_id, str(e.do)])
+	var p := _p()
+	if p != null and p.get("movers") != null:
+		p.get("movers").call("effect", zone_id, box, e, int(p.get("frame")))
 
 
 ## Toybox: the loose things home (loose/loose.gd `reset_in`), all of them when `box` is empty.

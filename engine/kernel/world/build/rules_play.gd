@@ -25,6 +25,7 @@ const RulesRun := preload("res://kernel/world/build/rules_run.gd")
 const RulesFacade := preload("res://kernel/world/build/rules_facade.gd")
 const PlayFacade := preload("res://kernel/world/build/play_facade.gd")
 const PlayDoors := preload("res://kernel/world/build/play_doors.gd")
+const PlayMovers := preload("res://kernel/world/build/play_movers.gd")
 const PlayLooks := preload("res://kernel/world/build/play_looks.gd")
 const PlayHud := preload("res://kernel/world/build/play_hud.gd")
 const HomeRecords := preload("res://kernel/world/build/home_records.gd")
@@ -44,6 +45,7 @@ var why_off := "build"                   # why they last stopped
 var ticks := 0                           # frames stepped (figures)
 var frame := 0                           # the frame of the tick going (the facade reads it)
 var doors: RefCounted = null             # play_doors.gd
+var movers: RefCounted = null            # play_movers.gd (Toybox A3)
 var looks: RefCounted = null             # play_looks.gd
 var hud: Node = null                     # play_hud.gd (made on the first tick that runs the rules)
 var visitor: Node3D = null               # a case's visitor; else the view's (build_mode.gd `_visitor`)
@@ -75,6 +77,7 @@ func _init(h: Node) -> void:
 	facade = PlayFacade.new(self)
 	var b: Variant = host.get("build") if host != null else null
 	doors = PlayDoors.new(b as RefCounted if b is RefCounted else null)
+	movers = PlayMovers.new(b as RefCounted if b is RefCounted else null)
 	looks = PlayLooks.new((b as RefCounted).get("root") if b is RefCounted else null)
 	if b is RefCounted:
 		var hb: RefCounted = b
@@ -104,6 +107,7 @@ func tick(at_frame: int) -> void:
 		run.facade = facade
 		run.records = records
 		doors.clear()
+		movers.clear()
 		ghost.call("set_shown", true)                  # every visit starts with the ghost shown
 		run.begin(at_frame, feet as Vector3)
 		running = true
@@ -131,6 +135,7 @@ func tick(at_frame: int) -> void:
 		falls += 1
 		run.respawn_now()
 	doors.tick(at_frame)
+	movers.tick(at_frame, visitor_node())
 	looks.tick(at_frame)
 	_hud_tick(at_frame)
 	_feel_tick(at_frame)
@@ -161,6 +166,7 @@ func stop(why: String) -> void:
 		if "instant" in facade:
 			facade.set("instant", false)
 	doors.clear()
+	movers.clear()
 	running = false
 	why_off = why
 	_show(false)

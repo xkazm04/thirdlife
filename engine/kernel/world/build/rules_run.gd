@@ -212,6 +212,9 @@ func _effect(e: Dictionary, r: Dictionary, feet: Vector3i) -> void:
 		"reset":
 			if not e.has("zone") or not box.is_empty():
 				facade.reset_things(box)
+		"move", "turn", "home":
+			if not box.is_empty():
+				facade.move_zone(zid, box, e)
 
 
 func _start(name: String, r: Dictionary, feet: Vector3i) -> void:
