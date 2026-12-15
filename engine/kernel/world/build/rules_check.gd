@@ -32,7 +32,15 @@ const TRIGGERS := {"enter": ["zone"], "leave": ["zone"], "use": ["zone"], "every
 ## Each effect's keys besides "do", in the contract's order.
 const EFFECTS := {"start": ["run"], "checkpoint": ["zone"], "finish": [], "respawn": [], "add": ["counter", "by"],
 	"take": ["zone"], "open": ["zone"], "close": ["zone"], "toggle": ["zone"], "launch": ["up_cm", "fwd_cm"],
-	"teleport": ["zone"], "say": ["text", "frames"]}
+	"teleport": ["zone"], "say": ["text", "frames"], "reset": [], "move": ["zone", "by", "frames"],
+	"turn": ["zone", "hinge", "axis", "deg", "frames"], "home": ["zone", "frames"], "loosen": ["zone"]}
+const AXES := ["x", "y", "z"]
+const MOVE_MAX := 32                     # Toybox A3: cells a `move` may take a zone each way
+## Toybox (14 Dec 2026): the keys a trigger or an effect may carry besides its own, omitted when absent, in the contract's
+## order after them (contracts/BUILD.md "Loose things"): `by` "toy" (a loose thing, not the visitor) and its `kind`.
+const TRIGGER_MAY := {"enter": ["by", "kind"], "leave": ["by", "kind"]}
+const EFFECT_MAY := {"reset": ["zone"]}
+const Kinds := preload("res://kernel/world/build/loose/loose_kinds.gd")
 
 
 # ------------------------------------------------------------------ the ops
@@ -119,12 +127,19 @@ static func trigger_error(w: Variant) -> String:
 	if typeof(d.get("on")) != TYPE_STRING or not TRIGGERS.has(str(d.get("on"))):
 		return "on must be one of %s" % ", ".join(TRIGGERS.keys())
 	var keys: Array = TRIGGERS[str(d.on)]
+	var may: Array = TRIGGER_MAY.get(str(d.on), [])
 	for k: Variant in d:
-		if k != "on" and not keys.has(k):
+		if k != "on" and not keys.has(k) and not may.has(k):
 			return "unknown key '%s'" % str(k)
 	for k: String in keys:
 		if not d.has(k):
 			return "%s is missing" % k
+	if d.has("by") and str(d.by) != "toy":
+		return "by must be \"toy\" (a loose thing; omit it for the visitor)"
+	if d.has("kind") and not d.has("by"):
+		return "kind needs by: \"toy\""
+	if d.has("kind") and (typeof(d.kind) != TYPE_STRING or not Kinds.is_loose(str(d.kind))):
+		return "kind must be one of %s" % ", ".join(Kinds.names())
 	match str(d.on):
 		"enter", "leave", "use":
 			return _zone_ref(d.zone)
@@ -187,8 +202,9 @@ static func effects_error(list: Variant) -> String:
 
 
 static func _effect_error(d: Dictionary, keys: Array) -> String:
+	var may: Array = EFFECT_MAY.get(str(d.do), [])
 	for k: Variant in d:
-		if k != "do" and not keys.has(k):
+		if k != "do" and not keys.has(k) and not may.has(k):
 			return "unknown key '%s'" % str(k)
 	for k: String in keys:
 		if not d.has(k):
@@ -196,7 +212,7 @@ static func _effect_error(d: Dictionary, keys: Array) -> String:
 	match str(d.do):
 		"start":
 			return "" if printable(d.run, NAME_MAX) else "run must be 1-%d printable characters" % NAME_MAX
-		"checkpoint", "take", "open", "close", "toggle", "teleport":
+		"checkpoint", "take", "open", "close", "toggle", "teleport", "loosen":
 			return _zone_ref(d.zone)
 		"add":
 			if not counter_ok(d.counter):
@@ -210,7 +226,36 @@ static func _effect_error(d: Dictionary, keys: Array) -> String:
 			if not printable(d.text, TEXT_MAX):
 				return "text must be 1-%d printable characters" % TEXT_MAX
 			return "" if _int_in(d.frames, 30, 600) else "frames must be an integer 30..600"
+		"reset":
+			return _zone_ref(d.zone) if d.has("zone") else ""
+		"move", "turn", "home":
+			return _mover_error(d)
 	return ""
+
+
+## Toybox A3: the keys of `move`, `turn` and `home` (contracts/BUILD.md "Builds that move").
+static func _mover_error(d: Dictionary) -> String:
+	var why := _zone_ref(d.zone)
+	if why != "":
+		return why
+	if not _int_in(d.frames, 10, 600):
+		return "frames must be an integer 10..600"
+	match str(d.do):
+		"move":
+			if not _ints3(d.by, -MOVE_MAX, MOVE_MAX) or (int(d.by[0]) == 0 and int(d.by[1]) == 0 and int(d.by[2]) == 0):
+				return "by must be [dx, dy, dz], integers -%d..%d, not all 0" % [MOVE_MAX, MOVE_MAX]
+		"turn":
+			if not _ints3(d.hinge, -XZ_MAX, XZ_MAX):
+				return "hinge must be [x, y, z], a grid corner of integers"
+			if typeof(d.axis) != TYPE_STRING or not (str(d.axis) in AXES):
+				return "axis must be one of x, y, z"
+			if not _int_in(d.deg, -180, 180) or int(d.deg) == 0:
+				return "deg must be an integer -180..180, not 0"
+	return ""
+
+
+static func _ints3(a: Variant, lo: int, hi: int) -> bool:
+	return typeof(a) == TYPE_ARRAY and (a as Array).size() == 3 and (a as Array).all(func(q: Variant) -> bool: return _int_in(q, lo, hi))
 
 
 static func _zone_ref(z: Variant) -> String:
@@ -257,6 +302,9 @@ static func rule_of(d: Dictionary) -> Dictionary:
 	var when := {"on": str(w.on)}
 	for k: String in TRIGGERS[str(w.on)]:
 		when[k] = str(w[k]) if k == "counter" else int(w[k])
+	for k: String in TRIGGER_MAY.get(str(w.on), []):
+		if w.has(k):
+			when[k] = str(w[k])
 	var out := {"id": int(d.id), "when": when}
 	if d.has("if"):
 		var conds := []
@@ -274,7 +322,13 @@ static func rule_of(d: Dictionary) -> Dictionary:
 	for e: Dictionary in d.do:
 		var o := {"do": str(e.do)}
 		for k: String in EFFECTS[str(e.do)]:
-			o[k] = str(e[k]) if k in ["run", "counter", "text"] else int(e[k])
+			if k in ["by", "hinge"] and typeof(e[k]) == TYPE_ARRAY:
+				o[k] = _cell(e[k])
+			else:
+				o[k] = str(e[k]) if k in ["run", "counter", "text", "axis"] else int(e[k])
+		for k: String in EFFECT_MAY.get(str(e.do), []):
+			if e.has(k):
+				o[k] = int(e[k])
 		effects.append(o)
 	out["do"] = effects
 	return out
@@ -327,8 +381,8 @@ static func describe(r: Dictionary, names: Dictionary = {}) -> String:
 	var w: Dictionary = r.when
 	var head := ""
 	match str(w.on):
-		"enter": head = "when you enter %s" % z.call(w.zone)
-		"leave": head = "when you leave %s" % z.call(w.zone)
+		"enter": head = ("when a %s enters %s" % [str(w.get("kind", "toy")), z.call(w.zone)]) if w.has("by") else "when you enter %s" % z.call(w.zone)
+		"leave": head = ("when a %s leaves %s" % [str(w.get("kind", "toy")), z.call(w.zone)]) if w.has("by") else "when you leave %s" % z.call(w.zone)
 		"use": head = "when you press E in %s" % z.call(w.zone)
 		"every": head = "every %s" % _span(int(w.frames))
 		"count": head = "when %s reaches %d" % [str(w.counter), int(w.at)]
@@ -361,6 +415,11 @@ static func describe(r: Dictionary, names: Dictionary = {}) -> String:
 			"launch": parts.append("launch %s m/s up, %s m/s forward" % [_mps(int(e.up_cm)), _mps(int(e.fwd_cm))])
 			"teleport": parts.append("go to %s" % z.call(e.zone))
 			"say": parts.append("say \"%s\"" % str(e.text))
+			"reset": parts.append("put the things in %s back" % z.call(e.zone) if e.has("zone") else "put every thing back")
+			"move": parts.append("move %s by %s" % [z.call(e.zone), str(e.by)])
+			"turn": parts.append("turn %s %d degrees round %s" % [z.call(e.zone), int(e.deg), str(e.axis)])
+			"home": parts.append("bring %s home" % z.call(e.zone))
+			"loosen": parts.append("knock %s down" % z.call(e.zone))
 	return "%s: %s" % [head, ", ".join(parts)]
 
 

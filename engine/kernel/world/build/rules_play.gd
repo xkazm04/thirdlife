@@ -25,6 +25,7 @@ const RulesRun := preload("res://kernel/world/build/rules_run.gd")
 const RulesFacade := preload("res://kernel/world/build/rules_facade.gd")
 const PlayFacade := preload("res://kernel/world/build/play_facade.gd")
 const PlayDoors := preload("res://kernel/world/build/play_doors.gd")
+const PlayMovers := preload("res://kernel/world/build/play_movers.gd")
 const PlayLooks := preload("res://kernel/world/build/play_looks.gd")
 const PlayHud := preload("res://kernel/world/build/play_hud.gd")
 const HomeRecords := preload("res://kernel/world/build/home_records.gd")
@@ -44,6 +45,7 @@ var why_off := "build"                   # why they last stopped
 var ticks := 0                           # frames stepped (figures)
 var frame := 0                           # the frame of the tick going (the facade reads it)
 var doors: RefCounted = null             # play_doors.gd
+var movers: RefCounted = null            # play_movers.gd (Toybox A3)
 var looks: RefCounted = null             # play_looks.gd
 var hud: Node = null                     # play_hud.gd (made on the first tick that runs the rules)
 var visitor: Node3D = null               # a case's visitor; else the view's (build_mode.gd `_visitor`)
@@ -75,6 +77,7 @@ func _init(h: Node) -> void:
 	facade = PlayFacade.new(self)
 	var b: Variant = host.get("build") if host != null else null
 	doors = PlayDoors.new(b as RefCounted if b is RefCounted else null)
+	movers = PlayMovers.new(b as RefCounted if b is RefCounted else null)
 	looks = PlayLooks.new((b as RefCounted).get("root") if b is RefCounted else null)
 	if b is RefCounted:
 		var hb: RefCounted = b
@@ -104,6 +107,9 @@ func tick(at_frame: int) -> void:
 		run.facade = facade
 		run.records = records
 		doors.clear()
+		movers.clear()
+		if facade.has_method("reset_things"):
+			facade.call("reset_things", [])            # Toybox: every visit starts with the loose things home
 		ghost.call("set_shown", true)                  # every visit starts with the ghost shown
 		run.begin(at_frame, feet as Vector3)
 		running = true
@@ -113,13 +119,15 @@ func tick(at_frame: int) -> void:
 		_ground_looks()
 	var cell := feet_cell_reaching(feet as Vector3)
 	prompt = use_prompt(cell)
+	if prompt == "":
+		prompt = _carry_prompt()                       # Toybox A9: "pick up bench", "set down bench   Q put it back"
 	var use := use_down()
 	if use and uses_here(cell):
 		claim_enter()
 	_feet = feet as Vector3
 	_ghost_key()
 	ghost.call("play_tick")                                       # frame n of the kept track beside frame n of this run
-	run.step(at_frame, cell, use)
+	run.step(at_frame, cell, use, _things())
 	if bool(run.get("running")):
 		var v := visitor_node()
 		var rg: Variant = v.get("rig") if v != null else null
@@ -129,6 +137,7 @@ func tick(at_frame: int) -> void:
 		falls += 1
 		run.respawn_now()
 	doors.tick(at_frame)
+	movers.tick(at_frame, visitor_node())
 	looks.tick(at_frame)
 	_hud_tick(at_frame)
 	_feel_tick(at_frame)
@@ -159,6 +168,7 @@ func stop(why: String) -> void:
 		if "instant" in facade:
 			facade.set("instant", false)
 	doors.clear()
+	movers.clear()
 	running = false
 	why_off = why
 	_show(false)
@@ -171,6 +181,20 @@ func feet_now() -> Variant:
 		return fa.call()
 	var v: Node3D = host.call("_visitor")
 	return v.get("feet") if v != null else null
+
+
+## Toybox A9: what the hands would do with E now (loose/carry.gd `prompt`), "" nothing.
+func _carry_prompt() -> String:
+	var tb: Variant = host.get("toybox") if host != null else null
+	var c: Variant = (tb as RefCounted).get("carry") if tb is RefCounted else null
+	return str((c as RefCounted).get("prompt")) if c is RefCounted else ""
+
+
+## Toybox: the loose things the rules see ([[key, kind, cell], ...], loose/loose.gd `cells`), [] without the pool.
+func _things() -> Array:
+	var tb: Variant = host.get("toybox") if host != null else null
+	var lp: Variant = (tb as RefCounted).get("loose") if tb is RefCounted else null
+	return (lp as RefCounted).call("cells") if lp is RefCounted else []
 
 
 func visitor_node() -> Node3D:

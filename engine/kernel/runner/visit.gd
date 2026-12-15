@@ -19,7 +19,8 @@ extends Node
 
 const Session: GDScript = preload("res://kernel/runner/session.gd")
 const ACTIONS: Array = [[&"forward", KEY_W], [&"back", KEY_S], [&"left", KEY_A], [&"right", KEY_D], [&"run", KEY_SHIFT],
-	[&"enter", KEY_E], [&"leave", KEY_Q], [&"quit", KEY_ESCAPE], [&"jump", KEY_SPACE], [&"slide", KEY_C], [&"fly", KEY_F]]
+	[&"enter", KEY_E], [&"leave", KEY_Q], [&"quit", KEY_ESCAPE], [&"jump", KEY_SPACE], [&"slide", KEY_C], [&"fly", KEY_F],
+	[&"reset", KEY_R]]                                       # Toybox: R puts the Home's loose things back
 const LOOK_DEG_PER_PX: float = 0.15     # 600 px of mouse = 90 degrees
 const PITCH_MIN_DEG: float = -10.0      # the camera's elevation above the visitor's head: he stays in the picture
 const PITCH_MAX_DEG: float = 60.0
@@ -199,6 +200,8 @@ func steer(tick: int) -> void:
 	if in_flight:
 		var forward_share := maxf(0.0, move.normalized().dot(fwd))
 		pace = RUN_MPS * lerpf(1.0, WalkerBody.FLY_SCALE, forward_share)
+	else:
+		pace *= float(vis.get_meta(&"tl_pace_k", 1.0))       # Toybox A9: hands full, 0.8 of his pace (build/loose/carry.gd)
 	# walker-feel: the body has weight (visitor.gd `wish`, world_space.gd `drive`): it eases toward this velocity
 	var want: Vector3 = move.normalized() * pace if move.length() > 0.01 else Vector3.ZERO
 	if vis.get("space") != null:

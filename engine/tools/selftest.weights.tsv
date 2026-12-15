@@ -147,7 +147,10 @@
 787-home-command-findings.sh	5
 788-home-stamp-courses.sh	4
 789-home-stamp-starters.sh	3
+790-home-touch.sh	3
 791-home-run-ghost.sh	4
+792-home-reveal.sh	4
+793-home-voice.sh	5
 794-home-assembly.sh	9
 795-walker-grid-door.sh	2
 796-walker-grid-hop.sh	2
@@ -160,6 +163,12 @@
 803-home-play-shows.sh	3
 803-rink-refused.sh	17
 804-rink-recipe.sh	369
+805-home-loose.sh	13
+806-home-carry.sh	4
+807-home-river.sh	6
+808-home-rubble.sh	4
+809-home-movers.sh	3
+810-home-residents.sh	6
 810-skater.sh	2
 811-skater-driver.sh	6
 812-create-juice.sh	2

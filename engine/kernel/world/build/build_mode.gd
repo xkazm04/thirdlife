@@ -32,6 +32,7 @@ const TOOLS := [preload("res://kernel/world/build/tools/blocks_tool.gd"), preloa
 	preload("res://kernel/world/build/tools/assembly_tool.gd"), preload("res://kernel/world/build/tools/rules_tool.gd"),
 	preload("res://kernel/world/build/tools/command_tool.gd")]   # strip order; seam_lists.gd TOOLS holds the cases to it
 const RulesPlay := preload("res://kernel/world/build/rules_play.gd")
+const Toybox := preload("res://kernel/world/build/toybox.gd")
 const Buildable := preload("res://kernel/world/build/buildable.gd")
 const RefusalTint := preload("res://kernel/world/build/refusal_tint.gd")
 const FAR := 400.0                      # metres a cursor ray past the reach is asked, to say "out of reach"
@@ -65,6 +66,7 @@ var _holding := 0                       # the mouse button the current tool hold
 var _dirty_at := -1                     # frame of the first unsaved change (-1: none)
 var devices: RefCounted = null          # build_devices.gd: TL_BUILD_DEVICES (a test hook)
 var play: RefCounted = null             # M6: rules_play.gd, the Home's rules while build mode is off (lane P's)
+var toybox: RefCounted = null           # Toybox (14 Dec): toybox.gd, the touch answers (and the Home's loose things)
 var _view: Node = null
 var _saved_on_exit := false
 var bar_hover := {}                     # F2: hotbar.gd `at` under the pointer ({"tool": i} or {"slot": i}), {} none
@@ -137,6 +139,7 @@ func _ready() -> void:
 	tree_exiting.connect(_on_exit)
 	devices = Devices.new(self, OS.get_environment("TL_BUILD_DEVICES"))
 	play = RulesPlay.new(self)
+	toybox = Toybox.new(self)
 
 
 # ------------------------------------------------------------------ the owner's calls
@@ -241,6 +244,7 @@ func _physics_process(_delta: float) -> void:
 		t.tick(frames)
 	_poll()
 	build.step()
+	toybox.tick(frames)                        # Toybox: this frame's edits answered (after the sections are drawn)
 	play.tick(frames)                          # M6: runs the rules only while not active and no game is on stage
 	if _dirty_at >= 0 and frames - _dirty_at >= autosave_frames and _holding == 0:
 		save_now("autosave")
@@ -295,6 +299,8 @@ func _on_exit() -> void:
 	save_now("quit")
 	if play != null:
 		play.stop("quit")
+	if toybox != null:
+		toybox.call("free_all")
 	build.free_all()
 
 

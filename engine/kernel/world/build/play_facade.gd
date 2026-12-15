@@ -7,7 +7,13 @@ extends "res://kernel/world/build/rules_facade.gd"
 ##   launch        visitor.gd `launch` (the body's velocity, his jump pose)
 ##   teleport      visitor.gd `put(at, yaw, false)` (his feet there, the camera snapped behind him) and the HUD's dip
 ##   say, run_*    play_hud.gd (the say line, the run pill and its clock, the finish card)
+##   move_zone     play_movers.gd (Toybox A3: the zone's blocks glide as a copy with a body the walker rides)
+##   reset_things  loose/loose.gd `reset_in` (Toybox A1 + B1: the loose things home)
+##   loosen        loose/loose.gd `loosen` (Toybox B4: the zone's blocks fall as bodies of the loose pool)
+## Toybox A5: a coin taken, a finish and a new best are heard too, through the Home's voice (home/home_voice.gd).
 ## `calls` keeps the last calls (for a case and for figures).
+
+const HomeVoice := preload("res://kernel/world/home/home_voice.gd")
 
 var play: WeakRef = null                 # rules_play.gd
 var instant := false                     # rules_play.gd sets it while it stops the rules (build mode, the end of a visit)
@@ -51,6 +57,8 @@ func look_taken(zone_id: int, taken: bool) -> void:
 	var p := _p()
 	if p != null and p.get("looks") != null:
 		p.get("looks").call("taken", zone_id, taken, int(p.get("frame")))
+	if taken:
+		_cue(&"ui_take")
 
 
 ## Up `up_cm` cm/s and `fwd_cm` cm/s along where the figure faces (visitor.gd `face_yaw`), replacing his velocity.
@@ -94,6 +102,7 @@ func say(text: String, frames: int) -> void:
 
 func run_started(run_name: String, frame: int) -> void:
 	_log(["run_started", run_name, frame])
+	reset_things([])                                  # Toybox: a run starts with every loose thing home
 	_print("run_started", {"run": run_name})
 	var h := _hud()
 	var p := _p()
@@ -111,6 +120,7 @@ func run_finished(run_name: String, frames: int, best_frames: int, new_best: boo
 	var h := _hud()
 	if h != null:
 		h.call("finished", run_name, frames, best_frames, new_best)
+	_cue(&"sting_win" if new_best else &"score")
 	var p := _p()
 	if p != null:
 		p.call("ghost_finish", run_name, frames, new_best)
@@ -126,6 +136,48 @@ func run_stopped(run_name: String, why: String) -> void:
 	var h := _hud()
 	if h != null:
 		h.call("stopped")
+
+
+func move_zone(zone_id: int, box: Array, e: Dictionary) -> void:
+	_log(["move_zone", zone_id, str(e.do)])
+	var p := _p()
+	if p != null and p.get("movers") != null:
+		p.get("movers").call("effect", zone_id, box, e, int(p.get("frame")))
+
+
+func loosen(zone_id: int, box: Array) -> void:
+	_log(["loosen", zone_id])
+	var lp: Variant = _loose()
+	if lp is RefCounted:
+		var n: int = (lp as RefCounted).call("loosen", zone_id, box)
+		_print("loosen", {"zone": zone_id, "bodies": n})
+
+
+func _loose() -> Variant:
+	var p := _p()
+	var host: Variant = p.get("host") if p != null else null
+	var tb: Variant = (host as Node).get("toybox") if host is Node and is_instance_valid(host) else null
+	return (tb as RefCounted).get("loose") if tb is RefCounted else null
+
+
+## Toybox: the loose things home (loose/loose.gd `reset_in`), all of them when `box` is empty.
+func reset_things(box: Array) -> void:
+	_log(["reset_things", box])
+	var p := _p()
+	var host: Variant = p.get("host") if p != null else null
+	var tb: Variant = (host as Node).get("toybox") if host is Node and is_instance_valid(host) else null
+	var lp: Variant = (tb as RefCounted).get("loose") if tb is RefCounted else null
+	if lp is RefCounted:
+		(lp as RefCounted).call("reset_in", box)
+
+
+func _cue(cue: StringName) -> void:
+	var p := _p()
+	var host: Variant = p.get("host") if p != null else null
+	var land: Variant = (host as Node).get("land") if host is Node and is_instance_valid(host) else null
+	var voice: Node = HomeVoice.of(land) if land is Node else null
+	if voice != null:
+		voice.call("cue", cue, null, -4.0)
 
 
 func _visitor() -> Node3D:

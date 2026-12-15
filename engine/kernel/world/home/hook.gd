@@ -97,6 +97,8 @@ static func grow(parent: Node3D, cfg: Dictionary, terr: RefCounted, ws: Object) 
 	(load("res://kernel/world/home/day_cycle.gd") as GDScript).call("mount", parent)
 	# WP-08-04 (2 Dec): a person's visit starts where the last ended, never inside a block (home/home_place.gd)
 	(load("res://kernel/world/home/home_place.gd") as GDScript).call("mount", parent)
+	# Toybox A5 (14 Dec): the Home's one voice: touch answers, loose things, steps and beds (home/home_voice.gd)
+	(load("res://kernel/world/home/home_voice.gd") as GDScript).call("mount", parent)
 	out["valley"] = valley.summary().extent
 	out["total_ms"] = (Time.get_ticks_usec() - t0) / 1000.0
 	return out

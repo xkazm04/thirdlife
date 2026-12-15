@@ -46,6 +46,16 @@ func show_stores(store: RefCounted, removed: RefCounted = null) -> int:
 	return int(stats().tris)
 
 
+## Toybox A8 (ghost_reveal.gd): the cells put into the shown store since it was drawn (its dirty sections) meshed, so
+## the ghost grows where it stands. Returns the triangles drawn.
+func redraw() -> int:
+	if _add != null:
+		var st: RefCounted = _add.get("store")
+		while (st.get("dirty") as Dictionary).size() > 0:
+			_add.call("step", 1 << 20)
+	return int(stats().tris)
+
+
 func _draw(store: RefCounted, holder: Node3D, look: Material) -> RefCounted:
 	var m: RefCounted = BlockMesh.new(store, holder, null)
 	m.look = look

@@ -1,4 +1,5 @@
 {
   "sessions": [
+    {"id": "toybox", "scope": ["engine/kernel/world/**", "engine/kernel/runner/visit.gd", "engine/kernel/data/sounds.json", "engine/kernel/feel/**", "engine/kits/**", "engine/tools/selftest.d/**", "engine/tools/selftest.manifest.tsv", "engine/tools/selftest.weights.tsv", "contracts/BUILD.md", "docs/plans/toybox-2026-12-14/**"], "note": "the Toybox build (owner's shortlist A/1 1,2,3,5,6,8,9 + B/1 1,4,5,8) on branch toybox, worktree .claude/worktrees/toybox; until the report lands"}
   ]
 }

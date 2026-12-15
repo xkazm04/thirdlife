@@ -15,6 +15,8 @@ extends RefCounted
 ## M6 (lane C): the ask carries the zones, rules and room (command_ask.gd); the note counts zones and rules and names
 ## the runs ("4 zones, 6 rules: Tower climb"); before accept the space check (command_space.gd) marks the problem cells
 ## in the ghost in red and adds its line to the note ("check: 2 blocks float; finish not reachable"). It never refuses.
+## Toybox A8 (14 Dec 2026): the ghost assembles when it is shown, course by course from the lowest, the pieces, zones and
+## plants after, all of it by frame 90 (ghost_reveal.gd); drawing only: Enter and Esc work on any frame of it.
 
 const HomeBuild := preload("res://kernel/world/build/home_build.gd")
 const Ask := preload("res://kernel/world/build/command_ask.gd")
@@ -27,6 +29,8 @@ const PreviewMesh := preload("res://kernel/world/build/preview_mesh.gd")
 const Devices := preload("res://kernel/world/build/command_devices.gd")
 const Unlocks := preload("res://kernel/world/build/unlocks.gd")
 const Space := preload("res://kernel/world/build/command_space.gd")
+const GhostReveal := preload("res://kernel/world/build/ghost_reveal.gd")
+const HomeVoice := preload("res://kernel/world/home/home_voice.gd")
 const LOCKED_AT := -100000              # refused indices below this are locked ops of the expanded answer
 const KEY_HELP := "T next tool   Shift+T previous tool   Ctrl+Z undo   Ctrl+Y redo   hold MMB or Alt look   B or Esc leave"
 const MAX_PENDING := 2
@@ -43,6 +47,7 @@ var bar: CanvasLayer = null
 var preview: Node3D = null              # the blocks' ghost (preview_mesh.gd)
 var layer_ghosts: Node3D = null         # every other layer's ghost (home_build.gd `preview_nodes`), under one node
 var space_marks: Node3D = null          # M6: the space check's marks over the problem cells (command_space.gd)
+var reveal: RefCounted = null           # Toybox A8: the shown ghost assembling (ghost_reveal.gd); drawing only
 var devices: RefCounted = null
 var pending: Array = []                 # asks waiting: {id, sentence, cell, facing, ask, out, frame0, marker, rec}
 var ready: Array = []                   # answers that came, waiting to be shown (the oldest first)
@@ -275,6 +280,8 @@ func tick(f: int) -> void:
 	if host == null or not host.is_inside_tree():
 		return
 	devices.run(f)
+	if reveal != null and not reveal.get("done"):
+		reveal.call("step", f)
 	if bar != null and bar.is_open() and not (bar.line as LineEdit).has_focus():
 		(bar.line as LineEdit).grab_focus()     # a click in the world took the keyboard from the field: give it back
 	for p: Dictionary in pending.duplicate():
@@ -359,10 +366,12 @@ func _show(p: Dictionary) -> void:
 	p["ops"] = ops
 	p["preview"] = r
 	p["placed"] = int((r.store as RefCounted).get("total"))
-	preview.call("show_stores", r.store, r.removed)
 	_clear_layer_ghosts()
-	for n: Node3D in build.preview_nodes(r, ["blocks"]):
+	var nodes: Array = build.preview_nodes(r, ["blocks"])
+	for n: Node3D in nodes:
 		layer_ghosts.add_child(n)
+	var land: Node = host.get("land")
+	reveal = GhostReveal.new(preview, nodes, r.store, r.removed, HomeVoice.of(land) if land != null else null, frame)
 	var top := float((p.cell as Vector3i).y)
 	for s: Vector2i in (r.store as RefCounted).get("sections"):
 		for idx: int in (r.store as RefCounted).get("sections")[s]:
@@ -430,6 +439,7 @@ func revert() -> void:
 
 
 func _decided(p: Dictionary, keep: bool, r: Dictionary) -> void:
+	reveal = null
 	preview.call("clear")
 	_clear_layer_ghosts()
 	if space_marks != null:
